@@ -1,0 +1,18 @@
+      SUBROUTINE itrctg(instru,t1,t2,t3,it1,it2,it3,string)
+      CHARACTER *(*)STRING
+      REAL T1(*),T2(*),T3(*)
+      INTEGER INSTRU,IT1(*),IT2(*),IT3(*)
+      INCLUDE 'data_f3d.ins'
+      GOTO(1,2,3),IDEVIN
+      CALL  ITRCTX(INSTRU,T1,T2,T3,IT1,IT2,IT3,STRING)
+      RETURN
+1     CONTINUE
+      CALL itrct5(INSTRU,T1,T2,T3,IT1,IT2,IT3,STRING)
+      RETURN
+2     CONTINUE
+      CALL ITRCTX(INSTRU,T1,T2,T3,IT1,IT2,IT3,STRING)
+      RETURN
+3     CONTINUE
+      CALL itrctx11(INSTRU,T1,T2,T3,IT1,IT2,IT3,STRING)
+      RETURN
+      END

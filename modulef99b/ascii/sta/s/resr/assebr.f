@@ -1,0 +1,99 @@
+      SUBROUTINE ASSEBR(M,NE,NOT,NFTAE,NONOEU,BB,BBB,NTACE,NDSM,NTDL,B,
+     +                  NETAE)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :  ASSEMBLAGE DES NDSM SECONDS MEMBRES A PARTIR DU TABLEAU
+C  ---    NOT DE TAE ( VERSION SIMPLE PRECISION )
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE :
+C  -------------------
+C  NE     : NOMBRE D'ELEMENTS DU MAILLAGE
+C  NOT    : NUMERO DU TABLEAU ELEMENTAIRE A ASSEMBLER
+C  NFTAE  : NO DU FICHIER DE LA S.D. TAE
+C  NONOEU : NO DES NOEUDS DE L'ELEMENT
+C  BB     : SECONDS MEMBRES ELEMENTAIRES
+C  NTAE6  : IDEM MAIS TABLEAU A 2 INDICES
+C          CES 2 TABLEAUX BB NTAE6 DOIVENT ETRE APPELES AVEC
+C          BB(1) A L ADRESSE NTAE3(3)
+C  NTACE  : NOMBRE DE TABLEAUX ASSOCIES A CHAQUE ELEMENT
+C  NDSM   : NOMBRE DE SECONDS MEMBRES
+C  NTDL   : NBRE TOTAL DE D.L OU 2-EME DIMENSION DU TABLEAU B
+C
+C  PARAMETRE DE SORTIE :
+C  -------------------
+C  B      : SECONDS MEMBRES ASSEMBLES (NDSM,NTDL)
+C
+C  PARAMETRE D ENTREE ET DE SORTIE :
+C  -------------------------------
+C  NETAE  : EN ENTREE NBRE D ENREGISTREMENTS A SAUTER POUR ARRIVER
+C          AU PREMIER DES TABLEAUX ASSOCIES AUX ELEMENTS
+C          EN SORTIE NBRE TOTAL D ENREGISTREMENTS LUS
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A.PERRONNET LAN189 ET IRIA PARIS   DECEMBRE 1979
+C  ...................................................................
+      DIMENSION NONOEU(*),BB(*),BBB(NDSM,*),B(*),M(*)
+   30 FORMAT(' %% ERREUR ASSEBR : NDSM EN ENTREE   : ',I6/
+     +       '    INCOMPATIBLE AVEC NDSM DANS TAE  : ',I6)
+C
+C     SAUT DES NETAE-ERS ENREGISTREMENTS
+C
+      REWIND NFTAE
+      DO 1 I=1,NETAE
+         READ(NFTAE)
+    1 CONTINUE
+C
+      NOT1  = NOT-1
+      NOT2  = NTACE-(NOT1+1)
+      NTACE1= NTACE+1
+C
+C   NTYPE : NUMERO CODE  DE L ELEMENT ACTUEL
+C   NOEUD : NOMBRE  DE  SES NOEUDS
+C   NONOEU: NUMERO DES NOEUDS DE L'ELEMENT
+      DO 2 N=1,NE
+         READ(NFTAE) LE,NTYPE,NOEUD,(NONOEU(I),I=1,NOEUD)
+C        SAUT DES TABLEAUX INUTILES
+         DO 12 I=1,NOT1
+            READ(NFTAE)
+   12    CONTINUE
+         READ(NFTAE) LE,NDC ,NN,((BBB(I,J),I=1,NDC ),J=1,NN)
+C
+C      TEST DU CAS OU ON NE CALCULE PAS DE SECOND MEMBRES
+C
+         DO 22 I=1,NOT2
+            READ(NFTAE) LE , ( IBIDON , J = 1 ,LE)
+   22    CONTINUE
+         IF (LE .EQ. (NDC + 2) .AND. NDC .EQ. NDSM .AND. NN .EQ. 1) THEN
+              EPS = 1.E-8
+            DO 21 I = 1 , NDC
+               IF (ABS(BBB(I,1)) .LT. EPS) GOTO 23
+   21       CONTINUE
+            GOTO 2
+         ENDIF
+   23   CONTINUE
+C
+C        ASSEMBLAGE DES SECONDS MEMBRES ELEMENTAIRES
+C
+         IF ( NDC .NE. NDSM ) THEN
+            IMPRIM = IINFO('I')
+            WRITE (IMPRIM,30) NDSM,NDC
+            STOP
+         END IF
+C
+         NETAE=NETAE+NTACE1
+         JBB=00
+         DO 3 J=1,NOEUD
+            JNUM=NONOEU(J)
+            JL=NDL(JNUM)
+            JB=JL*NDSM
+            JL=NDL(JNUM+1)-JL
+            DO 4 JJ=1,JL
+               DO 5 K=1,NDSM
+C                 ADRESSE DU COEFFICIENT GLOBAL
+                  JB=JB+1
+C                 ADRESSE DU COEFFICIENT LOCAL
+                  JBB=JBB+1
+                  B(JB)=B(JB)+BB(JBB)
+    5          CONTINUE
+    4       CONTINUE
+    3    CONTINUE
+    2 CONTINUE
+      END

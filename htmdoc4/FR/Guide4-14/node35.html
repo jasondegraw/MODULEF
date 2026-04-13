@@ -1,0 +1,221 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Données</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Données">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html806 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html812 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html814 HREF="node36.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html816 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html817 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node35.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node35.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node35.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html815 HREF="node36.html"> Liste des éléments finis élastiques</A>
+<B>Sup.: </B> <A NAME=tex2html813 HREF="node28.html"> Les éléments finis élastiques</A>
+<B> Préc.: </B> <A NAME=tex2html807 HREF="node34.html"> Cas des poutresbarres et </A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05270000000000000000> Données</A></H1>
+<P>
+Une fois la construction du maillage [<A HREF="node49.html#bibguide3"><A NAME=tex2html130 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>] terminée, on définit le ou les élément finis
+nécessaires (cf chapitre <A HREF="node11.html#chpinterpol">2</A>). Il reste maintenant à fournir les données physiques du problème. Ces
+données sont affectées en partie au moment de la construction des tableaux élémentaires et en
+partie lors de la description des conditions aux limites forcées; cette distinction est définie
+par la formulation variationnelle choisie (cf. la fiche technique de chaque élément). <P>
+<P>
+<P>
+<P>
+Les données étant identifiées, il faut préciser leur nombre, leur ordre et la manière
+dont elles doivent être fournies.
+<P>
+<H2><A NAME=SECTION05271000000000000000> Données relatives au calcul des tableaux élémentaires</A></H2>
+<P>
+Pour décrire ces données, 
+nous nous plaçons dans le cas d'un problème d'élasticité 
+tridimensionnel isotrope. Ainsi les valeurs
+ caractérisant la physique du problème sont constituées de :
+<P>
+<UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> la masse volumique du matériau utile pour calculer  <b>[</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img342.gif"><b>]</b>, les matrices 
+élémentaire de masse, 
+<LI> <b>E</b> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif"> le module de Young et le coefficient de Poisson du matériau, utiles pour
+ calculer <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img461.gif">,  les matrices 
+élémentaire de rigidité (dans le cas anisotrope les données sont les
+coefficients de la matrice d'élasticité caractéristique du matériau étudié).
+ <b>E</b> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif"> sont utiles également pour
+ calculer les <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img462.gif">, matrices élémentaire de contraintes (même remarque),
+<LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif"> les forces s'exerçant dans <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> et sur <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img126.gif"> qui
+permettent de calculer les <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img463.gif">, seconds membres élémentaires.
+</UL>
+<P>
+<P>
+<P>
+Les données, en règle générale, peuvent être fournies suivant deux options:
+<UL><LI> par lot i.e. par numéro de sous-domaine ou par numéro de référence,
+<LI> par élément.
+</UL>
+<P>
+<P>
+<P>
+Quelque soit le cas, elles seront classées, et donc fournies, par volume <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">, surface <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">, 
+ligne <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> ou point <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">. La plupart des éléments suivent cette classification
+ (avec éventuellement l'absence d'une ou de plusieurs de ces catégories).   <P>
+<P>
+<P>
+<P>
+Pour une catégorie donnée, on distingue deux types de lots de valeurs :<UL><LI> les valeurs utiles à des tableaux élémentaires différents,
+<LI> les valeurs utiles à un  tableau élémentaire donné.
+</UL>
+<P>
+Par exemple, pour la catégorie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">, les données concernent <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img464.gif"> qui se
+répartissent comme on l'a déjà vu en <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> pour la masse, le couple <b>E</b>, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif"> pour la rigidité et
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif"> pour le second membre. <P>
+<P>
+<P>
+<P>
+Par ailleurs le calcul des quantités élémentaires se fait, élément par élément, dans 
+l'ordre suivant: <P>
+ <UL><LI> la masse,
+<LI> puis la rigidité,
+<LI> puis le second membre,
+<LI> et enfin les contraintes.
+</UL>  
+avec saut des éventuels tableaux non demandés.
+<P>
+<P>
+<P>
+Les données relatives aux calculs des matrices et des contraintes sont décrites dans la partie 
+<b>MILI</b>, celles relatives aux calculs des seconds membres le sont dans la partie <b>FORC</b>. Ainsi, si
+on désire calculer:
+<UL><LI> <b> la masse, la rigidité et le second membre :</b> les données correspondent formellement aux
+ &quot;tableaux&quot; <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img465.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img466.gif"> de la partie <b>MILI</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img467.gif"> , <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img468.gif">
+de la partie <b>FORC</b>,
+<LI> <b> la rigidité et le second membre :</b> les données correspondent formellement aux
+ &quot;tableaux&quot;  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img466.gif"> de la partie <b>MILI</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img467.gif"> , <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img468.gif">
+de la partie <b>FORC</b>,
+<LI> <b> le second membre :</b>  les données correspondent formellement aux
+ &quot;tableaux&quot; <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img467.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img468.gif"> de la partie <b>FORC</b>,
+</UL> 
+c'est-à-dire successivement en: 
+<UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif">, <b>E</b>, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif"> dans MILI et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif">  dans FORC
+<LI> ou <b>E</b>, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif"> dans MILI et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif"> dans FORC
+<LI> ou <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif"> dans FORC
+</UL>
+<P>
+<P>
+<P>
+Concernant les données relatives à un calcul (par exemple celui d'un second membre), les valeurs
+à fournir à l'élément fini ont été définies par le créateur de ce dernier. Les
+fiches techniques de chaque élément précisent ce point, c'est-à-dire la nature, le nombre et l'ordre
+des valeurs à fournir. Dans notre exemple, on a généralement l'ordre suivant <b>f(1:NDSM,1:NDIM,1:NPI)</b> (au
+sens d'un tableau Fortran): <P>
+<P>
+<UL><LI>  le nombre de cas de charge (<b>NDSM</b>)
+<LI>  les composantes du cas de charge (<b>NDIM</b> la dimension de l'espace en général)
+<LI>  les points d'intégration numérique (l'intégration dans <b>T</b> ou sur une frontière (arête
+en <b>2D</b> ou face en <b>3D</b>) de <b>T</b> est numériquement approchée par une formule d'intégration 
+numérique ayant <b>NPI</b> points d'intégration).
+</UL>
+<P>
+Ainsi, pour 2 cas de charge, dans le cas d'une intégration par la formule de Simpson, pour un élément <b>2D</b>, les 
+valeurs attendues au niveau de <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> sont dans l'ordre les suivantes: <P>
+<P>
+<UL><LI> premier point (le sommet <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img469.gif">, extrémité 1 de l'arête concernée) : 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img470.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img471.gif"> ,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img472.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img473.gif"> 
+<LI> deuxième point (le sommet <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img474.gif">, extrémité 2 de l'arête concernée) : 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img475.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img476.gif"> ,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img477.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img478.gif"> 
+<LI> troisième point (le milieu <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img479.gif"> de l'arête concernée) : 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img480.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img481.gif"> ,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img482.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img483.gif"></UL>
+<P>
+<P>
+<P>
+Ces valeurs, comme toute valeur à fournir, peuvent être effectivement rentrées de différentes
+manières: <P>
+<P>
+<UL><LI>  par tableaux
+<LI>  par sous-programmes &quot;généraux&quot;
+<LI>  par sous-programmes &quot;utilisateurs&quot;
+</UL>
+<P>
+Le chapitre <A HREF="node16.html#chpthenew">3</A> partie <A HREF="node5.html#part1"> i</A> décrit en détails ce point.
+
+<H2><A NAME=SECTION05272000000000000000>2.7.2 Le fichier POBA</A></H2>
+<P>
+<P>
+<P>
+Afin de minimiser la place mémoire et le nombre de calculs à effectuer lors du
+calcul des quantités élémentaires, certaines valeurs peuvent être stockées dans un fichier en accès 
+direct dénommé <b>POBA</b>. Ce fichier sera utilisé lors du calcul de certains éléments possédant un grand 
+nombre de polynômes de base, de points d'intégration numérique, etc. La fiche technique de chaque élément
+précise si le fichier est nécessaire ou non.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION05273000000000000000>2.7.3 Conditions aux limites non naturelles</A></H2>
+<P>
+Les conditions aux limites non naturelles  dépendent de la formulation variationnelle choisie et sont
+données lors d'une étape <b> ultérieure</b>. Plus précisément, le traitement des ces conditions se fait en
+deux phases:
+<UL><LI> une phase de description : elle consiste à préciser où ont lieu les blocages, quels sont
+les degrés de liberté  à bloquer et quelles sont les valeurs du blocage;  
+<LI> une phase de prise en compte : elle revient à &quot;perturber&quot; le système à résoudre en fonction
+du descriptif précédent.
+</UL> 
+La première phase est l'objet des modules <b>COBDCL</b> ou <b>COBDC1</b> 
+  que le préprocesseur <b>COBDXX</b> permet d'activer
+de manière conversationnelle. Le blocage peut être prescrit :
+<UL><LI>  soit  par numéro de référence c'est-à-dire par une description globale,
+<LI>  soit par élément c'est-à-dire par une description locale.
+</UL> 
+La description globale consiste à fournir le triplet (numéro de référence - inconnue
+variationnelle - mnémonique) et la valeur du blocage correspondante. Celle-ci peut être <i> constante</i> ou
+calculée via une <i> fonction</i>.<P> 
+La description locale consiste à fournir le couple (numéro de noeud - numéro du degré) et la
+valeur de blocage associée qui peut être comme ci-dessus (constante ou donnée par fonction). <P>
+<P> 
+A partir de ces données, le programme connaît (cas local) ou retrouve (cas global) les <b> noeuds</b> concernés (c'est donc,
+dans ce cas, le numéro de référence de ces derniers qui déclenche le traitement). <P>
+Pour plus de précisions, on se reportera au chapitre <A HREF="node20.html#chpbdcl">4</A>  partie <A HREF="node5.html#part1"> i</A>. <P>
+<P>
+<P>
+<P>
+La deuxième phase sera effectuée lors le la résolution du système après assemblage
+des matrices et des seconds membres (voir par exemple [<A HREF="node49.html#bibmua"><A NAME=tex2html132 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]).
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html806 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html812 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html814 HREF="node36.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html816 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html817 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node35.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node35.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node35.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html815 HREF="node36.html"> Liste des éléments finis élastiques</A>
+<B>Sup.: </B> <A NAME=tex2html813 HREF="node28.html"> Les éléments finis élastiques</A>
+<B> Préc.: </B> <A NAME=tex2html807 HREF="node34.html"> Cas des poutresbarres et </A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

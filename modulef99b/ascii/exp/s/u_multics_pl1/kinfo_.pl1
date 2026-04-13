@@ -1,0 +1,14 @@
+/* Programmeur : Patrick Laug ; INRIA (3) 954 90 20 poste 3508 */
+/* Voir la fonction Fortran KINFO qui appelle cette procedure */
+kinfo_ : proc ;
+   dcl user_info_ entry (char(*)) ;
+date_jour : entry returns (char(80)) ;
+   return (date()) ;
+heure : entry returns (char(80)) ;
+   return (time()) ;
+utilisateur : entry returns (char(80)) ;
+   dcl char22 char(22) ;
+   call user_info_(char22) ;
+   return (translate(char22, "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                             "abcdefghijklmnopqrstuvwxyz")) ;
+end kinfo_ ;

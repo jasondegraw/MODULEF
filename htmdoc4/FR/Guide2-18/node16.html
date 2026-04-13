@@ -1,0 +1,172 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.2 Programmation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.2 Programmation">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html616 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html620 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html622 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html624 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html625 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node16.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node16.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node16.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html623 HREF="node17.html"> Fonctions interprétées</A>
+<B>Sup.: </B> <A NAME=tex2html621 HREF="node14.html">1 Format libre</A>
+<B> Préc.: </B> <A NAME=tex2html617 HREF="node15.html">1.1 Utilisation</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04120000000000000000>1.2 Programmation</A></H1>
+
+<A NAME=1039>&#160;</A>
+<P>
+Un programme peut
+lire un scalaire,
+lire un tableau, ou
+lancer une commande.
+<P>
+<H2><A NAME=SECTION04121000000000000000>1.2.1 Lire un scalaire</A></H2>
+
+<A NAME=1041>&#160;</A>
+<A NAME=1042>&#160;</A>
+<P>
+Plusieurs utilitaires sont à la disposition du programmeur,
+selon le type de la donnée à lire.
+Ces utilitaires sont décrits dans la figure <A HREF="node16.html#part2libfl">1.1</A>.
+<P>
+<P><A NAME=1110>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img17.gif">
+<BR><STRONG>Figure 1.1:</STRONG> Les utilitaires du format libre<A NAME=part2libfl>&#160;</A><BR>
+<P>
+<b> Remarques :</b>
+<OL><LI> LIBMAJ lit la chaîne de caractères et la convertit  en majuscules.
+  <LI> En sortie de <tt> LIBCAL</tt>,
+        <tt> L</tt> contient le nombre de caractères
+        effectivement lus.
+  <LI> L'utilitaire <tt> LIBHOL</tt> résulte des constantes Hollerith de
+        Fortran 66 : une variable temporaire de type
+        <tt> CHARACTER*4</tt> est lue, puis codée dans une variable de
+        type <tt> INTEGER</tt> à l'aide de l'utilitaire <tt> ICHAR4</tt>.
+</OL>
+
+<P>
+Par exemple, l'instruction :
+<P>
+<tt>       CALL LIBENT(N)</tt>
+<P>
+lit en format libre l'entier <tt> N</tt>.
+<P>
+<H2><A NAME=SECTION04122000000000000000>1.2.2 Lire un tableau</A></H2>
+<P>
+Pour lire un tableau, il suffit d'effectuer une boucle.
+Dans l'exemple ci-dessous, un tableau de 10 réels est lu :
+<P>
+<tt>
+      REAL T(10)
+<P>
+      ...
+<P>
+      DO 100 I = 1, 10
+<P>
+         CALL LIBRSP(T(I))
+<P>
+  100 CONTINUE
+</tt>
+<P>
+<H2><A NAME=SECTION04123000000000000000>1.2.3 Lancer une commande</A></H2>
+<P>
+<A NAME=part2liblibset>&#160;</A>
+<P>
+Au lieu d'activer les commandes par l'intermédiaire
+des données
+(section <A HREF="node15.html#part2libcom">1.1.5</A>),
+il est possible de les activer par
+programme, au moyen de l'utilitaire <tt> LIBSET</tt>.
+<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> L'utilitaire <tt> LIBCOM</tt>, qui concerne les anciennes
+commandes, n'est pas documenté ici.)</I></FONT>
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Les <b> notations</b> utilisées pour les utilitaires ci-dessous</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+sont les notations habituelles   (cf. Annexe <A HREF="node54.html#notations">A</A>).</TD></TR>
+</TABLE>
+ </TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<H3><A NAME=SECTION04123100000000000000> Utilitaire  LIBSET</A></H3>
+<A NAME=1142>&#160;</A><A NAME=UTLIBSET>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE LIBSET(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img18.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      CHARACTER*(*) COM
+<P>
+      INTEGER N, ICODE
+</tt>
+<P>
+<P>
+Cet utilitaire active une commande <tt> COM</tt>
+ayant un argument numérique <tt> N</tt> (s'il existe).
+La liste des commandes disponibles se trouve en
+section <A HREF="node15.html#part2libcom">1.1.5</A>.
+En sortie, <tt> ICODE</tt> = 0 s'il n'y a pas eu d'erreur.
+<P>
+Exemples :
+<P>
+<tt> C COMMANDES SANS ARGUMENT NUMERIQUE :</tt>
+<P>
+<tt>       CALL LIBSET('ADRESSAGE', 0, ICODE)</tt> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif"> <tt> !ADRESSAGE</tt>
+<P>
+<tt>       CALL LIBSET('ECRIRE *',  0, ICODE)</tt> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif"> <tt> !ECRIRE *</tt>
+<P>
+<tt> C COMMANDE AVEC UN ARGUMENT NUMERIQUE :</tt>
+<P>
+<tt>       CALL LIBSET('BAVARDAGE', 5, ICODE)</tt> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif"> <tt> !BAVARDAGE 5</tt>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html616 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html620 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html622 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html624 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html625 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node16.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node16.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node16.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html623 HREF="node17.html"> Fonctions interprétées</A>
+<B>Sup.: </B> <A NAME=tex2html621 HREF="node14.html">1 Format libre</A>
+<B> Préc.: </B> <A NAME=tex2html617 HREF="node15.html">1.1 Utilisation</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

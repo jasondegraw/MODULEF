@@ -1,0 +1,43 @@
+      SUBROUTINE DORESG
+C
+C***********************************************************************
+C     BUT : ACQUISITION DES DONNEES POUR UNE RESOLUTION PAR LA METHODE
+C           DE GAUSS-SEIDEL SURRELAXEE PROJETEE (SORP).
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, FEVRIER 1991                 :
+C-----------------------------------------------------------------------
+C
+      LOGICAL          ETURES,GSSUR
+      DOUBLE PRECISION EPS,OMEGA,OMEGA1,OMEGA2
+      COMMON /CTFPAR/  CTFPA1,NOE,CTFPA2(13)
+      COMMON /CTFLOG/  CTFLO1(8),GSSUR,CTFLO2(6)
+      COMMON /CTFRES/  IBID0,CTFRE1(3),MAXITR,MINITR,ISR,CTFRE2,OMEGA,
+     .                 OMEGA1,OMEGA2,CTFRE3(2),EPS,CTFRE4(3)
+      COMMON /CTFINT/  IBID1,CTFIN1(8),ETURES,CTFIN2
+C
+      CALL LIBLOG (ETURES)
+      CALL LIBRSP (SOMEGA)
+      CALL LIBRSP (SEPS  )
+      CALL LIBENT (MINITR)
+      CALL LIBENT (MAXITR)
+C
+      OMEGA = DBLE (SOMEGA)
+      EPS   = DBLE (SEPS  )
+C
+      IF (SOMEGA.LE.0.)  THEN
+         GSSUR = .TRUE.
+         CALL LIBENT (ISR)
+         CALL LIBRSP (SOMEG1)
+         CALL LIBRSP (SOMEG2)
+         OMEGA1 = DBLE (SOMEG1)
+         OMEGA2 = DBLE (SOMEG2)
+      END IF
+C
+      IF (.NOT.GSSUR)  WRITE (IINFO ('I'),'(/8X,72(''+'')/8X,''* RESOLUT
+     .ION DU SYSTEME LINEAIRE   METHODE DE GAUSS-SEIDEL SURRELAXATION''/
+     .37X,''COEFFICIENT DE SURRELAXATION'',E15.6/37X,''TOLERANCE SUR LA 
+     .- CONVERGENCE'',E15.6/38X,''NOMBRE MINIMUM D''''ITERATIONS'',I15/3
+     .8X,''NOMBRE MAXIMUM D''''ITERATIONS'',I15)')
+     .                 SOMEGA,SEPS,MINITR,MAXITR
+C
+      END

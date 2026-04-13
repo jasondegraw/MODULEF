@@ -1,0 +1,17 @@
+      SUBROUTINE WRIPLO (STRING,STREAM)
+      CHARACTER*(*) STRING
+      INTEGER STREAM,L,I,I0
+C     ECRITURE SUR STREAM  D'UNE CHAINE SANS (CR)
+C                                               ---------
+C
+      INTEGER IADDR,LG
+C
+C      CALL STREAM_$PUT_REC (STREAM,IADDR(STRING),LEN(STRING),I,IST)
+      L=LEN(STRING)
+      DO 1 I = 1,L,252
+        I0=MIN(L,I+251)
+        LG=I0-I+1
+        WRITE(STREAM) LG,STRING(I:I0)
+1     CONTINUE
+      RETURN
+      END

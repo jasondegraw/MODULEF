@@ -1,0 +1,57 @@
+C/MEMBR ADD NAME=POINFR,SSI=0
+      SUBROUTINE POINFR(NE,GEOM,VOIS,NP,NBRNOE,NOPFR,FRONT,NARET,PARET)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : DETERMINER LES NUMEROS DES POINTS DU CONTOUR ET LES MARQUER.
+C ---   (LE MAILLAGE EST CONSTITUE ICI EXCLUSIVEMENT DE TRIANGLES.)
+C
+C IN :
+C --
+C NE     : NOMBRE DE TRIANGLES DU MAILLAGE.
+C GEOM   : TABLEAU DES NUMEROS DES SOMMETS DES TRIANGLES.
+C VOIS   : TABLEAU DES NUMEROS DES ELEMENTS VOISINS DES TRIANGLES.
+C NP     : NOMBRE DE POINTS DU MAILLAGE.
+C
+C OUT :
+C ---
+C NBRNOE : NOMBRE DE SOMMETS SUR LA FRONTIERE.
+C NOPFR  : TABLEAU DES NUMEROS DES POINTS DU CONTOUR.
+C FRONT  : TABLEAU DES MARQUES DES POINTS DU CONTOUR.
+C NARET  : NOMBRE D'ARETES DU CONTOUR.
+C PARET  : NUMEROS DES EXTREMITES DE CHAQUE ARETE DU CONTOUR.
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : JF. BOUGEL  - 1993
+C ......................................................................
+      INTEGER NE,GEOM(3,NE),VOIS(3,NE),NP
+      INTEGER NBRNOE,NOPFR(NP),FRONT(NP)
+      INTEGER NARET,PARET(2,3*NE)
+      INTEGER NEXT(3),PREV(3)
+      DATA NEXT /2,3,1/
+      DATA PREV /3,1,2/
+
+      NBRNOE = 0
+      CALL AZEROI(1,1,NP,FRONT)
+      NARET = 0
+
+      DO 1 I = 1,NE
+         DO 2 J = 1,3
+            IF (VOIS(J,I) .EQ. 0) THEN
+
+               NARET = NARET + 1
+               PARET(1,NARET) = GEOM(NEXT(J),I)
+               PARET(2,NARET) = GEOM(PREV(J),I)
+
+               IF (FRONT(GEOM(NEXT(J),I)) .EQ. 0) THEN
+                  NBRNOE = NBRNOE + 1
+                  NOPFR(NBRNOE) = GEOM(NEXT(J),I)
+                  FRONT(GEOM(NEXT(J),I)) = 1
+               ENDIF
+               IF (FRONT(GEOM(PREV(J),I)) .EQ. 0) THEN
+                  NBRNOE = NBRNOE + 1
+                  NOPFR(NBRNOE) = GEOM(PREV(J),I)
+                  FRONT(GEOM(PREV(J),I)) = 1
+               ENDIF
+            ENDIF
+ 2       CONTINUE
+ 1    CONTINUE
+
+      END

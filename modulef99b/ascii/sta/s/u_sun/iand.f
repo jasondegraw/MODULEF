@@ -1,0 +1,3 @@
+      INTEGER FUNCTION IAND(I,J)
+      IAND=AND(I,J)
+      END

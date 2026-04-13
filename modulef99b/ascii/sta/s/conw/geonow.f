@@ -1,0 +1,45 @@
+      SUBROUTINE GEONOW(M)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C APPEL DE GEONOP
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*72 NOMFI1,NOMFI2
+      CHARACTER*7 CHAINE,CHAINS,TYPESD*4
+      CHARACTER*32 IMPRES
+      DIMENSION M(*)
+      COMMON/UNITES/LECTEU,IMPRIM,FILUNI(30)
+ 1001 FORMAT(A32,A7,A4,' ?')
+ 1002 FORMAT('  -- NOMBRE DE COMPOSANTES CONNEXES DE LA FRONTIERE ',
+     +       '( OU 0 ) ?')
+ 1003 FORMAT('  -- PARAMETRE D''IMPRESSION  ?')
+ 2003 FORMAT(' -- PRINTOUTS RATE ? ')
+C
+      IMPRIM = IINFO('I')
+      ILANG  = IINFO('LANGUE')
+      IF (ILANG .EQ. 0) THEN
+         WRITE(IMPRIM,1003)
+         IMPRES = '     ---- NOM DU FICHIER DE LA '
+         CHAINE = 'S.D.E. '
+         CHAINS = 'S.D.S. '
+      ELSE
+         WRITE(IMPRIM,2003)
+         IMPRES = '  ---- NAME OF THE FILE OF THE '
+         CHAINE = 'D.S.I. '
+         CHAINS = 'S.D.O. '
+      ENDIF
+      CALL LIBENT(IMPRE)
+      CALL BAVARD(IMPRE)
+    2 WRITE(IMPRIM,1001) IMPRES,CHAINE,'GEOM'
+      CALL LIBCAR(NOMFI1)
+      CALL TRUNIT (NFIC1)
+      CALL OUVRIR(NFIC1,NOMFI1,'OLD,UNFORMATTED',0,IOSTAT)
+      IF (IOSTAT.NE.0) GOTO 2
+      WRITE(IMPRIM,1001) IMPRES,CHAINS,'NOPO'
+      CALL LIBCAR(NOMFI2)
+      CALL TRUNIT (NFIC2)
+      CALL OUVRIS(NFIC2,NOMFI2,'UNFORMATTED',0)
+      NINOPO = 0
+      NIGEOM = 0
+      CALL GEONOP(M,NFIC1,NIGEOM,NFIC2,NINOPO)
+      CLOSE (NFIC1)
+      CLOSE (NFIC2)
+      END

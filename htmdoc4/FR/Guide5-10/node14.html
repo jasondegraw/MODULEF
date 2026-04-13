@@ -1,0 +1,684 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.2 Les modules</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.2 Les modules">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html497 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html503 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html505 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html507 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html508 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node14.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node14.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node14.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html506 HREF="node15.html">1.3 Les algorithmes</A>
+<B>Sup.: </B> <A NAME=tex2html504 HREF="node12.html"> Liste des méthodes directes</A>
+<B> Préc.: </B> <A NAME=tex2html498 HREF="node13.html">1.1 Introduction</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04120000000000000000>1.2 Les modules</A></H1>
+<P>
+Cette partie est  une présentation des différents modules
+ actuellement disponibles dans le code, avec le cadre de leur utilisation
+ et leurs paramètres. Des exemples concrets de calcul sont rassemblés au chapitre 6.
+<P>
+<H2><A NAME=SECTION04121000000000000000>1.2.1 ASEMBV : assemblage de B</A></H2>
+<A NAME=1524>&#160;</A>
+<A NAME=asembv>&#160;</A>
+<P>
+<P><P> <b> But :</b> assemble les seconds membres élémentaires
+(efforts, pressions, contraintes, flux, ...) par paquets,
+ pour utiliser au mieux les
+possibilités de parallélisation ou de vectorisation de l'ordinateur.  
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc),
+<LI> appeler INITI,                                  
+<LI> créer la structure de données d'entrée TAE (et éventuellement NDL1).
+<P><P> Appel du module :
+<PRE>      CALL ASEMBV(M,NOT,NDSM,NCODSB,NFTAE,NITAE,
+     +            NFNDL1,NINDL1,NFB,NIB,NTB)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NOT : le numéro du tableau à assembler parmi les tableaux élémentaires
+de la structure TAE
+<LI> NDSM : le nombre de seconds membres
+<LI> NCODSB : le code de stockage de la structure de données de sortie B 
+(toujours non symétrique, soit NCODSB = -1)
+<LI> NFTAE : le numéro du fichier support de la SDE TAE
+<LI> NITAE : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFB : le numéro du fichier support de la SDS B
+<LI> NIB : son numéro de niveau
+<LI> NTB : le nombre de tableaux associés à la SDS B (à fournir en données si NTB <b>&gt;</b> 0)
+</UL><H2><A NAME=SECTION04122000000000000000>1.2.2 ASMAPS : assemblage de MUA</A></H2>
+<A NAME=1532>&#160;</A>
+<P>
+ <b> But :</b> assemble les matrices élémentaires symétriques ou
+non, sous la forme d'une matrice <b>A</b> profil <A NAME=1534>&#160;</A> (matrice de raideur, matrice de
+masse, ...) avec mémoire secondaire.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI                                   
+<LI> créer la structure de données d'entrée TAE (et éventuellement NDL1)
+<LI> exécuter le module PREPAC qui initialise la structure MUA, et crée le pointeur MUA4
+<P><P> Appel du module :
+<PRE>      CALL ASMAPS(M,NOT,NFTAE,NITAE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NOT : le numéro du tableau à assembler parmi les tableaux élémentaires
+de la structure TAE
+<LI> NFTAE : le numéro du fichier support de la SDE TAE (toujours <b>&gt;</b> 0)
+<LI> NITAE : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUAE : le numéro du fichier support de la SDE MUA, 
+    fichier en accès direct (toujours <b>&lt;</b> 0)
+<LI> NIMUAE : son numéro de niveau
+<LI> NFMUAS : le numéro du fichier support de la SDS MUA, 
+    fichier en accès direct (toujours <b>&lt;</b> 0)
+<LI> NIMUAS : son numéro de niveau. La SDS peut être identique à la SDE (NIMUAS = NIMUAE)
+ ou distincte (NIMUAS <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> NIMUAE)
+</UL><H2><A NAME=SECTION04123000000000000000>1.2.3 ASMBMS : assemblage de B</A></H2>
+<A NAME=1540>&#160;</A>
+<P>
+ <b> But :</b> assemble les seconds membres élémentaires
+(efforts, pressions, contraintes, flux, ...) en mémoire secondaire.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée TAE (et éventuellement NDL1)
+<P><P> Appel du module :
+<PRE>      
+      CALL ASMBMS(M,NOT,NDSM,NCODSB,NFTAE,NITAE,
+     +            NFNDL1,NINDL1,NFB,NIB,NTB)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NOT : le numéro du tableau à assembler parmi les tableaux élémentaires
+de la structure TAE
+<LI> NDSM : le nombre de seconds membres
+<LI> NCODSB : le code de stockage de la structure de données de sortie B 
+(toujours non symétrique, soit NCODSB = -1)
+<LI> NFTAE : le numéro du fichier support de la SDE TAE
+<LI> NITAE : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFB : le numéro du fichier support de la SDS B,
+    fichier en accès direct (toujours <b>&lt;</b> 0)
+<LI> NIB : son numéro de niveau
+<LI> NTB : le nombre de tableaux associés à la SDS B 
+ (à fournir en données si NTB <b>&gt;</b> 0)
+</UL><H2><A NAME=SECTION04124000000000000000>1.2.4 ASSMUA : assemblage de MUA</A></H2>
+<A NAME=1547>&#160;</A>
+<P>
+ <b> But :</b> assemble les matrices élémentaires par paquets,
+ sous la forme d'une matrice <b>A</b> profil <A NAME=1549>&#160;</A> (matrice de raideur, matrice de
+masse, ...) pour utiliser au mieux les
+possibilités de parallélisation ou de vectorisation de l'ordinateur. 
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée TAE (et éventuellement NDL1)
+<LI> exécuter le module PREPAC qui initialise la structure MUA, et crée le pointeur MUA4
+<P><P> Appel du module :
+<PRE>      CALL ASSMUA(M,NOT,NFTAE,NITAE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NOT : le numéro du tableau à assembler parmi les tableaux élémentaires
+de la structure TAE
+<LI> NFTAE : le numéro du fichier support de la SDE TAE
+<LI> NITAE : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUAE : le numéro du fichier support de la SDE MUA (incomplète)
+<LI> NIMUAE : son numéro de niveau
+<LI> NFMUAS : le numéro du fichier support de la SDS MUA
+<LI> NIMUAS : son numéro de niveau . La SDS peut être identique à la SDE (NIMUAS = NIMUAE)
+ ou distincte (NIMUAS <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> NIMUAE)
+</UL><H2><A NAME=SECTION04125000000000000000>1.2.5 CHOLPC : factorisation de Cholesky</A></H2>
+<A NAME=1555>&#160;</A>
+<P>
+<b> But :</b> effectue la factorisation<A NAME=1557>&#160;</A> de
+Cholesky, en  mémoire centrale, d'une matrice  <b>A</b> symétrique définie
+positive <A NAME=1558>&#160;</A>, déjà assemblée dans la structure MUA.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée MUA (et éventuellement NDL1)
+<LI> exécuter le module PREPAC, puis le module ASSMUA qui créent la structure de données
+d'entrée MUA, et éventuellement le module CLIMPC pour la prise en compte des
+conditions aux limites
+<P><P> Appel du module :
+<PRE>  
+      CALL CHOLPC(M,EPS,NENTRE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS,NRETOU)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> EPS : la valeur minimale acceptée pour un pivot <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif"> suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif">
+<LI> NENTRE : si NENTRE = 0 le module retourne au programme appelant
+dès qu'un pivot est inférieur à EPS, ou continue les calculs si NENTRE = 1
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUAE : le numéro du fichier support de la SDE MUA
+<LI> NIMUAE : son numéro de niveau
+<LI> NFMUAS : le numéro du fichier support de la SDS MUA
+<LI> NIMUAS : son numéro de niveau (la SDS peut être distincte de la SDE ;
+ par exemple  si on veut
+assembler de manière indépendante plusieurs tableaux élémentaires de la structure TAE).
+<LI> NRETOU : paramètre de sortie : NRETOU = 1 si au moins un pivot a été jugé trop petit,
+ NRETOU = 0 sinon
+</UL><H2><A NAME=SECTION04126000000000000000> CHOLPS : factorisation de Cholesky en mémoire secondaire</A></H2>
+<A NAME=1566>&#160;</A>
+<P>
+ <b> But :</b> effectue la factorisation de
+Cholesky, avec  mémoire secondaire en accès direct<A NAME=1568>&#160;</A>, d'une matrice  <b>A</b> symétrique définie
+positive <A NAME=1569>&#160;</A>, déjà assemblée dans la structure MUA.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée MUA (et éventuellement NDL1)
+<LI> exécuter le module PREPAC, puis le module ASMAPS qui créent la structure 
+de données d'entrée MUA, et éventuellement le module CLIMPS pour la prise en compte des
+conditions aux limites
+<P><P> Appel du module :
+<PRE>  
+      CALL CHOLPS(M,EPS,NENTRE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS,NRETOU)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> EPS : la valeur minimale acceptée pour un pivot <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif"> suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif">
+<LI> NENTRE : si NENTRE = 0 le module retourne au programme appelant
+dès qu'un pivot est inférieur à EPS, ou continue les calculs si NENTRE = 1
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUAE : le numéro du fichier support de la SDE MUA,
+    fichier en accès direct (toujours <b>&lt;</b> 0)
+<LI> NIMUAE : son numéro de niveau
+<LI> NFMUAS : le numéro du fichier support de la SDS MUA,
+    fichier en accès direct (toujours <b>&lt;</b> 0)
+<LI> NIMUAS : son numéro de niveau . La SDS peut être identique à la SDE (NIMUAS = NIMUAE)
+ ou distincte (NIMUAS <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> NIMUAE)
+<P> <b> Attention</b> : si NFMUAE et NFMUAS sont distincts, les nombres de mots de leurs pages doivent 
+être égaux !
+<LI> NRETOU : paramètre de sortie : NRETOU = 1 si au moins un pivot a été jugé trop petit,
+ NRETOU = 0 sinon
+</UL><H2><A NAME=SECTION04127000000000000000>1.2.7 CLIMPC : conditions aux limites</A></H2>
+<A NAME=1578>&#160;</A>
+<P>
+ <b> But :</b> prend en compte les conditions aux
+limites <A NAME=1580>&#160;</A> de type valeur imposée, ou relation linéaire.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée MUA et B (et éventuellement NDL1)
+(exécuter le module PREPAC, puis les modules ASSMUA et ASEMBV, qui créent les
+structures MUA et B)
+<P><P> Appel du module :
+<PRE>  
+      CALL CLIMPC(M,NIVO,VTG,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFBE,NIBE,NFBDCL,NIBDCL,
+     +            NFMUAS,NIMUAS,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NIVO : le type de conditions aux limites imposées :  
+      <UL><LI>  si NIVO = 0, les conditions aux limites
+        portent sur la matrice A uniquement, et sont de la forme <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"> <b>= VTG</b>
+       <LI> si NIVO = 1, les conditions aux limites
+       portent uniquement sur le second membre, et sont de la forme
+       <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"><b>= VTG</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"><b>V</b>.
+       <LI>  si NIVO = 2, les conditions aux limites
+    portent sur A et B, et sont de la forme  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"> <b>=</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img41.gif"> <b>VTG</b> 
+    et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif"> <b>VTG</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>V</b>
+    <LI> si NIVO = 3, les conditions aux limites                       
+    portent sur A et B, et sont effectuées suivant 
+    <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"> <b>= VTG</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"><b>=VTG</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>V</b> pour tout degré 
+    de liberté <b>i</b> bloqué, puis pour tout <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"> tel que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif"> 0, 
+     <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif"> <b>V</b> et enfin <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> <b>= 0</b>
+    <LI> si NIVO = 4, les conditions aux limites                       
+    portent sur <b>A</b> seulement, et sont de la forme <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"><b>= VTG</b></UL>
+<LI> VTG : valeur de multiplication des coefficients diagonaux des degrés de liberté bloqués
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUAE : le numéro du fichier support de la SDE MUA
+<LI> NIMUAE : son numéro de niveau
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B
+<LI> NIBE : son numéro de niveau
+<LI> NFMUAS : le numéro du fichier support de la SDS MUA
+<LI> NIMUAS : son numéro de niveau (la SDS peut être distincte de la SDE)
+</UL><H2><A NAME=SECTION04128000000000000000>1.2.8 CLIMPS : conditions aux limites</A></H2>
+<A NAME=1600>&#160;</A>
+<P>
+ <b> But :</b> prend en compte les conditions aux
+limites <A NAME=1602>&#160;</A> de type valeur imposée, ou relation linéaire. 
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée MUA et B (et éventuellement NDL1)
+(exécuter le module PREPAC, puis les modules ASMAPS et ASMBMS, qui créent les
+structures MUA et B)
+<P><P> Appel du module :
+<PRE>  
+      CALL CLIMPS(M,NIVO,VTG,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFBE,NIBE,NFBDCL,NIBDCL,
+     +            NFMUAS,NIMUAS,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NIVO : le type de conditions aux limites imposées :
+<UL><LI>  si NIVO = 0, les conditions aux limites
+    portent sur la matrice A uniquement, et sont de la forme <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"><b>= VTG</b>
+    <LI> si NIVO = 1, les conditions aux limites
+    portent uniquement sur le second membre, et sont de la forme <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"> <b>V</b>.
+    <LI>  si NIVO = 2, les conditions aux limites
+    portent sur A et B, et sont de la forme  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif"><b>VTG</b> 
+    et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif"> <b>VTG</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>V</b>
+    <LI> si NIVO = 3, les conditions aux limites                       
+    portent sur A et B, et sont effectuées suivant <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"><b>=VTG</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>V</b> pour tout degré 
+    de liberté <b>i</b> bloqué, puis pour tout <b>k</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> <b>i</b> tel que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> 0, 
+    <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif"> <b>V</b> et enfin <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> <b>= 0</b>
+    <LI> si NIVO = 4, les conditions aux limites                       
+    portent sur <b>A</b> seulement, et sont de la forme <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"><b>=VTG</b></UL>
+<LI> VTG : valeur de multiplication des coefficients diagonaux des degrés de liberté bloqués
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUAE : le numéro du fichier support de la SDE MUA (toujours <b>&lt;</b> 0)
+<LI> NIMUAE : son numéro de niveau
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (toujours <b>&lt;</b> 0)
+<LI> NIBE : son numéro de niveau
+<LI> NFMUAS : le numéro du fichier support de la SDS MUA (toujours <b>&lt;</b> 0)
+<LI> NIMUAS : son numéro de niveau (la SDS peut être distincte de la SDE)
+<P> <b> Attention</b> : si NFMUAE et NFMUAS (resp. NFBE et NFBS) sont distincts, 
+les nombres de mots de leurs pages doivent  être égaux !
+</UL><H2><A NAME=SECTION04129000000000000000>1.2.9 CONDL1  : construction de NDL1</A></H2>
+<A NAME=1619>&#160;</A> 
+<A NAME=condl1>&#160;</A>
+<P>
+<P><P> <b> But :</b> construit la SD NDL1 à partir de la SD MAIL. Les algorithmes décrits
+dans ce guide font appel à la fonction NDL <A NAME=1622>&#160;</A>, qui affecte à NDL(I+1)
+ le numéro du dernier degrés de liberté associé au noeud I (avec la convention NDL(1)=0). 
+Pour initialiser cette fonction, le module fait un appel à la fonction LRNDL1, et ensuite
+<UL><LI> si le nombre de degré de liberté en chaque noeud ND est constant, 
+    NDL(I+1) = I * ND
+   <LI> sinon NDL(I+1), le numéro du dernier degré de liberté associé au 
+    noeud I, est lu dans la S.D NDL1
+</UL>
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<P><P> Appel du module :
+<PRE>  
+      CALL CONDL1(M,NNSEG,NFMAIL,NIMAIL,NFNDL1,NINDL1,LNOET,
+     +            NNOMAX,ND,NDLMAX)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NNSEG : le nombre de noeuds par segment de NDL1 (Si il est initialisé à une très 
+grande valeur, en sortie il vaut le nombre de noeuds + 1)
+<LI> NFMAIL : le numéro du fichier support de la SDE MAIL
+<LI> NIMAIL : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<P> le module donne en sortie :
+<LI> LNOET : le nombre total de noeuds des types d'élément
+<LI> NNOMAX : le nombre maximum de noeuds parmi tous les types d'éléments
+<LI> ND : le nombre de degré de liberté en chaque noeud, s'il est constant (0 sinon)
+<LI> NDLMAX : le nombre maximal de degrés de liberté en un noeud
+</UL><H2><A NAME=SECTION041210000000000000000>1.2.10 CROUPC : factorisation de Crout</A></H2>
+<A NAME=1638>&#160;</A>
+<P>
+<b> But :</b> effectue la factorisation <A NAME=1640>&#160;</A> de Crout, en
+mémoire centrale, d'une matrice  <b>A</b> symétrique <A NAME=1641>&#160;</A>, déjà
+assemblée dans la structure MUA.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée MUA (et éventuellement NDL1)
+(exécuter le module PREPAC, puis le module ASSMUA qui créent la structure de données
+d'entrée MUA)
+<P><P> Appel du module :
+<PRE>  
+      CALL CROUPC(M,EPS,NENTRE,NFNDL1,NINDL1,NFMUAE,
+     +            NIMUAE,NFMUAS,NIMUAS,NRETOU)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> EPS : <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif"> la valeur minimale acceptée pour un pivot <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img51.gif"> suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif">
+
+<LI> NENTRE : si NENTRE = 0 le module retourne au programme appelant
+dès qu'un pivot est inférieur en valeur absolue à EPS, ou continue les calculs si NENTRE = 1
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUAE : le numéro du fichier support de la SDE MUA
+<LI> NIMUAE : son numéro de niveau
+<LI> NFMUAS : le numéro du fichier support de la SDS MUA
+<LI> NIMUAS : son numéro de niveau (la SDS peut être distincte de la SDE, ou confondue).
+<LI> NRETOU : paramètre de sortie : NRETOU = 1 si au moins un pivot a été jugé trop petit,
+ NRETOU = 0 sinon
+</UL><H2><A NAME=SECTION041211000000000000000> DRCHPC : descente-remontée de Cholesky</A></H2>
+<A NAME=1649>&#160;</A>
+<A NAME=1650>&#160;</A>
+<P>
+<b> But :</b> effectue la résolution du système
+linéaire en mémoire centrale , après factorisation de Cholesky. La
+matrice  <b>L</b> triangulaire inférieure est déjà stockée dans la
+structure MUA.      
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée MUA et B (et éventuellement NDL1)
+<LI> exécuter le module CHOLPC, qui effectue la factorisation de Cholesky de la matrice A :
+<b>A = L </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img53.gif">
+<P><P> Appel du module :
+<PRE>  
+      CALL DRCHPC(M,NIVEAU,NCLRL,NFNDL1,NINDL1,
+     +            NFMUA,NIMUA,NFBE,NIBE,
+     +            NFBDCL,NIBDCL,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NIVEAU : le type de résolution choisie :
+<UL><LI>  si NIVEAU = 0, seule la remontée <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img54.gif"><b> x = B</b> est effectuée
+    <LI>  si NIVEAU = 1, seule la descente <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"><b> x = B</b> est effectuée
+    <LI>  si NIVEAU <b>&gt;</b> 1, la résolution complète <b>L</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif"> <b>x = B</b> est effectuée
+</UL>
+<LI> NCLRL : nombre de conditions aux limites en relation linéaire
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUA : le numéro du fichier support de la SDE MUA
+<LI> NIMUA : son numéro de niveau
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (contient le second membre)
+<LI> NIBE : son numéro de niveau
+<LI> NFBS : le numéro du fichier support de la SDS B (contient la solution)
+<LI> NIBS : son numéro de niveau.
+<P> <b> Attention</b> : si  NIBS = NIBE, la solution écrase le second membre !
+</UL><H2><A NAME=SECTION041212000000000000000> DRCRPC : descente-remontée de Crout</A></H2>
+<A NAME=1659>&#160;</A>
+<A NAME=1660>&#160;</A>
+<P>
+<b> But :</b> effectue la résolution du système
+linéaire en mémoire centrale , après factorisation de Crout. La
+matrice triangulaire inférieure  <b>L</b> et la diagonale <b>D</b> sont déjà
+stockées dans la structure MUA.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée MUA et B (et éventuellement NDL1)
+<LI> exécuter le module CROUPC, qui effectue la factorisation de Crout de la matrice A :
+<b>A = L</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>D</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img53.gif">
+<P><P> Appel du module :
+<PRE>  
+      CALL DRCRPC(M,NIVEAU,NCLRL,NFNDL1,NINDL1,
+     +            NFMUA,NIMUA,NFBE,NIBE,
+     +            NFBDCL,NIBDCL,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NIVEAU : le type de résolution choisie :
+<UL><LI>  si NIVEAU = 0, seule la remontée <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img54.gif"><b> x = B</b> est effectuée
+   <LI>  si NIVEAU = 1, seule la descente <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"><b> x = B</b> est effectuée
+   <LI>  si NIVEAU = 2, la descente <b>L</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>D</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>x = B</b> est effectuée
+   <LI>  si NIVEAU = 3, la résolution complète <b>L</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>D</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif"> <b>x = B</b> 
+   est effectuée
+   <LI>  si NIVEAU = 4, la remontée <b>D</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif"> <b>x = B</b> est effectuée
+</UL>
+<LI> NCLRL : nombre de conditions aux limites en relation linéaire
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUA : le numéro du fichier support de la SDE MUA
+<LI> NIMUA : son numéro de niveau
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (contient le second membre)
+<LI> NIBE : son numéro de niveau
+<LI> NFBS : le numéro du fichier support de la SDS B (contient la solution)
+<LI> NIBS : son numéro de niveau                                             
+<P> <b> Attention</b> : si  NIBE = NIBS, la solution écrase le second membre !
+</UL><H2><A NAME=SECTION041213000000000000000> DRGAPC : descente remontée de Gauss</A></H2>
+<A NAME=1669>&#160;</A>
+<A NAME=1670>&#160;</A>
+<P>
+ <b> But :</b> effectue la résolution du système
+linéaire en mémoire centrale , après factorisation <A NAME=1672>&#160;</A> de Gauss. La
+matrice  triangulaire inférieure <b>L</b>  et la matrice  triangulaire supérieure
+<b>U</b> sont déjà stockées dans la structure MUA.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée MUA et B (et éventuellement NDL1)
+<LI> exécuter le module GAUSPC, qui effectue la factorisation de Gauss de la matrice A :
+<b>A = L * U</b>
+<P><P> Appel du module :
+<PRE>  
+      CALL DRGAPC(M,NIVEAU,NCLRL,NFNDL1,NINDL1,
+     +            NFMUA,NIMUA,NFBE,NIBE,
+     +            NFBDCL,NIBDCL,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NIVEAU : le type de résolution choisie :
+<UL><LI>  si NIVEAU = 0, seule la remontée <b>U</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>x = B</b> est effectuée
+   <LI>  si NIVEAU = 1, seule la descente <b>L</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>x = B</b> est effectuée
+   <LI>  si NIVEAU = 2,  la résolution complète <b>L</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>U</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> <b>x = B</b> 
+   est effectuée
+</UL>
+<LI> NCLRL : nombre de conditions aux limites en relation linéaire
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUA : le numéro du fichier support de la SDE MUA
+<LI> NIMUA : son numéro de niveau
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (contient le second membre)
+<LI> NIBE : son numéro de niveau
+<LI> NFBS : le numéro du fichier support de la SDS B (contient la solution)
+<LI> NIBS : son numéro de niveau           
+<P> <b> Attention</b> : si  NIBS = NIBE, la solution écrase le second membre !
+</UL><H2><A NAME=SECTION041214000000000000000> FRONT : méthode frontale</A></H2>
+<A NAME=1680>&#160;</A>
+<A NAME=1681>&#160;</A>
+<P>
+ <b> But :</b> effectue l'assemblage du système linéaire, 
+la prise en compte des conditions aux limites, et la résolution en
+mémoire centrale par la méthode frontale.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer le fichier NFFRON à l'aide du module PREPAF
+<P><P> Appel du module :
+<PRE>  
+      CALL FRONT(M,NFFRON,NFTAEM,NITAEM,NFTAES,NITAES,
+     +           NFGAUS,NFBDCL,NIBDCL,NFB,NIB,NTB,
+     +           NFNDL1,NINDL1,NTYPFR,LF,
+     +           NOT1,NOT2,NDSM,EPS,VTG)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NFFRON : le numéro du fichier support des données de la méthode frontale 
+(créé par le module PREPAF, toujours <b>&gt;0</b>)
+<LI> NFTAEM : le numéro du fichier support de la structure TAE des matrices élémentaires
+<LI> NITAEM : son numéro de niveau
+<LI> NFTAES : le numéro du fichier support de la structure TAE des seconds membres élémentaires
+ (peut être égal à NFTAEM)
+<LI> NITAES : son numéro de niveau
+ (peut être égal à NITAEM)
+<LI> NFGAUS : le numéro du fichier support des résultats de la méthode frontale 
+(créé par le module FRONT)
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFB : le numéro du fichier support de la SDE B (contient le second membre)
+<LI> NIB : son numéro de niveau
+<LI> NTB : le nombre de tableaux associés
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NTYPFR : le nombre de type de fronts 
+<LI> LF : tableau entier de longueur NTYPFR, (créé par PREPAF)
+<LI> NOT1 : le numéro du tableau matrice élémentaire de la structure TAE
+<LI> NOT2 : le numéro du tableau second membre élémentaire de la structure TAE
+<LI> NDSM : le nombre de seconds membres
+<LI> EPS  :  la valeur minimale admise pour un élément de la matrice frontale 
+(en valeur absolue)
+<LI> VTG : valeur de multiplication des coefficients diagonaux des degrés de liberté bloqués
+</UL>                          
+<P> <b> Attention :</b>
+    Les paramètres NTYPFR et LF (tableau de longueur NTYPFR) doivent
+    être donnés par l'utilisateur si les modules
+    <tt> PREPAF</tt> et <tt> FRONT</tt> ne sont pas exécutés dans le même job.
+<P>
+<H2><A NAME=SECTION041215000000000000000>1.2.15 GAUSPC : factorisation de Gauss</A></H2>
+<A NAME=1690>&#160;</A>
+<A NAME=1691>&#160;</A>
+<P>
+<b> But :</b> effectue la factorisation de Gauss, en
+mémoire centrale, d'une matrice  <b>A</b> non singulière, déjà
+assemblée dans la structure MUA.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée MUA (et éventuellement NDL1)
+(exécuter le module PREPAC, puis le module ASSMUA qui créent la structure de données
+d'entrée MUA)
+<P><P> Appel du module :
+<PRE>  
+      CALL GAUSPC(M,EPS,NENTRE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS,NRETOU)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> EPS : <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif"> la valeur minimale acceptée pour un pivot <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img57.gif"> suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img58.gif">
+
+<LI> NENTRE : si NENTRE = 0 le module retourne au programme appelant
+dès qu'un pivot est inférieur à EPS, ou continue les calculs si NENTRE = 1
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFMUAE : le numéro du fichier support de la SDE MUA
+<LI> NIMUAE : son numéro de niveau
+<LI> NFMUAS : le numéro du fichier support de la SDS MUA
+<LI> NIMUAS : son numéro de niveau (la SDS peut être distincte de la SDE, ou confondue).
+<LI> NRETOU : paramètre de sortie : NRETOU = 1 si au moins un pivot a été jugé trop petit,
+ NRETOU = 0 sinon
+</UL><H2><A NAME=SECTION041216000000000000000>1.2.16 PREPAC : calcul des pointeurs de MUA</A></H2>
+<A NAME=1700>&#160;</A>
+<A NAME=1701>&#160;</A>
+<P>
+ <b> But :</b>  détermine les pointeurs de la matrice <b>A</b>,
+ et calcule les tailles des structures de données MUA et B.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée MAIL et éventuellement
+NDL1 et BDCL
+<P><P> Appel du module :
+<PRE>  
+      CALL PREPAC(M,NNOMAX,ND,NDSM,NCLRL,NCODSA,NTY,
+     +            NFMAIL,NIMAIL,NFNDL1,NINDL1,
+     +            NFBDCL,NIBDCL,NFMUA,NIMUA,NTMUA,
+     +            LBDP,LBDPDL,MCNDL1,MCMUA,MCB)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NNOMAX : le nombre maximum de noeuds parmi tous les types d'éléments
+<LI> ND : le nombre de degrés de liberté en chaque noeud, s'il est constant (0 sinon)
+<LI> NDSM : le nombre de seconds membres
+<LI> NCLRL : le nombre de conditions aux limites en relation linéaire
+<LI> NCODSA : le code de stockage de la matrice
+<LI>NCODSA  <b>&gt;</b> 0 : stockage symétrique de la partie triangulaire inférieure
+<LI>NCODSA  = 0 : stockage diagonal 
+<LI>NCODSA  <b>&lt;</b> 0 : stockage non symétrique de la matrice complète
+<LI> NTY : le type des tableaux MUA5 et B4 à assembler
+<LI> NFMAIL : le numéro du fichier support de la SDE MAIL
+<LI> NIMAIL : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFMUA : le numéro du fichier support de la SDS MUA
+<LI> NIMUA : son numéro de niveau
+<LI> NTMUA : le nombre de tableaux associés
+<LI> LBDP : paramètre de sortie : plus grande différence entre les numéros des
+noeuds d'un même élément
+<LI> LBDPL : paramètre de sortie : plus grande différence entre les numéros des
+degrés de liberté d'un même élément
+<LI> MCNDL1 : le nombre de mots de la structure NDL1
+<LI> MCMUA : le nombre de mots de la structure MUA
+<LI> MCB : le nombre de mots de la structure B
+</UL><H2><A NAME=SECTION041217000000000000000> PREPAF: calcul des pointeurs de la méthode frontale</A></H2>
+<A NAME=1710>&#160;</A>
+<A NAME=1711>&#160;</A>  <A NAME=1712>&#160;</A>
+<P>
+ <b> But :</b> détermine les pointeurs de la matrice <b>A</b> et des seconds
+membres B, et calcule la place mémoire nécessaire à la résolution 
+d'un système linéaire par la méthode frontale.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée MAIL
+<P><P> Appel du module :
+<PRE>                                               
+      CALL PREPAF(M,NFMAIL,NIMAIL,NFFRON,LFRON,NTYPFR,LF)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NFMAIL : le numéro du fichier support de la SDE MAIL
+<LI> NIMAIL : son numéro de niveau
+<LI> NFFRON : le numéro du fichier support des résultats (toujours <b>&gt;</b> 0)
+<LI> LFRON : la longueur du front prévue par l'utilisateur
+<LI> NTYFR : le nombre de types de front (i.e. de type de noeuds dans le maillage)
+<LI> LF : tableau entier de longueur NTYFR
+<UL><LI> LF(I) contient en sortie la longueur du I-ème front. Si en cours d'exécution
+ une de ces valeurs dépasse LFRON, le programme s'arrête avec impression d'un message
+</UL></UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html497 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html503 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html505 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html507 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html508 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node14.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node14.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node14.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html506 HREF="node15.html">1.3 Les algorithmes</A>
+<B>Sup.: </B> <A NAME=tex2html504 HREF="node12.html"> Liste des méthodes directes</A>
+<B> Préc.: </B> <A NAME=tex2html498 HREF="node13.html">1.1 Introduction</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

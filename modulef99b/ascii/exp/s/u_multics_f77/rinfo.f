@@ -1,0 +1,36 @@
+      REAL FUNCTION RINFO(MOTCLE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     RETOURNER UNE INFORMATION DE TYPE REAL
+C
+C PARAMETRE D'ENTREE :
+C     MOTCLE  : NATURE DE L'INFORMATION A RETOURNER, EN CLAIR
+C
+C VERSION : BULL/MULTICS
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : PATRICK LAUG ; INRIA (3) 954 90 20 POSTE 3508
+C ......................................................................
+      CHARACTER*(*) MOTCLE
+      DATA PETIT  /O400400000000/
+      DATA GRAND  /O376777777777/
+      DATA PRECIS /O714400000000/
+C
+C PLUS PETIT REEL POSITIF
+      IF (MOTCLE .EQ. 'PETIT') THEN
+         RINFO = PETIT
+C
+C PLUS GRAND REEL
+      ELSE IF (MOTCLE .EQ. 'GRAND') THEN
+         RINFO = GRAND
+C
+C PRECISION = PLUS PETIT NOMBRE P TEL QUE 1+P > 1 EN SIMPLE PRECISION
+C SUR MULTICS, LA MANTISSE CONTIENT 27 BITS EN S.P., ET P = 2**-27
+      ELSE IF (MOTCLE .EQ. 'PRECISION') THEN
+         RINFO = PRECIS
+C
+C ERREUR
+      ELSE
+         WRITE (IINFO('I'),*) 'RINFO : MOT-CLE INCONNU : ', MOTCLE
+         RINFO = 0.
+      END IF
+      END

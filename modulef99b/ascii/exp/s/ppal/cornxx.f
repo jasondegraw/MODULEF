@@ -1,0 +1,7 @@
+      PROGRAM CORNXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('CORNXX')
+      CALL INITIS(M,LM,0,0)
+      CALL CORNOW(M)
+      END

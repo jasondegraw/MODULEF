@@ -1,0 +1,8 @@
+      REAL FUNCTION DTP1D1(P,D)
+      REAL P(2),D(3),X
+C
+C     DTP1D1=DISTANCE DU POINT P A LA DROITE D  EN 2D
+C
+      X=D(1)*D(1)+D(2)*D(2)
+      DTP1D1=ABS(D(1)*P(1)+D(2)*P(2)+D(3))/SQRT(X)
+      END

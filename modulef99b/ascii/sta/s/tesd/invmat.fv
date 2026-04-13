@@ -1,0 +1,117 @@
+      subroutine prodmat(n,mat,mat1,mat2)
+      integer n
+      real mat(n,n),mat1(n,n),mat2(n,n)
+      integer m,l,k
+                  
+        print*,' prodmat ',n,' x ',n
+        do m=1 , n 
+          do l=1 , n 
+            mat2(m,l)=0.
+            do k=1 , n 
+              mat2(m,l)=mat2(m,l)+mat1(m,k)*mat(k,l)
+            enddo
+          enddo
+        enddo
+      end
+      
+      subroutine print_mat2(n,mat)
+      integer n
+      real mat(n,n)
+        integer i,j
+      
+        do i=1 , n 
+          do j=1 , n 
+            print*, 'mat(',i,',',j,')=',mat(i,j)
+          enddo
+        enddo        
+      end
+      
+      
+      subroutine invmat(n,mat,mat1)
+      integer n
+      real mat(n,n),mat1(n,n)
+      include 'invmat.ins'
+      real bi(nmax),ci(nmax),zi(nmax)
+      real yi,wi,piv
+      integer l,k
+      integer m,o
+      real eps
+      
+        print*,' inversion ',n,' x ',n
+        eps=1.e-30
+        if ( n .gt. nmax) then
+          print*,'matrice trops grosse , la faire maigrire!...',n,' > ',nmax
+          return
+        endif
+      
+        do k=1 , n 
+          do l=1 , n 
+            mat1(k,l)=mat(k,l)
+          enddo
+        enddo
+      
+        do k=1 , n 
+          zi(k)=k
+        enddo
+      
+        do k=1,n 
+          m=k
+          yi=mat1(k,k)
+          l=k-1
+          piv=k+1
+          o=piv
+30        continue
+          if ( o .le. n ) then
+            wi=mat1(k,o)
+            if( abs(wi) .gt. abs(yi)) then
+              m=o
+              yi=wi
+            endif
+            o=o+1
+            goto 30
+          endif
+          if (abs(yi) .lt. eps) then
+            print*, 'matrice non inversible'
+            print*, mat
+            return
+          endif
+          do o=1 , n 
+            ci(o)=mat1(o,m)
+            mat1(o,m)=mat1(o,k)
+            mat1(o,k)=-ci(o)/yi
+            mat1(k,o)=mat1(k,o)/yi
+            bi(o)=mat1(k,o)
+          enddo
+          mat1(k,k)=1./yi
+          o=zi(k)
+          zi(k)=zi(m)
+          zi(m)=o
+          do m=1 , n 
+            if( m .le. l .or. m .ge. piv) then
+              do o=1 , n 
+                if( o .le. l .or. o .ge. piv) then
+                  mat1(m,o)=mat1(m,o)-bi(o)*ci(m)
+                endif
+              enddo
+            endif
+          enddo
+        enddo
+        do l=1 , n 
+          m=zi(l)
+          o=l
+31        continue
+          if( m .ne. o )then
+            do k=1 , n 
+              wi=mat1(o,k)
+              mat1(o,k)=mat1(m,k)
+              mat1(m,k)=wi
+            enddo
+            k=zi(m)
+            zi(m)=zi(o)
+            zi(o)=k
+            m=k
+            goto 31
+          endif
+        enddo
+      end   
+

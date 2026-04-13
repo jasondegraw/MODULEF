@@ -1,0 +1,52 @@
+      SUBROUTINE AKHH3(N,MUNE,NVOI,MAT1,MAT2,LABA,ISSO,CAS,TEST)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : RENUMEROTATION DES NOEUDS DE TELLE SORTE QUE LES SOMMES DU MAX
+C  ---   ET DE INF DES VOISINS DE CHAQUE NOEUD SOIENT EN ORDRE CROISSANT
+C  PARAMETRES D'ENTREE :
+C  --------------------
+C                            N (=NOE) , MUNE,NVOI,
+C                            MAT1 (=PE11) , MAT2 (=PE12) INITIAUX .
+C  PARAMETRES DE SORTIE :
+C  --------------------
+C                            MAT1  ET  MAT2  FINAUX .
+C                            LABA
+C                            ISSO EST LE TABLEAU DE CET ALGORITHME
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : NGAMBY LEOPOLD ROGER ,LABO.ANA-NUMERIQUE PARIS 6
+C  ...................................................................
+      INTEGER L,N,MAT1,MAT2,MUNE,NVOI,MIN,MAX,TEST,CAS
+      REAL ISSO
+      DIMENSION MUNE(*),NVOI(*),MAT1(*),MAT2(*),ISSO(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTITRE(20),NDATE(2),NOMCRE(6),LONREE,
+     +IMPRE,IMPLEC,INILEC,IFILL
+  100 FORMAT(' ',20X,'NOUVELLE NUMEROTATION APRES APPLICATION DU
+     +CRITERE MAX+INF')
+  102 FORMAT(' ','NOEUD',5X,'VOISINS')
+  200 FORMAT(' ',I5,5X,20I5)
+  300 FORMAT('0','*****ENTREE DE AKHH3')
+      DO 60 I=1,N
+      MIN=MAT2(NVOI(MUNE(MAT1(I))))
+      MAX=MAT2(NVOI(MUNE(MAT1(I))))
+      K=MUNE(MAT1(I)+1)-MUNE(MAT1(I))
+      DO 50 J=1,K
+      L=MAT2(NVOI(MUNE(MAT1(I))+J-1))
+      IF(MIN-L) 30,30,20
+   20 MIN=L
+      GO TO 50
+   30 IF(L-MAX) 50,50,40
+   40 MAX=L
+   50 CONTINUE
+      ISSO(I)=MAX+MIN
+   60 CONTINUE
+      CALL AKHH6(N,MAT1,MAT2,ISSO)
+      CALL AKHH1(CAS,N,MUNE,NVOI,MAT1,MAT2,LABA,TEST)
+      IF(IMPRE.LT.10) GO TO 90
+      WRITE (IMPRIM,300)
+      WRITE (IMPRIM,100)
+       WRITE (IMPRIM,102)
+      DO 80 II=1,N
+      KK=MUNE(MAT1(II)+1)-MUNE(MAT1(II))
+   80 WRITE (IMPRIM,200) II,(MAT2(NVOI(MUNE(MAT1(II))+JJ-1)),JJ=1,KK)
+   90 RETURN
+      END

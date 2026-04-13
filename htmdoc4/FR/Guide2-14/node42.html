@@ -1,0 +1,653 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.6 La SD FORC</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.6 La SD FORC">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html945 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html951 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html953 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html955 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html956 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node42.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node42.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node42.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html954 HREF="node43.html">1.7 La SD GEOM</A>
+<B>Sup.: </B> <A NAME=tex2html952 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html946 HREF="node41.html">1.5 La SD COOR</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05170000000000000000>1.6 La SD FORC</A></H1>
+<A NAME=4673>&#160;</A>
+<P>
+<H2><A NAME=SECTION05171000000000000000>1.6.1 Contenu</A></H2>
+<P>
+Cette SD est l'organisation choisie pour stocker les informations décrivant la manière dont les
+données relatives au calcul des seconds membres seront fournies au module de calcul (<b> THELAS</b> par exemple). 
+<P> 
+<P>
+<P>
+Ces seconds membres  pourront être calculés en utilisant : <P>
+<P>
+<UL><LI> un ou plusieurs tableaux contenant les valeurs utiles au calcul,
+<LI> un sous-programme utilisateur,
+<LI> le sous-programme général <b> FORCE</b>,
+<LI> une combinaison judicieuse de ces 3 possibilités.
+</UL>
+<P>
+Les données  seront donc, selon le cas et pour les items intéréssés (numéros de référence ou de 
+domaines) : <P>
+<P>
+<UL><LI> les numéros à traiter,
+<LI> le nom et l'adresse dans le tableau des valeurs utiles au calcul,
+<LI> l'option de calcul, la nature de celui-ci, etc.
+</UL>
+<P>
+<P>
+<P>
+La SD <b> FORC</b> est
+ composée de 11 tableaux dont l'organisation est prédéfinie. <P> 
+<P>
+Tableau <b> FOR0</b> : Informations générales. <P>
+<P> 
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> FORC</b> (type, niveau, ...) et indique la présence ou non du
+ tableau <b> FOR1</b>.<P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'FORC'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau FOR1).
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> FOR1</b> : Descripteur des éventuels  tableaux supplémentaires. <P> 
+<P>
+Ce tableau de type entier existe si NTACM (cf. <i> FOR0</i>) est non nul. Il contient, pour
+chaque tableau à décrire, 22 variables. Quand on décrit des données qui seront contenues dans un 
+ou plusieurs tableaux, il est commode de les associer 
+à la SD (d'autres possibilités sont loisibles, les associer à la SD <b> MILI</b> (voir cette SD) ou bien encore
+à la SD <b> TAE</b> (voir cette SD) ou encore à toutes SD présentes en mémoire lors du
+calcul des tableaux élémentaires). <P> 
+<P>
+<P>
+Si le tableau <i> FOR1</i> existe, il contient séquentiellement : <P>
+<P>
+<P>
+Boucle i de 1 à NTACM
+<UL><LI> nom du tableau  sur 4 caractères,
+<LI> adresse dans le super-tableau M du tableau,
+<LI> nombre de mots de ce tableau,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...) 
+<LI> commentaire sur le contenu du tableau  sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.
+<P>
+ <P>
+<P>
+Tableau <b> FOR2</b> : Description générale des groupes de données. <P> 
+<P>
+Ce tableau de type entier contient 9 valeurs.
+<P>
+Boucle i de 1 à 8
+<UL><LI> FOR2(i) = 0 si le tableau <b> FORi+2</b> n'existe pas, c'est-à-dire qu'il n'y a pas de 
+description relative à ce cas,
+<LI> FOR2(i) = n, le tableau <b> FORi+2</b> existe et il y a <b>n</b> groupes décrits (i.e. <b>n</b> numéros 
+de référence, de sous-domaines ou <b>n</b> éléments)
+</UL> 
+Fin de la boucle i  <P>
+<P>
+FOR2(9) = NDSM le nombre de cas de charge ou seconds membres
+<P>
+<P>
+<P>
+Tableau <b> FOR3</b> : Le descriptif du traitement volumique par numéros  de sous-domaine. <P> 
+<P>
+<P>
+Ce tableau de type entier contient 7 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NDSD</tt>
+<DD>
+<P>
+
+le numéro de sous-domaine décrit,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> IADR</tt>
+<DD>
+<P>
+
+la valeur  0,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NUM</tt>
+<DD>
+<P>
+
+la valeur 0,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> IOPT</tt>
+<DD>
+<P>
+
+l'option de traitement : <b>&gt; 0</b> si cas isotrope, <b> &lt; 0 </b>  si cas anisotrope,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> CODE</tt>
+<DD>
+<P>
+
+le code de traitement, c'est-à-dire :  <BR> 
+<UL><LI> 1 : par tableau
+<LI> 2 : par le sous-programme <b> FORCE</b>,
+<LI> 3 : par sous-programme utilisateur.
+</UL> 
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> INFO1</tt>
+<DD>
+<P>
+
+la première information relative au traitement
+<UL><LI> si CODE = 1 : le nom du tableau
+<LI> si CODE = 2 : l'option dans le sous-programme <b> FORCE</b>,
+<LI> si CODE = 3 : 0
+</UL> 
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> INFO2</tt>
+<DD>
+<P>
+
+la seconde information relative au traitement
+<UL><LI> si CODE = 1 : l'adresse dans le tableau  de la première
+valeur utile
+<LI> si CODE = 2 : l'adresse dans le tableau de retour du sous-programme <b> FORCE</b> de la première valeur 
+utile,
+<LI> si CODE = 3 : 0
+</UL> 
+ </DL>
+<P>
+<P>
+<P>
+Les tableaux suivants <b> FOR4</b> à <b> FORA</b> ont la même forme.
+<P>
+<P>
+<P>
+Tableau <b> FOR4</b> : Le descriptif du traitement surfacique par numéros  de référence. <P> 
+<P>
+<P>
+Voir le tableau <b> FOR3</b>, avec ici :
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NREF</tt>
+<DD>
+<P>
+
+le numéro de référence décrit,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2:7 <tt>  </tt>
+<DD>
+<P>
+
+identique à <b> FOR3</b>.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> FOR5</b> : Le descriptif du traitement linéique par numéros  de référence. <P> 
+<P>
+<P>
+Voir le tableau <b> FOR3</b>, avec ici :
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NREF</tt>
+<DD>
+<P>
+
+le numéro de référence décrit,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2:7 <tt>  </tt>
+<DD>
+<P>
+
+identique  à <b> FOR3</b>.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> FOR6</b> : Le descriptif du traitement ponctuel par numéros  de référence. <P> 
+<P>
+<P>
+Voir le tableau <b> FOR3</b>, avec ici :
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NREF</tt>
+<DD>
+<P>
+
+le numéro de référence décrit,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2:7 <tt>  </tt>
+<DD>
+<P>
+
+identique à <b> FOR3</b>.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> FOR7</b> : Le descriptif du traitement volumique par élément. <P> 
+<P>
+<P>
+Voir le tableau <b> FOR3</b>, avec ici :
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NREF</tt>
+<DD>
+<P>
+
+le numéro de l'élément décrit,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> IADR</tt>
+<DD>
+<P>
+
+l'adresse dans le tableau <b> MAIL</b> de la SD <b> MAIL</b> de l'élément,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3:7 <tt>  </tt>
+<DD>
+<P>
+
+identique à <b> FOR3</b>.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> FOR8</b> : Le descriptif du traitement surfacique par élément. <P> 
+<P>
+<P>
+Voir le tableau <b> FOR3</b>, avec ici :
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NREF</tt>
+<DD>
+<P>
+
+le numéro de l'élément décrit,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> IADR</tt>
+<DD>
+<P>
+
+son adresse dans <b> MAIL</b>
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NUM</tt>
+<DD>
+<P>
+
+le numéro de la face considérée,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4:7 <tt>  </tt>
+<DD>
+<P>
+
+identique  à <b> FOR3</b>.
+<P>
+ </DL>
+<P>
+
+<P>
+Tableau <b> FOR9</b> : Le descriptif du traitement linéique par élément. <P> 
+<P>
+<P>
+Voir le tableau <b> FOR3</b>, avec ici :
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NREF</tt>
+<DD>
+<P>
+
+le numéro de l'élément décrit,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> IADR</tt>
+<DD>
+<P>
+
+son adresse dans <b> MAIL</b>
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NUM</tt>
+<DD>
+<P>
+
+le numéro de l'arête considérée,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4:7 <tt>  </tt>
+<DD>
+<P>
+
+identique  à <b> FOR3</b>.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> FORA</b> : Le descriptif du traitement ponctuel par élément. <P> 
+<P>
+<P>
+Voir le tableau <b> FOR3</b>, avec ici :
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NREF</tt>
+<DD>
+<P>
+
+le numéro de l'élément décrit,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> IADR</tt>
+<DD>
+<P>
+
+son adresse dans <b> MAIL</b>
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NUM</tt>
+<DD>
+<P>
+
+le numéro du sommet considéré,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4:7 <tt>  </tt>
+<DD>
+<P>
+
+identique  à <b> FOR3</b>.
+<P>
+ </DL>
+<P>
+
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION05172000000000000000> Outils associés</A></H2>
+<P>
+<H3><A NAME=SECTION05172100000000000000> Ecriture et lecture d'une SD FORC</A></H3>
+<P>
+Une SD, résidant en mémoire centrale, est écrite en totalité (elle est de catégorie 1)
+sur fichier séquentiel via le module <b> SDECRI</b>. <P>
+De même, elle est lue et reportée en totalité  en mémoire centrale via le module <b> SDLECT</b>. <P>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION05172200000000000000> Impression d'une SD FORC</A></H3>
+<P>
+Le contenu (total ou partiel)  d'une SD <b> FORC</b>   peut être imprimé en utilisant le module
+<b> IMFORC</b>. Le préprocesseur <b> IMAGXX</b>  permet l'appel conversationnel de <b> IMFORC</b>. <P>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION05172300000000000000> Modules de création et de manipulation d'une SD FORC</A></H3>
+<P>
+<P>
+<P>
+La SD <b> FORC</b> est construite via le module <b> COFORC</b> que l'on peut appeller par le
+préprocesseur <b> FOMIXX</b>. <P>
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html945 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html951 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html953 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html955 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html956 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node42.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node42.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node42.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html954 HREF="node43.html">1.7 La SD GEOM</A>
+<B>Sup.: </B> <A NAME=tex2html952 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html946 HREF="node41.html">1.5 La SD COOR</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

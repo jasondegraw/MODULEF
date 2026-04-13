@@ -1,0 +1,95 @@
+      SUBROUTINE BSPLI1(VF,N,K,TAU,C1,C2)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT: CONSTRUCTION DE LA SUITE DE COORDONNEES TAU(1:N) DES POINTS
+C ---  D'INTERPOLATION.
+C
+C PARAMETRES D'ENTREE:
+C -------------------
+C  VF     = CARACTERISATION DE LA COORDONNEE ET DE LA FONCTION
+C  N      = NOMBRE DE COORDONNEES DES POINTS D'INTERPOLATION
+C  K      = ORDRE DES FONCTIONS DE BASE B-SPLINES
+C  C1, C2 = EXTREMITES DES COORDONNEES
+C
+C PARAMETRES DE SORTIE:
+C --------------------
+C  TAU = SUITE DE COORDONNEES TAU(1:N) DES POINTS D'INTERPOLATION
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR: F. PALMA, INRIA ET UNIV. MALAGA, MAI-87.
+C ....................................................................
+      CHARACTER VF*2,COOR*8,KK*2
+      DIMENSION TAU(N)
+C
+ 1000 FORMAT(' ** NOMBRE DES ',A,'S: ',I2)
+ 1010 FORMAT(' %% ERREUR BSPLI1; MAUVAISE VALEUR DE: ',A,E14.7)
+ 1020 FORMAT(' ** VALEURS DES ',A,'S:')
+ 1030 FORMAT(4X,'TAU',A,'(',I2,') = ',E14.7)
+C INITIALISATION
+      IMPRIM = IINFO('I')
+      IMPRE  = IINFO('BAVARD')
+      IF (VF(1:1).EQ.'X') COOR = 'ABSCISSE'
+      IF (VF(1:1).EQ.'Y') COOR = 'ORDONNEE'
+      IF (IMPRE.GE.5) WRITE(IMPRIM,1000) COOR,N
+C CAS N=1
+      IF (N.EQ.1) THEN
+C CAS K=0, INITIALISATION
+       IF (K.EQ.0) THEN
+        TAU(1) = 0.
+C CAS K>0, LECTURE D'UNE SEULE COORDONNEE
+       ELSE
+        CALL LIBRSP(TAU(1))
+        IF (TAU(1).LT.C1.OR.TAU(1).GT.C2) THEN
+         WRITE(IMPRIM,1010) 'TAU'//VF//'( 1) = ',TAU(1)
+         CALL ARRET(9878)
+        ENDIF
+       ENDIF
+C CAS N=2, ON PREND LES EXTREMITES DE L'INTERVALLE
+      ELSEIF (N.EQ.2) THEN
+       TAU(1) = C1
+       TAU(2) = C2
+C CAS N>2, LECTURE DU PARAMETRE D'OPTION
+      ELSE
+       CALL LIBENT(NOPI)
+C COORDONNEES EQUIDISTANTES
+       IF (NOPI.EQ.1) THEN
+        DO 1 I=1,N-1
+         TAU(I) = C1+(C2-C1)*REAL(I-1)/REAL(N-1)
+    1   CONTINUE
+        TAU(N) = C2
+C COORDONNEES EN PROGRESSION GEOMETRIQUE
+       ELSEIF (NOPI.EQ.2) THEN
+        CALL LIBRSP(RAIS)
+        IF (RAIS.LE.0..OR.RAIS.EQ.1.) THEN
+         WRITE(IMPRIM,1010) 'RAIS'//VF//' = ',RAIS
+         CALL ARRET(9878)
+        ENDIF
+        DO 2 I=1,N-1
+         TAU(I) = C1+(C2-C1)*(RAIS**(I-1)-1.)/(RAIS**(N-1)-1.)
+    2   CONTINUE
+        TAU(N) = C2
+C COORDONNEES FOURNIES A LA MAIN
+       ELSEIF (NOPI.EQ.3) THEN
+        TAU(1) = C1
+        DO 3 I=2,N-1
+         CALL LIBRSP(TAU(I))
+         IF (TAU(I).LE.TAU(I-1).OR.TAU(I).GE.C2) THEN
+          WRITE(KK,'(I2)') I
+          WRITE(IMPRIM,1010) 'TAU'//VF//'('//KK//') = ',TAU(I)
+          CALL ARRET(9878)
+         ENDIF
+    3   CONTINUE
+        TAU(N) = C2
+C ERREUR DANS NOPI
+       ELSE
+        WRITE(KK,'(I2)') NOPI
+        WRITE(IMPRIM,1010) 'NOPI'//VF//' = '//KK
+        CALL ARRET(9878)
+       ENDIF
+      ENDIF
+C IMPRESSION
+      IF (IMPRE.GE.7) THEN
+       WRITE(IMPRIM,1020) COOR
+       DO 4 I=1,N
+        WRITE(IMPRIM,1030) VF,I,TAU(I)
+    4  CONTINUE
+      ENDIF
+      END

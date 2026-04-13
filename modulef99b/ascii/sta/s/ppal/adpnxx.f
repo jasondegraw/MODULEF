@@ -1,0 +1,6 @@
+      PROGRAM ADPNXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL INITIS(M,LM,0,0)
+      CALL ADPNOW(M)
+      END

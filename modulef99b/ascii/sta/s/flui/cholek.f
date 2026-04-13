@@ -1,0 +1,83 @@
+      SUBROUTINE CHOLEK(MUDL,AO,NTDL,EPS,A)
+C ----------------------------------------------------------------------
+C PROGRAMMEUR : CONCA
+C               DSTEER  INRIA
+C ----------------------------------------------------------------------
+      DOUBLE PRECISION  A(*),AO(*),EPS,SA,SAU
+      DIMENSION MUDL(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+   19 FORMAT(1X,130('%')/' RESULTATS A VERIFIER:LA VALEUR DU COEFFICIENT
+     +DIAGONAL DU ',I8,' EME DEGRE DE LIBERTE'/' EST INFERIEURE AU SEUIL
+     + DE PRECISION',D13.6/1X,130('%'))
+   16 FORMAT(' ERREUR:LE COEFFICIENT DIAGONAL DE LA MATRICE L DU ',I8,
+     +' EME D.L =RACINE CARREE DE(',D15.7,') < 0'//)
+C
+C     I INDIQUE LES COLONNES IP
+C     J INDIQUE LES LIGNES   JP
+C
+C
+C     MATRICE NON DIAGONALE
+C     ---------------------
+C
+C
+C     DO 101I=1,NTDL
+C     J1=MUDL(I)
+C     J2=MUDL(I+1)
+C 101 PRINT*,I,(A(J),J=J1,J2)
+      DO 1 JP=1,NTDL
+      SA=0.
+      JP1=JP-1
+      JAO=MUDL(JP)
+      IAU2=MUDL(JP+1)-JAO-1
+      JPMI=JP-IAU2
+      IF(IAU2) 60,60,22
+C
+C     CALCUL DES COEFFICIENTS NON DIAGONAUX
+C
+   22 DO 2 IP=JPMI,JP1
+      IAO=MUDL(IP)
+      IAU3=MUDL(IP+1)-IAO-1
+      IPMI=IP-IAU3
+      IF(IPMI-JPMI) 4,3,3
+    3 IA=IAO
+      JA=JAO+IPMI-JPMI
+      KP=IPMI
+      GOTO 5
+    4 IA=IAO+JPMI-IPMI
+      JA=JAO
+      KP=JPMI
+C
+    5 IAU=IP-KP
+      SA=0.
+      IF(IAU) 23,23,24
+   24 DO 7 KD=1,IAU
+      SAU=A(IA+KD)
+      SA=SA+SAU*A(JA+KD)
+    7 CONTINUE
+   23 IAU4=IAU+1
+      JA=JA+IAU4
+      A(JA)=(AO(JA)-SA)/A(IA+IAU4)
+    2 CONTINUE
+C
+C     COEFFICIENT DIAGONAL
+C
+   21 SA=0.
+      IF(IAU2) 60,60,61
+   61 DO 11 KD=1,IAU2
+      SAU=A(JAO+KD)
+      SA=SA+SAU*SAU
+   11 CONTINUE
+   60 JA=JAO+IAU2+1
+      SA=AO(JA)-SA
+      IF(SA) 14,14,15
+   14 WRITE (IMPRIM,16) JP,SA
+      STOP
+C
+   15 IF(SA-EPS*AO(JA)) 17,17,8
+C
+C     ON EST AU DESSOUS DU SEUIL DE PRECISION
+C
+   17 WRITE (IMPRIM,19) JP,EPS
+    8 A(JA)=DSQRT(SA)
+    1 CONTINUE
+      END

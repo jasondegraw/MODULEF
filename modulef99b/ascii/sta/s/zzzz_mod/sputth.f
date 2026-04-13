@@ -1,0 +1,48 @@
+      SUBROUTINE SPUTTH(CHAINE,NOREF,XG,YG,ZG,LONG,VAL)
+C *********************************************************************
+C  BUT : ENTREE LES DONNEES AUX POINTS (XG,YG) DANS LE CADRE DE
+C  ----   L'UTILISATION DES SOUS PROGRAMMES UTILISATEURS DANS THELAS
+C         POUR LA BIBLIOTHEQUE THERMIQUE
+C *********************************************************************
+C  EN ENTREE :
+C              CHAINE : TYPE DES DONNEES A FOURNIR
+C              NOREF  : NUMERO DE REFERENCE
+C              XG,YG  : COORDONNEES DU POINT OU SERONT FOURNIES
+C                       LES DONNEES GENERALEMENT LE POINT
+C                       D'INTEGRATION NUMERIQUE
+C              N      :
+C              LONG   : NOMBRE DE VARIABLES A ENTREE
+C
+C  EN SORTIE :
+C              VAL    : TABLEAU DES VALEURS
+C *********************************************************************
+      DIMENSION VAL(*)
+      CHARACTER*4 CHAINE
+  100 FORMAT('  ** ERREUR SPUTTH : L''ACTION ',A4,' EST INCONNUE !')
+C
+      IF (CHAINE .EQ. 'SOUR') THEN
+C
+C   : SOURCES DE CHALEUR
+        CALL SPSOUR(NOREF,XG,YG,ZG,LONG,VAL)
+      ELSE IF (CHAINE .EQ. 'COND') THEN
+C
+C   : CONDUCTIVITE THERMIQUE
+        CALL SPCOND(NOREF,XG,YG,ZG,LONG,VAL)
+      ELSE IF (CHAINE .EQ. 'FLUX') THEN
+C
+C    : VALEUR DU FLUX
+        CALL SPFLUX(NOREF,XG,YG,ZG,LONG,VAL)
+      ELSE IF (CHAINE .EQ. 'ECHA') THEN
+C
+C    :COEFFICIENT DE TRANSFERT
+        CALL SPECHA(NOREF,XG,YG,ZG,LONG,VAL)
+      ELSE IF (CHAINE .EQ. 'CAPA') THEN
+C
+C    : CAPACITE THERMIQUE
+        CALL SPCAPA(NOREF,XG,YG,ZG,LONG,VAL)
+      ELSE
+         IMPRIM = IINFO('I')
+         WRITE(IMPRIM,100) CHAINE
+         CALL ARRET(100)
+      ENDIF
+      END

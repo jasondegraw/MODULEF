@@ -1,0 +1,83 @@
+      SUBROUTINE MHDREL(NA,IA,A,B,OMEGA,IMP,NMAX,EPS,Y)
+C ----------------------------------------------------------------------
+C
+C     SOUS-PROGRAMME MHDREL
+C
+C ----------------------------------------------------------------------
+C
+C     BUT:
+C     ---
+C     RESOLUTION D'UN SYSTEME LINEAIRE PAR LA METHODE DE RELAXATION
+C
+C     ARGUMENTS D'ENTREE:
+C     ------------------
+C     MATRICE (NA,IA,A)
+C     SECOND MEMBRE B
+C     VALEUR DU PARAMETRE DE RELAXATION OMEGA
+C     IMP=(T/F) IMPRESSION OU NON
+C     NMAX=NOMBRE MAXIMUM D'ITERATIONS
+C     EPS=ECART ENTRE DEUX ITERES POUR L'ARRET DES ITERATIONS
+C     VECTEUR D'INITIALISATION Y
+C
+C     ARGUMENTS DE SORTIE:
+C     -------------------
+C     SOLUTION Y
+C
+C     REMARQUES:
+C     ---------
+C     LA MATRICE (DONT LA DIMENSION EST NA*NA) EST STOCKEE SOUS LA FORME
+C      (A,IA) OU:
+C     A(I),I=1,NA SONT LES TERMES DIAGONAUX
+C     A(JM) AVEC NA+1 <= JM <= IA(1) EST LE TERME DE LA LIGNE 1 ET DE LA
+C     COLONNE J=IA(JM)
+C     A(JM) AVEC IA(I-1)+1 <= JM <= IA(I) EST LE TERME DE LA LIGNE I (I>
+C     ET DE LA COLONNE J=IA(JM)
+C     LA DIMENSION DE A ET DE IA VAUT LA=IA(NA)
+C
+C ----------------------------------------------------------------------
+C     PROGRAMMEUR: MICHEL SERMANGE,INRIA,JANVIER 82
+C ----------------------------------------------------------------------
+C
+      DOUBLE PRECISION SOM,OM,USI
+      LOGICAL IMP
+      DIMENSION IA(*),A(*),B(*),Y(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+   10 FORMAT(' LA METHODE DE RELAXATION NE CONVERGE PAS'/
+     +' NOMBRE D''ITERATIONS=',I6,5X,'ECART RELATIF=',E11.3)
+   11 FORMAT(' ITERATION',I6,5X,'DY=',E11.3)
+   12 FORMAT(' METHODE DE RELAXATION')
+C
+      IF(IMP) WRITE (IMPRIM,12)
+      OM=1.D0-OMEGA
+      N=0
+    1 N=N+1
+C     DY EST L'ECART ABSOLU ET AY LE MAX DE 1. ET DE LA NORME DE L'ITERE
+C     LE TEST D'ARRET EST EFFECTUE SUR DY/AY
+      DY=0.
+      AY=1.
+      IADI1=NA
+      DO 2 I=1,NA
+      IADI=IADI1+1
+      IADI1=IA(I)
+      USI=1.D0/A(I)
+      SOM=0.D0
+      DO 3 JM=IADI,IADI1
+      J=IA(JM)
+      SOM=SOM+A(JM)*Y(J)
+    3 CONTINUE
+      SOM=-SOM+B(I)
+      YI=Y(I)
+      Y(I)=OM*YI+ SOM*USI*OMEGA
+      YI=ABS(Y(I)-YI)
+      AYI=ABS(Y(I))
+      DY=AMAX1(DY,YI)
+      AY=AMAX1(AY,AYI)
+    2 CONTINUE
+      DY=DY/AY
+      IF(IMP) WRITE (IMPRIM,11) N,DY
+      IF(DY.LE.EPS) RETURN
+      IF(N.GE.NMAX) GO TO 7
+      GO TO 1
+    7 WRITE (IMPRIM,10) N,DY
+      STOP
+      END

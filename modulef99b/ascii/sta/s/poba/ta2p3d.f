@@ -1,0 +1,190 @@
+        SUBROUTINE TA2P3D(DM)
+C ......................................................................
+C BUT
+C ....
+C DONNEE POUR NFPOBA
+C ......................................................................
+C ENTREE SORTIE
+C M SUPER TABLEAU A L ADRESSE POUR NFPOBA
+C ..............................................................
+C D LEROY INRIA
+C ......................................................................
+C
+C
+        DOUBLE PRECISION DM(*)
+       DOUBLE PRECISION PI(4,4,9),P3(7,7),AIJ1,DP1(4,4),DP2(4,4),
+     +PDP(7,7),HIJ,XAPB,YAPB,
+     +HIJ1(9,9),HIJ2(9,9),HIJ4(9,9),VP,POID(7),
+     +X(7),Y(7),PIA(4,3,9),VPA,POIDA(3),XA(3),XG,YG,DP(4,4),DPB
+       DATA PI/1.D0,0.D0,-3.D0,2.D0,0.D0,-04.D0,+4.D0,0.D0,
+     + -3.D0,+4.D0,0.D0,0.D0,2.D0,0.D0,0.D0,0.D0, 0.D0,
+     + 1.D0,-2.D0,1.D0,0.D0,-1.5D0,1.5D0,0.D0,0.D0,0.5D0,
+     + 6*0.D0, 4*0.D0,1.D0,-1.5D0,0.5D0,0.D0,-2.D0,
+     + 1.5D0,2*0.D0,1.D0,3*0.D0, 2*0.D0,3.D0,-2.D0,
+     + 0.D0,2.D0,-2.D0,0.D0,0.D0,-2.D0,6*0.D0, 4*0.D0,
+     + 0.D0,0.5D0,0.5D0,0.D0,0.D0,-0.5D0,6*0.D0, 2*0.D0,
+     + 1.D0,-1.D0,0.D0,0.5D0,-1.5D0,0.D0,0.D0,-0.5D0,6*0.D0,
+     +  4*0.D0,0.D0,2.D0,-2.D0,0.D0,3.D0,-2.D0,2*0.D0,
+     + -2.D0,3*0.D0, 4*0.D0,0.D0,0.5D0,-0.5D0,0.D0,1.D0,
+     + -1.5D0,2*0.D0,-1.D0,3*0.D0, 4*0.D0,0.D0,0.5D0,
+     + -0.5D0,0.D0,0.D0,0.5D0,6*0.D0/
+      DATA X/0.3333333333333333D0,0.47014206D0,0.47014206D0,
+     +0.05971587D0,0.10128651D0,0.10128651D0,0.79742699D0/
+      DATA Y/0.3333333333333333D0,0.47014206D0,0.05971587D0,
+     +0.47014206D0,0.79742699D0,0.10128651D0,0.10128651D0/
+      DATA POID/0.11250D0,0.066197075D0,0.066197075D0,
+     +0.066197075D0,0.06296959D0,0.06296959D0,0.06296959D0/
+      DATA PIA/1.D0,0.D0,-3.D0,2.D0,4*0.D0,2*0.D0,3.D0,-2.D0
+     +       ,0.D0,1.D0,-2.D0,1.D0,8*0.D0
+     +       ,8*0.D0,2*0.D0,1.D0,-1.D0
+     +       ,2*0.D0,3.D0,-2.D0,1.D0,0.D0,-3.D0,2.D0,4*0.D0
+     +       ,4*0.D0,0.D0,1.D0,-2.D0,1.D0,4*0.D0
+     +       ,2*0.D0,1.D0,-1.D0,8*0.D0
+     +       ,4*0.D0,2*0.D0,3.D0,-2.D0,1.D0,0.D0,-3.D0,2.D0
+     +       ,8*0.D0,0.D0,1.D0,-2.D0,1.D0
+     +       ,4*0.D0,2*0.D0,1.D0,-1.D0,4*0.D0/
+      DATA POIDA/0.5555555555555556D0,0.8888888888888889D0,
+     +0.5555555555555556D0/
+      DATA XA/0.1127015D0,0.5D0,0.8872985D0/
+C CALCUL DES TERMES AIJ : INTEGRAL SUR L ELEMENT DE REFERENCE DU PRODUIT
+C POLYNOMES DE BASE
+C PARAMETRES
+C PI(I,J,K) :COEFFICIENT DE X**(I-1)*Y**(J-1) DU K-EME POLYNOME DE BASE
+C ----------------------------------------------------------------------
+C
+C
+       NBPOLY=9
+       NPINT=7
+       L1=0
+       DO 10 K=1,NBPOLY
+          DO 9 L=1,K
+        L1=L1+1
+          CALL PN2DPR (0,4,PI(1,1,L),0,4,PI(1,1,K),7,P3)
+          CALL PN2DIN (0,7,P3,AIJ1)
+          DM(L1)=AIJ1
+    9     CONTINUE
+   10  CONTINUE
+C
+C CALCUL DES TERMES HIJ1,HIJ4,HIJ2 :INTEGRALE SUR L ELEMENT DE REFERENCE
+C DU PRODUIT DES DERIVEES DE POLYNOMES DE BASE
+C PARAMETRES
+C PI(I,J,K) :COEFFICIENT DE X**(I-1)*Y**(J-1) DU K-EME POLYNOME DE BASE
+C ----------------------------------------------------------------------
+C
+C
+C
+C CALCUL DES TERMES SYMETRIQUES: HIJ1 ET HIJ4
+C
+      DO 15 K=1,NBPOLY
+         DO 40 L=1,K
+            DO 70 ND=1,2
+            CALL PN2DDE (ND,4,PI(1,1,L),DP1)
+            CALL PN2DDE (ND,4,PI(1,1,K),DP2)
+            CALL PN2DPR (0,4,DP1,0,4,DP2,7,PDP)
+            CALL PN2DIN (0,7,PDP,HIJ)
+            IF(ND.EQ.1) HIJ1(L,K)=HIJ
+            IF(ND.EQ.2) HIJ4(L,K)=HIJ
+   70       CONTINUE
+   40    CONTINUE
+   15 CONTINUE
+C
+C CALCUL DES TERMES NON SYMETRIQUES HIJ2
+C
+      DO 110 K=1,NBPOLY
+         DO 140 L=1,9
+            CALL PN2DDE (1,4,PI(1,1,L),DP1)
+            CALL PN2DDE (2,4,PI(1,1,K),DP2)
+            CALL PN2DPR (0,4,DP1,0,4,DP2,7,PDP)
+            CALL PN2DIN (0,7,PDP,HIJ2(L,K))
+  140    CONTINUE
+  110 CONTINUE
+C
+         DO 20 J=1,NBPOLY
+         DO 19 I=1,J
+         L1=L1+1
+         DM(L1)=HIJ1(I,J)
+   19    CONTINUE
+   20    CONTINUE
+         DO 30 J=1,NBPOLY
+         DO 29 I=1,NBPOLY
+         L1=L1+1
+         DM(L1)=HIJ2(I,J)
+   29    CONTINUE
+   30    CONTINUE
+         DO 240 J=1,NBPOLY
+         DO 39 I=1,J
+         L1=L1+1
+          DM(L1)=HIJ4(I,J)
+   39    CONTINUE
+  240     CONTINUE
+C
+C CALCUL DES VP: VALEUR POLYNOMES DEBASE * POID AUXPOINTS D INTEGRATION
+C NUMERIQUE
+C PARAMETRES
+C PI(I,J,K) :COEFFICIENT DE X**(I-1)*Y**(J-1) DU K-EME POLYNOME DE BASE
+C POID(NPI): POID AUX NPI-EME POINT D INTEGRATION
+C X(NPI),Y(NPI) : COORDONNES DU NPI-EME POINT D INTEGRATION
+C
+C
+      DO 51 K=1,NBPOLY
+         DO 50 NPI=1,NPINT
+         CALL PN2DVA(4,PI(1,1,K),X(NPI),Y(NPI),VP)
+         VP=VP*POID(NPI)
+         L1=L1+1
+         DM(L1)=VP
+   50    CONTINUE
+   51 CONTINUE
+C
+C CALCUL DES VPA: VALEUR DES POLYNOMES DE BASE*POID AUX POINTS D INTEGRA
+C NUMERIQUE SUR LES ARETES.ON UTILISE LA FORMULE DE GAUSS LEGENDRE POUR
+C PARAMETRES
+C PI(I,NA,K): COEFFICIENT DE X**(I-1) DU K-EME POLYNOME DE BASE
+C SUR L ARETE NA
+C POID(LA): POID DONNE PAR LA FORMULE DE GAUSS-LEGENDRE (N=3) AU I-EME
+C POINT D INTEGRATION
+C X(LA) : COORDONNE DU LA-EME POINT D INTEGRATION SUIVANT LA FORMULE DE
+C GAUSS-LEGENDRE DEJA CORRIGEE POUR L INTERVALE (0,1)
+C ----------------------------------------------------------------------
+C PROGRAMMEUR: L. FERRAGUT   LAN      PARIS JUIN 1980
+C ----------------------------------------------------------------------
+C
+C
+C
+C
+C
+      DO 65 K=1,9
+         DO 64 NA=1,3
+            DO 130 I=1,4
+            IF(PIA(I,NA,K).NE.0.D0) GO TO 340
+  130       CONTINUE
+         VPA=0.D0
+            DO 170 LA=1,3
+        L1=L1+1
+      DM(L1)=VPA
+  170       CONTINUE
+         GO TO 64
+  340       DO 60 LA=1,3
+            CALL VPD1(PIA(1,NA,K),XA(LA),VPA)
+            VPA=VPA*POIDA(LA)/2.D0
+        L1=L1+1
+        DM(L1)=VPA
+   60       CONTINUE
+   64    CONTINUE
+   65 CONTINUE
+C CALCUL DE LA VALEUR DE LA DERIVEE DES POLYNOMES DE BASE
+C AU BARYCENTRE DU TRIANGLE DE REFERENCE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : L. FERRAGUT   LAN      PARIS  SEPTEMBRE  1980
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+      XAPB=X(1)
+      YAPB=Y(1)
+      DO 210 L=1,9
+         DO 220 ND=1,2
+         CALL PN2DDE(ND,4,PI(1,1,L),DP)
+         CALL PN2DVA(4,DP,XAPB,YAPB,DPB)
+         L1=L1+1
+         DM(L1)=DPB
+  220     CONTINUE
+  210 CONTINUE
+      END

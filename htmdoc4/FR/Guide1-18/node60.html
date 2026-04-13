@@ -1,0 +1,380 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Problèmes possibles</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Problèmes possibles">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html902 HREF="node59.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html906 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html908 HREF="node61.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html910 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node60.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node60.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node60.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html909 HREF="node61.html"> Liste triée des bibliothèques pour </A>
+<B>Sup.: </B> <A NAME=tex2html907 HREF="node58.html">D Installation sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html903 HREF="node59.html"> Exécution du Makefile sur HP-UX </A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION06420000000000000000> Problèmes possibles</A></H1>
+<P>
+<H2><A NAME=SECTION06421000000000000000> Problèmes de compilation des programmes C</A></H2>
+<P>
+Il est fort probable que ce problème soit lié au fichier <b> underscore.h</b> contenu dans 
+la bibliothèque <b> include</b>. <BR> 
+En effet, en fonction du préprocesseur <b> cpp</b> de votre machine, le fichier 
+<b> underscore.h</b> produira ou non un souligné à la fin du nom du sous-programme C.<BR> 
+Pour corriger cette erreur, vous devez modifier la définition de la fonction de 
+concaténation de chaînes de caractères (name2(a,b))
+définie dans le fichier underscore.h. Pour cela  consultez la documentation 
+sur le préprocesseur cpp. <BR> 
+Les corrections effectuées vous pouvez relancer séparément les compilations 
+des bibliothèques qui avaient posées problèmes (<b> make</b> <i> nom de la bibliothèque</i>),
+ puis relancez le make pour effectuer les éditions de  liens. (<b> make executables</b>).
+<P>
+<H2><A NAME=SECTION06422000000000000000> Compilation des bibliothèques</A></H2>
+ <A NAME=apppart3acompil>&#160;</A>
+<P>
+Message d'erreur
+<P>
+<PRE>cd //houx/modu/ascii/sta/s/cont ;\
+make -f //houx/modu/ascii/sta/s/cont/Makefile\
+               CompileDir=//houx/modu/make/Installapollo/cont \
+               sourceDir=//houx/modu/ascii/sta/s/cont \
+               output=//houx/modu/make/Installapollo/output_compil \
+               ListErr=//houx/modu/make/Installapollo/erreur_compil \
+               CC=&quot;cc&quot;
+               CIFLAGS=&quot;-W0,-idir,//houx/modu/ascii/sta/s/include&quot;\
+ CCFLAGS=&quot;-c -W0,-indexl,-pic&quot; \
+               F77=&quot;f77&quot; F77FLAGS=&quot;-c
+               -W0,-overlap,dd,dc,-indexl,-pic,-idir,\
+//houx/modu/ascii/sta/s/include&quot; \
+               AR=&quot;ar&quot; ARFLAGS=&quot;rv&quot; \
+               RANLIB=&quot;ranlib&quot; \
+               LIB=&quot;//houx/modu/apollo/sta/lib/libcont.a&quot;
+Make: Expanded macro line is too long.  Stop.
+*** Exit 1
+
+Stop.
+*** Exit 1
+
+Stop.
+</PRE>
+<P>
+Vous devez modifier, dans le fichier <tt> M_config</tt> contenu dans le
+répertoire <BR>[4]
+<tt> $MR/make/Install$MM</tt>, la valeur de la variable MAXSUB, plus
+précisément, vous devez diminuer la valeur de cette variable. Par défaut cette
+variable est initialisée à 330, initialisez la, par exemple, à 250 et relancez
+la compilation de la bibliothèque qui a posée problème 
+(si le problème subsiste diminuer encore cette valeur).<BR> 
+Changer la valeur de cette variable permet d'éviter d'avoir des
+lignes de dépendances trop longues : plusieurs
+Makefile  sont créés  et utilisés pour compiler la bibliothèque.
+<P>
+<H2><A NAME=SECTION06423000000000000000> Exécution du programme procat</A></H2>
+<P>
+Message d'erreur :
+<PRE>wsifst8# make executables
+cd /server1/Modulef/make/Installsun ; f77 -c
+-I/server1/Modulef/ascii/\
+sta/s/include /server1/Modulef/ascii/sta/s/ppal/procat.f ;\
+f77 -Bstatic -o /server1/Modulef/sun/sta/bin/procat procat.o
+-L/server1/\
+Modulef/sun/sta/lib -lsymo -lutil -lutil_sun -lcore77 -lcore
+-lsuntool\
+ -lsunwindow -lpixrect -lX11 
+/server1/Modulef/ascii/sta/s/ppal/procat.f:
+ MAIN procat:
+rm -f /server1/Modulef/make/Installsun/procat.o
+rm -f /server1/Modulef/sun/sta/etc/proc.direct 
+/server1/Modulef/sun/sta/bin/procat
+GETENVS : VARIABLE NON DEFINIE OU VIDE :
+MR
+  80  -1
+abort: called
+*** Abort - core dumped
+make: Fatal error: Command failed for target `/server1/Modulef/sun/\
+sta/etc/proc.direct'
+wsifst8#
+</PRE>
+
+Il est nécessaire de déclarer de l'environnement courant   (<tt> .cshrc</tt> ou
+<tt> .profile</tt> les
+variables d'environnement <tt> MM, MR</tt> et  <tt> MV</tt> aux mêmes
+valeurs que dans le Makefile, ainsi que la variable <tt> USER </tt> si ce
+n'est déjà fait.
+<P>
+<H2><A NAME=SECTION06424000000000000000> Références insatisfaites lors des édition de liens</A></H2>
+<P>
+Ces références insatisfaites peuvent être soit des fonctions systèmes (librairies X11 ...),
+soit des procédures de Modulef.
+<UL><LI> Si ce sont des fonctions systèmes,<BR> 
+ l'erreur est liée à une mauvaise initialisation de la variable
+<b> STDLIB</b> : sa valeur ne doit pas être compatible  avec les
+ périphériques graphiques sélectionnés. <BR> 
+Par exemple, si vous choisissez <b> x11</b> comme périphérique graphique, sur la plupart des machines
+(excepté HP/apollo) il sera nécessaire que la variable STDLIB
+contienne la valeur -lX11 et évventuellement le chemin d'accès à
+ces librairies.
+<P>
+<LI> sinon, si ce sont des procédures C de Modulef,<BR> 
+l'erreur est liée à une mauvaise définition de la fonction proc(x) contenue dans le
+fichier underscore.h (bibliothèque  include).
+Les références insatisfaites pourront avoir les formes suivantes : 
+<DL COMPACT><DT>getenv :
+<DD> dans ce cas proc doit être définie comme suit :<BR> 
+<code> #define proc(x) x</code><BR> 
+Sur IBM RISC System 6000 il faut utiliser cette définition de la fonction proc.
+<P>
+<DT>getenv_ :
+<DD> dans ce cas proc doit être définie comme suit :<BR> 
+<code> #define proc(x) name2(x,_) </code><BR>
+<P>
+ </DL></UL>
+<P>
+<b> Remarque :</b> Si les références insatisfaites sont des procédures Modulef
+contenus dans le répertoire <b> zzzz_mod</b> et que votre compilateur accepte les
+références insatisfaites (par exemple le compilateur de HP/apollo) cela ne pose pas 
+de problèmes.<BR>
+<P>
+<P>
+Lorsque vous aurez effectué les modifications nécessaires,
+<UL><LI>  recompilez éventuellement les programmes C de Modulef, c'est à dire 
+relancez le make sur les bibliothèques contenant des fichiers C :<BR> 
+<b> % make u_<i> nom de la machine</i></b><BR> 
+<b> % make p_x11</b>
+<LI>  relancez le make pour effectuer les éditions de liens :<BR> 
+<b> % make executables</b> 
+</UL>
+
+<P>
+
+<P>
+<H2><A NAME=SECTION06425000000000000000> Problèmes sur sun 4</A></H2>
+<P>
+<H3><A NAME=SECTION06425100000000000000> Utilisation d'Open Windows</A></H3>
+<P>
+Pour faire tourner Fortran 3D avec Open Windows, il faut :
+<OL><LI> que la variable STDLIB contienne  <b> -L/usr/openwin/lib -lX11</b> <BR> 
+<b> Note :</b> Ne mettez <b> pas</b> -lXau dans cette variable, sinon  vous aurez un message du
+type :<BR> 
+ <tt> Segmentation fault</tt> dans strlen<BR> 
+ lors de l'exécution des programmes principaux,
+<P>
+<LI>  mettre dans votre fichier <code> ~/.Xdefaults</code> :
+<PRE>OpenWindows.FocusLenience:      True
+OpenWindows.SetInput:   	followmouse
+</PRE>
+Sinon, les caractères tapés dans la fenêtre graphique
+seront lus par la fenêtre alphanumérique. <BR> 
+Faites <b> man olwm</b>, si vous désirez avoir plus de détails.
+</OL><H3><A NAME=SECTION06425200000000000000> Problèmes lors d'une écriture Fortran</A></H3>
+<P>
+Certaines versions des librairies Fortran n'acceptant pas d'écrire des enregistrements de
+plus de 16 ko,
+à l'INRIA, avec  le système SunOS Release 4.1 et le compilateur Fortran 1.3.1., nous
+avons dû installer :
+<OL><LI> le patch décrit ci-dessous,
+<LI> une librairie libc correcte (voir page <A HREF="node60.html#libc"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>). <BR> 
+Si ce n'est pas fait, contacter Sun.
+<P>
+</OL>
+<OL><LI>
+<P>
+<PRE>Patch-ID#  100098-02
+Keywords: Fortran records 16kb
+Synopsis: fixes bug in libf77 that aborts on writes &gt;= 16kb records.
+Date:
+ 
+SunOS release: 4.1
+
+Unbundled Product: Fortran
+ 
+Unbundled Release: 1.3.1
+ 
+Topic: 
+ 
+BugId's fixed with this patch: 1042114
+
+Architectures for which this patch is available: sun3 sun4 sun386i
+
+Obsoleted by: Fortran 1.4
+
+Problem Description: 
+
+	Fortran programs get segmentation violation errors (with core
+	dumps) when writing records of 16kb or greater.  This problem effects 
+	all styles of I/O except list-directed.
+
+	The 1.3.1 RTF mentions I/O records longer than 8k fail unless compiled 
+	with -Bstatic. Even with -Bstatic, records larger than 16k fail.
+
+	This patch basically consists of complete replacements of libF77.
+
+Installation Instructions:
+
+	There are four library parts that need to replace the existing 
+	copies on the system that has the problem.
+
+	If the default location was used to install Fortran, then the 
+	files that need replacing will be;
+
+		/usr/lang/SC0.0/libF77.a
+		/usr/lang/SC0.0/libF77.sa.1.1
+		/usr/lang/SC0.0/libF77.so.1.1
+		/usr/lang/SC0.0/libF77_p.a
+
+	and for Sun4:
+
+		/usr/lang/SC0.0/misalign/libF77.a
+		/usr/lang/SC0.0/misalign/libF77.sa.1.1
+		/usr/lang/SC0.0/misalign/libF77.so.1.1
+		/usr/lang/SC0.0/misalign/libF77_p.a
+
+	If an alternate directory structure was used the file names will 
+	be the same, but the customer will have to no where they installed 
+	Fortran.
+
+	To install the patched library parts, simply rename the four files 
+	shown above and copy the four-file patch into the directory where 
+	the Fortran libraries are located.
+</PRE>
+<P>
+<LI> <A NAME=libc>&#160;</A>
+<P>
+<PRE>soleil% cd /usr/lib
+soleil% ls -lg libc.*
+-rw-r--r--  1 root     daemon     658148 Feb  8  1990 libc.a
+-rw-r--r--  1 root     daemon       7996 Jul 25 14:34 libc.sa.1.6
+-rw-r--r--  1 root     daemon     516096 Jul 25 14:18 libc.so.1.6
+</PRE>
+<P>
+</OL><H3><A NAME=SECTION06425300000000000000> Utilisation du périphérique graphique sun_core</A></H3>
+<P>
+SunCORE n'est plus maintenu par Sun, cependant vous pouvez encore, si vous le désirez,
+ utiliser le driver suncore, pour cela vous devez :
+<OL><LI> installer SunCORE :
+<PRE>   % su root
+   % cd /usr/old
+</PRE>
+Editer le fichier install_from_old  et effectuez la modification suivante :
+<PRE>   # Apres :     SYNC=&quot;sync&quot;
+   # Ajouter :   MKDIR=&quot;mkdir&quot;
+</PRE>
+<PRE>   % install_from_old SunCORE
+</PRE>
+<P>
+<LI> revoir les droits d'accès du réper&lt;toire <b> /usr/include/f77</b>
+   et du fichier <b> usercore77.h</b> (sinon le compilateur ne peut
+   pas lire ce fichier).
+<P>
+<LI> mettre des <i> C</i> en première colonne du Copyright délimité par <code>/* ... */</code>
+   (sinon le compilateur fortran signale bien évidemment des erreurs).
+  </OL>
+<P>
+Il subsiste alors encore un problème avec SunCORE :<BR> 
+   vwsurf.screenname doit obligatoirement rester vide.<BR> 
+   Autrefois, en affectant <b> vwsurf.screenname = &quot;/dev/fb&quot;</b>
+   on créait une fenêtre graphique (cf SunCore Reference Manual,
+   Appendix B, View Surface Specification for Window Devices).
+   Apparemment, <b> ceci n'est plus possible</b>,
+   y compris en jouant sur vwsurf.flags.
+   Le seul  palliatif est d'appeler gfxtool.
+<P>
+<H3><A NAME=SECTION06425400000000000000> Edition de liens de programmes  toutxx et vicoxx :</A></H3>
+<P>
+Message d'erreur :
+<P>
+<PRE>make PP_toutxx
+make -f /usr/local/math/modulef_v93/ascii/sta/s/ppal/Makefile \
+/usr/local/math/modulef_v93/sun4/sta/bin/toutxx \
+F77=&quot;f77&quot; F77FLAGS=&quot;-c -ansi -cg87 -i4 -O \
+-I/usr/local/math/modulef_v93/ascii/sta/s/include&quot; \
+LINK=&quot;f77 -Bstatic&quot; STDLIB=&quot;-lX11&quot; \
+CPPFLAGS=&quot;-L/usr/local/math/modulef_v93/sun4/sta/lib&quot; \
+F3D1=&quot;`cat /usr/local/math/modulef_v93/make/Installsun4/List_f3d1`&quot;\
+ F3D2=&quot;`cat /usr/local/math/modulef_v93/make/Insta
+llsun4/List_f3d2`&quot; \
+ZZZZ=&quot;zzzz_mod&quot; \
+BLAS=blas_mod \
+UTIL=u_sun \
+ml=/usr/local/math/modulef_v93/sun4/sta/lib
+ms=/usr/local/math/modulef_v93/\
+ascii/sta/s mi=/usr/local/math/modulef_v93
+/make/Installsun4 mb=/usr/local/math/modulef_v93/sun4/sta/bin
+cd /usr/local/math/modulef_v93/make/Installsun4 ;  f77 -c -ansi -cg87
+-i4 \
+-O -I/usr/local/math/modulef_v93/ascii/sta/
+s/include  /usr/local/math/modulef_v93/ascii/sta/s/ppal/toutxx.f
+/usr/local/math/modulef_v93/ascii/sta/s/ppal/toutxx.f:
+ MAIN toutxx:
+        force:
+        forcel:
+        forcth:
+        spclel:
+        spclrl:
+        spclth:
+f77 -Bstatic -o /usr/local/math/modulef_v93/sun4/sta/bin/toutxx
+/usr/local/math/modulef_v93/\
+make/Installsun4/toutxx.o
+ -L/usr/local/math/modulef_v93/sun4/sta/lib -lcomp -lnop2 -ltrac
+ -lcosd -lflui -lreso -lelas\
+ -lresd -lelcp -lresr -lt
+her -lela2 -lela3 -lmagn -lnopo -lpoba -lresb -lvis3 -lutsd -lft3d
+-lp_lsun4 -lp_script -lp_x11 -l_genera\
+ -lft3d -lzzzz_mod -lutii -lblas_mod -lu_sun -lX11
+f77: Fatal error in ld: Bus error
+Compilation failed
+*** Error code 1
+make: Fatal error: Command failed for target\
+ `/usr/local/math/modulef_v93/sun4/sta/bin/toutxx'
+Current working directory /usr/local/math/modulef_v93/make/Installsun4
+*** Error code 1
+make: Fatal error: Command failed for target `toutxx'
+</PRE>
+<P>
+Ce bug a été signalé a Sun, apparemment, on ne peut donner qu'un
+nombre limité de librairies objets lors de l'édition de liens avec
+la syntaxe
+
+<code> -l&lt;library name&gt; </code> 
+.
+Pour éviter ce problème il est nécessaire d'utiliser la commande <tt> bb elm</tt> (cf <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img268.gif"> <A HREF="node42.html#part4">10</A>) pour faire l'édition de liens des programmes <tt> toutxx</tt> et <tt> vicoxx</tt>. 
+ 
+<P>
+
+<P>
+
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html902 HREF="node59.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html906 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html908 HREF="node61.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html910 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node60.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node60.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node60.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html909 HREF="node61.html"> Liste triée des bibliothèques pour </A>
+<B>Sup.: </B> <A NAME=tex2html907 HREF="node58.html">D Installation sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html903 HREF="node59.html"> Exécution du Makefile sur HP-UX </A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

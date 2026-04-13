@@ -1,0 +1,871 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.4 Three-dimensional solutions  TRC3XX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.4 Three-dimensional solutions  TRC3XX">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html985 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html989 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html991 HREF="node44.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html993 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node43.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node43.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node43.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html992 HREF="node44.html">4 Visualization of curves</A>
+<B>Up: </B> <A NAME=tex2html990 HREF="node39.html">3 Visualization of solutions</A>
+<B> Prev: </B> <A NAME=tex2html986 HREF="node42.html">3.3 Two-dimensional stresses  TRSTXX</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04440000000000000000>3.4 Three-dimensional solutions  TRC3XX</A></H1>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04441000000000000000>3.4.1 Aim and utilization limits</A></H2>
+<P>
+<P>
+<P>
+Preprocessor <b> TRC3XX</b> is used to visualize meshes and the corresponding solutions.
+<UL><LI> the displacements in the form of a deformed mesh obtained by adding the displacements, multiplied by a given
+factor,  to the corresponding  nodes of the initial mesh.
+<LI> the velocities, either as a deformed mesh obtained by  adding the velocities, considered as
+displacements and multiplied by a given factor,
+ to the corresponding  nodes of the initial mesh, or
+ by arrows placed at the different nodes.
+<LI> the isovalues of the solution on the mesh (in its body, on its boundary, or on a cut plane, the solution
+is therefore interpreted in terms of P1 triangles (see further down)).
+<LI> the flux (D.S. <b> B</b> obtained during the solution of a problem with mixed finite elements) on a mesh.
+</UL>
+In addition, it enables the user to perform cuts on a displayed solution.
+<P>
+<DL COMPACT><DT>Note:
+<DD> The visualization of isovalues, ..., and flux is only possible for certain finite elements.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04442000000000000000>3.4.2 Utilization of  TRC3XX</A></H2>
+<P>
+<P>
+<P>
+<OL><LI> Activate preprocessor <b> TRC3XX</b>.
+<P>
+<LI> Choose the output terminal.
+<P>
+<LI> Enter the names of the files containing the mesh (D.S. <b> MAIL</b> and <b> COOR</b>).
+<P>
+<LI> The menu appears (see below).
+<P>
+<LI> An automatic plot (<b> mesh only</b>) is obtained by typing 0.
+<P>
+<LI> The values of the visualization parameters are obtained by typing V.
+<P>
+<LI> Modify, if necessary, these values by choosing the corresponding key and entering the requested information.
+Once the desired state is obtained, type 0 to display the plot.
+<b> In particular</b>, key  10 is used to plot the solution associated with the mesh and to choose the
+type of plot desired. In this case, enter the name of the file containing the solution (D.S. <b> B</b>)
+followed by the type.
+<P>
+<LI> A graphics menu is available on the plot which enables the user to perform modifications to the plot, to
+quit, or to return to the menu mentioned above and described in the sections which follow.
+<P>
+</OL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04443000000000000000>3.4.3 Complete description of  TRC3XX</A></H2>
+<P>
+<P>
+<P>
+The first part of this description recollects the different notions necessary for a good  understanding
+of the operations performed when visualizing a three-dimensional mesh and  solution.
+<P>
+<DL COMPACT><DT>Observation conditions:
+<DD>  
+<P>
+The module computes the extrema corresponding to the mesh and solution automatically. These extrema is used to define
+the corners of the box in which the plot will be displayed.
+<P>
+The observation conditions of a three-dimensional mesh are defined in the same manner as for <b> TRNOXX</b>,
+to which the reader is referred.
+<P>
+The automatic visualization mode corresponds to a default choice  of <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif">. In manual mode, the
+user indicates:
+<UL><LI>  the observation angle <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif">, the elevation <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"> and the span  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif">, or
+<LI> the point viewed  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif">  and the observation point <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif">  (in Cartesian coordinates).
+</UL>
+<P>
+The type of observation mode and corresponding parameters are displayed in the menu (keys  15 and 16, or
+keys 15, 17 and 18). Once a plot has been displayed, the two sets of parameters are indicated and the user can
+easily change from one observation mode to another.
+<P>
+<P>
+<P>
+<DT>Visibility:
+<DD>  
+<P>
+In the three-dimensional case, the readability of a plot is closely related to the manner in which it is  plotted.
+There are several types of plots:
+<P>
+<UL><LI> a <i> solid line</i> plot of the element edges,
+<LI> plots taking the visibility  of mesh  items into account by including  algorithms of the
+<i> hidden</i> parts.
+</UL>
+<P>
+The notion of visibility is interpreted differently  according to the capabilities of the   terminal used.
+For a terminal without selective deletion,
+an edge is called visible if the normal of the face to which it
+belongs is directed towards the observation point
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif">. This simple algorithm presents some imperfections. For more advanced terminals, it is replaced by a
+a &quot;painter&quot; type algorithm:
+the faces are sorted and then plotted by starting by those furthest off, so that only those faces that are not hidden
+by the closer up faces are visible on the plot.
+<P>
+<P>
+<P>
+<DT>Choice of items to display:
+<DD>  
+<P>
+A three-dimensional mesh can be displayed by plotting:
+<P>
+<UL><LI> all the elements in solid line mode, shrunken or not,
+<LI> the outer surface only by plotting its faces, generated by displaying:
+<UL><LI> all the edges with or without elimination (by default) of edges belonging to two adjacent and coplanar faces.
+Two faces are called coplanar if their normals are identical w.r.t. a coefficient (by default 0.00001, value modified via key 53  (see below)).
+<LI> all the visible edges with or without this elimination.
+<LI> all the hidden edges with or without this elimination.
+</UL></UL>
+<P>
+The faces can be colored-in, or not.
+<P>
+ </DL>
+<P>
+The general menu of TRMC3G (module called in this case)  is given below.
+<P>
+<PRE>-------------------------------------------------------------
+ | 10 | PLOT TYPE                 |  MESH ONLY
+ ------------------------------------------------------------
+ | 11 | DEVICE NUMBER             |       1
+ ------------------------------------------------------------
+ | 12 | PLOT TITLE                |
+ ------------------------------------------------------------
+ | 15 | OBSERVATION MODE           | LONGITUDE/OX LATITUDE  APERTURE
+ ------------------------------------------------------------
+ | 16 | LONGIT. LATIT.  APERTURE  | 30.00000  30.00000  10.00000
+ ------------------------------------------------------------
+ | 88 | STEREO VISION             |   NO
+ ------------------------------------------------------------
+ | 20 | D.S. MAIL TO PLOT         |  amin2.mail
+ ------------------------------------------------------------
+ | 20 | D.S. COOR TO PLOT         |  amin2.coor
+ ------------------------------------------------------------
+ | 31 | QUESTIONS ABOUT A D.S.    |   NO
+ ------------------------------------------------------------
+ | 30 | PLOT SIZE                 |  AUTO
+ ------------------------------------------------------------
+ | 40 | CHARACTER TYPE            |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TO PLOT             |  OUTER SURFACE EDGES (ALL)
+ ------------------------------------------------------------
+ | 51 | COPLANAR EDGES            |  ELIMINATED
+ ------------------------------------------------------------
+ | 53 | COPLANARITY CRITERION     |    0.1000000E-04
+ ------------------------------------------------------------
+ | 54 | COLOUR-IN FACES           |   COLOUR-IN FACES
+ ------------------------------------------------------------
+ | 56 | FACE ORIENTATION          |  ORIENTED
+ ------------------------------------------------------------
+ | 60 | LEGEND                    |  YES
+ ------------------------------------------------------------
+ | 70 | NUMBER                    |  NONE
+ ------------------------------------------------------------
+ | 80 | LINE TYPE (MESH)          |  SOLID
+ ------------------------------------------------------------
+</PRE>
+<P>
+A default value is proposed for each option. We only visualize the mesh by default. To
+view a solution, we need to select key 10. The above table lists the choices made automatically.
+To obtain the corresponding plot, type 0.
+<P>
+A key (number) and status corresponds to each item. To modify the status, it suffices to type the
+key and enter (see general introduction) the values corresponding to the desired state.
+The list of keys is given below:
+<P>
+<DL COMPACT><DT>Key 10:
+<DD>  the plot type: mesh only (default value), by typing 10 we can also plot:
+<UL><LI>  (1) deformations
+<LI>  (2) isovalues
+<LI>  (3) velocities
+</UL>
+Some additional lines will then appear on the general menu (see below).
+<DT>Key 11:
+<DD> the device number.
+<DT>Key 12:
+<DD> the title which will appear on the plot in the general legend part.
+<DT>Key 20:
+<DD> the names of the files containing the mesh (D.S. <b> MAIL</b> and <b> COOR</b>).
+ To change files, we activate this key and input the
+new file names.
+<P>
+<DT>Key 15:
+<DD> the observation mode: longitude, latitude and span (default mode). By typing 15,
+we change from one mode to another (point viewed, observation point) for which the
+parameters are accessible via keys  17 and 18.
+<DT>Key 16:
+<DD> the observation conditions, i.e. the values of <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img60.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"> (by default
+ 30, 30 and 10 degrees respectively). To modify these values, type the key number and enter the  new values.
+<DT>Key 31:
+<DD> by activating this key, we can &quot;inquire&quot; about the D.S. and obtain information regarding their contents.
+<DT>Key 30:
+<DD> the plot will be full screen, otherwise the user must specify the size in cm.
+<DT>Key 40:
+<DD> the type of characters plotted: hardware (by default), software if not.
+<DT>Key 50:
+<DD> the choice of items to plot: the triangulation (by default). By activating this key, we have a choice
+ between:
+<PRE>    -- INITIAL MESH
+       NOTHING (CHECK ONLY)      : 0
+    ** SURFACE EDGES (ALL)       : 1
+       SURFACE EDGES (VISIBLE)   : 2
+       SURFACE EDGES (INVISIBLE) : 3
+       SHRINK SURFACE (ALL FACES): 4
+       SHRINK SURFACE (SEEN FACES): 5
+       SHRINK SURFACE (HIDDEN F.): 6
+    ** ALL ELEMENTS              : 7
+       ALL SHRINKED ELEMENTS     : 8 ?
+</PRE>
+<DT>Key 51:
+<DD>  the edges belonging to two adjacent  faces, coplanar (by default) w.r.t. the
+coefficient contained in key 53, are not plotted. By typing 51, all edges are plotted.
+<DT>Key 53:
+<DD> the coplanarity coefficient (0.00001 by default), by typing this key the default value can be modified.
+<DT>Key 54:
+<DD> the faces are colored-in (yes, by default), type 54, to obtain the inverse choice.
+<DT>Key 56:
+<DD> orientation of the faces  (yes, by default). This signifies that during the elimination
+of the hidden faces, we only plot the faces facing the observer. By selecting this key, the opposite
+state is  obtained.
+<DT>Key 88:
+<DD> stereoscopy (no, by default), yes by typing 88 (if the terminal allows it).
+<DT>Key 60:
+<DD> the general legend (there is a legend by default) corresponds to the
+indications appearing to the right of the plot (see examples: title, date, file name, ...). By typing
+60, we specify that we do not want the general legend.
+<DT>Key 70:
+<DD> the numbers to be displayed, none (by default) or, by activating this key, the
+choice between:
+<P>
+<PRE>    NO NUMBER     : 0
+    ELEMENT : 1 - NODE  : 3
+    SUB-DOMAIN         : 4
+    REFERENCE (ALL)    : 5
+    REFERENCE NODES    : 7
+    REFERENCE EDGES    : 8 - FACES : 9
+</PRE>
+<DT>Key 80:
+<DD> the type plot desired: solid (by default) or, by activating this key, the choice between:
+<PRE>    SOLID      : 1  --   DOTTED    : 2
+    DASHED     : 3  --   MIXED     : 4 ?
+</PRE>
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Once a plot is displayed on the screen, a <i> graphics</i> menu appears which allows us to:
+<P>
+<UL><LI>  Exit (0) from the session;
+<LI>  Continue (1), i.e., return to the module's main menu;
+<LI>  Display the next (2) or previous (3) view;
+<LI>  Refresh (4) the screen;
+<LI> perform a cut in the mesh (P T E Q): (P) by pointing to 3 points directly, (T) by entering the coordinates
+of 3 points, (E) by entering the equation of the cut plane, (Q) to quit the cut in progress;
+<LI>  Zoom (5);
+<LI> obtain the coordinates (C) of a point by clicking close to it;
+<LI>  Move the observer to the right (R) , the left (L) , the top (T) , the bottom (B), closer (+),
+further (-);
+<LI>  Produce a hardcopy (9) of the screen, or a softcopy (8) on another graphical terminal; having done this,
+the user is returned to the initial state (of this <i> graphics</i> menu).
+</UL>
+<P>
+<P>
+<P>
+<DL COMPACT><DT>Mesh only and cut:
+<DD>  
+<P>
+Request first a plot of the mesh (see above). The menu is as indicated above. The plot example
+given corresponds to the following sequence:
+<P>
+<UL><LI> figure <A HREF="#figtrmc3d1">3.10</A> : -1  amin2.mail amin2.coor 50 2 54 51 0 8 bw ncadre nlogo
+x12 y12 ftrmc31 v
+</UL>
+<P>
+<P><A NAME=2311>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img93.gif">
+<BR><STRONG>Figure 3.10:</STRONG> <i> Example <b> TRC3XX</b> 3D: mesh, seen faces</i><A NAME=2309iExample2305bTRC3XXb23053Dmeshseenfacesi2309>&#160;</A><BR>
+<P>
+<P>
+Departing from the plot displayed we then define a cut via the <em> graphics</em> menu to obtain
+a plot shown in figure <A HREF="#figtrmc3d2">3.11</A>, in which the cut plane is displayed, by
+inputting the  following data:
+<P>
+<UL><LI> figure <A HREF="#figtrmc3d2">3.11</A> : P P P P 8 2 bw ncadre nlogo x12 y12 ftrmc32 v
+</UL>
+<P>
+<P><A NAME=2324>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img94.gif">
+<BR><STRONG>Figure 3.11:</STRONG> <i> Example <b> TRC3XX</b> 3D: cut through the above mesh</i><A NAME=2322iExample2318bTRC3XXb23183Dcutthroughtheabovemeshi2322>&#160;</A><BR>
+<P>
+<P>
+<DT>Deformation:
+<DD>  
+<P>
+Activate key 10  and choose option 1. it is then necessary to input the name of the file containing D.S. <b> B</b>
+containing the solutions (displacements or velocities interpreted as displacements).
+The enlarged menu (additional keys indicated with an asterisk) is given below.
+<P>
+<PRE> ------------------------------------------------------------
+ | 10 | PLOT TYPE                 |  MESH AND DEFORMATION
+ ------------------------------------------------------------
+ | 11 | DEVICE NUMBER             |       1
+ ------------------------------------------------------------
+ | 12 | PLOT TITLE                |
+ ------------------------------------------------------------
+ | 15 | OBSERVATION MODE           | LONGITUDE/OX LATITUDE  APERTURE
+ ------------------------------------------------------------
+ | 16 | LONGIT. LATIT.  APERTURE  | 30.00000   30.00000   10.00000
+ ------------------------------------------------------------
+ | 88 | STEREO VISION             |   NO
+ ------------------------------------------------------------
+ | 20 | D.S. MAIL TO PLOT         |  amin2.mail
+ ------------------------------------------------------------
+ | 20 | D.S. COOR TO PLOT         |  amin2.coor
+ ------------------------------------------------------------
+ | 21 | S.D. B USED               |  amin2.b
+ ------------------------------------------------------------
+ | 24 | LOAD CASE                 |       1
+ ------------------------------------------------------------
+ | 27 | TABLE B4 SELECTED         |       1
+ ------------------------------------------------------------
+ | 22 | DEFORMATION RATIO         |     100.0000
+ ------------------------------------------------------------
+ | 31 | QUESTIONS ABOUT A D.S.    |   NO
+ ------------------------------------------------------------
+ | 30 | PLOT SIZE                 |  AUTO
+ ------------------------------------------------------------
+ | 40 | CHARACTER TYPE            |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TO PLOT             |  OUTER SURFACE EDGES (ALL)
+ ------------------------------------------------------------
+ | 50 | ITEMS TO PLOT (DEFORM)    |  OUTER SURFACE EDGES (ALL)
+ ------------------------------------------------------------
+ | 51 | COPLANAR EDGES            |  ELIMINATED
+ ------------------------------------------------------------
+ | 52 | COPLANAR EDGES (DEFORMED) |  ELIMINATED
+ ------------------------------------------------------------
+ | 53 | COPLANARITY CRITERION     |    0.1000000E-04
+ ------------------------------------------------------------
+ | 54 | COLOUR-IN FACES           |   COLOUR-IN FACES
+ ------------------------------------------------------------
+ | 56 | FACE ORIENTATION          |  ORIENTED
+ ------------------------------------------------------------
+ | 60 | LEGEND                    |  YES
+ ------------------------------------------------------------
+ | 70 | NUMBER                    |  NONE
+ ------------------------------------------------------------
+ | 80 | LINE TYPE (MESH)          |  SOLID
+ ------------------------------------------------------------
+ | 80 | LINE TYPE (DEFORMATION)   |  SOLID
+ ------------------------------------------------------------
+</PRE>
+<P>
+A default value  is proposed for each option.
+The above table lists the selections made automatically when plotting deformations. Type 0 to
+obtain the plot.
+<P>
+A key (a number) and a status correspond to each item. To modify the status, it suffices to type the
+key and enter the values corresponding to the status desired  (see the general introduction).
+The list of keys is given below:
+<P>
+<DL COMPACT><DT>Key 10:
+<DD> the plot type: mesh and deformation (default value).
+<DT>Key 11:
+<DD> already seen.
+<DT>Key 12:
+<DD> already seen.
+<DT>Key 15:
+<DD> already seen.
+<DT>Key 16:
+<DD> already seen.
+<DT>Key 88:
+<DD> already seen.
+<DT>Key 20:
+<DD> already seen.
+<DT>Key 21*:
+<DD> the name of the file containing the solution (D.S. <b> B</b>).
+To change files, activate this key and enter the name of the new file to  be consider.
+<DT>Key 24*:
+<DD> the load case to consider (1 by default). This value must lie between
+1 and NDSM, the total number of load cases  present in D.S. <b> B</b>.
+<DT>Key 27*:
+<DD> array  B4 to consider (1 by default). This value must lie between
+1 and NBBLOC, the total number B4 arrays present in the  D.S.
+<DT>Key 22*:
+<DD> the deformation amplification ratio (100. by default), this value can be changed by activating
+this key.
+<DT>Key 31:
+<DD> already seen.
+<DT>Key 30:
+<DD> already seen.
+<DT>Key 40:
+<DD> already seen.
+<DT>Key 50:
+<DD> already seen, we stipulate similarly the manner in which the deformations  are plotted.
+<DT>Key 60:
+<DD> already seen.
+<DT>Key 70:
+<DD> already seen.
+<DT>Key 80:
+<DD>  the type of plot lines desired: solid (by default) or, by activating this key, the choice between:
+<PRE>    SOLID      : 1  --   DOTTED    : 2
+    DASHED     : 3  --   MIXED     : 4 ?
+</PRE>
+<P>
+ </DL>
+<P>
+Once a plot is displayed on the screen, a <i> graphics</i> menu appears, as for the other modules, which allows us
+to execute operations
+(0), (1), (2), (3), (4), (5), (P T E Q), (C), (8) and (9) already present for a plot of a mesh only.
+<P>
+<DT>Isovalues:
+<DD>  
+<P>
+Activate key 10 and choose option 2.  It is then necessary to enter the name of the file containing
+ D.S.  <b> B</b> containing the solutions. The enlarged menu (additional keys are indicated by an
+asterisk) is given below:
+<P>
+<PRE> -------------------------------------------------------------
+ | 10 | PLOT TYPE                 |  MESH AND ISOVALUES
+ -------------------------------------------------------------
+ | 11 | DEVICE NUMBER             |       1
+ -------------------------------------------------------------
+ | 12 | PLOT TITLE                |
+ -------------------------------------------------------------
+ | 15 | OBSERVATION MODE          | LONGITUDE/OX LATITUDE  APERTURE
+ -------------------------------------------------------------
+ | 16 | LONGIT. LATIT.  APERTURE  |  30.00000  30.00000  10.00000
+ -------------------------------------------------------------
+ | 88 | STEREO VISION             |   NO
+ -------------------------------------------------------------
+ | 20 | D.S. MAIL TO PLOT         |  amin2.mail
+ -------------------------------------------------------------
+ | 20 | D.S. COOR TO PLOT         |  amin2.coor
+ -------------------------------------------------------------
+ | 21 | S.D. B USED               |  amin2.b
+ -------------------------------------------------------------
+ | 24 | LOAD CASE                 |       1
+ -------------------------------------------------------------
+ | 27 | TABLE B4 SELECTED         |       1
+ -------------------------------------------------------------
+ | 32 | UNKNOWN CHOSEN            |       1
+ -------------------------------------------------------------
+ | 32 | MNEMONIQUE CHOSEN         |  VN
+ -------------------------------------------------------------
+ | 25 | NUMBER OF ISOVALUES       |      20
+ -------------------------------------------------------------
+ | 26 | CHOICE FOR ISOVALUES      |   MIN &lt; ** &lt; MAX
+ -------------------------------------------------------------
+ | 72 | ISOVALUES PLOT            |   COLOUR LINE
+ -------------------------------------------------------------
+ | 35 | REPRESENT ISOVALUES       |   ON THE SURFACE
+ -------------------------------------------------------------
+ | 45 | COLOUR SPECTRUM IN USE    |   STANDARD : RED -&gt; BLUE
+ -------------------------------------------------------------
+ | 46 | SPECTRUM DIRECTION        |   DIRECT
+ -------------------------------------------------------------
+ | 34 | COLOR-VALUE IMPOSED       |   YES
+ -------------------------------------------------------------
+ | 71 | ISOVALUES ARE POINTED     |   NO
+ -------------------------------------------------------------
+ | 31 | QUESTIONS ABOUT A D.S.    |   NO
+ -------------------------------------------------------------
+ | 30 | PLOT SIZE                 |  AUTO
+ -------------------------------------------------------------
+ | 40 | CHARACTER TYPE            |  HARD
+ -------------------------------------------------------------
+ | 50 | ITEMS TO PLOT             |  OUTER SURFACE EDGES (ALL)
+ -------------------------------------------------------------
+ | 51 | COPLANAR EDGES            |  ELIMINATED
+ -------------------------------------------------------------
+ | 53 | COPLANARITY CRITERION     |    0.1000000E-04
+ -------------------------------------------------------------
+ | 54 | COLOUR-IN FACES           |   COLOUR-IN FACES
+ -------------------------------------------------------------
+ | 56 | FACE ORIENTATION          |  ORIENTED
+ -------------------------------------------------------------
+ | 60 | LEGEND                    |  YES
+ -------------------------------------------------------------
+ | 70 | NUMBER                    |  NONE
+ -------------------------------------------------------------
+ | 80 | LINE TYPE (MESH)          |  SOLID
+ -------------------------------------------------------------
+ | 80 | LINE TYPE (ISOVALUES)     |  SOLID
+ -------------------------------------------------------------
+</PRE>
+<P>
+A default value  is proposed for each option.
+The above table lists the selections made automatically when plotting the isovalues. Type 0 to
+obtain the plot.
+<P>
+A key (a number)and a status correspond to each item. To modify the status, it suffices to type the
+key and enter the values corresponding to the status desired  (see the general introduction).
+The list of keys is given below:
+<P>
+<DL COMPACT><DT>Key 10:
+<DD> the plot type: mesh and isovalues (default value).
+<DT>Key 11:
+<DD> already seen.
+<DT>Key 12:
+<DD> already seen.
+<DT>Key 15:
+<DD> already seen.
+<DT>Key 16:
+<DD> already seen.
+<DT>Key 21*:
+<DD> the name of the file containing the solution (D.S. <b> B</b>).
+To change files, activate this key and enter the name of the new file to  be consider.
+<DT>Key 24*:
+<DD> the load case to consider (1 by default). This value must lie between
+1 and NDSM, the total number of load cases  present in D.S. <b> B</b>.
+<DT>Key 27*:
+<DD> array  B4 to consider (1 by default). This value must lie between
+1 and NBBLOC, the total number B4 arrays present in the  D.S.
+<DT>Key 32*:
+<DD> the number of variational unknown to consider (1 by default), this value
+must lie between 1 and NINCFV (see D.S. <b> MAIL</b>),
+the number of  unknowns, and the  mnemonic of the unknown to be considered (VN by default).
+<DT>Key 25*:
+<DD> the number of isovalues (25 by default, value used for a black-and-white terminal). Activate this
+key to change this value.
+<DT>Key 26*:
+<DD> the extreme isovalues. By default the minimum and maximum are determined
+automatically as the minimum and maximum of the values contained in the D.S.
+To change these values, activate this key and select only that part of the solution which is desired.
+<DT>Key 72*:
+<DD> the plot type for the isovalues (by default, in color if the terminal allows it, or
+black-and-white if not). We have the following choice:
+<PRE>   CHOICE OF REPRESENTATION:
+     -1 : FIXED COLOUR LINE
+      0 : COLOUR LINE
+      1 : COLOURED-IN
+</PRE>
+<DT>Key 35*:
+<DD> the isovalues are plotted on the surface (by default), or in the body.
+<DT>Key 45*:
+<DD> the choice of color spectrum (by default from red to blue). We have the following choice:
+<PRE>   SPECTRUM ON 8 PLANE MONITORS :
+   STANDARD  : RED TO BLUE           : 1
+   RAINBOW   : RED TO MAGENTA        : 2
+   THERMAL   : BLACK-RED-YELLOW-BLACK: 3
+   MAXIMUM   : BLACK-COLOUR-WHITE    : 4
+   BLACK AND WHITE                   : 5
+</PRE>
+<DT>Key 46*:
+<DD> spectrum direction.
+<DT>Key 34*:
+<DD> to associate a color with a value (specify, for each color, the value to associate with it).
+<DT>Key 71*:
+<DD> the isovalue  markings (no markings by default). Activate this key in order to
+display isovalue numbers from place to place; in addition, the isovalues are plotted by changing the
+line type modulo the number of possibilities.
+<DT>Key 31:
+<DD> already seen.
+<DT>Key 30:
+<DD> already seen.
+<DT>Key 40:
+<DD> already seen.
+<DT>Key 50:
+<DD> already seen.
+<DT>Key 51:
+<DD> already seen.
+<DT>Key 54:
+<DD> already seen.
+<DT>Key 56:
+<DD> already seen.
+<DT>Key 60:
+<DD> already seen.
+<DT>Key 70:
+<DD> already seen.
+<P>
+<DT>Key 80:
+<DD>  the type of plot lines desired for the mesh: solid (by default) or, by activating this key, the choice between:
+<PRE>    SOLID      : 1  --   DOTTED    : 2
+    DASHED     : 3  --   MIXED     : 4 ?
+</PRE>
+and for the isovalues (for a plot of lines without markings) with the same choice.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Once a plot is displayed on the screen, a <i> graphics</i> menu appears, as for the other modules, which allows us to:
+<P>
+<UL><LI>  Exit (0) from the session,
+<LI>  Continue (1), i.e., return to the module's main menu;
+<LI>  Display the next (2) or previous (3) view;
+<LI>  Refresh (4) the screen;
+<LI>  Zoom (5) (designate the zoom zone by clicking or designating manually), or a zoom- (6);
+<LI>  <b> obtain the value</b> of a isovalue designated on screen (7 S F X A Z W);
+<LI>  <b> obtain the coordinates</b> of a point designated on screen (C);
+<LI>  Produce a hardcopy (9) of the screen, or a softcopy (8) on another graphical terminal; having done this,
+the user is returned to the initial state (of this <i> graphics</i> menu).
+</UL>
+<P>
+The only new feature is the item to obtain the value of an isovalue. There are several ways of
+performing this interrogation. One way corresponds to typing the letter and clicking on the isovalue
+under consideration, as for the two-dimensional case (see <b> TRMCXX</b>).
+<P>
+<DL COMPACT><DT>Example:
+<DD>  Figures <A HREF="#figtrmc3d3">3.12</A> to  <A HREF="#figtrmc3d4">3.13</A>
+ correspond to a plot of stress  isovalues of a homogenization problem. The
+first plot is done without marking the isovalues, but by clicking
+(action (S) in the  graphics menu) on  certain isolines  in such a way that the
+corresponding value appears on the screen. The second figure shows a plot of
+isovalues on a cut.
+<P>
+<P>
+<P>
+The plots were obtained  by typing the following sequences:
+<P>
+<UL><LI> figure <A HREF="#figtrmc3d3">3.12</A> : -1 amin2.mail amin2.coor 10 2 amin2.b 50 2 54 51 0 S S S 8 2 bw ncadre nlogo
+x12 y12  ftrmc33 v
+<LI> figure <A HREF="#figtrmc3d4">3.13</A> : P P P P 8 2 bw ncadre nlogo x12 y12  ftrmc34 v
+</UL> 
+ </DL>
+<P>
+<P><A NAME=2337>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif">
+<BR><STRONG>Figure 3.12:</STRONG> <i> Example <b> TRC3XX</b> 3D: Mesh and isovalues</i><A NAME=2335iExample2331bTRC3XXb23313DMeshandisovaluesi2335>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2350>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img96.gif">
+<BR><STRONG>Figure 3.13:</STRONG> <i> Example <b> TRC3XX</b> 3D: Isovalues on a cut</i><A NAME=2348iExample2344bTRC3XXb23443DIsovaluesonacuti2348>&#160;</A><BR>
+<P>
+<P>
+<DT>Velocities:
+<DD>  
+<P>
+Activate key 10 and choose option 3. It is then necessary to enter the
+name of the file  containing the D.S. <b> B</b> containing the
+velocities. The enlarged menu is shown below:
+<P>
+<PRE> -------------------------------------------------------------
+ | 10 | PLOT TYPE                 |  MESH AND VELOCITY
+ -------------------------------------------------------------
+ | 11 | DEVICE NUMBER             |       1
+ -------------------------------------------------------------
+ | 12 | PLOT TITLE                |
+ -------------------------------------------------------------
+ | 15 | OBSERVATION MODE          | LONGITUDE / OX  LATITUDE  APERTURE
+ -------------------------------------------------------------
+ | 16 | LONGIT. LATIT.  APERTURE  | 30.00000    30.00000    10.00000
+ -------------------------------------------------------------
+ | 88 | STEREO VISION             |   NO
+ -------------------------------------------------------------
+ | 20 | D.S. MAIL TO PLOT         |  amin2.mail
+ ------------------------------------------------------------
+ | 20 | D.S. COOR TO PLOT         |  amin2.coor
+ ------------------------------------------------------------
+ | 21 | S.D. B USED               |  amin2.b
+ ------------------------------------------------------------
+ | 24 | LOAD CASE                 |       1
+ ------------------------------------------------------------
+ | 27 | TABLE B4 SELECTED         |       1
+ ------------------------------------------------------------
+ | 29 | BIGEST ARROW IN CM.       |     2.000000
+ ------------------------------------------------------------
+ | 28 | ARROW ENDS                |       1
+ ------------------------------------------------------------
+ | 41 | TRANSPARENCY              |   NO
+ ------------------------------------------------------------
+ | 36 | ARROWS PLOTTED            |   YES
+ ------------------------------------------------------------
+ | 31 | QUESTIONS ABOUT A D.S.    |   NO
+ ------------------------------------------------------------
+ | 30 | PLOT SIZE                 |  AUTO
+ ------------------------------------------------------------
+ | 40 | CHARACTER TYPE            |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TO PLOT             |  OUTER SURFACE EDGES (ALL)
+ ------------------------------------------------------------
+ | 51 | COPLANAR EDGES            |  ELIMINATED
+ ------------------------------------------------------------
+ | 53 | COPLANARITY CRITERION     |    0.1000000E-04
+ ------------------------------------------------------------
+ | 54 | COLOUR-IN FACES           |   COLOUR-IN FACES
+ ------------------------------------------------------------
+ | 56 | FACE ORIENTATION          |  ORIENTED
+ ------------------------------------------------------------
+ | 60 | LEGEND                    |  YES
+ ------------------------------------------------------------
+ | 70 | NUMBER                    |  NONE
+ ------------------------------------------------------------
+ | 80 | LINE TYPE (MESH)          |  SOLID
+ ------------------------------------------------------------
+ | 80 | LINE TYPE (ARROWS)        |  SOLID
+ ------------------------------------------------------------
+</PRE>
+<P>
+A default value  is proposed for each option.
+The above table lists the selections made automatically when plotting the stresses. Type 0 to
+obtain a plot of the mesh.
+<P>
+A key (a number) and a status corresponds to each item. To modify the status, it suffices to type the
+key and enter the values corresponding to the status desired  (see the general introduction).
+The list of keys is given below:
+<P>
+<DL COMPACT><DT>Key 10:
+<DD> the plot type: mesh and velocities (default value).
+<DT>Key 11:
+<DD> already seen.
+<DT>Key 12:
+<DD> already seen.
+<DT>Key 15:
+<DD> already seen.
+<DT>Key 16:
+<DD> already seen.
+<DT>Key 88:
+<DD> already seen.
+<DT>Key 20:
+<DD> already seen.
+<DT>Key 21*:
+<DD> the name of the file containing the solution (D.S. <b> B</b>).
+To change files, activate this key and enter the name of the new file to  be consider.
+<DT>Key 24*:
+<DD> the load case to consider (1 by default). This value must lie between
+1 and NDSM, the total number of load cases  present in D.S. <b> B</b>.
+<DT>Key 27*:
+<DD> array  B4 to consider (1 by default). This value must lie between
+1 and NBBLOC, the total number B4 arrays present in the  D.S.
+<DT>Key 29*:
+<DD> the maximum arrow size (2 cm by default). This value can be changed by activating this key.
+<DT>Key 28*:
+<DD> the type of arrows. The manner in which the arrowheads are plotted can be
+specified as follows:
+<PRE>   EXTREMITY OPEN , NORMALISED    : -1
+   EXTREMITY CLOSED , NORMALISED  :  1
+   EXTREMITY OPEN , FIXED         : -2
+   EXTREMITY CLOSED , FIXED       :  2
+</PRE>
+The arrowhead is open (2 lines) or closed (a triangle), and its &quot;length&quot; is calculated as a function
+of the size of the arrow (which is related to the velocity modulus)  or fixed (for all the arrows)
+to a value specified by the user.
+<DT>Key 41:
+<DD> the transparency (no by default).
+<DT>Key 36:
+<DD> plot arrows (yes by default).
+<DT>Key 31:
+<DD> already seen.
+<DT>Key 30:
+<DD> already seen.
+<DT>Key 40:
+<DD> already seen.
+<DT>Key 50:
+<DD> already seen.
+<DT>Key 51:
+<DD> already seen.
+<DT>Key 56:
+<DD> already seen.
+<DT>Key 60:
+<DD> already seen.
+<DT>Key 70:
+<DD> already seen.
+<P>
+<DT>Key 80:
+<DD>  the type of plot lines desired for the mesh and arrows:
+solid (by default) or, by activating this key, the choice between:
+<PRE>    SOLID      : 1  --   DOTTED    : 2
+    DASHED     : 3  --   MIXED     : 4 ?
+</PRE>
+<P>
+ </DL>
+<P>
+Once a plot is displayed on the screen, a <i> graphics</i> menu appears, as for the other modules, which allows us
+to execute operations
+(0), (1), (2), (3), (4), (5), (6),  (P T E Q), (7 X A Z), (8) and (9) already described.
+<P>
+The only new feature is the item to obtain the value of a velocity. There are several ways of
+performing this interrogation.One way corresponds to typing the letter and clicking on the isovalue
+under consideration, as for the two-dimensional case (see <b> TRMCXX</b>).
+<P>
+<P>
+<P>
+<DT>Cuts:
+<DD>  
+<P>
+The cuts are obtained directly by using the graphics menu.
+<P>
+ </DL>
+<P>
+<H2><A NAME=SECTION04444000000000000000>3.4.4 P1 interpolation of the solutions</A></H2>
+<P>
+<P>
+<P>
+When plotting the isovalues of a solution it is necessary to define exactly what we want to plot.
+The finite elements used (described in D.S. <b> MAIL</b>) can be more, or less, rich
+(as a function of the degree of interpolation chosen).
+<P>
+The plot program is purely P1  and applies to the case of  a triangular type element.
+Using the solution values at
+the three vertices of the triangle, the isovalues present in the triangle are calculated.
+<P>
+Consequently, each finite element must be decomposed into the most judicious set  of
+triangles such that the quality of the interpolation is preserved:
+it does not correspond to making beautiful plots but plots conforming to known
+information. The decomposition must therefore satisfy this concern.
+It corresponds thus to interpreting  each element in terms of P1 triangles.
+<P>
+For the three-dimensional case, program RANPQ3 decomposes the triangles and quadrilaterals
+(plot of the 3D finite elements on the visualization plane) into triangles.
+<P>
+Subroutine  RANPQ3 uses a certain number of element subroutines.
+To add a finite element corresponds to adding the
+appropriate  branch and using the appropriate element subroutine or writing
+a new one (each one very simple). To govern  the computation, we have at our disposal
+the geometric code, the number of points and nodes and the
+arrays containing the points and nodes for the present element (it seems that with this information we are able
+to recognize all the elements without ambiguity).
+<P>
+<DL COMPACT><DT>Remark:
+<DD> Indeed, it is necessary to take program RANPQ3 and modify
+it to such that  it is analogous to  program RANGPQ in the
+two-dimensional case. However, at present we lack the courage and time!
+<P>
+ </DL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html985 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html989 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html991 HREF="node44.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html993 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node43.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node43.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node43.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html992 HREF="node44.html">4 Visualization of curves</A>
+<B>Up: </B> <A NAME=tex2html990 HREF="node39.html">3 Visualization of solutions</A>
+<B> Prev: </B> <A NAME=tex2html986 HREF="node42.html">3.3 Two-dimensional stresses  TRSTXX</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

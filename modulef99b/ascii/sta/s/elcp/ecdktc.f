@@ -1,0 +1,179 @@
+      SUBROUTINE ECDKTC(NOCAL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,
+     &                  SURFAC,LSURFA,NSIGMA,SIGMAE,DSIGMA)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CALCUL DE LA MATRICE ELEMENTAIRE ELASTIQUE DES CONTRAINTES
+C  ---        AUX 3 SOMMETS DE L'ELEMENT DE COQUE 'TRIA DKTC'
+C
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C    NOCAL  : 1 AU PREMIER PASSAGE, INITIALISATIONS A FAIRE. 2 SINON
+C    NMMAST : NOMBRE DE MOTS DE LA MATRICE
+C    NSTOC  : SON MODE DE STOCKAGE (-1 NON SYMETRIQUE)
+C    NTYTA  : SON TYPE
+C    NINDI  : NOMBRE DE SES INDICES
+C    X,Y    : TABLEAUX DES COORDONNES DES POINTS DE L'ELEMENT
+C    SURFAC : TABLEAU DES DONNEES PHYSIQUES SURFACIQUES
+C    LSURFA : SA LONGUEUR
+C
+C  PARAMETRES DE SORTIE :
+C  --------------------
+C    NSIGMA : TABLEAU DESCRIPTIF DES TABLEAUX SIGMAE ET DSIGMA
+C    SIGMAE : LES COORDONNEES DES 3 SOMMETS
+C    DSIGMA : MATRICE ELEMENTAIRE DES CONTRAINTES
+C
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : PILAR MATO (SANTIAGO DE COMPOSTELA) 
+C               * INRIA, OCTOBRE 1986 *
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+      DOUBLE PRECISION SURFAC,DSIGMA(*),X21,X31,Y21,Y31,DELTA,BG,
+     &       DA2,DKV1,DKV2,DKV3,CB(9),COEF1,COEF2,EPAIS,DLAM2(6,3),
+     &       DLAM3(10),XI,YI,PHI(3,11),RA,ACON(3),BMIX(4),PVEC(3),
+     &       GLAM(4,13),GM(4,13),ACOV(3),BCOV(3),CONTRA(3,13),
+     &       BLOC1(3,6),BBLOC1(3,6),BBLOC2(3,6),BLOC3(3,10),
+     &       BLOC2(3,6),BLOC4(3,22),BBLOC3(3,6),BBLOC4(3,9)
+      DIMENSION X(3),Y(3),NSIGMA(*),SIGMAE(*),SURFAC(2),NPERMU(21)
+      COMMON/THELA0/INDV,INDS,INDL,INDP,X21,X31,Y21,Y31,DELTA,
+     &              BG(2,3),DA2(6,6),DKV1(6,22),DKV2(6,22),
+     &              DKV3(9,22),NWW(2)
+      DATA NPERMU/1,6,11,18,20,16,2,7,12,19,21,17,3,8,13,4,9,14,5,10,15/
+      DATA CB/ 1.D0,0.D0,0.D0 ,  0.D0,1.D0,0.D0 , 0.D0,0.D0,1.D0 /
+C
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+      NMMAST = 16 + 189*NBREMO
+C394
+      NSTOC  = -1
+C
+      IF(NOCAL-1) 1, 1, 2
+    1 NINDI  = 1
+      LSURFA = 2*NBREMO
+      RETURN
+C
+    2 IF(INDS) 3, 3, 4
+    3 X21 = X(2) - X(1)
+      X31 = X(3) - X(1)
+      Y21 = Y(2) - Y(1)
+      Y31 = Y(3) - Y(1)
+      DELTA = X21 * Y31 - X31 * Y21
+C
+C     ON RECUPERE LA MATRICE  ^ B ^
+C                               21*34
+      CALL CDBIJC(X,Y)
+C
+    4 CONTINUE
+C
+      NSIGMA( 1) = 1
+      NSIGMA( 2) = 10
+      NSIGMA( 3) = 16
+      NSIGMA( 4) = 2
+      NSIGMA( 5) = 2
+      NSIGMA( 6) = 3
+      NSIGMA( 7) = NTYTA
+      NSIGMA( 8) = 3
+      NSIGMA( 9) = 21
+      NSIGMA(10) = 0
+C
+C     COORDONNEES DES 3 NOEUDS DE CALCUL DES CONTRAINTES
+C
+      DO 5 I = 1, 3
+      SIGMAE(1 + 2*(I-1)) = X(I)
+      SIGMAE(2 + 2*(I-1)) = Y(I)
+    5 CONTINUE
+C
+      COEF1  = SURFAC(1) / (1.D0 - SURFAC(2) * SURFAC(2))
+      COEF2  = 1.D0 - SURFAC(2)
+C
+C     CALCUL DE DSIGMA AUX 3 SOMMETS
+C
+      NOP   = 0
+C
+      DO 6 I = 1, 3
+      IN = 3 * (I - 1) + 1
+      CALL CDLAMC(CB(IN),DLAM2,DLAM3)
+C
+C     ON RECUPERE LA CARTE
+C
+      XI = SIGMAE(1 + 2*(I-1))
+      YI = SIGMAE(2 + 2*(I-1))
+      CALL CARTFI(XI,YI,PHI,NOP)
+      EPAIS = PHI(1,11)
+C
+C     ON RECUPERE LA GEOMETRIE DIFFERENTIELLE
+C
+      CALL CALGEC(PHI,RA,ACON,BMIX,PVEC,GLAM,GM,ACOV,BCOV,NOP)
+C
+      DO 7 J = 1, 13
+C
+C     SIGMA(11)
+C
+      CONTRA(1,J) = EPAIS * COEF1 * ( ACON(1) * GLAM(1,J) + 
+     &              COEF2 * ACON(2) * GLAM(2,J) +
+     &              SURFAC(2) * ACON(1) * GLAM(4,J))
+C
+C     SIGMA(22)
+C
+      CONTRA(2,J) = EPAIS * COEF1 * (SURFAC(2) * ACON(3) * GLAM(1,J)
+     &              + COEF2 * ACON(2) * GLAM(3,J)
+     &              + ACON(3) * GLAM(4,J))
+C
+C     SIGMA(12) = SIGMA(21)
+C
+      CONTRA(3,J) = EPAIS * COEF1 * (SURFAC(2) * ACON(2) * GLAM(1,J)
+     &              + COEF2 * ACON(1) * GLAM(3,J)
+     &              + ACON(2) * GLAM(4,J))
+    7 CONTINUE
+C
+C                     T           T
+C     CONTRA(3,13)  *  ^LAMBD^  *  ^ B ^   EN 3 BLOCS
+C                          13*34     34*21
+C
+           CALL ATB0D(3,3,6,CONTRA(1,1),DLAM2,BLOC1)
+           CALL ATB0D(3,6,6,BLOC1,DA2,BBLOC1)
+           CALL ATB0D(3,3,6,CONTRA(1,4),DLAM2,BLOC1)
+           CALL ATB0D(3,6,6,BLOC1,DA2,BBLOC2)
+           CALL ATB0D(3,1,10,CONTRA(1,7),DLAM3,BLOC3)
+           CALL ATB0D(3,3,6,CONTRA(1,8),DLAM2,BLOC1)
+           CALL ATB0D(3,3,6,CONTRA(1,11),DLAM2,BLOC2)
+C
+      DO 8 II = 1, 3
+      DO 9 JJ = 1, 10
+      BLOC4(II,JJ) = BLOC3(II,JJ)
+    9 CONTINUE
+      DO 10 JJ = 1, 6
+      BLOC4(II,JJ+10) = BLOC1(II,JJ)
+      BLOC4(II,JJ+16) = BLOC2(II,JJ)
+   10 CONTINUE
+    8 CONTINUE
+C
+           CALL ATB0D(3,22,6,BLOC4,DKV1,BBLOC3)
+           CALL SOMABD(3,6,BBLOC1,BBLOC3,BBLOC1)
+           CALL ATB0D(3,22,6,BLOC4,DKV2,BBLOC3)
+           CALL SOMABD(3,6,BBLOC2,BBLOC3,BBLOC2)
+           CALL ATB0D(3,22,9,BLOC4,DKV3,BBLOC4)
+C
+C     RANGEMENT PAR INCONNUE VARIATIONNELLE AU RANGEMENT PAR NOEUD
+C
+      N1 =  63 * (I-1)
+C
+      DO 11 K = 1, 6
+      J1      = NPERMU(K    )
+      J2      = NPERMU(K + 6)
+      DO 12 I1 = 1, 3
+      DSIGMA(3*(J1-1) + I1 + N1) = BBLOC1(I1,K)
+      DSIGMA(3*(J2-1) + I1 + N1) = BBLOC2(I1,K)
+   12 CONTINUE
+   11 CONTINUE
+C
+      DO 13 K = 1, 9
+      J1      = NPERMU(K +12)
+      DO 14 I1 = 1, 3
+      DSIGMA(3*(J1-1) + I1 + N1) = BBLOC4(I1,K)
+   14 CONTINUE
+   13 CONTINUE
+C
+C     FIN DE LA BOUCLE SUR LES 3 SOMMETS
+C
+    6 CONTINUE
+      RETURN
+      END

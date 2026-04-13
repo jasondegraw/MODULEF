@@ -1,0 +1,52 @@
+$$WRNOXX
+                                          MODULEF: MODULE WRNOXX
+                                          MISE A JOUR 11 AVRIL 1989
+                                          A.GOLGOLAB
+
+      Le module WRNOXX permet de construire une Structure de Donnees NOPO
+a partir de 2 fichiers formattes: 
+
+      1 - fichier contenant les coordonnees des points.
+      2 - fichier contenant la connectique des elements.
+         
+  Le fichier des points est de la forme suivante:
+
+      Nom de la forme: 'NOM_DU_FICHIER.points'  ou
+                       'NOM_DU_FICHIER.coor'  
+
+  FORMAT:
+         NP=NOMBRE DE POINTS
+          POUR I=1,NP
+            X Y Z REFERENCE_DU_POINT(I)      (sur une ligne) 
+
+  Le fichier des elements est de la forme suivante:
+
+      Nom de la forme: 'NOM_DU_FICHIER.faces'  ou
+                       'NOM_DU_FICHIER.vol'  
+
+  FORMAT:
+    NE=NOMBRE D'ELEMENTS
+    POUR I=1,NE      
+       Si segment ou point: 
+           NNO, NONO(1:NNO), NDSD  
+
+       Si triangle :
+           3, NONO(1:NNO), NDSD, REFERENCE DES ARETES
+ 
+       Si quadrangle :
+          -4, NONO(1:NNO), NDSD, REFERENCE DES ARETES 
+
+       Si teraedre pentaedre ou hexaedre:
+           NNO, NONO(1:NNO), NDSD, REFERENCE_DES_FACES, REFERENCE DES ARETES 
+
+
+
+ ATTENTION: POUR POUVOIR DISTINGUER LES QUADRANGLES DES TETRAEDRES LE NOMBRE DE POINTS
+            DES QUADRAGLES EST CODE EN NEGATIF.
+
+ ATTENTION: Les fichiers   'NOM_DU_FICHIER.points'  et   'NOM_DU_FICHIER.faces'  vont ensemble
+ =========  Les fichiers   'NOM_DU_FICHIER.coor'    et   'NOM_DU_FICHIER.vol'    vont ensemble
+
+$$EOF
+ 
+

@@ -1,0 +1,477 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Résolution par une méthode itérative</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Résolution par une méthode itérative">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html420 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html426 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html428 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html430 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html431 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node8.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node8.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node8.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html429 HREF="node9.html"> Résolution par décomposition de domaines</A>
+<B>Sup.: </B> <A NAME=tex2html427 HREF="node5.html"> Résolution des systèmes linéaires</A>
+<B> Préc.: </B> <A NAME=tex2html421 HREF="node7.html"> Résolution par une méthode directe</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03130000000000000000> Résolution par une méthode itérative</A></H1>
+<P>
+
+<P>
+<H2><A NAME=SECTION03131000000000000000>1.3.1 Introduction</A></H2>
+<P>
+Les méthodes présentées dans ce chapitre sont les  méthodes
+classiques, de type gradient conjugué, pour la résolution d'un système
+linéaire. On distingue :
+<UL><LI> la méthode classique du gradient conjugué préconditionnée <A NAME=833>&#160;</A> ou non,
+utilisable lorsque la matrice <b>A</b> du système linéaire à résoudre est
+<b> symétrique définie positive</b> <A NAME=835>&#160;</A>. <A NAME=836>&#160;</A>
+<LI> la méthode du double gradient conjugué  <A NAME=837>&#160;</A>
+accélérée préconditionnée par factorisation incomplète <A NAME=838>&#160;</A> de la matrice
+<b>A</b>, dans le cas <b> non symétrique</b> <A NAME=840>&#160;</A>.
+</UL>
+<P> La première méthode est implémentée  dans le code Modulef avec
+trois techniques de préconditionnement différentes. La matrice est stockée dans une structure de 
+données de type AMAT.
+<P>
+<H2><A NAME=SECTION03132000000000000000> La structure de données AMAT</A></H2>
+<A NAME=843>&#160;</A>
+Pour plus de détails consulter le  [<A HREF="node44.html#guide2"><A NAME=tex2html218 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>].
+<P>
+<H3><A NAME=SECTION03132100000000000000> Contenu</A></H3>
+<P>
+Cette SD permet de stocker les
+coefficients non nuls d'une matrice creuse carrée ou rectangulaire de type &quot;éléments finis&quot;. Ce type de stockage est 
+appelé <b> morse</b>  ou <b> compact</b>.<P>
+<P>
+<P>
+La SD <b> AMAT</b> est composée de sept tableaux dont l'organisation
+est prédéfinie. <P> 
+<P>
+Tableau <b> AMA0</b> : Informations générales. <P> 
+<P>
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> AMAT</b><A NAME=981>&#160;</A> (type, niveau, ...) et indique la présence
+ou non  du tableau <b> AMA1</b>. <P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères (stockés dans des entiers),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères (idem),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères (idem),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'AMAT'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau AMA1).
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> AMA1</b> : Descripteur des éventuels tableaux supplémentaires. <P> 
+<P>
+Ce tableau est analogue au tableau <b> B1</b> de la SD <b> B</b> (voir 
+cette SD). <P>
+<P>
+<P>
+<P>
+Tableau <b> AMA2</b> : Description générale de la matrice. <P> 
+<P>
+Ce tableau de type entier contient 10 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NTDL</tt>
+<DD>
+<P>
+
+l'ordre de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NTYP</tt>
+<DD>
+<P>
+
+le type des coefficients de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NTCOEF</tt>
+<DD>
+<P>
+
+le nombre de coefficients a priori non nuls de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> NMO56</tt>
+<DD>
+<P>
+
+le nombre de mots nécessaires en mémoire centrale (M.C.) pour stocker les tableaux <b> AMA5</b> et <b> AMA6</b>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NPAGE</tt>
+<DD>
+<P>
+
+le nombre de pages de la matrice (si une mémoire secondaire est utilisée),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NCODSA</tt>
+<DD>
+<P>
+
+le type de stockage de la matrice avec : <BR> 
+<UL><LI> 1 : matrice symétrique, seule la partie triangulaire
+inférieure est stockée, ligne par ligne, <BR> 
+<LI> 0 : matrice diagonale, <BR> 
+<LI> <b>-1</b> : matrice non symétrique, rangée ligne par ligne,
+le coefficient diagonal étant rangé en dernier, <BR> 
+<LI> <b>-l</b> : matrice rectangulaire non symétrique, rangée
+ligne par ligne, de <b>l</b> lignes et <tt> NTDL</tt> colonnes,
+</UL> 
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> ND</tt>
+<DD>
+<P>
+
+le nombre de degrés de liberté par noeud s'il est constant, 0 sinon,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> NOE</tt>
+<DD>
+<P>
+
+le nombre de noeuds,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 9 <tt> NMASMS</tt>
+<DD>
+<P>
+
+le nombre de matrices assemblées et stockées sur la M.S. (si 0 : <b> AMA5</b> existe mais <b> AMA6</b>
+n'existe pas),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 10 <tt> NFACTO</tt>
+<DD>
+<P>
+
+le type de la factorisation de la matrice, <BR> 
+0 : aucune factorisation, <BR> 
+1 : factorisation complète ou non de Cholesky, <BR> 
+2 : factorisation complète ou non de Crout,
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> AMA3</b> : Pointeur sur la dernière ligne de chaque page. <P>
+<P>
+Ce tableau, de type entier et de NPAGE + 1 mots, contient :  <P>
+<P>
+<P>
+<UL><LI> AMA3(1) = 0,
+<LI> AMA3(i+1) = le numéro de la dernière ligne de la page i de la matrice,
+</UL>
+<P>
+<P>
+Tableau <b> AMA4</b><A NAME=1046>&#160;</A> : Pointeur sur le coefficient diagonal de chaque ligne. <P>
+<P> 
+Ce tableau, de type entier et de NTDL + 1 (ou 2) mots, contient : <P> 
+<P>
+<P>
+<UL><LI> si NCODSA = 0
+<UL><LI> AMA4(1) = 0
+<LI> AMA4(2) = NTDL. Dans ce cas, le tableau <b> AMA5</b> n'existe pas.
+</UL>
+<LI> si NCODSA = 1 ou  -1 
+<UL><LI> AMA4(1) = 0
+<LI> AMA4(i+1) = le numéro du couple <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif"> du coefficient diagonal <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img21.gif"> (pointe
+donc sur <b> AMA5</b> et <b> AMA6</b>)
+</UL> 
+<LI> si NCODSA = -l 
+<UL><LI> AMA4(1) = 0
+<LI> AMA4(i+1) = le numéro du dernier coefficient de la ligne <b>i</b>.
+</UL></UL>
+<P>
+<P>
+Tableau <b> AMA5</b><A NAME=1061>&#160;</A> : Pointeur<A NAME=1062>&#160;</A> sur les colonnes. <P> 
+<P>
+Ce tableau est de type entier et contient NTCOEF mots si NCODSA <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> 0 et 0 mots sinon : <P> 
+<P>
+<P>
+<UL><LI> AMA5(k) = numéro de la colonne du <b>k</b>-ème coefficient a priori non nul de la matrice,
+</UL>
+<P>
+<P>
+Tableau <b> AMA6</b> : Les coefficients de la matrice. <P> 
+<P>
+De type NTYP, ce tableau contient les NTCOEF coefficients non nuls de la matrice : <P> 
+<P>
+<P>
+<UL><LI> AMA6(k) = valeur du <b>k</b>-ème coefficient non nul de la matrice,
+</UL>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION03132200000000000000> Exemple 1 : Matrice diagonale en M.C.</A></H3>
+<P>
+On considère la matrice d'ordre 9 suivante (les valeurs sont les rangs dans le stockage et non les coefficients
+de la matrice) : <P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img22.gif"></DIV> <P>
+<P>
+Alors, on a : <P>
+<P>
+<UL><LI> NCODSA = 0
+<LI> le tableau <b> AMA3</b> :       (0   9)
+
+<LI> le tableau <b> AMA4</b> :       (0   9)
+
+<LI> le tableau <b> AMA5</b> n'existe pas
+<LI> le tableau <b> AMA6</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img23.gif"></DIV></UL>
+<P>
+
+<P>
+<H3><A NAME=SECTION03132300000000000000> Exemple 2 : Matrice symétrique en M.C.</A></H3>
+<P>
+On considère la matrice d'ordre 9 suivante (les valeurs sont les rangs dans le stockage et non les coefficients
+de la matrice) : <P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img24.gif"></DIV> <P>
+<P>
+Alors, on a : <P>
+<P>
+<UL><LI> NCODSA = 1 
+<LI> le tableau <b> AMA3</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif"></DIV> <P> 
+<LI> le tableau <b> AMA4</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img26.gif"></DIV> <P> 
+<LI> le tableau <b> AMA5</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img27.gif"></DIV> <P> 
+<LI> le tableau <b> AMA6</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img28.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"></DIV> <P> 
+</UL>
+<P>
+Les chaînages entre les tableaux <b> AMA3</b>, <b> AMA4</b> et <b> AMA5</b>, donc la position des coefficients de la
+matrice dans le tableau <b> AMA6</b> sont illustrés sur la figure <A HREF="#figex1amat">1.1</A>.
+<P>
+<P><A NAME=1505>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img30.gif">
+<BR><STRONG>Figure:</STRONG> <i> Chaînages pour l'exemple 2</i><A NAME=1501iChanagespourlexemple2i1501>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+<H3><A NAME=SECTION03132400000000000000> Exemple 3 : Matrice non symétrique en M.C.</A></H3>
+<P>
+On considère la matrice d'ordre 9 suivante (les valeurs sont les rangs dans le stockage et non les coefficients
+de la matrice) : <P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img31.gif"></DIV> <P>
+<P>
+Alors, on a : <P>
+<P>
+<UL><LI> NCODSA = -1 
+<LI> le tableau <b> AMA3</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif"></DIV> <P> 
+<LI> le tableau <b> AMA4</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img32.gif"></DIV> <P> 
+<LI> le tableau <b> AMA5</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif"></DIV> <P> 
+<LI> le tableau <b> AMA6</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img34.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif"></DIV> <P> 
+</UL>
+<P>
+Les chaînages entre les tableaux <b> AMA3</b>, <b> AMA4</b> et <b> AMA5</b>, donc la position des coefficients de la
+matrice dans le tableau <b> AMA6</b> sont illustrés sur la figure <A HREF="#figex3amat">1.2</A>.
+<P>
+<P><A NAME=1515>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif">
+<BR><STRONG>Figure:</STRONG> <i> Chaînages pour l'exemple 3</i><A NAME=1511iChanagespourlexemple3i1511>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+Dans le cas symétrique <A NAME=1236>&#160;</A>, on stocke la matrice <b>A</b>
+dans un tableau monodimensionnel  AMAT6<A NAME=1237>&#160;</A>  de la façon suivante : pour
+chaque ligne <b>i</b>, on ne garde  que les coefficients <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> <b> non nuls</b>, 
+avec <b>mc(i)</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> <b>j</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> <b>i</b><FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> voir la description de la structure MUA
+ pour la définition de <b>mc(i)</b>)</I></FONT>, rangés
+par indice de colonne <b>j</b> croissant. Ces lignes sont alors rangées par ordre
+croissant dans  AMAT6. Pour gérer la correspondance entre   AMAT6  et
+<b>A</b>, un pointeur   AMAT4<A NAME=1241>&#160;</A>  est nécessaire, qui donne pour  chaque ligne <b>i</b>
+l'adresse dans  AMAT6  du dernier coefficient non nul <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif">. Enfin un
+pointeur  AMAT5 <A NAME=1243>&#160;</A>  de même taille que  AMAT6, et rangé de manière
+cohérente donne pour chaque coefficient <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> l'indice de colonne <b>j</b>
+correspondant. On ne stocke ainsi que les coefficients non nuls de la matrice
+<b>A</b>. L'adresse <b>ia</b> dans  AMAT6  d'un coefficient quelconque <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> n'est
+pas accessible directement, et il faut rechercher l'indice de colonne <b>j</b> dans 
+ AMAT5  entre les adresses  AMAT4(i)+1  et  AMAT4(i+1).
+<P>
+Dans le cas non symétrique <A NAME=1246>&#160;</A>, on adopte la même forme de stockage, 
+ c'est-à-dire que l'on garde tous les coefficients non nuls de la ligne complète, 
+ en les rangeant par indice de colonne croissant, à l'exception du coefficient
+ diagonal, placé en bout de ligne.
+<P><P> Ce mode de stockage est appelé <b> stockage compact</b><A NAME=1248>&#160;</A>, dans Modulef il est
+aussi désigné sous le nom de <b> stockage morse</b><A NAME=1250>&#160;</A>.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html420 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html426 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html428 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html430 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html431 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node8.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node8.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node8.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html429 HREF="node9.html"> Résolution par décomposition de domaines</A>
+<B>Sup.: </B> <A NAME=tex2html427 HREF="node5.html"> Résolution des systèmes linéaires</A>
+<B> Préc.: </B> <A NAME=tex2html421 HREF="node7.html"> Résolution par une méthode directe</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

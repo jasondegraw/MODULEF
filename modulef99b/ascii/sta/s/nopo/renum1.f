@@ -1,0 +1,101 @@
+      SUBROUTINE RENUM1(M,NOCODE,MPTR,MVOIS,MNOUVO,NFNOPE,NINOPE,
+     +                  NFNOPS,NINOPS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : RENUMEROTER LES NOEUDS ET LES ELEMENTS D'UNE S.D. NOPO
+C  ---     A PARTIR D'UN TABLEAU DE CORRESPONDANCE.
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   SI MPTR(1) EST DIFFERENT DE 0, DES INFORMATIONS SUR LA TAILLE
+C   DE LA MATRICE PROFIL PEUVENT ETRE IMPRIMEES.
+C PARAMETRES D'ENTREE :
+C -------------------
+C   M      : SUPER-TABLEAU
+C   NOCODE : 0 RENUMEROTATION DES NOEUDS SEULEMENT
+C            1 RENUMEROTATION DES NOEUDS ET DES ELEMENTS
+C   MPTR   : SI MPTR(1) = 0, AUCUNE SIGNIFICATION PARTICULIERE
+C            SINON, TABLEAU DE (NBNOEU+1) ENTIERS POINTANT VERS MVOIS
+C            CE TABLEAU SERT UNIQUEMENT A CALCULER LE PROFIL AVANT
+C            ET APRES RENUMEROTATION, POUR IMPRESSION
+C   MVOIS  : SI MPTR(1) = 0, CE PARAMETRE EST IGNORE
+C            SINON, TABLEAU TEL QUE LES VOISINS DU NOEUD I
+C            (DANS L'ANCIENNE NUMEROTATION)
+C            SONT ENTRE MPTR(I) ET MPTR(I+1)-1
+C   MNOUVO : TABLEAU DE CORRESPONDANCE TEL QUE MNOUVO(I)
+C            = NOUVEAU NUMERO DU NOEUD DONT L'ANCIEN NUMERO ETAIT I
+C            SI MNOUVO(1) = 0, LE S.P. SE COMPORTE COMME SI ON AVAIT
+C            MNOUVO(I) = I POUR I = 1, ..., NBNOEU
+C   NF(NI)NOPE : NUMERO DE FICHIER ET NIVEAU DE LA S.D.E. NOPO
+C   NF(NI)NOPS : NUMERO DE FICHIER ET NIVEAU DE LA S.D.S. NOPO
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : PATRICK LAUG ; INRIA (3) 954 90 20 POSTE 508
+C ......................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),MPTR(*),MVOIS(*),MNOUVO(*),NZNOPO(19)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON /TRAVA1/ KTITRE(20),IFILL1(9),IMPRE,IFILL2(3)
+      COMMON /ALNOPO/ NENOPO,NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,
+     +                       NNOP2,IANOP2,LNOP2,NNOP3,IANOP3,LNOP3,
+     +                       NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      EQUIVALENCE (NZNOPO(1),NENOPO)
+C
+C     ------   RESTAURATION   ------
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,19,NCNOPE,ICNOPE)
+C
+      NBNOEU = M(IANOP2+14)
+      IF ( IMPRE .NE. 0 )  WRITE (IMPRIM,1000) KTITRE
+      IF ( IMPRE .GT. 5 ) THEN
+         WRITE (IMPRIM,2000)
+         I2 = NBNOEU
+         IF (MNOUVO(1).EQ.0) I2 = 1
+         WRITE (IMPRIM,8000) (I,MNOUVO(I),I=1,I2)
+      END IF
+C     ------   PREPARATION   ------
+      IF ( NINOPS .NE. NINOPE ) THEN
+      CALL TUERSD(M,'NOPO',NINOPS,0)
+      CALL COPISD(M,'NOPO',6,NINOPE,NCNOPE,ICNOPE,NINOPS,NCNOPS,ICNOPS)
+      CALL INICSD(M,'NOPO',NINOPS,NZNOPO,19,NCNOPS,ICNOPS)
+      ELSE
+         NCNOPS = NCNOPE
+         ICNOPS = ICNOPE
+      END IF
+C     ------   RENUMEROTATION   ------
+      NBAND1 = M(IANOP2+23)
+      CALL RENUM2(M,NOCODE,MNOUVO,M(IANOP2),M(IANOP5))
+C
+      IF ( MPTR(1) .NE. 0 ) THEN
+         CALL TAIPRO(NBNOEU,MPTR,MVOIS,MNOUVO,NPROF1,NPROF2)
+         RPROF1 = FLOAT(NPROF1) / FLOAT(NBNOEU)
+         RPROF2 = FLOAT(NPROF2) / FLOAT(NBNOEU)
+        IF ( IMPRE .NE. 0 ) THEN
+           WRITE (IMPRIM,3000) NBNOEU,NBAND1,M(IANOP2+23)
+           WRITE (IMPRIM,4000) NPROF1,NPROF2,RPROF1,RPROF2
+        END IF
+      END IF
+C     ------   SAUVEGARDE   ------
+      CALL SDSAUV(M,'NOPO',NFNOPS,NINOPS,NZNOPO,19,NCNOPS,ICNOPS,NMENOP)
+      IF ( IMPRE .NE. 0 )  WRITE (IMPRIM,9000)
+C
+C1000 FORMAT (/1X,78('&')/' MODULE RENUM1 : ',20A4/1X,78('&'))          #GB
+C2000 FORMAT (/' CORRESPONDANCE TABLE: OLD NUMBER',                     #GB
+C    +  ' --> NEW NODE NUMBER :'/1X,71('-')/)                           #GB
+C3000 FORMAT (/' NUMBER OF NODES :',I10//1X,66('-')/                    #GB
+C    +  ' I CHARACTERISTICS    I BEFORE RENUMBERING ',                  #GB
+C    +  ' I AFTER RENUMBERING   I'/1X,66('-')/                          #GB
+C    +  ' I BAND WIDTH         I',2(I16,5X,'I')/1X,66('-'))             #GB
+C4000 FORMAT (' I TOTAL PROFILE      I',2(I16,5X,'I')/                  #GB
+C    +        ' I MEAN PROFILE       I',2(F20.3,' I')/1X,66('-'))       #GB
+C8000 FORMAT (5(' I',2I6),' I')                                         #GB
+C9000 FORMAT (/1X,78('&')/' END OF MODULE RENUM1 '/1X,78('&'))          #GB
+C
+ 1000 FORMAT (1X,78('&')/' MODULE RENUM1 : ',20A4/1X,78('&'))           #F
+ 2000 FORMAT (/' TABLEAU DE CORRESPONDANCE : ANCIEN NUMERO',            #F
+     +  ' --> NOUVEAU NUMERO DU NOEUD :'/1X,71('-')/)                   #F
+ 3000 FORMAT (/' NOMBRE DE NOEUDS :',I10//1X,66('-')/                   #F
+     +  ' I CARACTERISTIQUES I AVANT RENUMEROTATION',                   #F
+     +  ' I APRES RENUMEROTATION I'/1X,66('-')/                         #F
+     +  ' I LARGEUR DE BANDE I',2(I17,5X,'I')/1X,66('-'))               #F
+ 4000 FORMAT (' I PROFIL TOTAL     I',2(I17,5X,'I')/                    #F
+     +  ' I PROFIL MOYEN     I',2(F21.3,' I')/1X,66('-'))               #F
+ 8000 FORMAT (5(' I',2I6),' I')                                         #F
+ 9000 FORMAT (1X,78('&')/' FIN DU MODULE RENUM1 '/1X,78('&'))           #F
+C
+      END

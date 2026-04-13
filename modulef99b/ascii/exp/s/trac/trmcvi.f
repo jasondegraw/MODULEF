@@ -1,0 +1,86 @@
+      SUBROUTINE TRMCVI(M,COORN,B4,NOE,ITRAIT)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : TRACE  DES VITESSES EN BIDIMENSIONNEL
+C   ---
+C   PARAMETRES D ENTREE :
+C   ---------------------
+C   M       : SUPER-TABLEAU DE TRAVAIL
+C   CMFLEC  : LONGUEUR EN CM DE LA PLUS GRANDE FLECHE A TRACER
+C             OU ' DENSITE ' DES HACHURES SI ICRI >1
+C   IFLEC   : EXTREMITE DE LA FLECHE :
+C             > 0 : EN FORME DE TRIANGLE
+C             < 0 : EN FORME DE FLECHE
+C             1 OU -1 : PROPORTIONNELLE A LA FLECHE
+C             2 OU -2 : FIXEE
+C   TRANEX  : .TRUE. POUR EFFECTUER UN TRACE ANNEXE (S.P. ANEX )
+C             .FALSE. SINON
+C   COORN   : COORDONNEES DES NOEUDS DU MAILLAGE
+C   B4      : TABLEAU B4 A VISUALISER
+C   NOE     : NOMBRE DE NOEUDS
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR :  B.MULLER    I.N.R.I.A.         1987
+C  .....................................................................
+      LOGICAL TRANEX
+      DIMENSION COORN(2,*),B4(2,*),M(*)
+      EXTERNAL COULRF
+      INTEGER COULRF,CFAC,CCONT
+      COMMON/ COMCHA /IELEM,LINDIC,IEQUI,NEQUI,NDSMT,NDT,NTAB4,IFLEC,
+     +                VALMIN,VALMAX,SHRINK,RAPORT,CMFLEC,VMIN,VMAX
+  100 FORMAT(' **ERREUR TRMCVI : TYPE DU TABLEAU 4 DE LA S.D B = ',I6,
+     +       ' NON PROGRAMME')
+  200 FORMAT(' ** WARNING TRMCVI : LA SOLUTION EST IDENTIQUEMENT NULLE')
+  300 FORMAT(' ** WARNING TRMCVI : THE SOLUTION EQUAL ZERO EVERYWHERE')
+C
+      IMPRIM = IINFO('I')
+      CMFLEC = ABS( CMFLEC )
+      DIRMAX = VALMAX
+      IF (DIRMAX .EQ. 0) THEN
+        ILANG = IINFO('LANGUE')
+        IF (ILANG .EQ. 0) THEN
+          WRITE(IMPRIM,200)
+        ELSE
+          WRITE(IMPRIM,300)
+        ENDIF
+        RETURN
+      ENDIF
+C
+C
+C     REMISE DE LA DISTANCE DANS LE SYSTEME OBJET
+      NUMFEN = 0
+      NUMASQ = 0
+      CALL TRFENE(XFIN,XFAX,YFIN,YFAX,NUMFEN)
+      CALL TRMASQ(XMIN,XMAX,YMIN,YMAX,NUMASQ)
+      ECHELC = (XMAX-XMIN)*CMFLEC /((XFAX-XFIN)*DIRMAX)
+      DISTF =  (XMAX-XMIN)*VMIN /(XFAX-XFIN)
+C     DEFINITION DES CARACTERISTIQUES DU TRACE
+      CALL THICK(0.01)
+      CALL INBCOL(NBCOL)
+      IF (NBCOL.LE.2) THEN
+C              PAS LA COULEUR DU FOND POUR LES FACES
+          CFAC = COULRF(-1)
+C              COULEUR DU FOND POUR LES ARETES
+          CCONT = 0
+        ELSE
+C              COULEUR FACE
+          CFAC = COULRF(10)
+C              COULEUR D'ARETE  ...............????
+          CCONT = COULRF(15)
+       END IF
+C
+C   LE TRACE
+C   --------
+      DO 21 J=1,NOE
+         XX   = COORN(1,J)
+         YY   = COORN(2,J)
+         D1   = B4(1,J) * ECHELC
+         D2   = B4(2,J) * ECHELC
+         DIST = SQRT(D1*D1 + D2*D2)
+         IF (DIST .GE. .1E-12) THEN
+C       TRACER
+            CALL DRAW3(ITRAIT)
+            CALL LIGH3(-1,-1,CFAC)
+           CALL TRAFLE(XX,YY,DIST,D1,D2,CFAC,CCONT,IFLEC,DISTF)
+         ENDIF
+   21 CONTINUE
+      CALL THICK(0.5)
+      END

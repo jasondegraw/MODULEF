@@ -1,0 +1,508 @@
+cc%include 'emc2_cr8.ins'
+c----- expendue pour eviter plus pb de transformation --------
+c   F. Hecht le  10/89 ---------
+c------------------
+c     definition des structures des donnees
+c     point   p(0:3) : p(0)=0.  p(1)=x  p(2)=y
+c     droite  d(0:3) : d(0)=-1. d(1)=a  d(2)=b  d(3)=c
+c     cercle  c(0:3) : c(0)=r>0 c(1)=cx c(2)=cy
+c     arc     a(0:5) : a(0)=-2. a(1)=cx a(2)=cy a(3)=px a(4)=py a(5)=angle
+c     segment s(0:4) : s(0)=-3. s(1)=x1 s(2)=y1 s(3)=x2 s(4)=y2
+c     vide    v(0:3) : v(0)=-1000.
+c
+      real point,droite,arc,segmen,spline,vide
+      parameter(
+     +        point   =0.,
+     +        droite  =-1.,
+     +        arc     =-2.,
+     +        segmen =-3.,
+     +        spline  =-4.,
+     +        vide    =-1000.)
+                                                
+      real epsilo
+      parameter (epsilo=5.e-6)
+c          eps relatif a la boite de travail (calcule par qboite)
+      common/eps/eps
+      real eps
+
+      real pi
+      parameter(pi=3.141592653)
+
+      common/CTABCO/fond,pafond,rouge,vert,bleu,jaune,magen ,cyan 
+     +  ,rougec,vertc,bleuc,jaunec,magenc,cyanc,rouges,verts,bleus
+     +  ,jaunes,magens,cyans
+      integer rouge ,vert ,bleu ,jaune ,magen ,cyan ,fond,pafond
+      integer rougec,vertc,bleuc,jaunec,magenc,cyanc
+      integer jaunes,magens,cyans,rouges,verts,bleus
+      common/CTABC3/color(3,20)
+      real color
+
+      integer coulls(20)
+
+      equivalence(coulls(1) ,fond)
+      equivalence(coulls(2) ,pafond)
+      equivalence(coulls(3) ,rouge)
+      equivalence(coulls(4) ,vert)
+      equivalence(coulls(5) ,bleu)
+      equivalence(coulls(6) ,jaune)
+      equivalence(coulls(7) ,magen)
+      equivalence(coulls(8) ,cyan)
+      equivalence(coulls(9) ,rougec)
+      equivalence(coulls(10),vertc)
+      equivalence(coulls(11),bleuc)
+      equivalence(coulls(12),jaunec)
+      equivalence(coulls(13),magenc)
+      equivalence(coulls(14),cyanc)
+      equivalence(coulls(15),rouges)
+      equivalence(coulls(16),verts)
+      equivalence(coulls(17),bleus)
+      equivalence(coulls(18),jaunes)
+      equivalence(coulls(19),magens)
+      equivalence(coulls(20),cyans)
+   
+c------- fin de l'expantion ---------------
+c                        nombre maxi de menus
+      integer mxmenu
+      parameter (mxmenu=16)
+c                        nombre maxi de cases des menus
+      integer tmxm
+      parameter (tmxm=32)
+
+      common/pec/masque(4),msqoto(4),fliflo,devic,appli,calcu
+     +   ,fentre(4),ecran(4),reserv(4),colofe,coloec,colore(2)
+     +   ,fmenu(4,mxmenu),cmenu(2,mxmenu),vcase(tmxm,mxmenu)
+     +   ,acmenu(mxmenu),flcase(tmxm,mxmenu),mkcase(tmxm,mxmenu)
+     +   ,colomn(mxmenu),szchmn(mxmenu),parout(10),parin(10)
+     +   ,coloro,colove
+
+c               masque de travail (xmin,xmax,ymin,ymax)
+      real masque
+c               masque auto (pour voir tout objet  (xmin,xmax,ymin,ymax)
+      real msqoto
+c               pour flip flop designation par touches
+      logical fliflo
+c               device de travail
+      integer devic 
+c               parametres suplementaires du terminal en sortie
+      integer parout
+c               parametres suplementaires du terminal en entree
+      integer parin
+      character*80 parstr 
+      common /pecstr/ parstr
+
+c               appli =application courante, peut valoir:
+      integer const,apli1,apli2,apli3
+      parameter (const  = 511
+     +          ,apli1 =  0
+     +          ,apli2 = 513
+     +          ,apli3 = 514)
+      integer appli
+c               calcu = 1 si calculette
+c               calcu = 0 si pas calculette
+      integer calcu
+c               fenetre de travail (ou l'on affiche les objets)
+c                     (xmin,xmax,ymin,ymax) c.m.
+       real fentre   
+c               taille de l'ecran (xmin,xmax,ymin,ymax) c.m.
+       real ecran
+c               couleur de l'ecran
+       integer coloec
+c               fenetre reservee pour:
+c                  - afficher l'etat de certaines variables
+c                  - ecrire une ligne de scratch (messages systeme)
+       real reserv   
+c              couleur fenetre reservee
+       integer colore
+c              fenetres de travail reservees 
+       integer haut,bas
+       parameter(haut=2,bas=1)
+c              couleur fenetre de travail (1)= bas   (2)= haut
+       integer colofe                                                
+c              couleur de trace des objets arc, seg,... (vert)
+       integer colove
+c              couleur de trace d'autres elements points,...(rouge)
+       integer coloro
+c                       ------ pour les menus ------
+c              fenetre de chacun des menus (xmin,xmax,ymin,ymax) c.m.
+       real fmenu
+c             (nombre de lignes, nombre colonnes) de chacun des menus
+       integer cmenu
+c             valeurs retournees pas les cases de chacun des menus
+c                     (on trace les lignes en premier)
+       integer vcase
+c             menus actifs  (true si actif false sinon)
+       logical acmenu
+c             activation des cases de chacun des menus
+c                    si = .true.  case active
+c                       = .false. case inactive
+       logical flcase
+c             marquage des cases des menus:
+       integer mkcase          
+c           vmark marque en v
+c           cmark marque en carre plein
+c           qmark marque en pomme
+c           unmark demarque la case
+c              les valeurs correspondent a celles du mac.
+      integer vmark,cmark,qmark,unmark
+c           caracteres correspondants
+      character*1 vmarc,cmarc,qmarc,unmarc
+      parameter(  vmark = 18 , vmarc = '>'
+     +           ,cmark = 19 , cmarc = '@'
+     +           ,qmark = 20 , qmarc = '&'
+     +          ,unmark = 0  , unmarc = ' ')                                  
+
+c              couleur de chacun des menus
+       integer colomn
+c              taille des caracteres du menu
+      real szchmn 
+c-----------------------------------------------------------------------
+      common/pectxt/txmenu(mxmenu),txcase(tmxm,mxmenu)
+c              texte des cases de chacun des menus
+       character*16 txcase
+c              texte donnant le nom de chacun des menus
+       character*16 txmenu
+c-----------------------------------------------------------------------
+c     taille maxi de la pile circulaire des masques
+      integer mxmsq
+      parameter(mxmsq=8)
+      common/pececr/ptmsq,pmsq(4,0:mxmsq)
+c            ------ pour la gestion de l'ecran -------
+c             pile circulaire des masques  (mxmsq)
+       real pmsq
+c             pointeur courant sur la pile circulaire des masques
+       integer ptmsq
+
+c-----------------------------------------------------------------------
+      common/etat/scrtc,rayon,angle,distan,raport,nombre,echel,copies
+     +           ,nureff,nbintr,raisoo,nudsd,boite,lgintr
+     +           ,cosmnt,cosmxt
+     +           ,cosmnq,cosmxq
+     +           ,mkelem
+     +           ,bgptf
+c                    ------ pour l'etat du systeme ------
+c              scrtc=.true. si ligne de scratch ecrite 
+      logical scrtc,mkelem,bgptf
+c              pour application construction 
+      real rayon,angle,distan,raport,echel
+      integer nombre,copies
+c              pour application 2
+      real raisoo,lgintr
+      integer nureff,nbintr,nudsd
+c           taille dx,dy,x,y de la boite de travail : permet de calculer
+c           un eps ad hoc et non haddock (pour hecht tintin n'est pas la)
+      real boite(4)
+c              pour application 3
+      real cosmnt,cosmxt,cosmnq,cosmxq
+c     cosmnt = cos de la borne inf des angles des triangles
+c     cosmxt = cos de la borne sup des angles des triangles
+c     cosmnt = cos de la borne inf des angles des quadrangles
+c     cosmxt = cos de la borne sup des angles des quadrangles
+c     mkelem = .true. => marquage des element ayant un angle 
+c                         hors des limites
+c     bgptf = .true. => on peut bouger les points frontieres
+c-----------------------------------------------------------------------
+c           epaisseur des traits en mm.
+c           epafac= epaisseure des traits effaces sur tektro
+      real      epais,mince,epafac
+      parameter(epais=0.5,mince=0.001,epafac=0.7)
+
+      integer nul
+      parameter(nul=0)
+      real infini
+      parameter(infini=1.e+30)
+      integer vrais,faux,oui,non
+      parameter(vrais=0,oui=0,faux=-1,non=-1)
+c-----------------------------------------------------------------------
+c                   data rendues par le scan0 (scanner de design)
+      common/cdesig/vlmenu,x,y,adr,nucase,numenu,numer,cnstrn
+     +                    ,xdesig,ydesig,nextrm
+      integer vlmenu,adr,nucase,numenu,nextrm
+      real x,y,numer,xdesig,ydesig
+c           mode de contrainte (plupro | extrem | centre | milieu )
+      integer cnstrn
+c           vlmenu=(la valeur associee a la case) si on a pointe un menu 
+c           vlmenu=(coord,p,d,c,a,s,sommet,triang,arete,sous_dom)
+c               si on a pointe dans la fenetre de travail
+c             et x,y sont les coordonnees du point designe
+c                si le resultat de la designation est un point .
+c             et xdesig,ydesig sont les coordonnees du pointe
+c               dans masque (utilisateur).
+c            adr= adresse dans la bd de l"element ou de son support 
+c              adr = nil si coord et pas de contrainte
+c
+c            (nucase) numero de la case designe du menu (numenu).
+c            numer valeur numerique.
+c
+c            types des pointes
+      integer coord,p,d,c,a,s,nu,qlconq,sommet,triang,sousdo
+     +       ,spl,arete,ptabl,ptxy,filexy
+      parameter(coord=300
+     +             ,p=301
+     +             ,d=302
+     +             ,c=303
+     +             ,a=304
+     +             ,s=305
+     +            ,nu=306
+     +        ,qlconq=307
+     +        ,sommet=308
+     +        ,triang=309
+     +        ,arete =310
+     +        ,sousdo=311
+     +        ,spl   =312
+     +        ,ptabl =313
+     +        ,filexy=314
+     +        ,ptxy  =315
+     +          )
+
+c             mode de contrainte en designation
+      integer extrem,centre,milieu,plupro
+      parameter(plupro=351
+     +         ,extrem=352
+     +         ,centre=353
+     +         ,milieu=354)
+c-----------------------------------------------------------------------
+       common/cdsmsh/adrsom,adrtri,adrssd,adrare,aireta
+c              adresse des element designer dans la bd_mshg 
+       integer adrsom,adrtri,adrssd,adrare
+c              aireta(i) = 2* aire du triangle de sommet i,i+1(3),(x,y)
+       real aireta(3)
+c-----------------------------------------------------------------------
+c                    trace et interpretation
+c              nombre maxi de d'imbrication de fichiers a interpretes
+      integer mxintr
+      parameter(mxintr=16)
+      common/traint/trace,interp(mxintr),ptintr
+c             trace=numero etiquette de la trace si =0 pas de trace
+      integer trace
+c             interp=numero etiquette de l'interpretation  
+c                 si =0 pas d'interpretation
+      integer interp
+c             ptintr=numero courant du fichier a interpreter 
+c                 si =0 alors getxy
+      integer ptintr
+      common/trainx/tracex
+c            tracex nom du fichier de trace
+      character tracex*128
+c-----------------------------------------------------------------------
+c                      definition  de la bd.........
+c          nbnode:nombre de noeuds
+c          raison:raison
+c          nuref :numero de reference de l'element      (droit et gauche)
+c          nuref1:numero de reference de l'extremitee 1 (droit et gauche)
+c          nuref2:numero de reference de l'extremitee 2 (droit et gauche)
+c          adp1,adp2: adresse des points extremitees 1 ou 2 de l'element
+c          fissur:indique si l'element est fissure
+c          adjabd: tete de liste des adjacents
+c          conx  : chainage circulaire des elements des composantes connexes 
+c                  gauche  et droite aux quelles appartient l'element
+c          cnx   : indique quelle chainage des composantes connexes il faut
+c                  prendre pour la suite de conx
+c          compos: pointeurs inverses vers les 2 composantes aux quelles
+c                  appartient l'element
+c
+
+c          typebd: type de la bd (const,apli2,apli3,...)
+c          comp  : tete de la liste de toutes les composantes
+c          sdomn ; tete de la liste des sous domaines
+c          link  : tete de la liste des elements en suivants
+
+c  ............................. parametres pour la bd .................
+c          taille maxi de la bd 
+      integer mxbd
+c      parameter(mxbd=5000)
+c          partie reservee de la bd (en adresse negative)
+      integer fondbd
+      parameter(fondbd=-64)
+c.......................................................................
+c               1: ptbd  = fin de la bd de application construction
+c          ptbd+1:finbd  = point extremite pour application 2
+c         finbd+1:finbd3 = element genere par application 3
+c                  ( par les transformation)
+c-----------------------------------------------------------------------
+c           nombre maxi de noeuds sur un element de bd
+      integer    mxnode
+      parameter (mxnode=1000)    
+c           nombre maxi de points de definition pour une spline
+      integer    mxpdef
+      parameter (mxpdef=500)
+c           nombre maxi de points generes sur la spline
+      integer maxgen
+      parameter(maxgen=2000)
+
+      integer droit,gauche
+      parameter(droit=2,gauche=1)
+
+      common/bdpec1/mxbd,typebd,ptbd,finbd,comp,sdomn,link
+      common/bdpec2/bd(0:5,fondbd:mxbdx)
+      common/bdpec3/nbnode(fondbd:mxbdx)
+      common/bdpec4/raison(fondbd:mxbdx)
+      common/bdpec5/nuref(gauche:droit,fondbd:mxbdx)
+      common/bdpec6/nuref1(gauche:droit,fondbd:mxbdx)
+      common/bdpec7/nuref2(gauche:droit,fondbd:mxbdx)
+      common/bdpec8/adp1(fondbd:mxbdx)
+      common/bdpec9/adp2(fondbd:mxbdx)
+      common/bdpeca/conx(gauche:droit,fondbd:mxbdx)
+      common/bdpecb/cnx(gauche:droit,fondbd:mxbdx)
+      common/bdpecc/compos(gauche:droit,fondbd:mxbdx)
+      common/bdpecd/fissur(fondbd:mxbdx)
+      common/bdpece/adjabd(fondbd:mxbdx)
+
+      integer typebd,ptbd,finbd,nbnode,nuref,nuref1,nuref2
+      integer comp,sdomn,link
+      real bd,raison
+      integer adjabd,conx,cnx,compos,adp1,adp2
+      logical fissur
+
+c           decoupage en quadrangles ou quadrangles decoupes en triangles
+      integer quadra,quatri,bande
+      parameter(quadra=310,quatri=311,bande=312)
+c
+c----------------- parametre de l'application 3 ------------------------
+c
+      integer nbpmx,nbamx,nbtmx,nbsdmx,lwork
+      common /bdmsh0/nbpmx,nbamx,nbtmx,nbsdmx,lwork
+c      parameter(nbpmxx=15000,nbamxx=5000,nbtmxx=2*nbpmxx-2,nbsdmxx=1000
+c     +         ,lwork=11*nbpmxx+nbtmxx)
+
+      integer nsea(6,2*nbtmxx),aretbd(2,nbamxx),areadj(2,nbamxx)
+     +       ,sd(2,nbsdmxx),reft(nbtmxx),refs(nbpmxx),refa(nbamxx)
+     +       ,refsd(nbsdmxx),ptorsd(nbsdmxx),tetsd(nbsdmxx)
+     +       ,strfsd(nbsdmxx)
+     +       ,nbt,nbs,nba,nbsd,videsd,freetr,finsd,finbd3
+     +       ,apavue(nbtmxx),nsorig(nbpmxx),nbsrft,nbtria,nbquad,nbtrou
+     +       ,optdrw,ibidon
+c      la variable ibidon pour l'alignement 
+      parameter (videsd = -2**30,finsd = 2**30)
+
+      real cr(2,nbpmxx),abcurv(nbpmxx)
+
+      double precision trfsd(3,3,nbsdmxx)
+      common /bdmsh1/ nbs,nbt,nba,nbsd,nbsrft,nbtria,nbquad,ibidon
+      common /bdmsh2/ tetsd
+      common /bdmsh3/ freetr
+      common /bdmsh4/ finbd3
+c      les sommets
+
+      common /bdmsh5/ cr
+      common /bdmsh6/ nsorig
+      common /bdmsh7/ abcurv
+      common /bdmsh8/ refs
+c      les elements
+      common /bdmsh9/ nsea
+      common /bdmsha/ reft
+      common /bdmshb/ apavue
+c     les aretes
+      common /bdmshc/ aretbd
+      common /bdmshd/ areadj
+      common /bdmshe/ refa
+c      les sous domaines
+      common /bdmshf/ refsd
+      common /bdmshg/ sd
+      common /bdmshh/ trfsd
+      common /bdmshi/ strfsd
+      common /bdmshj/ ptorsd
+      common /bdmshk/ nbtrou
+      common /bdmshm/ optdrw
+      
+c------------------------------------------------------------------------
+c  - nbs : nb de sommets
+c  - nbsrft nb de sommets ref par la triangulation 
+c  - nbtrou nb de trou dans le maillage
+c  - nbt : nb de triangles
+c  - nba : nb d'arete frontiere
+c
+c  - cr(1:2,nbs): coordonnees du  sommet i 
+c  - abcurv(i)  :abscisse curviligne du sommet i si il est interne a 
+c      une ligne de support sinon on a nul.
+c  - refs(i)    : adresse dans la bd du support d sommet i 
+c      (nul si il n'y a pas de support dans la bd)
+c  - nsorig(i)  : numero du sommet origine 
+c      (si il n'y a pas de fissure nsorig(i)=i
+c      sinon nsorign(i) donne le sommet dupliquer)
+c
+c  - nsea(1:3,ie) : les 3 numeros des 3 sommets de du triangle ie 
+c      tournant dans le sens direct 
+c  - nsea(4:6,ie) : (d4,d5,d6) donnee des 3 aretes ai
+c      ai est forme des sommets nsea(i-3,ie),nsea(mod(i,3)+1,ie)
+c      si di < 0 alors arete i est frontiere et -di est pointeur 
+c        de l'arete dans aretbd
+c      sinon arete est interne et di = 8*ta + ata
+c        ou ta est le numero du triangle adjacent a l'arete
+c        et ata est le numero de l'arete dans ta
+c  - reft(ie) : numero de ref du triangle ie ou chainage des 
+c      triangles d'un sous domaine reft(ie) traingle suivant 
+c  - anovue(ie): tableau donnant les aretes non vue du triangle ie
+c      anovue(ie) = 0 => tout les aretes sont vue  
+c      anovue(ie) = 1 => l'arete 4 n'est pas  vue 
+c      anovue(ie) = 2 => l'arete 5 n'est pas  vue
+c      anovue(ie) = 3 => l'arete 6 n'est pas  vue
+c      anovue(ie) = 4 => aucune aretes n'est vue 
+c           (il faut decoupe le triangle en 3 en ajoutant 
+c            un point au barycentre)
+c
+c  - aretbd(1:2,i) : les 2 sommets de l'arete i 
+c  - areadj(gauche:droite,i) : (d3,d4) meme definition que pour nsea
+c  - refa(i) :  adresse dans la bd du support de l'arete i 
+c      (nul si il n'y a pas de support dans la bd)
+c  - optdrw : option de tracer 0 => tout
+c                              1 => pas de ref
+c                 
+c-----------------------------------------------------------------------
+c  tableau de tavail 
+
+      real xwork(lworkx)
+c     real h(nbpmx)
+c      integer ci(2,nbpmx)
+      integer tri(2*nbtmxx+nbsdmxx*2)
+      integer work(lworkx)
+      common /bdwrk1/work
+      equivalence (work,xwork)
+      equivalence (work,tri)
+
+c-------------------------- extension des noms de fichiers ------------
+      character 
+c        bd_emc2
+     +   exbd*8,
+c        bd_emc2.bak
+     +   exbdbk*12,
+c        data
+     +   exdata*5,
+c        nopo
+     +   exnopo*5,
+c        mesh
+     +   exmesh*5,
+c        msh_emc2   l'ancien format .mesh de Hetch
+     +   exmsh*9,
+c        am
+     +   exam*3,
+c        amfmt
+     +   examfm*7,
+c        amdba
+     +   examdb*6,
+c        trace
+     +   extrac*11,
+c        base
+     +   exbase*4,
+c        set,
+     +   exset*4,
+c        cnet
+     +   excnet*5
+      
+      parameter(
+     +   exbd='.emc2_bd',
+     +   exbdbk='_bak.emc2_bd',
+     +   exdata='.data',
+     +   exnopo='.nopo',
+     +   exmesh='.mesh',
+     +   exmsh='.msh_emc2',
+     +   exam='.am',
+     +   examfm='.am_fmt',
+     +   examdb='.amdba',
+     +   extrac='.emc2_trace',
+     +   exbase='.bas',
+     +   exset='.set',
+     +   excnet='.cnet')
+c-------------------------------------------------------------------
+        external fouvri
+        integer fouvri
+c................................. fin  ................................

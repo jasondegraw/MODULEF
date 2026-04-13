@@ -1,0 +1,49 @@
+#!/bin/sh
+liblist=$1
+echo '#' Liste des objets ajoutes a l\'edition de liens 
+echo '# \(les objets du directory courant, y compris le cas echeant'
+echo '# le programme principal\)'
+echo 'localo=*.o'
+echo '#'
+echo '# Par defaut, le programme principal est un executable predefini'
+echo '# par \(dans le Makefile de\) Modulef'
+echo 'ppaldir=$(ms)/ppal'
+echo '#'
+echo '#######################################################################'
+echo '#'
+echo '#' 1 - Creation d'un executable a partir d\'un programme principal 
+echo '#     non predefini par Modulef et dont le source figure dans $\(ppaldir\)'
+echo '#'
+echo '# Suppression des dependances implicites \(.SUFFIXES\) et'
+echo '# reinitialisation  et redefinition de la target par defaut \(.DEFAULT\)'
+echo
+echo .SUFFIXES:
+echo
+echo .DEFAULT:
+echo ''
+listlib=`awk '{printf"-l%s ",$1}' $liblist`
+echo '.DEFAULT: '
+cat << EOF
+	@case \$@ in \\
+EOF
+cat << EOF
+        *.a) echo "Error : Don't know how to make \$@" ;exit 1 ;; \\
+EOF
+cat << EOF
+          *) ;; \\
+EOF
+cat << EOF
+        esac
+EOF
+echo toto | awk '{printf"\t cd $(mi)\n"}'
+echo toto | awk '{printf"\t $(F77) $(F77FLAGS)  $(ppaldir)/$(ppal).f\n"}'
+echo toto | awk '{printf"\t $(LINK) -o $@ $(OBJS) $(CPPFLAGS) "}' 
+awk '{printf"-l%s ",$1}' $liblist
+echo '$(STDLIB)'
+echo toto | awk '{printf"\t \\rm -f $(mi)/$(ppal).o\n"}'
+echo '#######################################################################'
+echo '#'
+echo '#' 2 - Creation d'un executable a partir d\'un programme principal 
+echo '#'     predefini par Modulef, c\'est-a-dire figurant dans la liste :
+echo '#'
+

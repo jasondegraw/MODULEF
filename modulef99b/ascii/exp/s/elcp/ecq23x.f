@@ -1,0 +1,169 @@
+      SUBROUTINE ECQ23X(NTYP,NPE,LOPT,NDSDE,X,Y,SUR,VP2S,DP2S,DPQ1,
+     +                  NSIGMA,SIGMAE,DSIGMA)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DES TABLEAUX SIGMAE ET DSIGMA. CONTRAINTES ELEMENTAIRES
+C ---   D UN ELEMENT QUADQ23C OU QUADQ23D (QUAD Q2 3 INCONNUES PLAQUE)
+C PARAMETRES D ENTREE :
+C ----------------------
+C NTYP   : TYPE DE L ELEMENT , 0 : DROIT , 1 :COURBE
+C NPE    : NBRE DE POINTS DE L ELEMENT
+C LOPT   : OPTION DE TRAITEMENT DE L ELEMENT
+C NDSDE  : NO DU SOUS-DOMAINE DE L ELEMENT
+C X,Y    : COORDONNEES DES POINTS DE L ELEMENT
+C SUR    : MATRICE D ELASTICITE ET EPAISSEUR SI LOPT<0
+C          MODULE DE YOUNG , COEFF DE POISSON ET EPAISSEUR SI LOPT>0
+C VP2S   : VALEURS DES POLYNOMES DE BASE DE Q'2
+C          AUX POINTS D INTEGRATION
+C DP2S   : VALEURS DES DERIVEES DES POLYNOMES DE BASE DE Q'2
+C          AUX POINTS D INTEGRATION
+C DPQ1   : VALEURS DES DERIVEES DES POLYNOMES DE BASE DE Q1
+C          AUX POINTS D INTEGRATION
+C PARAMETRES RESULTATS :
+C ----------------------
+C NSIGMA : TABLEAU DESCRIPTIF DE SIGMAE ET DSIGMA
+C SIGMAE : COORDONNEES DES POINTS DE CALCUL
+C DSIGMA : VALEURS DES CONTRAINTES ELEMENTAIRES
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : F.TUPINIER LYON1 MAI 84
+C ....................................................................
+      DIMENSION X(*),Y(*),SIGMAE(2)
+      INTEGER IJT(24),NSIGMA(10)
+      DOUBLE PRECISION SUR(*),DSIGMA(120),ELAS(5,5),DP2S(2,8, *),XG,YG,
+     +                 VP2S(8, *),DPQ1(2,4, *),DELTA(13),DF(2,2,13),
+     +                 DFINV(2,2,13),DEFOF(3,4),DEFOC(2,4),ELAF(3,3),
+     +                 G(3,4),A1(3,16),A2(4,16),A3(2,8),A4(2,24),T,H
+      COMMON/THELA0/INV,INDICS,INL,INP,DELTA,DFINV,IJT,NWW(866)
+      DATA DEFOF/1.D+00,4*0.D+00,1.D+00,2*0.D+00,1.D+00,0.D+00,1.D+00,
+     +           0.D+00/
+      DATA DEFOC/1.D+00,2*0.D+00,2*1.D+00,2*0.D+00,1.D+00/
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+C CALCUL DU JACOBIEN DE LA TRANSFORMATION
+      LOP1=IABS(LOPT)
+      LOP=MOD(LOP1,3)
+      IF (INDICS) 5,5,70
+    5 CALL AZEROD(2,2,13,DF)
+      IF (LOP-1) 15,10,10
+   10 NPPI=1
+      NDPI=13
+      GOTO 20
+   15 NPPI=1
+      NDPI=9
+   20 IF (NTYP) 25,25,42
+   25 DO 40 L=NPPI,NDPI
+         DO 35 I=1,2
+            DO 30 N=1,NPE
+               DF(I,1,L)=DF(I,1,L)+DPQ1(I,N,L)*X(N)
+               DF(I,2,L)=DF(I,2,L)+DPQ1(I,N,L)*Y(N)
+   30       CONTINUE
+   35    CONTINUE
+   40 CONTINUE
+      GOTO 57
+   42 DO 55 L=NPPI,NDPI
+         DO 50 I=1,2
+            DO 45 N=1,NPE
+               DF(I,1,L)=DF(I,1,L)+DP2S(I,N,L)*X(N)
+               DF(I,2,L)=DF(I,2,L)+DP2S(I,N,L)*Y(N)
+   45       CONTINUE
+   50    CONTINUE
+   55 CONTINUE
+   57 DO 60 L=NPPI,NDPI
+         DELTA(L)=DF(1,1,L)*DF(2,2,L)-DF(1,2,L)*DF(2,1,L)
+         DFINV(1,1,L)=DF(2,2,L)
+         DFINV(1,2,L)=-DF(1,2,L)
+         DFINV(2,1,L)=-DF(2,1,L)
+         DFINV(2,2,L)=DF(1,1,L)
+   60 CONTINUE
+C PERMUTATION
+      DO 65 I=1,8
+         I1=3*(I-1)
+         IJT(I)=1+I1
+         IJT(I+8)=2+I1
+         IJT(I+16)=3+I1
+   65 CONTINUE
+      INDICS=1
+C
+C INITIALISATION DU 1ER TABLEAU
+   70 NSIGMA(1)=1
+      NSIGMA(2)=10
+      NSIGMA(3)=12
+      NSIGMA(4)=2
+      NSIGMA(5)=2
+      NSIGMA(6)=1
+      NSIGMA(7)=NTYTA
+      NSIGMA(8)=5
+      NSIGMA(9)=24
+      NSIGMA(10)=0
+C
+C CALCUL DES COORDONNEES DU BARYCENTRE
+      SIGMAE(1)=0.0
+      SIGMAE(2)=0.0
+      IF (NTYP) 72,72,74
+   72 SIGMAE(1)=(X(1)+X(2)+X(3)+X(4))/4.0
+      SIGMAE(2)=(Y(1)+Y(2)+Y(3)+Y(4))/4.0
+      GOTO 76
+   74 DO 75 I=1,NPE
+         SIGMAE(1)=SIGMAE(1)+SNGL(VP2S(I,9))*5.0625*X(I)
+         SIGMAE(2)=SIGMAE(2)+SNGL(VP2S(I,9))*5.0625*Y(I)
+   75 CONTINUE
+C
+C SI TRAITEMENT PAR S.P. UTILISATEURS
+   76 IF(LOP1.LT.20) GOTO 78
+      XG=DBLE(SIGMAE(1))
+      YG=DBLE(SIGMAE(2))
+      Z=0.
+      NCOMP=1
+      LVAL=3
+      IF(LOPT.LE.0) LVAL=7
+      CALL SPELAS(NDSDE,XG,YG,Z,LVAL,NCOMP,SUR)
+C
+C CALCUL DES CONTRAINTES
+   78 CALL ELAPLH(SUR,LOPT,ELAS,H)
+      DO 85 I=1,3
+         DO 80 J=1,3
+            ELAF(I,J)=ELAS(I,J)
+   80    CONTINUE
+   85 CONTINUE
+      CALL AZEROD(1,1,126,DSIGMA)
+      CALL AB0D(3,3,4,ELAF,DEFOF,G)
+      CALL AB0D(2,2,8,DFINV(1,1,9),DP2S(1,1,9),A3)
+      CALL AZEROD(1,4,16,A2)
+      T=DABS(DELTA(9))
+      DO 95 I=1,2
+         DO 90 J=1,8
+            A3(I,J)=A3(I,J)/T
+   90    CONTINUE
+   95 CONTINUE
+      DO 105 J=1,8
+         J1=J+8
+         DO 100 I=1,2
+            I1=I+2
+            A2(I,J)=A3(I,J)
+            A2(I1,J1)=A3(I,J)
+  100    CONTINUE
+  105 CONTINUE
+      CALL AB0D(3,4,16,G,A2,A1)
+      DO 110 I=1,16
+         I1=5*(IJT(I)-1)+1
+         DSIGMA(I1)=A1(1,I)
+         DSIGMA(I1+1)=A1(2,I)
+         DSIGMA(I1+2)=A1(3,I)
+  110 CONTINUE
+      CALL AZEROD(1,2,24,A4)
+      DO 120 J=1,8
+         J1=J+8
+         J2=J+16
+         A4(1,J)=VP2S(J,9)*5.0625D+00
+         A4(2,J1)=A4(1,J)
+         DO 115 I=1,2
+            A4(I,J2)=A3(I,J)
+  115    CONTINUE
+  120 CONTINUE
+      DO 125 I=1,24
+         I1=5*IJT(I)-1
+         DSIGMA(I1)=A4(1,I)*ELAS(4,4)
+         DSIGMA(I1+1)=A4(2,I)*ELAS(5,5)
+  125 CONTINUE
+      END

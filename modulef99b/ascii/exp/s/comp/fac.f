@@ -1,0 +1,22 @@
+      SUBROUTINE FAC(F)
+      REAL F(4)
+      LOGICAL BOOL
+      REAL R,V,B
+      INTEGER COULRF
+      EXTERNAL COULRF
+C
+      CALL INQFAC(BOOL)
+      IF(BOOL)THEN
+C       EFFACEMENT SELECTIF  POSSIBLE POUR LE TERMINAL
+        CALL INQCOL(R,V,B)
+        CALL LIGH3(-1,-1,0)
+        CALL DEBFAC(0)
+          CALL LINSRN(F(1),F(3),F(2),F(3))
+          CALL LINSRN(F(2),F(3),F(2),F(4))
+          CALL LINSRN(F(2),F(4),F(1),F(4))
+          CALL LINSRN(F(1),F(4),F(1),F(3))
+        CALL FINFAC
+        CALL SETCOL(R,V,B)
+      ENDIF
+      RETURN
+      END

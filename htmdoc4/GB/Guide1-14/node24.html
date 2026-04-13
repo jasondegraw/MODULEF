@@ -1,0 +1,844 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.3 Test 6: Fluid Mechanics Problem</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.3 Test 6: Fluid Mechanics Problem">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html479 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html483 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html485 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html487 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node24.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node24.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node24.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html486 HREF="node25.html">Part III: Installation</A>
+<B>Up: </B> <A NAME=tex2html484 HREF="node21.html">3 Batch tests</A>
+<B> Prev: </B> <A NAME=tex2html480 HREF="node23.html">3.2 Test 5: Elasticity Problem</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04330000000000000000>3.3 Test 6: Fluid Mechanics Problem</A></H1>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04331000000000000000>3.3.1 Description</A></H2>
+<P>
+<P>
+<P>
+<P><A NAME=3064>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img234.gif">
+<BR><STRONG>Figure 3.9:</STRONG> <i> Square cavity with free wall</i><A NAME=figtes6>&#160;</A><BR>
+<P>
+<P>
+The domain <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> is a unit square with  boundary conditions as follows: on the boundary
+<P>
+<P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img235.gif"></DIV> 
+and on the remaining boundaries
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img236.gif"></DIV>
+<P>
+We solve the Navier-Stokes problem with Stokes initialization using module <b> NSQ2CA</b> [<A HREF="node65.html#mod_59">59</A>].
+<UL><LI> Time-step: 0.15
+  <LI> Number of iterations: 47
+  <LI> Save solution every 20 iterations
+  <LI> CPU time on Multics for 50 iterations with pressure calculation: 9 min 26 s.
+</UL>
+<P>
+Aim and limitations of module <b> NSQ2CA</b>:
+<UL><LI> The aim of module <b> NSQ2CA</b> is to solve the two-dimensional Navier-Stokes equations for a viscous 
+   incompressible fluid.
+  <LI> The problem data must be time-dependent.
+  <LI> The volume forces are assumed zero.
+  <LI> The following algorithm is used:
+  <UL><LI> The characteristic method is used for time discretization.
+    <LI> A variational formulation with a zero divergence base  is used in solving the linear problem
+          resulting from this discretization.
+    <LI> Discretization by Q2 straight finite elements for the velocity, and P1 completely discontinuous 
+          elements for the pressure.
+   </UL>
+  <LI> <b> Remark:</b> The stationary Navier-Stokes problem is the limit (i.e. <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img237.gif">) of the 
+evolutionary problem, and can be solved by this module. In this case, we begin iterating with a large
+time-step which we then refine towards the end.
+</UL>
+<P>
+The mesh consists of 64 regular quadrangles (see figure <A HREF="node24.html#fig20">3.10</A>).
+<P>
+<P><A NAME=3073>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img238.gif">
+<BR><STRONG>Figure 3.10:</STRONG> <i> Suggested mesh</i><A NAME=fig20>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04332000000000000000>3.3.2 The continuous problem</A></H2>
+<P>
+<P>
+<P>
+Let <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> be a region in <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img239.gif"> (<b>N = 2</b> in this case) with boundary <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img240.gif">, then the flow of a 
+viscous fluid in <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> is governed by the Navier Stokes equations:
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img241.gif"></DIV>
+<P>
+where
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img242.gif">
+<DD> is the velocity vector <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img243.gif">,
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img244.gif">
+<DD> is the pressure,
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img245.gif">
+<DD> is the velocity on the boundary,
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img246.gif">
+<DD> is the kinematic viscosity of the fluid, 
+           <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img247.gif"></DIV> where
+  <DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img248.gif">
+<DD> is the Reynold's number, and
+     <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img249.gif">
+<DD> are the characteristic velocity and length,
+<P>
+ </DL>
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img250.gif">
+<DD> is the initial velocity.
+<P>
+ </DL>
+<P>
+Set <b>Re = 100</b>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04333000000000000000>3.3.3 Execution of the test</A></H2>
+<P>
+<P>
+<P>
+<b> Step 1:</b> Creation of Mesh
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Execute program:           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6NOXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules used:              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> APNOPO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... 2D mesh generator [<A HREF="node65.html#mod_104"><A NAME=tex2html37 HREF="../Guide3/welcome.html">MODULEF User Guide - 3</A></A>] </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> QUACOO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... mesh using quadrangles  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> ADPNOP</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... addition of nodes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> GIBBS</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... renumbering of nodes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Libraries used:            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2>  <b> NOP2</b>, <b> NOPO</b>, <b> UTSD</b>, <b> UTII</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Input data file:           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6NOPO.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structure:     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6NOPO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Step 2:</b> Solution of problem
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=JUSTIFY WIDTH="0.33">
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Execute program:          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6NSXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules used:             </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> NSQ2CA</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... solve Navier-Stokes equations </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> PRP1Q2</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... calculate the Q2 pressures </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Libraries used:           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> <b> FLUI</b> <b> RESD</b>, <b> UTSD</b>, <b> UTII</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structures:   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6VITE</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... contains 3 arrays corresponding to the velocity at iterations 20, 40 and at the solution, </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6PRES</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... contains the P1 discontinuous pressure at iterations 20, 40 and at the final iteration, and </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6PRQ2</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... contains the Q2 pressure (pressure values at the 9 nodes of the quadrangle). </TD></TR>
+</TABLE>
+<P>
+The user functions <b> FX</b> and <b> FY</b> represents the velocity as a function of <b>x</b> and <b>y</b> and of the reference numbers
+on the boundary of the domain. These functions are found at the end of program <b> D6NSXX</b> stored in file
+<b> D6NSXX.F</b>.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04334000000000000000>3.3.4 Convergence</A></H2>
+<P>
+<P>
+<P>
+The solution obtained at iterations 20, 40, and finally at 7.05 seconds, are:
+<P>
+<P>
+<P>
+<TABLE COLS=4 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=RIGHT><COLGROUP><COL ALIGN=RIGHT><COLGROUP><COL ALIGN=RIGHT>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>
+Relative </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Iteration N<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img251.gif"> 20 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Iteration N<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img251.gif"> 40 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Iteration N<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img251.gif"> 47 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+Error     </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Time = 3 sec </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Time = 6 sec</TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Time = 7.05 sec </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+L<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img252.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img253.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img254.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img255.gif">  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+L<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img256.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img257.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img258.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img259.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+L<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img260.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img261.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img262.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img263.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  
+ </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<P>
+<P>
+The profile matrix occupies 933 words .
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04335000000000000000>3.3.5 Results</A></H2>
+<P>
+<P>
+<P>
+The output of the 3 D.S. <b> B</b>, at iteration 47 is stored in library <b> TESD</b> under the following names:
+<DL COMPACT><DT>S6VITE.D
+<DD> output of the velocity
+  <DT>S6PRES.D
+<DD> output of the P1 pressure
+  <DT>S6PRQ2.D
+<DD> output of the Q2 pressure
+<P>
+ </DL>
+<P>
+The remainder of this section contains the partial or total printout of the 
+various D.S. created in the different steps.
+ These data structures  can be viewed by calling preprocessor <b> IMAGXX</b> and
+specifying the names of the files containing the desired data structures.
+<P>
+<P>
+<P>
+<PRE> &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. NOPO OF LEVEL  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           : BENCHMARK MODULEF NUMBER 6 :NAVIER STOKES                 
+ DATE AND USER'S NAME            : 14/09/90  dutoit                  
+ DATA STRUCTURE TYPE             : NOPO
+ LEVEL AND STATE NUMBER          :      1     0
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE  N O P 2 
+ --------------
+ CHARACTERISTICS OF THE MESH : 
+
+ SPACE DIMENSION                        (NDIM ) :      2
+ MAXIMUM NUMBER OF REFERENCES           (NDSR ) :      2
+ MAXIMUM NUMBER OF SUB-DOMAINS          (NDSD ) :      1
+ NODES AND POINTS DO NOT COINCIDE      (NCOPNP) :      0
+ NUMBER OF ELEMENTS                     (NE   ) :     64
+ NUMBER OF QUADRANGLES                  (NQUA ) :     64
+ NUMBER OF BOUNDARY ELEMENTS            (NEF  ) :     28
+ NUMBER OF NODES                        (NOE  ) :    289
+ NUMBER OF NODES BY SEGMENT (NO EXTREMITIES)    :      1
+ NUMBER OF INTERNAL NODES     : 
+ AT EACH QUADRANGLE                     (ISEQ ) :      1
+ NUMBER OF POINTS                        (NP  ) :     81
+ TYPE OF COORDINATE VALUES             (NTYCOO) : REEL1MOT
+ MAX DIFFERENCE +1 BETWEEN 2 NODES OF AN ELEMENT :    55
+ NUMBER OF COARSE ELEMENTS             (NBEGM ) :      0
+ NUMBER OF WORDS FOR TABLE NOP5        (LNOP5 ) :   1404
+ REFERENCE AXIS    X,Y,Z               (NTACOO) :      1
+
+  TABLE  N O P 4
+ ----------------
+  COORDINATES OF POINTS
+
+
+ -------------------------------------------------------------------------------
+ | POINT |     X        |     Y       |   | POINT |     X        |     Y       |  
+ -------------------------------------------------------------------------------
+ |     1 |  0.000000    | 0.000000    |   |     2 |  0.000000    | 0.250000    |
+ |     3 |  0.000000    | 0.500000    |   |     4 |  0.000000    | 0.750000    |
+ |     5 |  0.000000    |  1.00000    |   |     6 |  0.250000    | 0.000000    |
+ |     7 |  0.250000    | 0.250000    |   |     8 |  0.250000    | 0.500000    |
+ |     9 |  0.250000    | 0.750000    |   |    10 |  0.250000    |  1.00000    |
+ --------------------------------------- ---------------------------------------
+
+
+
+  TABLE  N O P 5
+ ----------------
+  DESCRIPTION OF ELEMENTS
+
+
+ | ELEMENT :      1 | QUADRANGLE   | S-D :   1 | NUMBER OF STORED WORDS  :  9
+
+ NUMBER OF  NODES  :  9 :        1       35       37        5        2       36
+                                 6        3        4   
+ NUMBER OF  POINTS :  4 :        1       26       66       29   
+  EDGE REFERENCE        :        1        0        0        1   
+  VERTEX REFERENCE      :        1        1        0        1   
+ 
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. B    OF LEVEL  1    (T6VITE)
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 14/09/90  dutoit                  
+ DATA STRUCTURE TYPE             : B   
+ LEVEL AND STATE NUMBER          :      1     0
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE  B 2
+ ----------
+ TYPE OF THE TABLE                           (NTYT) :      2
+ NUMBER OF INDICES AND THEIR MAX VALUES    (NIND..) :      2     1   578
+ OPTION (1: PAGES OF SAME SIZE , 0: IF NOT)  (NCOD) :      1
+ NUMBER OF PAGES OF THE TABLE B4            (NBLOC) :      1
+ NUMBER OF NODES                              (NOE) :    289
+ NUMBER OF TABLES B4 IN THIS D.S.          (NBBLOC) :      3
+ CONSTANT NUMBER OF D.O.F. AT EACH NODE OR 0   (ND) :      2
+ NUMBER OF D.O.F. OR LENGHT OF A B4 PAGE     (NTDL) :    578
+ STORAGE OPTION FOR B4                     (NCODSB) :     -1
+
+ TABLE  B 3 
+ ----------
+  POINTER ON THE LAST ROW OF EACH PAGE OF B4
+
+
+     1           0     2         578
+
+ TABLE B4(NDSM,NTDL) NUMBER :      1
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+          |   2 |        2  |    0.000000    
+ |      2 |   1 |        3  |    0.000000    
+          |   2 |        4  |    0.000000    
+ |      3 |   1 |        5  |    0.000000    
+          |   2 |        6  |    0.000000    
+ |      4 |   1 |        7  |   -0.873772E-03
+          |   2 |        8  |    0.842329E-03
+ |      5 |   1 |        9  |    0.000000    
+          |   2 |       10  |    0.000000    
+
+ TABLE B4(NDSM,NTDL) NUMBER :      2
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+          |   2 |        2  |    0.000000    
+ |      2 |   1 |        3  |    0.000000    
+          |   2 |        4  |    0.000000    
+ |      3 |   1 |        5  |    0.000000    
+          |   2 |        6  |    0.000000    
+ |      4 |   1 |        7  |   -0.888998E-03
+          |   2 |        8  |    0.832968E-03
+ |      5 |   1 |        9  |    0.000000    
+          |   2 |       10  |    0.000000    
+
+ TABLE B4(NDSM,NTDL) NUMBER :      3
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+          |   2 |        2  |    0.000000    
+ |      2 |   1 |        3  |    0.000000    
+          |   2 |        4  |    0.000000    
+ |      3 |   1 |        5  |    0.000000    
+          |   2 |        6  |    0.000000    
+ |      4 |   1 |        7  |   -0.983558E-03
+          |   2 |        8  |    0.929105E-03
+ |      5 |   1 |        9  |    0.000000    
+          |   2 |       10  |    0.000000    
+
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+                                               
+     PRINT OUT OF D.S. B    OF LEVEL  2        (T6PRES)
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 14/09/90  dutoit                  
+ DATA STRUCTURE TYPE             : B   
+ LEVEL AND STATE NUMBER          :      2     0
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE  B 2
+ ----------
+ TYPE OF THE TABLE                           (NTYT) :      2
+ NUMBER OF INDICES AND THEIR MAX VALUES    (NIND..) :      2     1   192
+ OPTION (1: PAGES OF SAME SIZE , 0: IF NOT)  (NCOD) :      1
+ NUMBER OF PAGES OF THE TABLE B4            (NBLOC) :      1
+ NUMBER OF NODES                              (NOE) :     64
+ NUMBER OF TABLES B4 IN THIS D.S.          (NBBLOC) :      3
+ CONSTANT NUMBER OF D.O.F. AT EACH NODE OR 0   (ND) :      3
+ NUMBER OF D.O.F. OR LENGHT OF A B4 PAGE     (NTDL) :    192
+ STORAGE OPTION FOR B4                     (NCODSB) :     -1
+
+ TABLE  B 3 
+ ----------
+  POINTER ON THE LAST ROW OF EACH PAGE OF B4
+
+
+     1           0     2         192
+
+ TABLE B4(NDSM,NTDL) NUMBER :      1
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |   -0.830884E-02
+          |   2 |        2  |    0.843354E-02
+          |   3 |        3  |    0.000000    
+ |      2 |   1 |        4  |   -0.364164E-02
+          |   2 |        5  |    0.131478E-01
+          |   3 |        6  |   -0.115603E-02
+ |      3 |   1 |        7  |   -0.170311E-01
+          |   2 |        8  |    0.475959E-02
+          |   3 |        9  |    0.124966E-02
+ |      4 |   1 |       10  |   -0.344920E-02
+
+ TABLE B4(NDSM,NTDL) NUMBER :      2
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |   -0.781133E-02
+          |   2 |        2  |    0.778977E-02
+          |   3 |        3  |    0.000000    
+ |      2 |   1 |        4  |   -0.406640E-02
+          |   2 |        5  |    0.120007E-01
+          |   3 |        6  |   -0.961857E-03
+ |      3 |   1 |        7  |   -0.160561E-01
+          |   2 |        8  |    0.915468E-03
+          |   3 |        9  |    0.164742E-02
+ |      4 |   1 |       10  |   -0.450665E-02
+
+ TABLE B4(NDSM,NTDL) NUMBER :      3
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |   -0.801085E-02
+          |   2 |        2  |    0.795096E-02
+          |   3 |        3  |    0.000000    
+ |      2 |   1 |        4  |   -0.321434E-02
+          |   2 |        5  |    0.123081E-01
+          |   3 |        6  |   -0.109873E-02
+ |      3 |   1 |        7  |   -0.161097E-01
+          |   2 |        8  |   -0.420842E-03
+          |   3 |        9  |    0.183181E-02
+ |      4 |   1 |       10  |   -0.344618E-02
+
+
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. B    OF LEVEL  3       (T6PRQ2)
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 14/09/90  dutoit                  
+ DATA STRUCTURE TYPE             : B   
+ LEVEL AND STATE NUMBER          :      3     0
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE  B 2
+ ----------
+ TYPE OF THE TABLE                           (NTYT) :      2
+ NUMBER OF INDICES AND THEIR MAX VALUES    (NIND..) :      2     1   289
+ OPTION (1: PAGES OF SAME SIZE , 0: IF NOT)  (NCOD) :      1
+ NUMBER OF PAGES OF THE TABLE B4            (NBLOC) :      1
+ NUMBER OF NODES                              (NOE) :    289
+ NUMBER OF TABLES B4 IN THIS D.S.          (NBBLOC) :      4
+ CONSTANT NUMBER OF D.O.F. AT EACH NODE OR 0   (ND) :      1
+ NUMBER OF D.O.F. OR LENGHT OF A B4 PAGE     (NTDL) :    289
+ STORAGE OPTION FOR B4                     (NCODSB) :     -1
+
+ TABLE  B 3 
+ ----------
+  POINTER ON THE LAST ROW OF EACH PAGE OF B4
+
+
+     1           0     2         289
+
+ TABLE B4(NDSM,NTDL) NUMBER :      1
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+ |      2 |   1 |        2  |   -0.519302E-03
+ |      3 |   1 |        3  |    0.527096E-03
+ |      4 |   1 |        4  |    0.779354E-05
+ |      5 |   1 |        5  |    0.144940E-02
+ |      6 |   1 |        6  |    0.657526E-03
+ |      7 |   1 |        7  |    0.214208E-02
+ |      8 |   1 |        8  |    0.107764E-02
+ |      9 |   1 |        9  |    0.288912E-02
+ |     10 |   1 |       10  |    0.145768E-02
+
+ TABLE B4(NDSM,NTDL) NUMBER :      2
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+ |      2 |   1 |        2  |   -0.488208E-03
+ |      3 |   1 |        3  |    0.486861E-03
+ |      4 |   1 |        4  |   -0.134727E-05
+ |      5 |   1 |        5  |    0.136779E-02
+ |      6 |   1 |        6  |    0.621930E-03
+ |      7 |   1 |        7  |    0.181907E-02
+ |      8 |   1 |        8  |    0.815563E-03
+ |      9 |   1 |        9  |    0.225265E-02
+ |     10 |   1 |       10  |    0.954031E-03
+
+ TABLE B4(NDSM,NTDL) NUMBER :      3
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+ |      2 |   1 |        2  |   -0.500678E-03
+ |      3 |   1 |        3  |    0.496935E-03
+ |      4 |   1 |        4  |   -0.374275E-05
+ |      5 |   1 |        5  |    0.138654E-02
+ |      6 |   1 |        6  |    0.632771E-03
+ |      7 |   1 |        7  |    0.175291E-02
+ |      8 |   1 |        8  |    0.746048E-03
+ |      9 |   1 |        9  |    0.206836E-02
+ |     10 |   1 |       10  |    0.794842E-03
+
+ TABLE B4(NDSM,NTDL) NUMBER :      4
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+ |      2 |   1 |        2  |   -0.506843E-03
+ |      3 |   1 |        3  |    0.502850E-03
+ |      4 |   1 |        4  |   -0.399328E-05
+ |      5 |   1 |        5  |    0.140208E-02
+ |      6 |   1 |        6  |    0.640137E-03
+ |      7 |   1 |        7  |    0.177119E-02
+ |      8 |   1 |        8  |    0.754146E-03
+ |      9 |   1 |        9  |    0.208460E-02
+ |     10 |   1 |       10  |    0.801812E-03
+</PRE>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04336000000000000000>3.3.6 Post-processing</A></H2>
+<P>
+<P>
+<P>
+The procedures for plotting the velocities, isobars, and streamlines, are described below:
+<P>
+<OL><LI> <b> Plot of the velocities</b>
+<P>
+<P>
+<P>
+The Q2 velocity values are stored in file <b> T6VITE</b>.        
+The plot of the velocity distribution is generated by the preprocessor <b> TRMCXX</b> [<A HREF="node65.html#mod_96"><A NAME=tex2html41 HREF="../Guide6/welcome.html">MODULEF User Guide - 6</A></A>] 
+(see figure <A HREF="node24.html#fig21">3.11</A>). Before execution of <b> TRMCXX</b> it is necessary to create the data structures 
+<b> MAIL</b> and  <b> COOR</b> corresponding to the <b> NOPO</b> data structure 
+for the Q2 mesh.
+<P>
+<P>
+<P>
+<b> Step 1:</b> 
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMAXX</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data file:        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6COMA.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... in library <b> TESD</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   
+Output data structures:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>         
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<b> Step 2:</b> 
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRMCXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data structures:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6VITE</b> </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=3230>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img264.gif">
+<BR><STRONG>Figure 3.11:</STRONG> <i> Velocity distribution (<b> TRMCXX</b>)</i><A NAME=fig21>&#160;</A><BR>
+<P>
+<P>
+<LI> <b> Plot of the isobars</b>
+<P>
+<P>
+<P>
+The values of the Q2 pressure are stored in file <b> T6PRQ2</b>.  
+A plot of the isobars is generated by preprocessor <b> TRMCXX</b> [<A HREF="node65.html#mod_96"><A NAME=tex2html41 HREF="../Guide6/welcome.html">MODULEF User Guide - 6</A></A>] (see figure <A HREF="node24.html#fig22">3.12</A>).
+As before, data structures <b> MAIL</b> and <b> COOR</b> are necessary as input in preprocessor <b> TRMCXX</b>.
+<P>
+<P>
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRMCXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data structures:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6PRQ2</b> </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=3240>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img265.gif">
+<BR><STRONG>Figure 3.12:</STRONG> <i> Isobars (<b> TRMCXX</b>)</i><A NAME=fig22>&#160;</A><BR>
+<P>
+<P>
+<LI> <b> Plot of the streamlines</b>
+<P>
+<P>
+<P>
+The streamlines are calculated using the velocity values by solving the following system:
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img266.gif"></DIV>
+<P>
+where
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img267.gif">
+<DD> is the streamline function,
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img268.gif">
+<DD> is the velocity, and
+   <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img269.gif">
+<DD> is the tangent.
+<P>
+ </DL>
+<P>
+<b> Remark:</b> For the case where <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img270.gif"> on a section <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img271.gif"> of the boundary, we may impose that
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img272.gif"> on <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img271.gif"> and the preceding Neumann condition  on the remainder of the boundary.
+<P>
+A better conditioned system is obtained admitting one unique solution. The system is solved by the same
+preprocessors as was used in the solution of the thermal problem with a <b> QUAD 2Q2D</b> element:
+<P>
+<P>
+<P>
+<b> Step 1:</b> Interpolation [<A HREF="node65.html#mod_13">13</A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMAXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+Element type:                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> QUAD 2Q2D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                                   
+Specify input data file:        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6COMA.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... in library <b> TESD</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structures:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Step 2:</b> Description of data [<A HREF="node65.html#mod_14">14</A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> FOMIXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                                   
+Specify input data file:   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6FOMI.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... in library <b> TESD</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structures:    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6FORC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MILI</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Step 3:</b> Calculation of the element arrays [<A HREF="node65.html#mod_14">14</A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Execute program:               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6CAXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... in library <b> TEST</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data structures: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MILI</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6FORC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6VITE</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structure:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6TAE</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Step 4:</b> Description of boundary conditions [<A HREF="node65.html#mod_18">18</A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor:        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COBDXX</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data file:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6BDCL.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... in library <b> TESD</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structure:    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6BDCL</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<b> Step 5:</b> Solution [<A HREF="node65.html#mod_5"><A NAME=tex2html39 HREF="../Guide5/welcome.html">MODULEF User Guide - 5</A></A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor:        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> CHOLXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data file:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6B.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... in library <b> TESD</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structure:    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6B</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+A plot of the streamlines is generated by preprocessor <b> TRMCXX</b> as follows:
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor:              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRMCXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data structures:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6B</b> </TD></TR>
+</TABLE>
+</OL>
+<P>
+<P><A NAME=3249>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img273.gif">
+<BR><STRONG>Figure 3.13:</STRONG> <i> Streamlines</i><A NAME=fig23>&#160;</A><BR>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html479 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html483 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html485 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html487 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node24.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node24.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node24.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html486 HREF="node25.html">Part III: Installation</A>
+<B>Up: </B> <A NAME=tex2html484 HREF="node21.html">3 Batch tests</A>
+<B> Prev: </B> <A NAME=tex2html480 HREF="node23.html">3.2 Test 5: Elasticity Problem</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

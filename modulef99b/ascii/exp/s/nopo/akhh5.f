@@ -1,0 +1,43 @@
+      SUBROUTINE AKHH5(N,MUNE,NVOI,MAT1,MAT2,LABA,ISEO,CAS,TEST)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : RENUMEROTATION DES NOEUDS DE TELLE SORTE QUE
+C  ---   LA SOMME DES NUMEROS DES VOISINS SOIT CROISSANTE .
+C  ISEO  :  CONTIENT LA SOMME DES VOISINS
+C  PARAMETRES D'ENTREE :
+C                            MAT1 (=PE11) , MAT2 (=PE12) INITIAUX .
+C                            MUNE , N (=NOE) , NVOI
+C  PARAMETRES DE SORTIE :
+C                            MAT1  ET  MAT2  FINAUX .
+C                            ISEO EST LE TABLEAU DE CET ALGORITHME
+C                            LABA
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : NGAMBY LEOPOLD ROGER ,LABO.ANA-NUMERIQUE PARIS 6
+C  ...................................................................
+      REAL ISEO
+      INTEGER L,N,MAT1,MAT2,MUNE,NVOI,K,TEST,CAS
+      DIMENSION MUNE(*),NVOI(*),MAT1(*),MAT2(*),ISEO(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTITRE(20),NDATE(2),NOMCRE(6),LONREE,
+     +IMPRE,IMPLEC,INILEC,IFILL
+  100 FORMAT(' ',20X,'NOUVELLE NUMEROTATION APRES APPLICATION DU
+     +CRITERE SOMME')
+  102 FORMAT(' ','NOEUD',5X,'VOISINS')
+  200 FORMAT(' ',I5,5X,20I5)
+  300 FORMAT('0','*****ENTREE DE AKHH5')
+      DO 1 I=1,N
+      ISEO(I)=0
+      K=MUNE(MAT1(I)+1)-MUNE(MAT1(I))
+      DO 1 J=1,K
+      L=MAT2(NVOI(MUNE(MAT1(I))+J-1))
+    1 ISEO(I)=ISEO(I)+L
+      CALL AKHH6(N,MAT1,MAT2,ISEO)
+      CALL AKHH1(CAS,N,MUNE,NVOI,MAT1,MAT2,LABA,TEST)
+      IF(IMPRE.LT.10) GO TO 90
+      WRITE (IMPRIM,300)
+      WRITE (IMPRIM,100)
+      WRITE (IMPRIM,102)
+      DO 80 II=1,N
+      KK=MUNE(MAT1(II)+1)-MUNE(MAT1(II))
+   80 WRITE (IMPRIM,200) II,(MAT2(NVOI(MUNE(MAT1(II))+JJ-1)),JJ=1,KK)
+   90 RETURN
+      END

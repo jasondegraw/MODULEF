@@ -1,0 +1,79 @@
+      DOUBLE PRECISION FUNCTION DINFO(MOTCLE)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     RETOURNER UNE INFORMATION DE TYPE DOUBLE PRECISION
+C     *** VERSION SUN ***
+C
+C PARAMETRE D'ENTREE :
+C     MOTCLE  : NATURE DE L'INFORMATION A RETOURNER, EN CLAIR
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : PATRICK LAUG, INRIA, DECEMBRE 1991
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*(*) MOTCLE
+      DOUBLE PRECISION DFLMIN, DFLMAX
+      INTEGER HORSAV, HOR, TIME
+      REAL    CPUSAV, CPU(2), ET, ETIME
+      SAVE HORSAV, CPUSAV
+      DATA HORSAV /0/, CPUSAV /0./
+C
+C PLUS PETIT REEL POSITIF
+      IF (MOTCLE .EQ. 'PETIT') THEN
+C         DINFO = DFLMIN()
+         DINFO = 1.D-323
+C
+C PLUS GRAND REEL
+      ELSE IF (MOTCLE .EQ. 'GRAND') THEN
+         DINFO = DFLMAX()
+C
+C PRECISION = PLUS PETIT NOMBRE P TEL QUE 1+P > 1 EN DOUBLE PRECISION
+C SUR MULTICS, LA MANTISSE CONTIENT 63 BITS EN D.P., ET P = 2**-63
+      ELSE IF (MOTCLE .EQ. 'PRECISION') THEN
+         DINFO = 1.111D-16
+C
+C TEMPS HORLOGE A PARTIR D'UN INSTANT FIXE
+C The function time() returns an integer that  contains  the
+C time  since  00:00:00  GMT,  Jan.  1,  1970,  measured  in
+C seconds.  This is the value of  the  SunOS  system  clock.
+      ELSE IF (MOTCLE .EQ. 'HORLOGE') THEN
+         DINFO = TIME()
+C
+C ACCROISSEMENT DU TEMPS HORLOGE
+C - AU PREMIER APPEL, RETOURNE LA MEME VALEUR QUE DINFO('HORLOGE')
+C - ENSUITE, RETOURNE LA DIFFERENCE ENTRE LA VALEUR COURANTE DE
+C   L'HORLOGE ET LA VALEUR QU'ELLE AVAIT A L'APPEL PRECEDENT
+C REMARQUE : POUR QUE LE RESULTAT AIT UN SENS, L'UTILISATEUR DOIT
+C BIEN LOCALISER TOUS LES APPELS A DINFO('DELTA HORLOGE')
+      ELSE IF (MOTCLE .EQ. 'DELTA HORLOGE') THEN
+         HOR = TIME()
+         DINFO = HOR - HORSAV
+         HORSAV = HOR
+C
+C TEMPS CPU A PARTIR D'UN INSTANT FIXE
+C real function etime (tarray)
+C The returned argument tarray contains user time in the first
+C element  and  system  time  in  the second element.  Elapsed
+C time, the returned value, is the  sum  of  user  and  system
+C time.
+      ELSE IF (MOTCLE .EQ. 'CPU') THEN
+         ET = ETIME(CPU)
+         DINFO = CPU(1)
+C
+C ACCROISSEMENT DU TEMPS CPU
+C - AU PREMIER APPEL, RETOURNE LA MEME VALEUR QUE DINFO('CPU')
+C - ENSUITE, RETOURNE LA DIFFERENCE ENTRE LA VALEUR COURANTE DU
+C   TEMPS CPU ET LA VALEUR QU'IL AVAIT A L'APPEL PRECEDENT
+C REMARQUE : POUR QUE LE RESULTAT AIT UN SENS, L'UTILISATEUR DOIT
+C BIEN LOCALISER TOUS LES APPELS A DINFO('DELTA CPU')
+      ELSE IF (MOTCLE .EQ. 'DELTA CPU') THEN
+         ET = ETIME(CPU)
+         DINFO = CPU(1) - CPUSAV
+         CPUSAV = CPU(1)
+C
+C ERREUR
+      ELSE
+         WRITE (IINFO('I'),1000) MOTCLE
+         DINFO = 0.D0
+      END IF
+C1000 FORMAT('KINFO : KEYWORD UNKNOWN : ', A)                           #GB
+ 1000 FORMAT('KINFO : MOT-CLE INCONNU : ', A)                           #F
+      END

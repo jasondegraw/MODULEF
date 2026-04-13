@@ -1,0 +1,91 @@
+      SUBROUTINE TKTHLI(IX,IY,IK,STREAM)
+      INTEGER IX(2),IY(2),IK,STREAM
+C
+      INTEGER X(100),Y(100)
+      REAL CUMULX,CUMULY,HH,AX,AY,HX,HY
+C
+C        EPAISSISSEMENT  D UN TRAIT
+C
+      INTEGER XX,YY,I,INDX,IC
+      CHARACTER*10 BUF
+      INTEGER HIY,EXTRA,LOY,HIX,LOX,EXTRAX,EXTRAY
+C
+      INTEGER MASQ2,MASQ5
+      PARAMETER (MASQ2=4,MASQ5=32)
+      INTEGER BIT6,BIT7
+      PARAMETER(BIT6=2**5,BIT7=2**6)
+C
+      INDX=0
+      AX=IX(2)-IX(1)
+      AY=IY(2)-IY(1)
+      HH=SQRT(AX*AX+AY*AY)
+      IF(HH.EQ.0.)RETURN
+      HX=-4*AY/HH
+      HY= 4*AX/HH
+      CUMULX=IX(1)-(IK-1)*HX*.5
+      CUMULY=IY(1)-(IK-1)*HY*.5
+      DO 10 IC=1,IK
+        IF(INDX+4.GT.100)GOTO 10
+        INDX=INDX+1
+        X(INDX)=CUMULX
+        Y(INDX)=CUMULY
+        INDX=INDX+1
+        X(INDX)=CUMULX+AX
+        Y(INDX)=CUMULY+AY
+        CUMULX=CUMULX+HX
+        CUMULY=CUMULY+HY
+   10 CONTINUE
+      DO 1 I=1,INDX-1
+C        DEBUT DU TRAIT
+        XX=X(I)
+        YY=Y(I)
+        XX=MAX(MIN(4095,XX),0)
+        YY=MAX(MIN(3119,YY),0)
+        HIY=YY/2**7           +BIT6
+        HIX=XX/2**7           +BIT6
+        EXTRAY=MOD(YY,MASQ2)
+        EXTRAX=MOD(XX,MASQ2)
+        EXTRA=EXTRAX+4*EXTRAY     +BIT6+BIT7
+        LOY=MOD(YY/4,MASQ5)+BIT6+BIT7
+        LOX=MOD(XX/4,MASQ5)     +BIT7
+        IF(HIY.GT.127)PRINT*,'HIY=',HIY,'XX,YY=',XX,YY
+        IF(HIX.GT.127)PRINT*,'HIX=',HIX,'XX,YY=',XX,YY
+        IF(LOY.GT.127)PRINT*,'LOY=',LOY,'XX,YY=',XX,YY
+        IF(LOX.GT.127)PRINT*,'LOX=',LOX,'XX,YY=',XX,YY
+        IF(EXTRA.GT.127)PRINT*,'EXTRA=',EXTRA,'XX,YY=',XX,YY
+        BUF= CHAR(HIY) // CHAR(EXTRA) //CHAR(LOY) // CHAR(HIX)
+     &        // CHAR(LOX)
+C            FIN DU TRAIT
+        XX=X(I+1)
+        YY=Y(I+1)
+        XX=MAX(MIN(4095,XX),0)
+        YY=MAX(MIN(3119,YY),0)
+        HIY=YY/2**7           +BIT6
+        HIX=XX/2**7           +BIT6
+        EXTRAY=MOD(YY,MASQ2)
+        EXTRAX=MOD(XX,MASQ2)
+        EXTRA=EXTRAX+4*EXTRAY     +BIT6+BIT7
+        LOY=MOD(YY/4,MASQ5)+BIT6+BIT7
+        LOX=MOD(XX/4,MASQ5)     +BIT7
+        IF(HIY.GT.127)PRINT*,'HIY2=',HIY,'XX,YY2=',XX,YY
+        IF(HIX.GT.127)PRINT*,'HIX2=',HIX,'XX,YY2=',XX,YY
+        IF(LOY.GT.127)PRINT*,'LOY2=',LOY,'XX,YY2=',XX,YY
+        IF(LOX.GT.127)PRINT*,'LOX2=',LOX,'XX,YY2=',XX,YY
+        IF(EXTRA.GT.127)PRINT*,'EXTRA2=',EXTRA,'XX,YY2=',XX,YY
+        BUF(6:)= CHAR(HIY) // CHAR(EXTRA) //CHAR(LOY) // CHAR(HIX)
+     &      // CHAR(LOX)
+        IF(STREAM.EQ.-1)THEN
+          CALL WRITEK(BUF(1:10))
+C         PETIT WAIT SI LONG TRAIT
+          IF(HH.GT.100) THEN
+            JJ=0
+            DO 2 III=1,2*INT(HH)
+               JJ=JJ+1
+    2       CONTINUE
+          ENDIF
+        ELSE
+          CALL WRIPLO(BUF(1:10),STREAM)
+        ENDIF
+    1 CONTINUE
+      RETURN
+      END

@@ -1,0 +1,129 @@
+      SUBROUTINE DMUAM(M,NFAMAT,NFMUA,NDS,IFRON,LFRON)
+C .....................................................................
+C BUT :  TRANSFORMER UNE S.D. MUA EN MEMOIRE CENTRALE EN UNE S.D AMAT
+C ---    RECTANGULAIRE ASSOCIEE A LA FRONTIERE INTERNE
+C .....................................................................
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C  M      : SUPER TABLEAU DE TRAVAIL
+C  NFMUA  : NUMERO DE FICHIER DE LA S.D.E. AMAT
+C  NDSD   : NOMBRE DE SOUS-DOMAINES
+C  IFRON  : TABLEAU FRON(LFRON),2
+C           CONTIENT ,EN SEQUENCE PAR SOUS-DOMAINE
+C           FRON(I,1) : NR DS LE S.D DU I-EME NOEUD FRONTIERE
+C           FRON(I,2) : NR GLOBAL DU I-EME NOEUD FRONTIERE
+C  PARAMETRES DE SORTIE :
+C  ---------------------
+C  NFAMAT  : NUMERO DE FICHIER DE LA S.D.E. MUA
+C .....................................................................
+C PROGRAMMEUR  : MARINA VIDRASCU  INRIA  NOVEMBRE 1987
+C .....................................................................
+      CHARACTER*4 CHAR4
+      CHARACTER*80 KINFO,NTIT
+      DIMENSION M(*),NZMUA(19),NZAMAT(22)
+      DIMENSION IFRON(LFRON,2)
+  100 FORMAT(1X,78('&')/' MODULE DMUAM : ',20A4)
+  900 FORMAT(' FIN DU MODULE DMUAM',/,1X,78('&'))
+      IMPRIM = IINFO('I')
+      IMPRE  = IINFO('BAVARD')
+      NTIT   = KINFO('TITRE')
+      IF (IMPRE .NE. 0) WRITE(IMPRIM,100) NTIT
+C
+C     ADRESSAGE DE LA S.D. MUA
+C     -------------------------
+      CALL SDREST(M,'MUA ',NFMUA,NDS,NZMUA,19,NCMUA,ICMUA)
+      IAMUA5 = M(ICMUA+17)
+      IF (NFMUA .GT. 0) READ(NFMUA) LE,(M(IAMUA5+I-1),I = 1,LE)
+      IAMUA2 = M(ICMUA+8)
+      NTDL   = M(IAMUA2+10)
+      NTY    = M(IAMUA2)
+      ND     = M(IAMUA2+8)
+      NOE    = M(IAMUA2+9)
+C
+C     ADRESSAGE DE LA S.D.S AMAT
+C     -------------------------
+      CALL INICSD(M,'AMAT',NDS,NZAMAT,22,NCAMAT,ICAMAT)
+      CALL TYPMOT(NTY,NBREMO)
+      NZAMAT(4) = 32
+      NAMA0 = NZAMAT(2)
+      CALL READRE(1,CHAR4(NAMA0),IAAMA0,NZAMAT(4),M,NRET)
+      NZAMAT(3) = IAAMA0
+C
+C     INITIALISATION DU 1-ER TABLEAU DE LA S.D AMA
+C     --------------------------------------------
+      NTAMA = 0
+      CALL INTAB0('AMAT',NDS,NTAMA,M(IAAMA0))
+C
+C     LE TABLEAU AMA2
+C     ---------------
+      NZAMAT(10) = 10
+      NAMA2 = NZAMAT(8)
+      CALL READRE(1,CHAR4(NAMA2),IAAMA2,NZAMAT(10),M,NRET)
+      NZAMAT(9)      = IAAMA2
+      M(IAAMA2)      = NTDL
+      M(IAAMA2 + 1 ) = NTY
+      M(IAAMA2 + 4 ) = 1
+      M(IAAMA2 + 5 ) = -LFRON
+      M(IAAMA2 + 6 ) = ND
+      M(IAAMA2 + 7 ) = NOE
+      M(IAAMA2 + 8 ) = 1
+      M(IAAMA2 + 9 ) = 0
+C
+C     TABLEAU AMA3
+C     ------------
+      NZAMAT(13) = 2
+      NAMA3 = NZAMAT(11)
+      CALL READRE(1,CHAR4(NAMA3),IAAMA3,NZAMAT(13),M,NRET)
+      NZAMAT(12)    = IAAMA3
+C
+      M(IAAMA3)   = 0
+      M(IAAMA3+1) = NTDL
+C
+C     ADRESSAGE ET CALCUL DU TABLEAU AMA4,
+C     AMA4(I+1) = ADRESSE DU DERNIER COEFFICIENT DIAGONAL DU DL I
+C     --------------------------------------------------------------
+      NZAMAT( 16)   = LFRON+1
+      NAMA4 = NZAMAT(14)
+      CALL READRE(1,CHAR4(NAMA4),IAAMA4,NZAMAT(16),M,NRET)
+      NZAMAT(15)    = IAAMA4
+C
+      M(IAAMA4) = 0
+C
+C     ADRESSAGE DES TABLEAXU AMA5 ET AMAT6
+C     ------------------------------------
+C     ON SUPPOSE QUE LE NOMBRE DE VOISINS D'UN NOEUD EST MAJORE PAR NTDL
+C      NZAMAT(19) = LFRON*NTDL/4
+C      NZAMAT(19) = LFRON*NTDL
+       NZAMAT(19) = LFRON*ND*MIN(NTDL,100)
+      NAMA5 = NZAMAT(17)
+      CALL READRE(1,CHAR4(NAMA5),IAAMA5,NZAMAT(19),M,NRET)
+      NZAMAT(18) = IAAMA5
+      NZAMAT(22) = NZAMAT(19)*NBREMO
+      NAMA6      = NZAMAT(20)
+      CALL READRE(NTY,CHAR4(NAMA6),IAAMA6,NZAMAT(22),M,NRET)
+      NZAMAT(21)    = IAAMA6
+C
+C     CONSTRUCTION  DE LA MATRICE
+C
+      IAMUA4 = M(ICMUA+14)
+      LMUA5  = M(ICMUA+18)
+      LAMA5  = NZAMAT(19)
+      IF (NTY .EQ. 5) THEN
+         CALL DMUA1D(NTDL,IFRON,LFRON,M(IAAMA4),LAMA5,M(IAAMA5),
+     &            M(IAAMA6),M(IAMUA4),M(IAMUA5),LMUA5,NBREMO,I5,ND)
+      ELSE
+         CALL DMUA1R(NTDL,IFRON,LFRON,M(IAAMA4),LAMA5,M(IAAMA5),
+     &            M(IAAMA6),M(IAMUA4),M(IAMUA5),LMUA5,NBREMO,I5,ND)
+      END IF
+      CALL AJUSTE(M,CHAR4(NAMA5),I5)
+      CALL AJUSTE(M,CHAR4(NAMA6),I5)
+      NZAMAT(19) = I5
+      NZAMAT(22) = I5*NBREMO
+C
+C     SAUVEGARDE DE LA S.D. AMAT
+C     ---------------------------------------------
+      CALL SDSAUV(M,'AMAT',NFAMAT,NDS,NZAMAT,22,NCAMAT,ICAMAT,I)
+      IF (NFAMAT .GT. 0) WRITE(NFAMAT) I5*NBREMO,(M(IAAMA6+I-1),
+     &                   I = 1,I5*NBREMO)
+      IF (IMPRE .NE. 0) WRITE(IMPRIM,900)
+      END

@@ -1,0 +1,245 @@
+      SUBROUTINE IMPOBA(M,NFPOBA,NFSORT)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : IMPRIMER LE CONTENU DU FICHIER POBA
+C  ---
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    M   : SUPER TABLEAU DE TRAVAIL
+C    NFPOBA : UNITE LOGIQUE DU FICHIER POBA
+C    NFSORT : UNITE LOGIQUE D'IMPRESSION DES RESULTATS
+C    IELEM  : NOMBRE D'ELEMENT UTILISANT LE FICHIER POBA
+C    ITABLE : LONGUEUR DU TABLEAU TAPOBA
+C    LPAGE  : LONGUEUR D'UNE PAGE DU FICHIER POBA
+C    NOMTAB : NOMBRE DE TABLEAUX MAXIMUN PREVUS
+C    ELEM   : TABLEAU CONTENANT LE NOM DES ELEMENTS CONTENUS DANS POBA
+C    TAPOBA : TABLEAU CONTENANT LE NOM DES TABLEAUX QUE REFERENCE CHAQUE
+C             ELEMENT DU TABLEAU IELEM
+C    IPPOBA(3,IELEM) :
+C    IPPOBA(1,I) : = 0 SI L'ELEMENT EST COMMUN AU BIBLI ELAS ET THER
+C                  = 1 ------------ APPARTIENT A LA BIBLI ELAS
+C                  = 2 ---------------------------------- THE
+C                  = 3 ------------------------------ ELCP(COQUE-PLAQUE)
+C    IPPOBA(2,I) : = ADRESSE DANS LE TABLEAU TAPOBA DU 1 ER TABLEAU DE
+C                     L'ELEMENT I
+C    IPPOBA(3,I) : = NOMBRE DE TABLEAU DE L'ELEMENT I
+C    ATTENTION SI IPPOBA(1,I) = 0 L'ELEMENT N'EST PAS DUPLIQUE
+C ......................................................................
+C     PROGRAMMEUR : B. MULLER   INRIA SEPTEMBRE 1986
+C ......................................................................
+      PARAMETER (IELEM = 20,NOMTAB=63 ,ITABLE = 80, LPAGE = 256,NBIB =3)
+      LOGICAL ISORT,ITEST
+      CHARACTER*72 NOMFIC,OUINON*4
+      CHARACTER*4 TAB(NOMTAB),NOMS,TAPOBA(ITABLE),CHAR4,BIBLI(NBIB)
+      CHARACTER*9 ELEM(IELEM),ELEMEN
+      DIMENSION M(*), MA(4,NOMTAB),IPPOBA(3,IELEM)
+      COMMON/ELFINI/NELFI(LPAGE)
+      EQUIVALENCE (NELFI(3),MA(1,1))
+      DATA ELEM /'TRIA 2P3D','TRIA AP1D','TRIA AP2C','TRIA CPH1',
+     +           'QUAD 2Q2D','QUAD 2Q2C','QUAD AQ1C','QUAD AQ2C',
+     +           'QUAD Q23D','QUAD Q23C','QUAD Q25D','QUAD Q25C',
+     +           'TETR 3P1D','TETR 3P2D','TETR 3P2C',
+     +           'PENT 3R2D','PENT 3R2C',
+     +           'HEXA 3Q1D','HEXA 3Q2D','HEXA 3Q2C'/
+      DATA TAPOBA /'2P3D','2P3D','2P13','2P13','2P25','2P25','2P3D',
+     +             '2T30','2Q25','2T25','2Q13','2Q13','2Q25','2Q25',
+     +             'VP2S','DP2S','DPQ1','PP2S','POIS',
+     +             'VP2S','DP2S','PP2S','POIS','VP2S','DP2S','DPQ1',
+     +             'PP2S','POIS','VP2S','DP2S','PP2S','POIS',
+     +             '3P13','2P12','3P25','3P23','2P25','2P23',
+     +             '3P25','2P25','3P25','5F25','2P25',
+     +             '3R25','3R23','2P25','2P23','2Q25','2Q23',
+     +             '3R25','2P25','2Q25','3R25','6F25','2P25','2Q25',
+     +             '3Q13','2Q13','3Q25','3Q23','2Q25','2Q23',
+     +             '3T2I','2T2D','2T1D','3T1F',
+     +             '3T1D','3T2V','3T2Q','3T2D','2T2V','3T2P','3T1P',
+     +             'T2Q2','3T1Q',
+     +             '3Q25','2Q25','3Q25','7F25','2Q25'/
+      DATA IPPOBA /0,1,1, 0,3,1,  0,5,1, 1,7,1 ,2,8,1 ,0,9,1 ,0,11,1,
+     +             0,13,1,
+     +             3,15,5, 3,20,4, 3,24,5, 3,29,4, 1,33,2, 1,35,4,
+     +             0,39,2, 1,44,6 , 0,50,3 ,0,57,2, 0,59,4, 0,76,2 /
+      DATA BIBLI / 'ELAS','THER','ELCP'/
+  120 FORMAT('  MENU : ',/T15,' 0 : FINIR',/T15,' 1 : IMPRESSION ',
+     +        'D''UN (OU PLUSIEURS) TABLEAU(X)',/T15,' 2 : LISTE DES',
+     +       ' TABLEAUX D''UN ELEMENT',/T15,' 3 : IMPRESION DE TOUT LE',
+     +          ' FICHIER POBA',/T15,' 4 : IMPRESSION DES ELEMENTS ',
+     +         ' CONTENUS DANS LE FICHIER POBA ')
+  121 FORMAT('  REPONSE NON COMFORME !!!!! ')
+  122 FORMAT(1X,15('*')/' SORTIE DE IMPOBA  '/1X,15('*')/)
+  130 FORMAT('  NOMBRE DE TABLEAUX A IMPRIMER ? ')
+  135 FORMAT('  ** ERREUR IMPOBA : NOMBRE DE TABLEAUX DESIRE = ',I6,
+     +        ' NOMBRE DE TABLEAUX MAXIMUN = ',I6)
+  139 FORMAT('  NOM DU 1 IER TABLEAU ?')
+  140 FORMAT('  NOM DU ',I6,' IEME TABLEAU ?')
+  150 FORMAT(72('*')/'  ** WARNING IMPOBA : LE TABLEAU DE NOM ',A4,
+     +       ' N''EXISTE PAS',/72('*')//)
+  160 FORMAT('  NOM DE L''ELEMENT FINI SOUS LA FORME ''A4 BLANC A4'' ?')
+  170 FORMAT('  L''ELEMENT DE NOM ',A9,' N''UTILISE PAS LE FICHIER ',
+     +         'POBA')
+  180 FORMAT('  L''ELEMENT APPARTIENT A LA BIBLIOTHEQUE ELAS : 1'
+     +      ,/'                                         THER : 2')
+  189 FORMAT('  IMPRESSION DES TABLEAUX APPELES PAR L''ELEMENT ',A9/)
+  190 FORMAT(7(2X,A4))
+  200 FORMAT('  DESIREZ VOUS IMPRIMER CERTAINS TABLEAUX DE CET ',
+     +       'ELEMENT (OUI -NON)')
+  210 FORMAT('  IMPRESSION DE TOUS LES TABLEAUX DE L''ELEMENT ',A9,
+     +  ' (OUI - NON)  ? ')
+  220 FORMAT(//'  LISTE DES ELEMENTS FINIS UTILISANT POBA'//,
+     +   T15,' ELEMENT',T40,'BIBLIOTHEQUE' )
+  230 FORMAT(T15,A9,T40,'ELAS'/T15,A9,T40,'THER')
+  240 FORMAT(T15,A9,T40,A4)
+      IMPRIM = IINFO('I')
+      IPROT = 1
+      CALL OUVDIR(NFPOBA,NBPPOB,LPAGPO,IPLEPO,IPROT,M)
+      CALL LECDIR(NFPOBA,1,NELFI)
+ 1000 WRITE(IMPRIM,120)
+      CALL LIBENT(IREP)
+      GOTO (1001,1002,1003,1004,1005) IREP + 1
+         WRITE(IMPRIM,121)
+         GOTO 1000
+ 1001 CONTINUE
+C
+C      SORTIE DE IMPOBA
+C
+        WRITE(IMPRIM,122)
+        IF (NFSORT .NE. IMPRIM) CLOSE(NFSORT)
+        CLOSE(NFPOBA)
+        RETURN
+ 1002 CONTINUE
+C IMPRESSION RELATIF A UN OU PLUSIEURS TABLEAUX
+         WRITE(IMPRIM,130)
+         CALL LIBENT(NBTAB)
+         IF ((NBTAB .GT. NELFI(1)) .OR. (NBTAB .LE. 0)) THEN
+           WRITE(IMPRIM,135) NBTAB,NELFI(1)
+           GOTO 1002
+         ENDIF
+         DO 10 I = 1, NBTAB
+            IF (I .EQ. 1) THEN
+              WRITE(IMPRIM,139)
+            ELSE
+              WRITE(IMPRIM,140) I
+            ENDIF
+            CALL LIBMAJ(TAB(I))
+   10    CONTINUE
+ 1030    CONTINUE
+C
+C     IMPRESSION DES TABLEAUX
+C
+         DO 20 I = 1 , NBTAB
+C
+C         VERIFICATION DE L'EXISTENCE DU TABLEAU
+C
+            DO 30 J = 1 , NELFI(1)
+              NOMS = CHAR4(MA(1,J))
+              IF (TAB(I) .EQ. NOMS) GOTO 35
+   30       CONTINUE
+            WRITE(IMPRIM,150) TAB(I)
+            GOTO 20
+   35       CONTINUE
+C
+C      LECTURE ET IMPRESSION DU TABLEAU
+       NTY   = IINFO('REEL2')
+       CALL TYPMOT(NTY,NBREMO)
+C
+            CALL READRE(NTY,TAB(I),IATAB,MA(3,J),M,N)
+            IE = MA(4,J) - 1
+            CALL ESTASF(M,IATAB,MA(3,J),1,NFPOBA,LPAGE,IE)
+            CALL IMPPON(M,M,M,NFSORT,TAB(I),IATAB,MA(3,J))
+            CALL TUER(TAB(I),M)
+   20     CONTINUE
+        GOTO 1000
+ 1003   CONTINUE
+C
+C    LISTE DES TABLEAUX D'UN ELEMENT
+C
+        WRITE(IMPRIM,160)
+        CALL LIBMAJ(ELEMEN)
+        DO 40 I = 1 , IELEM
+          IF (ELEM(I) .EQ. ELEMEN) THEN
+C
+C   ON TRAITE L'ELEMENT LISTE DES TABLEAUX DE L''ELEMENT
+C   ELEMENT THERMIQUE OU ELASTIQUE
+           INDIC = IPPOBA(1,I)
+ 1050      CONTINUE
+           IF (INDIC .EQ. 0) THEN
+             WRITE(IMPRIM,180)
+             CALL LIBENT(IREP)
+             IF (IREP .EQ. 1) THEN
+C
+C     BIBLIOTHEQUE D'ELASTICITE
+C
+               IPPOIN = IPPOBA(2,I)
+               NBTAB  = IPPOBA(3,I)
+              ELSE IF ( IREP .EQ. 2) THEN
+C
+C     BIBLIOTHEQUE THERMIQUE
+C
+               IPPOIN = IPPOBA(2,I) + IPPOBA(3,I)
+               IF ( I .EQ. IELEM) THEN
+                 NBTAB  = ITABLE - IPPOIN + 1
+               ELSE
+                 NBTAB  = IPPOBA(2,I+1) -IPPOIN
+               ENDIF
+              ELSE
+               WRITE(IMPRIM,121)
+               GOTO 1050
+              ENDIF
+            ELSE
+               IPPOIN = IPPOBA(2,I)
+               NBTAB  = IPPOBA(3,I)
+            ENDIF
+            WRITE(IMPRIM,190) (TAPOBA(IPPOIN + J -1) ,J = 1 ,NBTAB)
+            IF (NFSORT .NE. IMPRIM) THEN
+            WRITE(NFSORT,189) ELEMEN
+            WRITE(NFSORT,190) (TAPOBA(IPPOIN + J -1) ,J = 1 ,NBTAB)
+            ENDIF
+ 1010       CONTINUE
+            WRITE(IMPRIM,200)
+            CALL LIBMAJ(OUINON)
+            CALL REPONS(OUINON,ITEST,ISORT)
+            IF ( ISORT ) GOTO 1010
+C
+C          SI LA REPONSE EST POSITIVE ON SE BRANCHE DANS LA ZONE
+C                   D'IMPRESSION SINON RETOUR AU MENU
+            IF ( .NOT. ITEST ) GOTO 1000
+ 1020       WRITE(IMPRIM,210) ELEMEN
+C
+C            IMPRESSION DE TOUS LES TABLEAUX DE L'ELEMENT
+            CALL LIBMAJ(OUINON)
+            CALL REPONS(OUINON,ITEST,ISORT)
+            IF ( ISORT ) GOTO 1020
+            IF ( .NOT. ITEST) GOTO 1002
+            DO 60 I1 = 1 ,NBTAB
+   60         TAB(I1) = TAPOBA(IPPOIN + I1 -1)
+            GOTO 1030
+          ENDIF
+   40   CONTINUE
+C
+C     L'ELEMENT EST INCONNUE
+        WRITE(IMPRIM,170) ELEMEN
+C     ON RETOURNE AU MENU
+        GOTO 1000
+ 1004 CONTINUE
+C
+C     IMPRESSION DE TOUS LE FICHIER : ON REMPLI LES TABLES
+        NBTAB = NELFI(1)
+        DO 50 I = 1 , NELFI(1)
+          TAB(I) = CHAR4(MA(1,I))
+   50   CONTINUE
+        GOTO 1030
+ 1005 CONTINUE
+C
+C     IMPRESSION DES  ELEMENTS DE POBA PAR BIBLIOTHEQUE
+C
+      WRITE(IMPRIM,220)
+      DO 80 I = 1 , IELEM
+       K = IPPOBA(1,I)
+       IF (K .EQ. 0) THEN
+          WRITE(IMPRIM,230) ELEM(I),ELEM(I)
+          IF (NFSORT .NE. IMPRIM) WRITE(NFSORT,230) ELEM(I),ELEM(I)
+      ELSE
+          WRITE(IMPRIM,240) ELEM(I),BIBLI(K)
+          IF (NFSORT .NE. IMPRIM) WRITE(NFSORT,240) ELEM(I),BIBLI(K)
+      ENDIF
+   80 CONTINUE
+      GOTO 1000
+       END

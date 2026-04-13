@@ -1,0 +1,198 @@
+      SUBROUTINE ER2P2D(NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,
+     +                  SUR,LSUR,NDSDE,AE)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    BUT : CALCUL DE LA MATRICE ELEMENTAIRE ELASTIQUE DE RAIDEUR
+C    ---   INTERPOLATION LAGRANGE DEGRE 2 SUR UN TRIANGLE DROIT
+C    PARAMETRES : VOIR BROCHURE 95 OU PROGRAMME DE DOC ERXDOC
+C    ----------
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : A PERRONNET  PL GEORGE  . INRIA .
+C  ....................................................................
+      REAL X(*),Y(*)
+      DOUBLE PRECISION SUR(*),AE(*),X21,Y21,X31,Y31,X32,Y32,DELTA,
+     +                 DELT,E,ES,H1(6,6),H2(6,6),H3(6,6),H4(6,6),FDEDF
+      DIMENSION IJT(12),IBLT(3),JBLT(3),NOTEL(*)
+      COMMON/THELA0/IN1,INDICS,INDICE,IN4,X21,X31,Y21,Y31,X32,Y32,DELTA,
+     +              ES(6),E(6),FDEDF(4),MOTEL,NWW(973)
+      DATA IJT/ 1, 3, 5, 7, 9, 11, 2, 4, 6, 8, 10, 12/
+      DATA IBLT/ 0, 0, 6/
+      DATA JBLT/ 0, 6, 6/
+      DATA H1/ 0.5D0, 0.16666666666666666667D0, 0.D0,
+     +     -0.66666666666666666667D0, 2*0.D0, 0.16666666666666666667D0,
+     +      0.5D0, 0.D0, -0.66666666666666666667D0, 8*0.D0,
+     +      2*-0.66666666666666666667D0, 0.D0, 1.33333333333333333333D0,
+     +      6*0.D0, 1.33333333333333333333D0, -1.33333333333333333333D0,
+     +      4*0.D0, -1.33333333333333333333D0,1.33333333333333333333D0/
+      DATA H2/ 0.5D0, 0.D0, 0.16666666666666666667D0, 2*0.D0,
+     +     -0.66666666666666666667D0,  0.16666666666666666667D0,
+     +      0.D0,-0.16666666666666666667D0,-0.66666666666666666667D0,
+     +      0.66666666666666666667D0, 7*0.D0,-0.66666666666666666667D0,
+     +      2*0.D0,0.66666666666666666667D0, -0.66666666666666666667D0,
+     +      0.66666666666666666667D0, 2*0.D0, 0.66666666666666666667D0,
+     +     -0.66666666666666666667D0, 0.66666666666666666667D0,
+     +     -0.66666666666666666667D0, 2*0.D0,-0.66666666666666666667D0,
+     +      0.66666666666666666667D0, -0.66666666666666666667D0,
+     +      0.66666666666666666667D0/
+      DATA H3/ 0.5D0, 0.16666666666666666667D0, 0.D0,
+     +     -0.66666666666666666667D0, 8*0.D0, 0.16666666666666666667D0,
+     +     -0.16666666666666666667D0, 2*0.D0,0.66666666666666666667D0,
+     +     -0.66666666666666666667D0, 0.D0,-0.66666666666666666667D0,
+     +      0.D0, 0.66666666666666666667D0,-0.66666666666666666667D0,
+     +      0.66666666666666666667D0,  0.D0, 0.66666666666666666667D0,
+     +      0.D0, -0.66666666666666666667D0, 0.66666666666666666667D0,
+     +     -0.66666666666666666667D0, -0.66666666666666666667D0, 2*0.D0,
+     +      0.66666666666666666667D0, -0.66666666666666666667D0,
+     +      0.66666666666666666667D0/
+      DATA H4/ 0.5D0, 0.D0, 0.16666666666666666667D0, 2*0.D0,
+     +     -0.66666666666666666667D0,  6*0.D0, 0.16666666666666666667D0,
+     +      0.D0, 0.5D0, 2*0.D0, -0.66666666666666666667D0, 3*0.D0,
+     +      1.33333333333333333333D0, -1.33333333333333333333D0,
+     +      4*0.D0, -1.33333333333333333333D0, 1.33333333333333333333D0,
+     +      0.D0, -0.66666666666666666667D0, 0.D0,
+     +     -0.66666666666666666667D0, 2*0.D0, 1.33333333333333333333D0/
+C
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+      NMMAST = 78*NBREMO
+      NSTOC  = 1
+      IF(NOCAL-1) 1,1,2
+    1 NINDI = 1
+      LSUR  = 6*NBREMO
+      RETURN
+C
+    2 IF(INDICS) 3,3,4
+    3 X21  = DBLE(X(2)) - DBLE(X(1))
+      Y21  = DBLE(Y(2)) - DBLE(Y(1))
+      X31  = DBLE(X(3)) - DBLE(X(1))
+      Y31  = DBLE(Y(3)) - DBLE(Y(1))
+      X32  = DBLE(X(3)) - DBLE(X(2))
+      Y32  = DBLE(Y(3)) - DBLE(Y(2))
+      DELTA = X21*Y31 - X31*Y21
+      INDICS = 1
+C
+    4 IF(INDICE) 5,5,10
+    5 MOTEL = NOTEL(1)
+      IF ( MOTEL .GT. 0 ) THEN
+         MOTEL= MOD(MOTEL,20)
+         IF ( MOTEL .GE. 3 ) MOTEL = MOTEL - 2
+      END IF
+      LOPT = MOTEL
+      IF ( ABS(NOTEL(1)) .GE. 20 ) THEN
+         XX =  ( X(1) + X(2) + X(3) ) / 3.
+         YY =  ( Y(1) + Y(2) + Y(3) ) / 3.
+         Z  = 0.
+         NCOMP = 1
+         LONG  = 2
+         IF ( NOTEL(1) .LE. 0 ) LONG = 6
+         CALL SPELAS(NDSDE,XX,YY,Z,LONG,NCOMP,SUR)
+      END IF
+      CALL E72ELA(LOPT,SUR,E)
+      INDICE = 1
+      CALL TRTATA(E,ES,6*NBREMO)
+   10 CONTINUE
+      DELT = 1.D+00 / DELTA
+      DO 11 J=1,6
+         E(J) = ES(J) * DELT
+   11 CONTINUE
+C
+C  -----      COEFFICIENT DE LA MATRICE ELEMENTAIRE     -----
+C
+      IF ( NOTEL(1) .LE. 0 ) GO TO 14
+C
+C     BLOC  1,1 DE    TDF * TD * E * D * DF   (ISOTROPE)
+C
+      FDEDF(1) =   E(1) * Y31 * Y31  +  E(6) * X31 * X31
+      FDEDF(2) = - E(1) * Y21 * Y31  -  E(6) * X21 * X31
+      FDEDF(3) =   FDEDF(2)
+      FDEDF(4) =   E(1) * Y21 * Y21  +  E(6) * X21 * X21
+      IBLOC = 1
+      GO TO 18
+C
+C     BLOC  1,2
+C
+   12 FDEDF(1) = - (E(2) + E(6))  * X31 * Y31
+      FDEDF(2) = E(6) * X21 * Y31  +  E(2) * X31 * Y21
+      FDEDF(3) = E(6) * X31 * Y21  +  E(2) * Y31 * X21
+      FDEDF(4) = - (E(2) + E(6))  * X21 * Y21
+      IBLOC = 2
+      GO TO 18
+C
+C     BLOC  2,2
+C
+   13 FDEDF(1) =   E(3) * X31 * X31  +  E(6) * Y31 * Y31
+      FDEDF(2) = - E(3) * X21 * X31  -  E(6) * Y21 * Y31
+      FDEDF(3) =   FDEDF(2)
+      FDEDF(4) =   E(3) * X21 * X21  +  E(6) * Y21 * Y21
+      IBLOC = 3
+      GO TO 18
+C
+C   CAS   ANISOTROPE
+C
+   14 CONTINUE
+C
+C     BLOC  1,1
+C
+      I1 = 1
+      I2 = 4
+      I3 = 4
+      I4 = 6
+      IBLOC = 1
+      GO TO 17
+   15 CONTINUE
+C
+C     BLOC  1,2
+C
+      I1 = 4
+      I2 = 6
+      I3 = 2
+      I4 = 5
+      IBLOC = 2
+      GO TO 17
+   16 CONTINUE
+C
+C     BLOC  2,2
+C
+      I1 = 6
+      I2 = 5
+      I3 = 5
+      I4 = 3
+      IBLOC = 3
+C
+   17 CONTINUE
+      FDEDF(1) =   E(I1) * Y31 * Y31  +  E(I4) * X31 * X31
+     +           - (E(I2) + E(I3)) * X31 * Y31
+      FDEDF(2) = - E(I1) * Y21 * Y31  -  E(I4) * X21 * X31
+     +           + E(I2) * X21 * Y31  +  E(I3) * X31 * Y21
+      FDEDF(3) = - E(I1) * Y21 * Y31  -  E(I4) * X21 * X31
+     +           + E(I3) * X21 * Y31  +  E(I2) * X31 * Y21
+      FDEDF(4) =   E(I4) * X21 * X21  +  E(I1) * Y21 * Y21
+     +           - (E(I2) + E(I3)) * X21 * Y21
+   18 CONTINUE
+C
+C     CALCUL DE AE  ( CONTRIBUTION DU BLOC )
+C      1.  GESTION DES BLOCS ( IBLOC )
+C      2.  PASSAGE AU RANGEMENT PAR D.L. ( IJT )
+C
+      DO 22 J=1,6
+         IFIN = J
+         IF(IBLOC .EQ. 2) IFIN = 6
+         DO 21 I=1,IFIN
+            I1 = IBLT(IBLOC) + I
+            J1 = JBLT(IBLOC) + J
+            IF ( IJT(I1) .GT. IJT(J1) ) GO TO 19
+            KK = IJT(J1) * ( IJT(J1) -1 ) / 2  + IJT(I1)
+            GO TO 20
+   19       CONTINUE
+            KK = IJT(I1) * ( IJT(I1) -1 ) / 2  + IJT(J1)
+   20       CONTINUE
+            AE(KK) = FDEDF(1) * H1(I,J) + FDEDF(2) * H2(I,J)
+     +             + FDEDF(3) * H3(I,J) + FDEDF(4) * H4(I,J)
+   21       CONTINUE
+   22 CONTINUE
+C
+      IF ( IBLOC . EQ. 3) RETURN
+      IF ( NOTEL(1) .LE. 0) GO TO 23
+      GO TO (12,13),IBLOC
+   23 GO TO (15,16),IBLOC
+C
+      END

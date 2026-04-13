@@ -1,0 +1,102 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.2 Methodology</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.2 Methodology">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html913 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html919 HREF="node4.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html921 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html923 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html924 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node6.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node6.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node6.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html922 HREF="node7.html">1.3 Main ideas</A>
+<B>Up: </B> <A NAME=tex2html920 HREF="node4.html">1 Two-dimensional mesh generation</A>
+<B> Prev: </B> <A NAME=tex2html914 HREF="node5.html">1.1 Introduction </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION00320000000000000000>1.2 Methodology</A></H1>
+<P>
+<P>
+<P>
+In the two-dimensional case, it corresponds to (according to the MODULEF approach):
+<P>
+<UL><LI> generating meshes from point, line, contour, course mesh, etc., data,  using the appropriate 
+ algorithms;
+<LI> modifying existing meshes and combining them to form the final mesh,   step by step,  to which a 
+D.S. of type <b> NOPO</b> is associated. This D.S. is then stored in a sequential access file.
+</UL>
+<P>
+In order to achieve the above steps, we need to:
+<P>
+<UL><LI> locate all the <i> primal</i> sub-sets in the domain by eliminating all sub-sets which can be derived by
+ symmetry, translation, etc., or more generally, by geometric transformation;
+<LI> record, furthermore, the primal sub-sets linked to physical type constraints; 
+<LI> search for the module which is the most suitable for each of these sub-sets;
+<LI> determine the nature of the data which each of these modules use;
+<LI> construct the data from the points and lines present; 
+<LI> activate the desired  mesh generator(s);
+<LI> perform the symmetries, translations, rotations, etc., of the primal sub-sets;
+<LI> &quot;glue&quot; these meshes together, two by two;
+<LI> repeat the two previous steps until the entire domain is covered;
+<LI> perform some local or global transformations (refinement, regularization, etc.);
+<LI> define the non-vertex  nodes, if necessary, and remove the vertices from the nodal list;
+<LI> renumber, if necessary, the elements and/or nodes;
+<LI> store the result on file (and plot it to verify and ensure the quality of the mesh).
+</UL>
+<P>
+For each primal sub-set, we select the  module which is most suitable:
+<P>
+<UL><LI> for a deformed quadrilateral or triangle, modules <b> TRICOO</b> and <b> QUACOO</b>
+(algebraic methods<A NAME=431>&#160;</A>) generates quadrangles, which can be split into triangles, 
+ and triangles; 
+<LI> for an arbitrary domain, modules <b> TRIFRO</b> and <b> TRIHER</b> (advancing-front method<A NAME=434>&#160;</A> 
+ and Voronoi's method<A NAME=435>&#160;</A>)  generates triangles;
+<LI> similarly, <b> COLIB2</b> (multi-block method<A NAME=437>&#160;</A>), in the 2D version, 
+ produces the same result from a partitioning of a course mesh  of the domain.
+<LI> when the elements to be created are few or identical, module <b> CONOPO</b>
+(manual method<A NAME=439>&#160;</A>) could be used;
+<LI> <b> CONOPO</b> is suitable to mesh lines into segments;
+<LI> <b> MAOBJE</b> is used to treat catalogued objects.
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html913 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html919 HREF="node4.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html921 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html923 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html924 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node6.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node6.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node6.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html922 HREF="node7.html">1.3 Main ideas</A>
+<B>Up: </B> <A NAME=tex2html920 HREF="node4.html">1 Two-dimensional mesh generation</A>
+<B> Prev: </B> <A NAME=tex2html914 HREF="node5.html">1.1 Introduction </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,29 @@
+      SUBROUTINE BSPLI5(NX,NY,NS,F,ALPHA)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT: IMPRESSION DES COEFFICIENTS D'INTERPOLATION.
+C ---
+C
+C PARAMETRES D'ENTREE:
+C -------------------
+C  NX, NY = NOMBRE DE COORDONNEES DES POINTS D'INTERPOLATION
+C  NS     = NOMBRE DE COEFFICIENTS D'INTERPOLATION DEJA IMPRIMES
+C  F      = CARACTERISATION DE LA FONCTION
+C  ALPHA  = TABLEAU ALPHA(1:NX,1:NY) CONTENANT LES COEFFICIENTS
+C           D'INTERPOLATION
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR: F. PALMA, INRIA ET UNIV. MALAGA, MAI-87.
+C ....................................................................
+      CHARACTER F*1
+      DOUBLE PRECISION ALPHA(NX,NY)
+C
+ 1000 FORMAT(' ** VALEURS DES COEFFICIENTS:')
+ 1010 FORMAT(4X,'ALPHA(',I4,') = ALPHA',A,'(',I2,',',I2,') = ',E23.16)
+C INITIALISATION
+      IMPRIM = IINFO('I')
+C IMPRESSION
+      WRITE(IMPRIM,1000)
+      DO 1 J=1,NY
+      DO 1 I=1,NX
+       WRITE(IMPRIM,1010) NS+NX*(J-1)+I,F,I,J,ALPHA(I,J)
+    1 CONTINUE
+      END

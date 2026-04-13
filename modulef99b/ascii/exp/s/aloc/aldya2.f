@@ -1,0 +1,5 @@
+      SUBROUTINE ALDYA2 (M,N,LMOT,P)
+      INTEGER M(*),N,LMOT,P,PP
+      CALL ALDYAL (M,LMOT*N,PP)
+      P = (PP-1)/LMOT+1
+      END

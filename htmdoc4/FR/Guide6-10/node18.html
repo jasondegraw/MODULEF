@@ -1,0 +1,101 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.8 Interrogations sur une S.D.</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.8 Interrogations sur une S.D.">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html716 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html722 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html724 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html726 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html727 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node18.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node18.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node18.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html725 HREF="node19.html">2.9 Extrema d'une S.D.  B</A>
+<B>Sup.: </B> <A NAME=tex2html723 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html717 HREF="node17.html"> Remontée  aux flux ou aux </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03380000000000000000>2.8 Interrogations sur une S.D.</A></H1>
+<P>
+ Le préprocesseur <b> IMAGXX</b> 
+permet de lister le contenu d'une S.D. de type quelconque.   <P>
+ Le préprocesseur <b> INFOXX</b> 
+permet d'obtenir des informations sur un objet  stocké dans une S.D. <b> B</b>,
+<b> NOPO</b>, <b> TAE</b>, <b> COOR</b>, <b> MAIL</b> ou <b> GEOM</b>.   <P>
+<P>
+Les modules appelés sont respectivement INFOBB, INFONO, INFOTA, INFOCO, INFOMA  ou INFONO 
+(après conversion en <b> NOPO</b>). <P>
+Pour les autres types de structures, on ne peut utiliser que <b> IMAGXX</b>, le
+programme spécifique n'ayant pas été développé à ce jour. <P>
+<P>
+<P>
+<P>
+Spécifiques au traitement d'une S.D. <b> B</b>, on trouve les modules IMB, IMBND0 et PRINTB.
+Les deux premiers sont appelés via <b> IMAGXX</b> selon que ND est non nul ou non nul. Le dernier
+permet d'obtenir une impression de la structure rappelant les inconnues variationnelles, le nombre de
+degrés de liberté par noeud ainsi que leurs mnémoniques.
+<P>
+<PRE>      SUBROUTINE PRINTB(M,NFB,NIB,NFTYNO,NITYNO,TSIFO,IND1,ITAB,IND2,
+     +              NFNDL1,NINDL1,IMPR)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :   IMPRESSION DE LA S.D. B
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M est le super-tableau,
+<LI> NFB, NIB sont le numéro de fichier et le niveau de la structure <b> B</b>,
+<LI> NFTYNO, NITYNO sont le numéro de fichier et le niveau de la structure <b> TYNO</b>
+utile ici (elle peut être construite en utilisant le module COTYNO), 
+<LI> TSIFO est le tableau indiquant en clair (4 fois 4 caractères) le nom des inconnues
+variationnelles s'il diffère de celui des tableaux des structures <b> MAIL</b> ou <b> TYNO</b>,
+<LI> IND1  vaut 1 si on considère le tableau ci-dessus et 0 sinon,
+<LI> ITAB est le titre si on veut le préciser,
+<LI> IND2 vaut 1 si on considère le tableau ci-dessus et 0 sinon,
+<LI> NFNDL1, NINDL1 sont le numéro de fichier et le niveau de la structure <b> NDL1</b> 
+utile si ND est nul,
+<LI> IMPR est le taux d'impression. <P>
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html716 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html722 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html724 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html726 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html727 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node18.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node18.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node18.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html725 HREF="node19.html">2.9 Extrema d'une S.D.  B</A>
+<B>Sup.: </B> <A NAME=tex2html723 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html717 HREF="node17.html"> Remontée  aux flux ou aux </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

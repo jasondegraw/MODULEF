@@ -1,0 +1,398 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> L'application EDIT_MESH</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" L'application EDIT_MESH">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1132 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1138 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1140 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1142 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1143 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node23.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node23.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node23.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1141 HREF="node24.html">1.5.6 Exemple</A>
+<B>Sup.: </B> <A NAME=tex2html1139 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1133 HREF="node22.html"> L'application PREP_MESH</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00355000000000000000> L'application EDIT_MESH</A></H2>
+<P>
+
+<H3><A NAME=SECTION00355100000000000000> Présentation</A></H3>
+<P>
+<A NAME=2200>&#160;</A><A NAME=2201>&#160;</A>
+Cette application est dirigée par le menu de l'application (figure
+<A HREF="node23.html#menuedit">1.28</A>) en haut de l'écran et le menu de désignation
+ (figure <A HREF="node20.html#menudesignedit">1.20</A>) en bas de l'écran.
+Elle permet d'éditer  un maillage 2D formé de
+triangles et quadrangles, obtenu soit en commutant de l'application
+<b> CONSTRUCTION</b>  ou <b> PREP_MESH</b>  à l'application <b>
+EDIT_MESH</b>, soit en restaurant un maillage (c.f. les menus généraux).
+Les possibilités sont brièvement : ajouter, supprimer, bouger
+des sommets du maillage; retourner l'arête coupant un quadrilatère,
+<i> quadranguler, trianguler</i>,  régulariser (mettre les sommets
+au barycentre de leurs voisins),  rendre le maillage de Delaunay,
+ modifier les références du maillage (frontières et sous-domaines),
+transformer géométriquement un sous-domaine, renuméroter, fissurer.  <P>
+
+<P><A NAME=3037>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+<BR><STRONG>Figure:</STRONG> Le menu de l'application EDIT_MESH<A NAME=menuedit>&#160;</A><BR>
+<P>
+
+<H3><A NAME=SECTION00355200000000000000> Généralités</A></H3>
+<P>
+
+Les nouveaux types de désignation de l'application sont :  <P>
+<UL><LI> si le mode de désignation est  ELEMENT, on désigne un élément
+de type <BR>[4]<b> <tt> &lt;ELEMENT&gt;</tt><A NAME=3041>&#160;</A>
+</b>   qui est un &quot;élément fini&quot; (triangle<A NAME=2225>&#160;</A> ou
+quadrangle<A NAME=2226>&#160;</A>) (il suffit de cliquer dans l'élément fini);  <P>
+<LI> si le mode de désignation est  ARETE, on désigne  un élément
+de type <b> <tt> &lt;ARETE&gt;</tt><A NAME=3043>&#160;</A>
+</b>    qui est une arête  d'un élément  du
+maillage (il suffit de cliquer dans un élément  contenant cette
+arête  et près de celle-ci);  <P>
+<LI> si le mode de désignation est  SOMMET on désigne un élément
+de type  <b> <tt> &lt;SOMMET&gt;</tt><A NAME=3045>&#160;</A>
+</b>   qui est un sommet d'un élément du maillage
+(il suffit de cliquer dans un élément  contenant ce sommet et
+près de celui-ci);  <P>
+<LI> si le mode de désignation est  S_DOM,  on désigne un élément
+de type <b> S_DOM<A NAME=2230>&#160;</A></b>   qui est la composante connexe
+bornée par les frontières internes ou externes,  et contenant
+l'élément fini  cliqué.  <P>
+</UL>
+De plus on utilisera souvent la notation <tt> &lt;point&gt;</tt><A NAME=3047>&#160;</A>
+ pour désigner
+un point <tt> &lt;POINT&gt;</tt><A NAME=3049>&#160;</A>
+, <tt> &lt;COORD&gt;</tt><A NAME=3051>&#160;</A>
+ou <tt> &lt;SOMMET&gt;</tt><A NAME=3053>&#160;</A>
+.
+<P>
+<PRE> &lt;point&gt; = &lt;POINT&gt; | &lt;COORD&gt; | &lt;SOMMET&gt;;
+</PRE>
+
+<H4><A NAME=SECTION00355210000000000000> Définition des variables d'état de l'application</A></H4>
+<P>
+
+<P>
+<UL><LI>  <tt> MARK_ELEMENT</tt> <A NAME=2239>&#160;</A> 
+  permet de visualiser les éléments dont les angles sont hors
+des bornes (angle minimal, angle maximal  pour les triangles
+ ou pour les quadrangles).
+<LI>  <tt> (TRIANGULER|QUADRANGULER) ANGLE_MIN<A NAME=2240>&#160;</A>   *VALEUR </tt>
+  permet de changer la valeur minimale des angles en degrés
+des triangles ou des quadrangles.
+<LI>  <tt> (TRIANGULER|QUADRANGULER)  ANGLE_MAX<A NAME=2242>&#160;</A>  *VALEUR </tt>
+  permet de changer la valeur maximale des angles en degrés
+des quadrangles ou triangles.
+<LI> <tt> FRONTIERE<A NAME=2244>&#160;</A></tt>
+   permet de bouger ou non les points frontières non extrémités
+ (flip flop), initialement on ne peut pas déplacer les points
+frontières avec les actions BOUGER<A NAME=2245>&#160;</A>, REGULARISER<A NAME=2246>&#160;</A>.
+</UL>
+<P>
+
+<H3><A NAME=SECTION00355300000000000000> Edition  du maillage</A></H3>
+<P>
+
+<P>
+  Les actions d'édition du maillage sont :  <P>
+
+<H4><A NAME=SECTION00355310000000000000> Bouger un sommet</A></H4>
+<P>
+
+<PRE>    BOUGER   *(&lt;SOMMET&gt;  &lt;point&gt;  |  FRONTIERE)
+</PRE>
+  Cette action permet de bouger<A NAME=2251>&#160;</A> le sommet désigné (qui peut être frontière
+suivant la valeur de la variable d'état <tt> FRONTIERE</tt>)
+pour le déplacer au second point désigné) qui peut être soit
+un <i> point_tablette</i>    (défini avec la souris), un <i> point_xy</i>
+   (défini avec  (x,y),  2 valeurs  calculette), un <i> point</i>
+ de BD, ou un <i> sommet</i>   (dans ce cas dernier cas, on prend comme nouveau sommet
+la position du curseur et non le  sommet désigné). <BR> 
+Remarque: si l'on bouge un point
+frontière on déplace le point sur celle-ci.  <P>
+
+<H4><A NAME=SECTION00355320000000000000> Ajouter un sommet au maillage</A></H4>
+<P>
+
+<PRE>    AJOUTER *(&lt;SOMMET&gt;  |  &lt;ELEMENT&gt;)
+</PRE>
+  Cette action permet d'ajouter<A NAME=2840>&#160;</A> un sommet  dans l'élément du maillage
+contenant le point désigné.  Si l'élément désigné est  un quadrangle
+on commence par le couper en 2 triangles. On ajoute un sommet au  triangle désigné en le coupant
+en 3 triangles (les coordonnées du point ajouté sont celles
+du curseur), puis on rend le maillage <i> triangulaire</i> voisin de
+Delaunay.
+
+<H4><A NAME=SECTION00355330000000000000> Supprimer un sommet du maillage</A></H4>
+<P>
+
+<PRE>    SUPPRIMER  *(&lt;SOMMET&gt;  |  &lt;S_DOM&gt;)
+</PRE>
+  Cette action permet de supprimer<A NAME=2263>&#160;</A>:
+<OL><LI> soit un sommet non frontière du maillage et de remailler le trou résultant,
+<LI>  soit un sous-domaine.
+</OL>
+
+<H4><A NAME=SECTION00355340000000000000> Retourner une arête du maillage</A></H4>
+<P>
+
+<PRE>    RETOURNER *( &lt;ARETE&gt;)
+</PRE>
+<P>
+  Cette action permet de retourner<A NAME=2268>&#160;</A> l'arête interne du quadrilatère
+défini avec les 2 triangles adjacents à cette arête à condition que
+les triangles créés soient corrects.  <P>
+
+<H4><A NAME=SECTION00355350000000000000> Maillage de Delaunay</A></H4>
+<P>
+
+<PRE>    DELAUNAY  *(&lt;ELEMENT&gt; |  &lt;S_DOM&gt;  |  TOUT )
+</PRE>
+  Cette action permet de forcer le maillage à satisfaire le critère
+de Delaunay<A NAME=2271>&#160;</A> pour les triangles (les seuls sommets du maillage
+contenus dans le cercle circonscrit à un triangle sont les sommets
+du triangle).   <P>
+<OL><LI>  soit dans le voisinage du triangle désigné,
+<LI>  soit dans tout le sous-domaine désigné,
+<LI>  soit dans tout le maillage.
+</OL>
+
+<H4><A NAME=SECTION00355360000000000000> Régularisation du maillage</A></H4>
+<P>
+
+<PRE>    REGULARISER  *(    &lt;SOMMET&gt;  |  &lt;ELEMENT&gt;  |  &lt;S_DOM&gt;
+                     |   TOUT |  ORIGINAUX |  FRONTIERE)
+</PRE>
+  Cette action permet de régulariser le maillage ou une de ses parties.  <A NAME=2276>&#160;</A>
+C'est-à-dire que l'on met tour à tour les sommets  de la partie
+au barycentre de ses voisins. On déplace les points frontières
+si cela est autorisé (c.f.  variable d'état).
+<P>
+ Remarque: si l'on  bouge un point frontière on déplace le point sur celle-ci.
+<P>
+
+<H4><A NAME=SECTION00355370000000000000> Trianguler</A></H4>
+<P>
+
+<PRE>    TRIANGULER *(  &lt;ELEMENT&gt;  |&lt;S_DOM&gt;  |   TOUT |  ORIGINAUX
+                 | ANGLE_MIN  | ANGLE_MAX  )
+</PRE>
+  Cette action permet de trianguler<A NAME=2279>&#160;</A> le maillage ou une partie
+et de modifier les variables d'état angle minimal ou maximal
+des triangles.  <P>
+  <P>
+    <P>
+
+<H4><A NAME=SECTION00355380000000000000> Quadranguler</A></H4>
+<P>
+
+<PRE>    QUADRANGULER    *(  &lt;ELEMENT&gt;   | &lt;ARETE&gt;  | &lt;S_DOM&gt;
+                       |   TOUT     |  ORIGINAUX
+                       | ANGLE_MIN  | ANGLE_MAX )
+</PRE>
+  Cette action permet de <i> &quot;quadranguler&quot;</i><A NAME=2283>&#160;</A> le maillage ou une partie de celui-ci.
+  <P>
+<OL><LI> si on désigne un <i> élément</i>   et si l'élément désigné
+est un triangle et que ses 3 éléments adjacents sont aussi des
+triangles  alors on crée 3 quadrangles si ceux-ci sont  <i>
+valides</i>   (convexes et avec les angles  compris entre les angles
+min et max (c.f. variable d'état));
+<P>
+<LI> si l'on  désigne une <i> arête</i>   et si les 2 éléments adjacents
+sont des triangles et si l'arête n'est pas frontière de sous-domaines alors on crée le quadrangle formé des 2 triangles
+si celui-ci  est <i> valide</i>;
+<P>
+<LI> si l'on désigne un <i> sous-domaine</i>  alors on essaie de
+<i> &quot;quadranguler&quot;</i> tout le sous-domaine (la méthode dépend de l'élément
+désigné pour définir le sous-domaine), <i> attention on &quot;re-quadrangule&quot;
+tout le sous-domaine et même les quadrangles déjà existants</i>;
+<P>
+<LI> si vous cliquez dans l'ITEM TOUT<A NAME=2292>&#160;</A> ou, dans l'item ORIGINAUX<A NAME=2293>&#160;</A>
+alors on essaie de <i> &quot;quadranguler&quot;</i> tout le maillage (il peut
+rester des triangles si le nombre d'arêtes frontières est impair
+ou si les angles sont mauvais).
+<P>
+<LI> si vous cliquez dans l'ITEM ANGLE_MIN<A NAME=2295>&#160;</A>    (Resp. ANGLE_MAX<A NAME=2296>&#160;</A>),
+on modifie la variable d'état angle minimal (resp. maximal)
+des quadrangles.
+<P>
+</OL>
+
+<H4><A NAME=SECTION00355390000000000000> Fissurer</A></H4>
+<P>
+
+<PRE>      FISSURER *( &lt;ARC&gt; | &lt;SEGMENT&gt; | &lt;SPLINE&gt; )
+</PRE>
+  Cette action permet de créer ou de supprimer des fissures<A NAME=2300>&#160;</A>
+dans le maillage. Si l'élément de la BD (arc, segment ou spline)
+est fissuré alors on le défissure sinon  on le fissure.  Une
+fissure dans un maillage est une ligne ou un ensemble de lignes
+tel que les sommets qui sont de part et d'autre de la ligne
+soient différents. <i> Sur les dessins on  écarte les sommets
+fissurés pour  visualiser la fissure mais cela n'est qu'un artifice graphique. </i>
+
+<H4><A NAME=SECTION003553100000000000000> Modifier les références du maillage</A></H4>
+<P>
+
+<PRE>    MODIF_REF *( &lt;VALEUR&gt;
+                  *(  &lt;ARC&gt;    | &lt;SEGMENT&gt;  |  &lt;SPLINE&gt;
+                    | &lt;SOMMET&gt; | &lt;ARETE&gt;    |  &lt;S_DOM&gt;)  )
+</PRE>
+  <A NAME=2304>&#160;</A>Cette action permet de modifer les références des différentes
+parties d'un maillage.
+<P>
+<i> Attention la référence  d'un sommet
+est la référence de l'élément de BD le supportant (un point
+si c'est une extrémité), de même pour les arêtes. Si l'élément
+est fissuré alors il y a 2 références, une à gauche et une à
+droite. </i>
+
+<H4><A NAME=SECTION003553110000000000000> Renuméroter les sommets du maillage</A></H4>
+<P>
+
+<PRE>    RENUMEROTER
+</PRE>
+<P>
+  Cette action permet de renuméroter les sommets du maillage <A NAME=2308>&#160;</A>
+dans le but de diminuer la  largeur de bande  ou le profil
+de la matrice élément fini correspondante <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img66.gif">
+ou <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img67.gif"> lagrange)  <P>
+<P>
+
+<H3><A NAME=SECTION00355400000000000000> Les transformations</A></H3>
+   <P>
+
+<P>
+  Les transformations<A NAME=2312>&#160;</A> s'appliquent : soit à des sous-domaines,
+soit  à tout le domaine, soit seulement aux sous-domaines
+originaux (c'est-à-dire à tous les sous-domaines dessinés
+en trait continu). <BR> 
+Remarque: un sous-domaine  transformé (non
+original) n'est défini que par un pointeur sur le sous-domaine
+original, et   par la transformation affine (matrice 2x3),
+ce qui implique que toute modification (bouger, ajouter, supprimer,... )
+du sous-domaine d'origine sera répercutée sur ses transformés.
+De plus les sous-domaines originaux sont affichés en traits
+continus et les transformés sont affichés en traits pointillés.
+Pour produire effectivement tous les sous-domaines transformés
+il faut cliquer dans l'ITEM EVALUER<A NAME=2313>&#160;</A>, ces sous-domaines devenant alors
+des sous-domaines originaux (on a évalué l'expression définissant le maillage).
+<P>
+<i> Attention tant que les sous-domaines transformés ne sont
+pas évalués, les éléments de BD frontières de ces sous-domaines
+ n'existent  pas encore. </i>
+<P>
+ Un point  point   désignera soit  un sommet,
+ soit un  point tablette, soit un point xy, soit un point immédiat.
+ La syntaxe est :  <P>
+<PRE>    &lt;une_transformation&gt; ( TOUT |  ORIGINAUX | &lt;S_DOM&gt;*)
+</PRE>
+   C'est à dire que la transformation après être définie sera appliquée à tous les sous-domaines, ou
+   aux sous-domaines originaux<A NAME=2317>&#160;</A><A NAME=2318>&#160;</A> (en trait continu), ou bien aux sous-domaines explicitement désignés.
+<P>
+   La transformation est  soit une translation, soit une symétrie,
+soit une rotation, ou soit une homothétie. C'est à dire syntaxiquement:
+<PRE> &lt;une_transformation&gt;  =   &lt;translation&gt;  |  &lt;symetrie&gt;
+                          | &lt;rotation&gt;    |  &lt;homethetie&gt;;
+</PRE>
+<P>
+elles sont définies comme suit :
+<P>
+
+<H4><A NAME=SECTION00355410000000000000> Translation</A></H4>
+<P>
+
+<PRE>    &lt;translation&gt;  = TRANSLATION   &lt;point&gt;  &lt;point&gt;
+</PRE>
+  Définit la translation<A NAME=2841>&#160;</A> allant du premier point au second.
+
+<H4><A NAME=SECTION00355420000000000000> Symétrie</A></H4>
+<P>
+
+<PRE>    &lt;symetrie&gt;  = SYMETRIE  (   &lt;point_coor&gt;  &lt;point_coor&gt;  
+                              | &lt;SEGMENT&gt;  | &lt;ARETE&gt;)
+</PRE>
+  Définit la symétrie<A NAME=2842>&#160;</A> par rapport à la droite qui supporte
+le segment ou l'arête désigné, ou qui passe par les 2 points désignés.  <P>
+
+<H4><A NAME=SECTION00355430000000000000> Rotation</A></H4>
+<P>
+
+<PRE>    &lt;rotation&gt;  = ROTATION (&lt;point&gt;  &lt;VALEUR&gt;  |  &lt;VALEUR&gt;  &lt;point&gt;)
+</PRE>
+<P>
+  Définit la rotation<A NAME=2843>&#160;</A> autour du point, d'angle égal à la valeur
+définie avec la calculette.  <P>
+
+<H4><A NAME=SECTION00355440000000000000> Homothétie</A></H4>
+<P>
+
+<PRE>    &lt;homothetie&gt;  = HOMOTHETIE  (&lt;point&gt; &lt;VALEUR&gt; | &lt;VALEUR&gt; &lt;point&gt;)
+</PRE>
+  Définit l'homothétie<A NAME=2844>&#160;</A> de centre le point et de rapport égal  à la valeur.  <P>
+
+<H4><A NAME=SECTION00355450000000000000> Réaliser effectivement les transformations</A></H4>
+<P>
+
+<PRE>    EVALUER
+</PRE>
+<P>
+  Cette action permet de réaliser <A NAME=2334>&#160;</A>effectivement tous les
+sous-domaines transformés afin de pouvoir les éditer indépendamment
+de leur original. Cette action crée et transforme aussi tous
+les éléments (segments, arcs, splines) référencés par les sous-domaines
+transformés. <P>
+<P>
+
+<H4><A NAME=SECTION00355460000000000000> Exemple de transformation</A></H4>
+<P>
+ Pour symétriser des sous-domaines, il suffit de
+cliquer dans l'item SYMETRIE puis soit de désigner 2 points, soit un segment
+ ou soit une arête, puis de désigner soit les sous-domaines à transformer,
+soit de cliquer dans l'item TOUT ou soit dans l'item ORIGINAUX puis avant de sauver le
+maillage sous une forme autre que &quot;mesh&quot; cliquer dans l'item EVALUER.
+<P>
+
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1132 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1138 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1140 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1142 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1143 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node23.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node23.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node23.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1141 HREF="node24.html">1.5.6 Exemple</A>
+<B>Sup.: </B> <A NAME=tex2html1139 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1133 HREF="node22.html"> L'application PREP_MESH</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

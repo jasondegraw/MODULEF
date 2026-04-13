@@ -1,0 +1,8 @@
+      SUBROUTINE DPAXPY(N,SA,SX,SY,INDEX)
+      INTEGER N,INDEX(*),I
+      DOUBLE PRECISION SA,SX(*),SY(*)
+      IF ( N .EQ. 0 ) RETURN
+      DO 10 I=1,N
+        SY(INDEX(I))=SA*SX(I)+SY(INDEX(I))
+10    CONTINUE
+      END

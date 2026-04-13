@@ -1,0 +1,419 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> L'application PREP_MESH</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" L'application PREP_MESH">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1120 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1126 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1128 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1130 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1131 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node22.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node22.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node22.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1129 HREF="node23.html"> L'application EDIT_MESH</A>
+<B>Sup.: </B> <A NAME=tex2html1127 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1121 HREF="node21.html">1.5.3 L'application construction</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00354000000000000000> L'application PREP_MESH</A></H2>
+<A NAME=1950>&#160;</A><A NAME=1951>&#160;</A>
+<H3><A NAME=SECTION00354100000000000000> Présentation</A></H3>
+<P>
+
+Cette application est dirigée par le menu de l'application (figure
+<A HREF="node22.html#menuprep">1.26</A>) en haut de l'écran et le menu de désignation
+ (figure <A HREF="node20.html#menudesignprep">1.19</A>) en bas de l'écran.
+Elle  permet de définir:
+<P>
+<UL><LI> la discrétisation sur les lignes des contours;
+<LI> les sous-domaines à mailler;
+<LI> les références des lignes et de leurs extrémités en vue de la prise en
+compte des conditions aux limites  (c.f. la méthode de éléments finis);
+<LI> le type de mailleur structuré <i> (carré déformé)</i> ou non structuré <i> (Voronoï )</i> de chaque
+sous-domaine.
+</UL>
+<P>
+De plus à ce niveau nous pouvons interfacer le mailleur APNOPO
+<A NAME=1959>&#160;</A> en remplissant un fichier de données pour le préprocesseur APNOXX (voir secapnopo).
+
+<P>
+<P><A NAME=3011>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img63.gif">
+<BR><STRONG>Figure:</STRONG> Menu de l'application PREP_MESH<A NAME=menuprep>&#160;</A><BR>
+<P><H3><A NAME=SECTION00354200000000000000> Utilisation</A></H3>
+<P>
+A l'entrée dans cette application, le programme calcule automatiquement toutes les composantes connexes intérieures
+et extérieures du dessin (exemple figure <A HREF="node22.html#figexemplecomp">1.27</A>). Les composantes connexes intérieures étant dans le sens positif, les extérieures dans le
+sens négatif.
+<P>
+<P><A NAME=3013>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif">
+<BR><STRONG>Figure 1.27:</STRONG> Exemples de composantes<A NAME=figexemplecomp>&#160;</A><BR>
+<P>
+ On obtient automatiquement les composantes connexes suivantes:
+<PRE>   P5,P3,P4       &gt;0
+   P1,P3,P5       &gt;0
+   P1,P2,P3       &gt;0
+   P1,P5,P4,P3,P2 &lt;0
+</PRE>
+<P>
+<UL><LI> On appellera <tt> &lt;element&gt;</tt><A NAME=3015>&#160;</A>
+ un ARC ou un SEGMENT ou une SPLINE en tant que tel.
+<LI> On appellera <tt> &lt;composante&gt;</tt><A NAME=3017>&#160;</A>
+ la composante désignée par un de ses element.
+<LI> On appellera <tt> &lt;domaine&gt;</tt><A NAME=3019>&#160;</A>
+ le domaine désigné par un de ses éléments <BR>[4](composante ou element intérieur). 
+<LI> On appellera <tt> &lt;ligne&gt;</tt><A NAME=3021>&#160;</A>
+ = LIGNE element1 element2 l'ensemble des éléments allant du premier élément element1
+au deuxième élément element2 dans le sens
+de la composante à laquelle appartiennent les deux éléments.
+</UL>
+
+<H4><A NAME=SECTION00354210000000000000> Modification de l'état du système</A></H4>
+<P>
+<A NAME=1999>&#160;</A>
+
+L' état du système est un ensemble de variables qui sont utilisées par l'application,
+ces variables globales à l'application sont :
+<UL><LI> %RAISON<A NAME=2001>&#160;</A> permet de définir la raison de la discrétisation d'une courbe (ligne, ou segment, ou arc, ou spline)
+<LI> %NBINTR<A NAME=2002>&#160;</A> permet de définir le nombre d'intervalles de la discrétisation d'une courbe
+<LI> %LGINTR<A NAME=2003>&#160;</A> permet de définir la longueur des intervalles de la discrétisation d'une courbe
+<LI> %NUREF<A NAME=2004>&#160;</A>   permet de définir un numéro de référence
+                              à un point, courbe, sous-domaine
+</UL>
+et sont modifiables presque à tout moment.
+<P>
+Nous appellerons <tt> &lt;modif etat&gt;</tt><A NAME=3023>&#160;</A>
+ une modification de l'état du système, c'est à dire une modification
+de la valeur affectée à l'une des variables
+<P>
+
+<PRE>&lt;modif etat&gt;  = *( &lt;raison&gt; | &lt;nb interval&gt; | &lt;lg interval&gt; | &lt;numero de ref&gt; )
+</PRE> 
+<A NAME=2827>&#160;</A>
+<UL><LI> Modification de %RAISON: <tt> <tt> &lt;raison&gt;</tt><A NAME=3025>&#160;</A>
+        =  <tt> RAISON</tt><A NAME=2012>&#160;</A>  (<tt> &lt;VALEUR&gt;</tt><A NAME=3027>&#160;</A>
+ <b>|</b> IDEM)</tt>
+    <LI> Modification de %NBINTR: <tt> <tt> &lt;nb interval&gt;</tt><A NAME=3029>&#160;</A>
+   =  <tt> NBINTR</tt><A NAME=2016>&#160;</A>  (VALEUR <b>|</b> IDEM)</tt>
+    <LI> Modification de %LGINTR: <tt> <tt> &lt;lg interval&gt;</tt><A NAME=3031>&#160;</A>
+   =  <tt> LGINTR</tt><A NAME=2020>&#160;</A> (VALEUR <b>|</b> IDEM)</tt>
+    <LI> Modification de %NUREF: <tt> <tt> &lt;numero de ref&gt;</tt><A NAME=3033>&#160;</A>
+ =  <tt> NUREF</tt><A NAME=2024>&#160;</A>    (VALEUR <b>|</b> IDEM)</tt>
+</UL>
+IDEM   Permet de garder la valeur précédente de la variable d'état.
+<P>
+
+<H4><A NAME=SECTION00354220000000000000> Définition des points intermédiaires</A></H4>
+<P>
+<PRE>    Nb_INTERVAL * &lt;VALEUR&gt;   
+                  * (   LIGNE       *(( &lt;VALEUR&gt; | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                      | COMPOSANTE  *(( &lt;VALEUR&gt; | &quot;)&lt;element3&gt;)
+                      | TOUT
+                      |               ( &lt;VALEUR&gt; | &quot;)&lt;element4&gt;  )
+</PRE>
+Permet de créer sur
+<UL><LI>  les éléments d'une ligne définie par
+      element1 element2 
+<LI>  les éléments d'une composante désignée par element3
+<LI>   tous les éléments de la B.D.
+<LI>  un élément seulement element4
+</UL>
+ des points intermédiaires de façon à obtenir %NB_INTERVAL<A NAME=2037>&#160;</A> intervalles,
+la VALEUR est entrée: %NB_INTERVAL prend cette valeur,
+ et celle-ci est affichée dans la ligne en bas de l'écran.
+<P>
+<PRE>   Lg_INTERVAL  *&lt;VALEUR&gt;   
+                  * (    LIGNE        *(( &lt;VALEUR&gt; | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                      | COMPOSANTE    *(( &lt;VALEUR&gt; | &quot;)&lt;element3&gt;)
+                      | TOUT
+                      |                 ( &lt;VALEUR&gt; | &quot;)&lt;element4&gt;  )
+</PRE>
+Permet de créer sur 
+<UL><LI>  les éléments d'une ligne définie par element1 element2
+<LI>  les éléments d'une composante désignée par element3
+<LI>  tous les éléments de la B.D.
+<LI>  un élément seulement element4
+</UL>
+des points intermédiaires
+de façon à ce que la distance entre deux points consécutifs
+soit proche de %Lg_INTERVAL<A NAME=2048>&#160;</A>, si VALEUR est entré, <BR>[4] %Lg_INTERVAL prend cette valeur,
+et celle-ci est affichée dans la ligne en bas de l'écran.
+<P>
+
+<H4><A NAME=SECTION00354230000000000000> Définition de la raison</A></H4>
+<P>
+<PRE>    RAISON  * &lt;VALEUR&gt;   
+               * (   LIGNE      *((  &lt;VALEUR&gt; | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                   | COMPOSANTE *((  &lt;VALEUR&gt; | &quot;)&lt;element3&gt;)
+                   | TOUT
+                   |              ( &lt;VALEUR&gt; | &quot;)&lt;element4&gt;  )
+</PRE>
+<P>
+Permet d'affecter %RAISON<A NAME=2052>&#160;</A>  comme  raison
+<P>
+<UL><LI>                   aux éléments d'une ligne définie par element1 element2
+<LI>                   aux éléments d'une composante désignée par element3
+<LI>                   à tous les éléments de la B.D.
+<LI>                  à un élément seulement element4
+</UL>
+, si VALEUR est entré, %RAISON prend cette valeur,
+et celle-ci est affichée dans la ligne en bas de l'écran.
+<P>
+
+<H4><A NAME=SECTION00354240000000000000> Définition du numéro de référence d'extrémités</A></H4>
+<P>
+<A NAME=2063>&#160;</A>
+<PRE>    REF_NOEUDS * &lt;VALEUR&gt;  
+               * (   LIGNE      *(( &lt;VALEUR&gt;  | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                   | COMPOSANTE *(( &lt;VALEUR&gt;  | &quot;)&lt;element3&gt;)
+                   | DOMAINE    *(( &lt;VALEUR&gt;  | &quot;)&lt;element4&gt;)
+                   | TOUT
+                   |              ( &lt;VALEUR&gt;  | &quot;)&lt;element5&gt;  )
+</PRE>
+Permet d'affecter %NUREF comme numéro de référence
+<P>
+<UL><LI>                  aux extrémités des éléments d'une ligne définie par element1 element2
+<LI>                  aux extrémités des éléments d'une composante  désignée par element3
+<LI>                  aux extrémités des éléments d'un  domaine  désigné par element4
+<LI>                  à toutes les extrémités des éléments de la B.D.
+<LI>                  aux extrémités d'un élément seulement element5
+</UL>
+<P>
+ si VALEUR est entré, %NUREF prend cette valeur,
+et celle-ci est affichée dans la ligne en bas de l'écran.<BR>
+<P>
+Si les éléments désignés sont  des fissures  VALEUR sera affecté à l'extrémité et du côté où est cliqué
+l'élément, la LIGNE ou la COMPOSANTE et, par continuité sur les extrémités des éléments adjacents aux extrémités.
+En effet un élément fissure possède  à sa gauche ou/et sa droite un numéro  références de ligne et 2 numéros de  référence
+aux extrémités.
+Ces numéros peuvent être identiques ou différents,
+s'ils sont différents l'élément est nécessairement une fissure.
+<P>
+
+<H4><A NAME=SECTION00354250000000000000> Définition du numéro de référence de lignes</A></H4>
+<P>
+<A NAME=2078>&#160;</A>
+<PRE>    REF_LIGNE * &lt;VALEUR&gt;  
+                 * (   LIGNE      *(( &lt;VALEUR&gt;  | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                     | COMPOSANTE *(( &lt;VALEUR&gt;  | &quot;)&lt;element3&gt;)
+                     | DOMAINE    *(( &lt;VALEUR&gt;  | &quot;)&lt;element4&gt;)
+                     | TOUT
+                     |              ( &lt;VALEUR&gt;  | &quot;)&lt;element5&gt;)
+</PRE>
+Permet d'affecter %NUREF<A NAME=2080>&#160;</A> comme numéro de référence
+<P>
+<UL><LI>                  aux éléments d'une ligne définie par element1 element2
+<LI>                  aux éléments d'une composante désignée par element3
+<LI>                  aux éléments d'un  domaine désigné par element4
+<LI>                  à tous les éléments de la B.D.
+<LI>                  à un élément seulement element5
+</UL>
+<P>
+ Si <tt> &lt;VALEUR&gt;</tt><A NAME=3035>&#160;</A>
+ est entré,%NUREF prend cette valeur,
+et celle-ci est affichée dans la ligne en bas de l'écran.<BR> 
+Si les éléments désignés sont des fissures  %NUREF sera affecté du côté ou est cliqué
+l'élément, la LIGNE ou la COMPOSANTE.
+<P>
+
+<H4><A NAME=SECTION00354260000000000000> Fissurage des lignes</A></H4>
+<P>
+<A NAME=2093>&#160;</A>
+<PRE>    FISSURE   * (   LIGNE      *(&lt;element1&gt;&lt;element2&gt;)
+                  | COMPOSANTE * &lt;element3&gt;
+                  | TOUT
+                  |              &lt;element4&gt;  )
+</PRE>
+Permet de fissurer :
+<UL><LI>                  les éléments d'une LIGNE définie par element1 element2
+<LI>                  les éléments d'une COMPOSANTE désignée par element3
+<LI>                  tous les éléments de la B.D.
+<LI>                  un élément seulement element4.
+</UL>
+<P>
+
+<H4><A NAME=SECTION00354270000000000000> Défissurage des lignes</A></H4>
+<P>
+<A NAME=2102>&#160;</A>
+<PRE>    DEFISSURE * (   LIGNE      *(&lt;element1&gt;&lt;element2&gt;)
+                  | COMPOSANTE * &lt;element3&gt;
+                  | TOUT
+                  |              &lt;element4&gt;  )
+</PRE>
+Permet de défissurer :
+<UL><LI>                  les éléments d'une LIGNE<A NAME=2105>&#160;</A> définie par element1 element2
+<LI>                  les éléments d'une COMPOSANTE<A NAME=2108>&#160;</A> désignée par element3
+<LI>                  tous<A NAME=2110>&#160;</A> les éléments de la B.D.
+<LI>                  un élément seulement element4.
+</UL>
+C'est l'opération inverse du fissurage, on réduit le nombre de références à 1, en ne conservant que le numéro de gauche de la
+fissure.
+<P>
+
+<H4><A NAME=SECTION00354280000000000000> Définition d'un numéro de référence de sous-domaine</A></H4>
+<P>
+ <A NAME=2114>&#160;</A>
+<PRE>    REF_DOMAIN *( &lt;VALEUR&gt;  | &lt;domaine&gt; | TOUT )
+</PRE>
+Permet d'affecter  VALEUR comme numéro de sous-domaine au domaine DOMAINE désigné ou à tous les domaines définis.
+Si DOMAINE n'existe pas, on le crée.
+<P>
+
+<H4><A NAME=SECTION00354290000000000000> Définition d'un domaine</A></H4>
+<P>
+ <A NAME=2120>&#160;</A><A NAME=2121>&#160;</A><A NAME=2122>&#160;</A>
+<PRE>    DEF_DOMAI &lt;element1&gt; 
+               * (&lt;element2&gt; | INTERIEUR *(&lt;point&gt; | &lt;element3&gt; | &lt;ligne&gt;) )
+</PRE>
+<UL><LI> Si element1 n'appartient pas déjà à un domaine, alors on crée un domaine de numéro %NUREF ayant element1
+              comme composante extérieure, et
+              ses composantes intérieures sont désignées par les éléments element2 suivants éventuels,
+           ou bien    ses éléments intérieurs sont définis par INTERIEUR suivi de point ou, les points intermédiaires
+                  de element3 ou, les points intermédiaires des éléments de la ligne.
+<LI> Si element1 appartient déjà à un domaine alors la composante désignée par element2 est ajoutée aux composantes
+             de ce domaine en position composante intérieure.
+</UL>
+<P>
+
+<H4><A NAME=SECTION003542100000000000000> Ajout d'éléments intérieurs à un domaine</A></H4>
+<P>
+<A NAME=2135>&#160;</A>
+<PRE>    INTERIEUR *( &lt;element1&gt; *( &lt;point&gt; | &lt;element2&gt; | &lt;ligne&gt;) )
+</PRE>
+Permet d'ajouter des éléments intérieurs à un domaine désigné par l'élément element1.
+Les éléments intérieurs pouvant lui être rajoutés sont :
+ point ou les points intermédiaires de l'element2 ou les points intermédiaires des éléments
+ de la ligne.
+<P>
+
+<H4><A NAME=SECTION003542110000000000000> Vérification de la bonne définition d'un domaine</A></H4>
+<P>
+<A NAME=2142>&#160;</A><A NAME=2143>&#160;</A>
+<PRE>    VERIFIER  *( TOUT | &lt;element&gt;)
+</PRE>
+<UL><LI> Permet de vérifier si un domaine désigné par element est correctement défini.
+<LI> Permet de vérifier si tous les domaines sont correctement définis
+(composantes intérieures de surfaces négatives, etc...)
+</UL>
+<P>
+
+<H4><A NAME=SECTION003542120000000000000> Retrait d'éléments à un domaine</A></H4>
+<P>
+<PRE>    RETIRER  *(   INTERIEUR *( &lt;point&gt; | &lt;element1&gt;)
+                 | DOMAINE *&lt;element2&gt;
+                 | TOUT
+                 | &lt;element3&gt; )
+</PRE>
+Permet de retirer<A NAME=2150>&#160;</A>
+<UL><LI>        un élément element1 ou, un point  intérieur à un domaine désigné par cet element1 ou ce point
+<LI>        un domaine désigné par element2
+<LI>        tous les domaines
+<LI>        la composante désignée par element3  d'un domaine. On ne peut pas le faire si cette composante est
+                  extérieure car la première composante trou deviendrait extérieure... (c.f. structure interne des données).
+</UL>
+<P>
+
+<H4><A NAME=SECTION003542130000000000000> Mode de maillage d'un domaine</A></H4>
+<P>
+<PRE>    TRIANGLE    *&lt;domaine&gt;
+</PRE>
+Demande que le domaine soit découpé en triangles<A NAME=2162>&#160;</A> en utilisant un algorithme
+de Voronoï [<A HREF="node76.html#bibher">2</A>]
+<P>
+<PRE>    QUADRANGLE  *(&lt;domaine&gt;
+                  (  &lt;ligne&gt;
+                   | &lt;element&gt;
+                   | (  EXTREMITE&lt;element1&gt; EXTREMITE&lt;element2&gt;
+                        EXTREMITE&lt;element3&gt; EXTREMITE&lt;element4&gt; )
+                   | &quot; ) )
+</PRE>
+<A NAME=2165>&#160;</A><A NAME=2166>&#160;</A>
+Demande que le domaine soit homéomorphe à un carré (quadrangle<A NAME=2168>&#160;</A> déformé)
+et on va faire un maillage structuré (de type différences finies  NxM) dans ce sous-domaine quadrangulaire.
+Celui-ci sera découpé en quadrangles sauf si on change le mode de découpage avec (<A HREF="node22.html#modedecoupe">1.5.4</A>)
+ Il y deux façons de décrire le domaine quadrangulaire (4 côtés ou 4 sommets):
+<UL><LI>     le premier côté du domaine est défini par la ligne ligne ou, par l'élément element,
+<LI>      on énumère les 4 sommets du domaine en donnant les 4 extrémités d'éléments qui les définissent
+        (on doit énumérer les 4 sommets en tournant dans le sens positif).
+</UL>
+<P>
+
+<H4><A NAME=SECTION003542140000000000000> Mode de découpage d'un domaine quadrangulaire </A></H4>
+<P>
+<A NAME=modedecoupe>&#160;</A><A NAME=2176>&#160;</A><A NAME=2177>&#160;</A>
+<PRE>    REGULIER  *(&lt;domaine&gt; &lt;VALEUR&gt; )
+</PRE>
+Demande que dans le domaine la découpe des quadrangles en triangles
+(c.f. brochure APNOPO de MODULEF) se fasse de façon :
+<UL><LI>            régulière à droite  (valeur=2)
+<LI>            régulière à gauche  (valeur=1)
+<LI>            non régulière       (valeur=0)
+</UL>
+selon la valeur.
+<A NAME=2182>&#160;</A><A NAME=2183>&#160;</A>
+<PRE>    COINS  *(&lt;domaine&gt; &lt;VALEUR&gt; )
+</PRE>
+Demande que dans le domaine la découpe des quadrangles en triangles se fasse
+en traitant ou en ne traitant pas les coins selon la valeur ( Y = 0 / NO <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0).
+<P>
+
+<H4><A NAME=SECTION003542150000000000000> Visualisation de domaines ou de composantes</A></H4>
+<P>
+<A NAME=2187>&#160;</A><A NAME=2188>&#160;</A>
+<PRE>    VOIR    DOMAINE *(&lt;domaine&gt; | &lt;composante&gt; | TOUT )
+</PRE>
+Permet de visualiser en traits épaissis le domaine ou la composante désigné par un de ses éléments.
+Cette action est utile pour &quot;debugger&quot; un maillage (problème d'intersection, erreur d'arrondi).
+<P>
+
+<H4><A NAME=SECTION003542160000000000000> Génération du fichier d'entrée de APNOXX</A></H4>
+<P>
+<A NAME=generer>&#160;</A><A NAME=2194>&#160;</A>
+<PRE>    GENERER
+</PRE>
+Permet de générer du fichier pour APNOXX (Modulef).
+<UL><LI> Ce fichier aura comme nom XXX donne par l'utilisateur  suffixé par .DATA.
+<LI> Ce fichier demande à APNOXX de générer un NOPO de nom XXX.NOPO.
+</UL>
+Le programme ne prend en compte que les domaines précédemment définis.
+<P>
+
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1120 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1126 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1128 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1130 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1131 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node22.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node22.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node22.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1129 HREF="node23.html"> L'application EDIT_MESH</A>
+<B>Sup.: </B> <A NAME=tex2html1127 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1121 HREF="node21.html">1.5.3 L'application construction</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

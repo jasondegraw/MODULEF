@@ -1,0 +1,9 @@
+      INTEGER FUNCTION ALDYSZ(M,P)
+      INTEGER M(*),P
+C     LONGUEUR DU TABLEAU D'ADRESSE  P 
+      IF(P-1.LE.0)THEN
+        ALDYSZ=0
+      ELSE
+        ALDYSZ= M(P-1)
+      ENDIF
+      END

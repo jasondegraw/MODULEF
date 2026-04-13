@@ -1,0 +1,105 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.3 Transformations 3D</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.3 Transformations 3D">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1499 HREF="node79.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1505 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1507 HREF="node81.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1509 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1510 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node80.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node80.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node80.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1508 HREF="node81.html">4.4 Les transformations</A>
+<B>Sup.: </B> <A NAME=tex2html1506 HREF="node77.html"> Création d'une image 3D</A>
+<B> Préc.: </B> <A NAME=tex2html1500 HREF="node79.html"> Notions de masques et de </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05430000000000000000>4.3 Transformations 3D</A></H1>
+<P>
+  Il s'agit avant d'effectuer les transformations<A NAME=2931>&#160;</A> et de décrire l'objet, de déclarer, en
+quelque sorte, le début et la fin des opérations.  <P>
+<P>
+<PRE>     SUBROUTINE PUSH
+</PRE>
+<P>
+ Indique le<A NAME=2932>&#160;</A> début d'une occurence d'objet (elle empile une matrice unité). <P>
+<P>
+<PRE>     SUBROUTINE PREPAR
+</PRE>
+<P>
+ Doit impérativement terminer la<A NAME=2933>&#160;</A> séquence décrivant les transformations et précéder la 
+séquence décrivant l'objet (elle évalue la matrice des transformations).   <P>
+<P>
+<PRE>     SUBROUTINE PULL
+</PRE>
+<P>
+ Doit impérativement suivre la<A NAME=2934>&#160;</A> séquence décrivant un objet (fait revenir dans
+ l'espace de l'objet appellant). Une séquence correcte d'appel d'un objet doit donc avoir la forme suivante:
+<P>
+<PRE>     CALL PUSH
+        DEFINITION DES TRANSFORMATIONS
+     CALL PREPAR
+        SEQUENCE DECRIVANT L'OBJET APPELE
+     CALL PULL
+</PRE>
+<P>
+     Les PUSH et les PULL peuvent être imbriqués jusqu'a 8 niveaux 
+     de la manière suivante :
+<P>
+<PRE>     CALL PUSH
+        .....
+     CALL PREPAR
+        .....
+        CALL PUSH
+          .....
+        CALL PREPAR
+          .....
+        CALL PULL
+        .....
+     CALL PULL
+</PRE>
+<P>
+<PRE>     SUBROUTINE RAZPSK
+</PRE>
+<P>
+Permet de mettre à 0 le pointeur des<A NAME=2935>&#160;</A> piles de transformations (fait automatiquement dans DEVICE).
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1499 HREF="node79.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1505 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1507 HREF="node81.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1509 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1510 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node80.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node80.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node80.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1508 HREF="node81.html">4.4 Les transformations</A>
+<B>Sup.: </B> <A NAME=tex2html1506 HREF="node77.html"> Création d'une image 3D</A>
+<B> Préc.: </B> <A NAME=tex2html1500 HREF="node79.html"> Notions de masques et de </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

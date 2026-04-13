@@ -1,0 +1,111 @@
+      SUBROUTINE TPFR(M,IATYPE,LNOET,NNOMAX,ND,NDLMAX,
+     +                IALIBF,NTYPFR,IAADRS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    CALCUL DU NBRE DE D.L EN CHAQUE NOEUD D UN ELEMENT
+C    PUIS DETERMINATION DU NBRE DE TYPES DE FRONTS
+C    LE TABLEAU TYPE CONTIENT LE NUMERO DU FRONT DE CHAQUE POINT
+C    DE CHAQUE ELEMENT
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    LIBF(I) : NBRE DE D.L ASSOCIES AU FRONT NO I
+C    IATYPE  : ADRESSE DANS M DU TABLEAU TYPE
+C    LNOET   : DIMENSION DU TABLEAU TYPE
+C    NNOMAX  : NBRE MAXIMUM DE NOEUDS DANS UN ELEMENT
+C    ND      : NBRE CONSTANT DE D.L POUR TOUS LES POINTS , 0 SINON
+C    NDLMAX  : NBRE MAXIMUM DE D.L ASSOCIES A UN NOEUD
+C    IALIBF  : ADRESSE DANS M DU TABLEAU LIBF
+C    NTYPFR  : NBRE DE FRONTS
+C    IAADRES : ADRESSE DANS M DU TABLEAU ADRES
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*4 CHAR4
+      DIMENSION M(*)
+      COMMON/ALMAIL/NEMAIL,NMAI0,IAMAI0,LMAI0,
+     +NMAI1,IAMAI1,LMAI1,NMAI2,IAMAI2,LMAI2,
+     +NMAI3,IAMAI3,LMAI3,NTSIF,IATSIF,LTSIF,
+     +NMAI4,IAMAI4,LMAI4,NMAI5,IAMAI5,LMAI5,NNDLA,IANDLA,LNDLA,
+     +NMAI6,IAMAI6,LMAI6,NMAI7,IAMAI7,LMAI7,NMAI8,IAMAI8,LMAI8,
+     + NNCTE,IANCTE,LNCTE,
+     +NNCEL,IANCEL,LNCEL,NNNOT,IANNOT,LNNOT,NNPTE,IANPTE,LNPTE,
+     +NNTAC,IANTAC,LNTAC,NPTNO,IAPTNO,LPTNO,NPTPO,IAPTPO,LPTPO,
+     +NPTAA,IAPTAA,LPTAA,NTYEL,IATYEL,LTYEL,NCRNP,IACRNP,LCRNP,
+     +NELEM,IAELEM,LELEM
+      COMMON/TRAVA1/NX(28),LONREE,IMPRE,IFILL(3)
+C      NDIM=M(IAMAI2)      OPTIM
+      NTYELM=M(IAMAI2+2)
+C ......................................................................
+C .......................     CALCUL DU NOMBRE DE D.L  .................
+C .......................     ASSOCIE A CHAQUE NOEUD   .................
+C ......................................................................
+      NADRS=0
+      LADRS=0
+      IAADRS=0
+      CALL NOMLON(NADRS,':ADR',LADRS,NTYELM)
+      CALL ADRESS(1,CHAR4(NADRS),IAADRS,LADRS,M)
+      L=0
+      DO 1 I=1,NTYELM
+      M(IAADRS-1+I)=L
+    1  L=L+M(IANNOT-1+I)
+      LNOET=L
+      NTYPE=0
+      LTYPE=0
+      IATYPE=0
+      CALL NOMLON(NTYPE,':TYP',LTYPE,LNOET)
+      CALL ADRESS(1,CHAR4(NTYPE),IATYPE,LTYPE,M)
+      IA=IATYPE-1
+      NNOMAX=0
+      DO 2 J=1,NTYELM
+      NNO=M(IANNOT-1+J)
+      NNOMAX=MAX0(NNOMAX,NNO)
+      IMM=M(IAPTNO-1+J)+IATYEL+1
+      DO 3 K=1,NNO
+      NDLNN=0
+      NTNOE=M(IMM)-1
+      N=0
+      IF (NTNOE)  15,15,16
+   16 DO 4 KK=1,NTNOE
+    4 N=N+M(IAMAI4-1+KK)
+   15 N1=N+M(IAMAI4+NTNOE)
+      N=N+1
+      DO 5 KK=N,N1
+    5 NDLNN=NDLNN+M(IANDLA-1+KK)
+      M(IA+K)=NDLNN
+      IMM=IMM+1
+    3 CONTINUE
+      IA=IA+NNO
+    2 CONTINUE
+      ND=M(IATYPE)
+      NDLMAX=0
+      DO 6 J=2,LNOET
+      K=M(IATYPE-1+J)
+      NDLMAX=MAX0(NDLMAX,K)
+      IF (K.EQ.ND)  GO TO 6
+      ND=0
+      GO TO 7
+    6 CONTINUE
+    7 CONTINUE
+C ......................................................................
+C .......................     CALCUL DU NOMBRE DE FRONTS    ............
+C ......................................................................
+      IA=IATYPE-1
+      NTYNOE=M(IAMAI2+4)
+      NTYPFR=0
+      NLIBF=0
+      LLIBF=0
+      IALIBF=0
+      CALL NOMLON(NLIBF,':LIB',LLIBF,NTYNOE)
+      CALL ADRESS(1,CHAR4(NLIBF),IALIBF,LLIBF,M)
+      DO 10 I=1,LNOET
+      KI=M(IA+I)
+      IF (KI) 10,10,11
+   11 NTYPFR=NTYPFR+1
+      M(IALIBF+NTYPFR-1)=KI
+      DO 12 J=I,LNOET
+      KJ=M(IA+J)
+      IF (KI-KJ) 12,13,12
+   13 M(IA+J)=-NTYPFR
+   12 CONTINUE
+   10 CONTINUE
+      DO 14 I=1,LNOET
+   14 M(IA+I)=-M(IA+I)
+      CALL TROUVE(NYP,CHAR4(NLIBF),IALIBF,LLIBF,N,M)
+      CALL READRE(NYP,CHAR4(NLIBF),IALIBF,NTYPFR,M,NRET)
+      END

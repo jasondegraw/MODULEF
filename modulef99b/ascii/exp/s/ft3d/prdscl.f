@@ -1,0 +1,5 @@
+       REAL FUNCTION PRDSCL(V1,V2)
+       REAL V1(3),V2(3)
+C      PRODUIT SCALAIR     PRDSCL=V1.V2
+       PRDSCL=V1(1)*V2(1)+V1(2)*V2(2)+V1(3)*V2(3)
+       END

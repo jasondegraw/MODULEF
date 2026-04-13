@@ -1,0 +1,46 @@
+      SUBROUTINE ASSMAT (M)
+C
+C***********************************************************************
+C     BUT : RESOLUTION D'UN PROBLEME DE CONTACT/FROTTEMENT :
+C           ASSEMBLAGE DE LA MATRICE DE RIGIDITE ET CHANGEMENTS DE
+C           BASE LOCAUX ET BLOCAGES DES CONDITIONS AUX LIMITES.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, OCTOBRE 1991                 :
+C-----------------------------------------------------------------------
+C
+      CHARACTER*80    CTITRE,KINFO
+      LOGICAL         CDUNIL,PROF
+      INTEGER         M(*)
+      COMMON /CTFLOG/ PROF,CTFLO1(2),CDUNIL,CTFLO2(11)
+C
+      IMPRE  = IINFO ('BAVARD')
+      IMPRIM = IINFO ('I')
+      IF (IMPRE.GT.0)  WRITE (IMPRIM,'(1X,72(''&'')/'' ASSMAT : ASSEMBLA
+     .GE DE LA MATRICE DE RAIDEUR''///)')
+C
+C - - CHOIX DE LA METHODE D'ASSEMBLAGE DE LA MATRICE DE RAIDEUR :
+C - - PROFIL (LIGNE DE CIEL -> PROF VRAI) OU MORSE
+C
+      CALL LIBLOG (PROF)
+C
+C - - ASSEMBLAGE DE LA MATRICE DE RAIDEUR 'DONNEES', CHANGEMENTS DE BASE
+C - - LOCAUX POUR LES EQUATIONS DE CONTACT, MUA(AMAT)-D, PUIS PRISE
+C - - EN COMPTE DES CONDITIONS AUX LIMITES, MUA(AMAT)-R
+C
+      CALL ANEMZO (M,5)
+      IF (CDUNIL)  CALL ANEMZO (M,6)
+C
+      IF (PROF)  THEN
+         CALL ASSMPR (M)
+      ELSE
+         CALL ASSMMO (M)
+      END IF
+C
+      CALL ACABAM (M,5,0)
+      IF (CDUNIL)  CALL ACABAM (M, 6,0)
+      CALL ACABAM (M,11,1)
+C
+      IF (IMPRE.GT.0)  WRITE (IMPRIM,'(//'' FIN DU MODULE ASSMAT''/1X,72
+     .(''&'')/)')
+C
+      END

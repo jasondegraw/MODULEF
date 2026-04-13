@@ -1,0 +1,137 @@
+      SUBROUTINE FONTS(CODOP,JEUX,TAILLE,EPAIS)
+ 
+      SAVE
+ 
+      INTEGER CODOP,JEUX,EPAIS
+      INTEGER*2 TAILLE
+C
+C     SI CODOP=-1 INIT, SINON CHARGEMENT DE LA POLICE
+C     SI JEUX=0 ON CHERCHE LA POLICE QUI A LA TAILLE LA PLUS
+C           PROCHE DE CELLE DEMANDEE
+C           SI EPAIS=<1 CARACTERE FIN (BOLD=0) SINON EPAIS (BOLD=1)
+C     SI JEUX #0 ON PREND LA POLICE JEUX
+C     TAILLE EN UNITEES ECRAN
+C     EPAIS  EN UNITEES ECRAN
+C
+      include '/sys/ins/base.ins.ftn'
+      include '/sys/ins/gpr.ins.ftn'
+      include '/sys/ins/error.ins.ftn'
+      include '/sys/ins/pad.ins.ftn'
+C
+      INTEGER NBFONT,STATUS,IST,INDX,IDIF,I,INIT,KKKK,INITB
+      INTEGER*2 SPACE_SIZE,ENCOMBREMENT(2),TXSIZE
+      INTEGER OLD_TAILLE,OLD_EPAIS
+      LOGICAL LGQ
+      include 'sysdmfonts.ins'
+C
+ 
+      IF(CODOP.EQ.-1)THEN
+C       PRINT*,'INITIALISATION DE FONTS'
+       DO 5 I=1,NBFONT
+         LOAD(I)=.FALSE.
+         NBCAR_FONT(I)=INDEX(NAMETX(I),' ')-1
+         IF(NBCAR_FONT(I).LE.0) NBCAR_FONT(I)=LEN(NAMETX(I))
+5      CONTINUE
+       INDX = INIT
+       OLD_TAILLE=SPACE(INDX)
+       OLD_EPAIS=2
+121    CONTINUE
+       CALL GPR_$LOAD_FONT_FILE(NAMETX(INDX),INT2(NBCAR_FONT(INDX)),
+     &                          FONT(INDX),STATUS)
+       IF(STATUS.NE.0) THEN
+         PRINT *,' ERREUR FONT INCONNUES =',NAMETX(INDX)
+         IF(INDX.LT.NBFONT) THEN
+          FLAG(INDX)=.FALSE.
+          INDX=INDX+1
+          GOTO 121
+         ELSE
+           CALL PRINT_ERROR('GPR_$LOAD_FONT_FILE',STATUS)
+         ENDIF
+       ENDIF
+       LOAD(INDX)=.TRUE.
+       CALL GPR_$SET_TEXT_FONT(FONT(INIT),STATUS)
+       CALL PRINT_ERROR('GPR_$SET_TEXT_FONT',STATUS)
+       RETURN
+      ENDIF
+ 
+ 
+      KKKK  = 0
+122   CONTINUE
+      KKKK = KKKK + 1
+      IF(JEUX.EQ.0)THEN
+        IF(OLD_TAILLE.NE.TAILLE.OR.OLD_EPAIS.NE.EPAIS)THEN
+C         PRINT*,'FONTS:RECHERCHE DE LA FONT DE TAILLE LA PLUS PROCHE '
+C     +        ,DE TAILLE,' U.E. ET D''EPAISSEUR',EPAIS,' U.E.'
+C         INIT DE INDX SELON L'EPAISSEUR (ON PREND LA + PETITE POLICE)
+          IF(EPAIS.LE.1)THEN
+            INDX=INIT
+          ELSE
+            INDX=INITB
+          ENDIF
+          DO 8001 I=1,NBFONT
+            IF(FLAG(I)
+     &        .AND.(    (EPAIS.LE.1.AND.BOLD(I).EQ.0)
+     &              .OR.(EPAIS.GT.1.AND.BOLD(I).EQ.1)))
+     &      THEN
+              IF((ABS(SPACE(I)-TAILLE).LT.ABS(SPACE(INDX)-TAILLE))
+     $           .AND.SPACE(I).LE.TAILLE+1
+     $          )THEN
+                INDX=I
+              ENDIF
+            ENDIF
+8001      CONTINUE
+C          PRINT*,'ON A CHOISI LA POLICE',INDX,' DE TAILLE',SPACE(INDX)
+C     +        ,' DE NOM:',NAMETX(INDX)
+          OLD_TAILLE=TAILLE
+          OLD_EPAIS=EPAIS
+        ENDIF
+      ELSE
+C       ON CHARGE LA POLICE JEUX
+        INDX=MIN(MAX(1,ABS(JEUX)),NBFONT)
+        OLD_TAILLE=-1
+        OLD_EPAIS=-1
+      ENDIF
+      IF(.NOT.LOAD(INDX))THEN
+C       PRINT*,'ON CHARGE LA FONT:',INDX,' DE TAILLE',SPACE(INDX)
+C     +        ,' DE NOM:',NAMETX(INDX)
+ 
+        CALL GPR_$LOAD_FONT_FILE(NAMETX(INDX),INT2(NBCAR_FONT(INDX)),
+     &                           FONT(INDX),STATUS)
+         IF(STATUS.NE.0) THEN
+c           CALL PRINT_error('fonts',STATUS)
+           FLAG(INDX)=.FALSE.
+           OLD_TAILLE = 0
+           OLD_EPAIS = 0
+           PRINT *,' ERREUR F3D: FONT',INDX,' UNLOADABLE NOM='
+     &            ,NAMETX(INDX)(1:NBCAR_FONT(INDX))
+           IF(KKKK.LT.NBFONT.AND.JEUX.EQ.0) GOTO 122
+           PRINT *,'ERROR F3D_GENER: FONT HARD INEXISTANTE'
+           RETURN
+         ENDIF
+C        CALL PRINT_ERROR('GPR_$LOAD_FONT_FILE',STATUS)
+C        PRINT*,'ON ACTIVE LA FONT:',INDX
+        CALL GPR_$SET_TEXT_FONT(FONT(INDX),STATUS)
+        CALL PRINT_ERROR('GPR_$SET_FONT',STATUS)
+        LOAD(INDX)=.TRUE.
+CC        INQUIRE DE LA TAILLE DE LA FONT
+C        CALL GPR_$INQ_TEXT_EXTENT(
+C     +   'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',INT2(36)
+C     +   ,ENCOMBREMENT,STATUS)
+C         I=ENCOMBREMENT(1)
+C         I=I/36+1
+C        PRINT*,'      DATA NAMETX(',INDX,')/''',NAMETX(INDX),'''/'
+C        IF(FLAG(INDX))THEN
+C          PRINT*,'      DATA FLAG(',INDX,')/.TRUE./'
+C        ELSE
+C          PRINT*,'      DATA FLAG(',INDX,')/.FALSE./'
+C        ENDIF
+C        PRINT*,'      DATA BOLD(',INDX,')/',BOLD(INDX),'/'
+C        PRINT*,'      DATA SPACE(',INDX,')/',I,'/'
+C        PRINT*,'      DATA LOAD(',INDX,')/.FALSE./'
+C        PRINT*,'  '
+      ELSE
+C        PRINT*,'ON ACTIVE LA FONT:',INDX
+        CALL GPR_$SET_TEXT_FONT(FONT(INDX),STATUS)
+        CALL PRINT_ERROR('GPR_$SET_FONT',STATUS)
+      ENDIF
+      END

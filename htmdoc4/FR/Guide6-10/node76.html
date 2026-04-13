@@ -1,0 +1,220 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2 Instructions graphiques  2D</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2 Instructions graphiques  2D">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1447 HREF="node75.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1451 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1453 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1455 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1456 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node76.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node76.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node76.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1454 HREF="node77.html"> Création d'une image 3D</A>
+<B>Sup.: </B> <A NAME=tex2html1452 HREF="node74.html"> Création d'une image 2D</A>
+<B> Préc.: </B> <A NAME=tex2html1448 HREF="node75.html"> Notions de masques et de </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05320000000000000000>3.2 Instructions graphiques  2D</A></H1>
+<P>
+   Les objets décrits à l'aide des sous-programmes suivants ne seront affectés que par
+la définition de MASQU2 et de FENTR2. La position courante en 2D est indépendante de 
+celle en 3D.  <P>
+<P>
+<P>
+<P>
+  Comme on l'a vu dans la présentation, les objets sont décrits dans un système de 
+coordonnées propre à l'utilisateur (on sait maintenant qu'il s'agit uniquement de 
+choisir le bon MASQUE).  <P>
+<P>
+  Les coordonnées sont exprimées en nombres réels simple précision, l'origine étant
+située en (0., 0.). Elles sont repérées par rapport à un système d'axes orthonormés
+directs.<P> 
+<P> 
+Les sous-programmes permettant de spécifier le type des tracés sont décrits dans le 
+chapitre graphisme. <P>
+<P>
+<P>
+<P>
+Les subroutines suivantes forment le catalogues des objets 2D: <P>
+<P>
+<PRE>      SUBROUTINE MOV2TO(X, Y)
+      REAL X, Y
+</PRE>
+<P>
+ Déplace le<A NAME=2874>&#160;</A> curseur au point de coordonnées (X, Y).  <P>
+<P>
+<PRE>      SUBROUTINE MOV2OF(U, V)
+      REAL U, V
+</PRE>
+<P>
+ Déplace le<A NAME=2875>&#160;</A> curseur d'un vecteur (U, V).  <P>
+<P>
+<PRE>      SUBROUTINE LIN2TO(X, Y)
+      REAL X, Y
+</PRE>
+<P>
+ Crée un<A NAME=2876>&#160;</A> segment à partir de la<A NAME=2877>&#160;</A> position courante du curseur jusqu'au point de 
+coordonnées (X, Y). Ce dernier point devient la position courante du curseur.  <P>
+<P>
+<PRE>      SUBROUTINE LIN2OF(U, V)
+      REAL U, V
+</PRE>
+<P>
+ Crée un segment défini par le vecteur (U, V) à partir de la position courante du 
+curseur. L'extremité du segment devient alors la position courante du curseur. <P>
+<P>
+<PRE>      SUBROUTINE CURVE2(TX, TY, NB)
+      REAL TX(NB), TY(NB)
+      INTEGER NB
+</PRE>
+<P>
+ Trace la<A NAME=2878>&#160;</A> ligne brisée dont les<A NAME=2879>&#160;</A> coordonnées des  NB sommets successifs  sont stockées 
+dans les tableaux TX, TY. 
+ A la fin du tracé, la position courante du curseur est (TX(NB), TY(NB)).  <P>
+<P>
+<PRE>      SUBROUTINE CIRCL2(XC, YC, R, NBA)
+      REAL XC, YC, R
+      INTEGER NBA
+</PRE>
+<P>
+ Trace le<A NAME=2880>&#160;</A> polygone régulier de NBA arêtes qui approche le cercle<A NAME=2881>&#160;</A> de centre (XC, YC)
+et de rayon R. A la fin du tracé, la position courante du curseur est (XC+R, YC). <P>
+<P>
+<PRE>      SUBROUTINE CRCLC2(XCENTR, YCENTR, X, Y, NBSEGM)
+      INTEGER NBSEGM
+      REAL XCENTR, YCENTR, X, Y
+</PRE>
+<P>
+ Trace la<A NAME=2882>&#160;</A> ligne de NBSEGM cotés approchant le cercle de centre (XCENTR, YCENTR) et 
+passant par (X, Y). <P>
+<P>
+<PRE>      SUBROUTINE ARC2(ANGLE, CENTRE, POINT, NBA)
+      REAL ANGLE, CENTRE(2), POINT(2)
+      INTEGER NBA
+</PRE>
+<P>
+ Trace la<A NAME=2883>&#160;</A> polyligne formée de NBA arêtes qui approche l'arc de cercle de centre 
+(CENTRE(1), CENTRE(2)), d'origine le point (POINT(1), POINT(2)) et faisant un angle
+ANGLE radians compté positivement dans le sens trigonométrique.
+ A la fin du tracé la position courante du curseur est le dernier point tracé. <P>
+<P>
+<PRE>      SUBROUTINE RECTA2(P1, P2)
+      REAL P1(2), P2(2)
+</PRE>
+<P>
+ Trace le<A NAME=2884>&#160;</A> rectangle de cotés parallèles aux axes de diagonale: <P> 
+ (P1(1), P1(2)) -- (P2(1), P2(2))<P>
+  A la fin du tracé, la position courante du curseur est le point (P1(1), P1(2)). <P>
+<P>
+<PRE>      SUBROUTINE DRECT2(X,Y,DX,DY)
+      REAL X,Y,DX,DY
+</PRE>
+<P>
+ Trace un<A NAME=2885>&#160;</A> rectangle dont les 4 sommets sont (X, Y), (X+DX, Y), (X, Y+DY) et 
+(X+DX, Y+DY) (coordonnées utilisateur).   <P>
+<P>
+<PRE>      SUBROUTINE POLY2(X, Y, NB)
+      REAL X(NB), Y(NB)
+      INTEGER NB
+</PRE>
+<P>
+ Trace un<A NAME=2886>&#160;</A> polygone de NB sommets dont les coordonnées sont données dans les tableaux 
+X et Y.
+ A la fin du tracé la position courante du curseur est le point (X(1), Y(1)).   <P>
+<P>
+ <P>
+<P>
+  <b> Remplissage des surfaces</b> <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE POLY2F(X, Y, NB, CFAC, CCONT, IFLAG)
+      INTEGER NB, CFAC, CCONT, IFLAG
+      REAL X(NB), Y(NB)
+</PRE>
+<P>
+ X(1:NB), Y(1:NB)  : Coordonnées des<A NAME=2888>&#160;</A> sommets du<A NAME=2889>&#160;</A> polygone  <P> 
+<P>
+ NB    : Nombre de sommets du polygone (NB <b>&lt;</b> 50)   <P>
+<P>
+ CFAC  : Numéro de la couleur de la facette   <P>
+<P>
+ CCONT : Numéro de la couleur du contour  <P>
+<P>
+ IFLAG : Option de tracé, avec: <P>
+<DL COMPACT><DT>.
+<DD> 0: Tracé de la facette seule,
+ <DT>.
+<DD> 1: Tracé du contour seul,
+ <DT>.
+<DD> 2: Tracé de la facette et du contour.
+<P>
+ </DL>
+<P>
+ Si la facette est convexe, le clipping associé au masque courant sera correct.
+ Si la facette est non convexe et si la partie non convexe est coupée par le masque
+courant, il y aura un léger défaut à cet endroit (une ligne rejoignant les deux bouts). 
+ Les sous-programmes permettant de spécifier des couleurs sont détaillés dans le chapitre graphisme. <P>
+<P>
+ <P>
+<P>
+  <b> Textes</b>  <P>
+<P>
+<P>
+<P>
+ Le sous-programme décrit ci-dessous produit des textes<A NAME=2893>&#160;</A> formés de caractères 
+'HARDWARE'. 
+Il existe un autre sous-programme permettant d'avoir des caractères 'SOFTWARE' qui 
+sera décrit dans la partie 3D.  <P>
+<P>
+<PRE>      SUBROUTINE TXT2D(STRING, NB, X, Y)
+      CHARACTER*(*) STRING
+      INTEGER NB
+      REAL X, Y
+</PRE>
+<P>
+ Trace à partir de<A NAME=2894>&#160;</A> la position (X, Y) le texte de NB caractères contenu dans la 
+chaîne de caractères STRING.
+ La position courante du curseur devient le point (X, Y).  <P> 
+Les sous-programmes permettant de spécifier la taille, le sens, ..., du tracé du texte sont détaillés
+dans le chapitre graphisme. <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1447 HREF="node75.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1451 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1453 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1455 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1456 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node76.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node76.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node76.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1454 HREF="node77.html"> Création d'une image 3D</A>
+<B>Sup.: </B> <A NAME=tex2html1452 HREF="node74.html"> Création d'une image 2D</A>
+<B> Préc.: </B> <A NAME=tex2html1448 HREF="node75.html"> Notions de masques et de </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

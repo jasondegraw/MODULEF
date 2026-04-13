@@ -1,0 +1,112 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Association de noms aux composantes élémentaires</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Association de noms aux composantes élémentaires">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1399 HREF="node71.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1405 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1407 HREF="node73.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1409 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1410 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node72.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node72.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node72.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1408 HREF="node73.html">2.4 Ecriture directe sur la surface </A>
+<B>Sup.: </B> <A NAME=tex2html1406 HREF="node69.html"> Outils généraux</A>
+<B> Préc.: </B> <A NAME=tex2html1400 HREF="node71.html"> Gestion de l'écran</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05230000000000000000> Association de noms aux composantes élémentaires</A></H1>
+<P>
+ En vue d'une future identification, il est possible d'associer à une ou à un groupe de 
+composantes élémentaires un nom de type entier.
+ Cette association s'effectue grâce aux sous-programmes suivants:
+<P>
+<PRE>      SUBROUTINE BGNAS(N)
+      INTEGER N
+</PRE>
+<P>
+ Associe le<A NAME=2843>&#160;</A> nom N aux composantes élémentaires qui vont suivre. <P>
+<P>
+<PRE>      SUBROUTINE ENDAS
+</PRE>
+<P>
+ Indique la<A NAME=2844>&#160;</A> fin de la séquence précédente.
+ Il est possible d'imbriquer les BGNAS et les ENDAS selon une structure de parenthèses.
+La séquence: <P>
+<P>
+<PRE>      CALL BGNAS(1)
+         ....
+         CALL BGNAS(2)
+            ....
+            CALL BGNAS(3)
+              ....
+            ENDAS
+            ....
+         ENDAS
+         ....
+      ENDAS
+</PRE>
+est identique à la séquence suivante: <P>
+<P>
+<PRE>      CALL BGNAS(1)
+        ....
+      CALL ENDAS 
+
+      CALL BGNAS(2)
+        ....
+      CALL ENDAS 
+
+      CALL BGNAS(3)
+        ....
+      CALL ENDAS 
+
+      CALL BGNAS(2)
+        ....
+      CALL ENDAS 
+
+      CALL BGNAS(1)
+        ....
+      CALL ENDAS
+</PRE>
+<P>
+ On ne peut avoir plus de 10 niveaux d'imbriquation.
+ Cette possibilité d'identification n'est pas assurée par tous les terminaux.  <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1399 HREF="node71.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1405 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1407 HREF="node73.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1409 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1410 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node72.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node72.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node72.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1408 HREF="node73.html">2.4 Ecriture directe sur la surface </A>
+<B>Sup.: </B> <A NAME=tex2html1406 HREF="node69.html"> Outils généraux</A>
+<B> Préc.: </B> <A NAME=tex2html1400 HREF="node71.html"> Gestion de l'écran</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,125 @@
+      SUBROUTINE ER3C2X(NNO,NPO,X,Y,Z,NPI,IJT,POIDS,VP1,NBAR,
+     +                  VDPQ2,VDPQ1,
+     +                  NOTELM,NDSDE,VOLM,AE,LVECT,
+     +                  DELTA,DF,DFINV,XINT,YINT,ZINT,A2,
+     +                  ELAS,G,G11,G12,G13,G23,G22,G33,A1,AUX)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :   CALCUL DE LA MATRICE ELEMENTAIRE DE RAIDEUR
+C  ---     D UN ELEMENT  HEXA3Q2D OU HEXA3Q2C   (CAS ANISOTROPE)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C  NNO         : NOMBRE DE POINTS DE L ELEMENT
+C  X,Y,Z       : COORDONNEES DES NOEUDS DE L ELEMENT
+C  ELAS        : TENSEUR  D ELASTICITE DE L ELEMENT
+C  NPI         : NOMBRE DE POINTS DE LA FORMULE D INTEGRATION
+C                SUR LE CUBE DE REFERENCE
+C  POIDS       : POIDS DE LA FORMULE D INTEGRATION SUR LE CUBE
+C  IJT         : PERMUTATION
+C  VDPQ2       : VALEURS DES DERIVES DES POL DE BASE DE Q'2(R3)
+C                AUX POINTS D INTEGRATION
+C  VDPQ1       : VALEURS DES DERIVES DES POLYNOMES DE BASE DE Q1(R3)
+C                AUX POINTS D INTEGRATION
+C  NOTELM      : OPTION DE TRAITEMENT DU VOLUME
+C  PARAMETRES RESULTATS :
+C  --------------------
+C  AE          : MATRICE ELEMENTAIRE DE RAIDEUR STOCKEE SYMETRIQUE
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PROGRAMMEUR  :J.N.RICHET    LAN189   1979   PL.GEORGE  D STEER
+C  ..................................................................
+      DIMENSION NOTELM(LVECT,*),XINT(LVECT,NPI),YINT(LVECT,NPI),
+     +   ZINT(LVECT,NPI)
+      REAL X(LVECT,NPO),Y(LVECT,NPO),Z(LVECT,NPO)
+      DOUBLE PRECISION POIDS(NPI),ELAS(6,6,LVECT),AE(LVECT,*),
+     +     AUX(LVECT,60),
+     +     VP1(NPO,NPI),VDPQ1(3,NPO,NPI),VDPQ2(3,NNO,NPI),
+     +     G(LVECT,9,9),DELTA(LVECT,NPI),DFINV(LVECT,3,3),
+     +     G11(LVECT,3,3),G12(LVECT,3,3),G13(LVECT,3,3),
+     +     G23(LVECT,3,3),G22(LVECT,3,3),
+     +     G33(LVECT,3,3),DF(LVECT,3,3),
+     +     A1(LVECT,400),DEFO(6,9),
+     +     A2(LVECT,3,NNO,NPI),VOLM(21,LVECT)
+      INTEGER IJT( *)
+      COMMON/THELA0/INDICV,IN2,IN3,IN4,NN(1020)
+      DATA DEFO/ 1.D+00, 8*0D0, 1.D+00, 7*0D0, 1.D+00, 3*0D0,
+     +           1.D+00, 3*0D0, 1.D+00, 8*0D0, 1.D+00, 6*0D0,
+     +           1.D+00, 4*0D0, 1.D+00, 3*0D0, 1.D+00, 3*0D0 /
+      NM=NNO*3*(NNO*3+1)/2
+      CALL AZEROD(1,LVECT,NM,AE)
+      IF (INDICV) 7,7,8
+7      IF (ABS(NOTELM(1,1)) .GE. 20) THEN
+         INDICE = 2
+      ELSE
+         INDICE = 1
+      END IF
+      CALL FONBAS(3,3,NNO,NPO,NPI,VP,VP1,VDPQ2,VDPQ1,X,Y,Z,
+     +          A2,XINT,YINT,ZINT,DELTA,DFINV,DF,INDICE,
+     + LVECT)
+8     IF(ABS(NOTELM(1,1)).GT.20) THEN
+C
+      NCOMP  = 21
+      LVAL1  = 1
+      CALL SPUVEL('ELAS',NDSDE,XINT(1,NBAR),YINT(1,NBAR),
+     +         ZINT(1,NBAR),LVAL1, NCOMP,LVECT,VOLM,1)
+      ENDIF
+C  -----  CAS ANISOTROPE ( GENERAL)  -----
+C
+      L = 0
+      DO 3 J=1,6
+         DO 2 I=1,J
+           L = L + 1
+        DO 2 LV=1,LVECT
+            ELAS(I,J,LV) = VOLM(L,LV)
+            ELAS(J,I,LV) = VOLM(L,LV)
+    2    CONTINUE
+    3 CONTINUE
+C
+        IOPT=1
+       CALL TVPBAW(9,6,DEFO,ELAS,G,AUX,IOPT,LVECT)
+      DO 25 L=1,NPI
+         DO 9 I=1,3
+         DO 9 J=1,3
+         DO 9 LV=1,LVECT
+            G11(LV,I,J) = G(LV,I,  J  ) *POIDS(L)/DELTA(LV,L)
+            G12(LV,I,J) = G(LV,I,  J+3) *POIDS(L)/DELTA(LV,L)
+            G13(LV,I,J) = G(LV,I,  J+6) *POIDS(L)/DELTA(LV,L)
+            G22(LV,I,J) = G(LV,I+3,J+3) *POIDS(L)/DELTA(LV,L)
+            G23(LV,I,J) = G(LV,I+3,J+6) *POIDS(L)/DELTA(LV,L)
+            G33(LV,I,J) = G(LV,I+6,J+6) *POIDS(L)/DELTA(LV,L)
+    9 CONTINUE
+         NSTOC=1
+C
+         CALL TVBAYD(NNO,3,A2(1,1,1,L),G11,A1,AUX,IOPT,LVECT)
+         NBLOCI=1
+         NBLOCJ=1
+         CALL PLONVD(NSTOC,NNO,NNO,NBLOCI,NBLOCJ,IJT,A1,GN,AE,LVECT)
+C
+         CALL TVBAYD(NNO,3,A2(1,1,1,L),G22,A1,AUX,IOPT,LVECT)
+         NBLOCI=2
+         NBLOCJ=2
+         CALL PLONVD(NSTOC,NNO,NNO,NBLOCI,NBLOCJ,IJT,A1,GN,AE,LVECT)
+C
+         CALL TVBAYD(NNO,3,A2(1,1,1,L),G33,A1,AUX,IOPT,LVECT)
+         NBLOCI=3
+         NBLOCJ=3
+         CALL PLONVD(NSTOC,NNO,NNO,NBLOCI,NBLOCJ,IJT,A1,GN,AE,LVECT)
+C
+         NSTOC=-1
+C
+         CALL TVBAWD(NNO,3,A2(1,1,1,L),G12,A1,AUX,IOPT,LVECT)
+         NBLOCI=1
+         NBLOCJ=2
+         CALL PLONVD(NSTOC,NNO,NNO,NBLOCI,NBLOCJ,IJT,GS,A1,AE,LVECT)
+C
+         CALL TVBAWD(NNO,3,A2(1,1,1,L),G13,A1,AUX,IOPT,LVECT)
+         NBLOCI=1
+         NBLOCJ=3
+         CALL PLONVD(NSTOC,NNO,NNO,NBLOCI,NBLOCJ,IJT,GS,A1,AE,LVECT)
+C
+         CALL TVBAWD(NNO,3,A2(1,1,1,L),G23,A1,AUX,IOPT,LVECT)
+         NBLOCI=2
+         NBLOCJ=3
+         CALL PLONVD(NSTOC,NNO,NNO,NBLOCI,NBLOCJ,IJT,GS,A1,AE,LVECT)
+   25    CONTINUE
+13       CONTINUE
+      END

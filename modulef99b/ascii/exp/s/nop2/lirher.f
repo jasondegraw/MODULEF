@@ -1,0 +1,94 @@
+      SUBROUTINE LIRHER(M,XM,NCOMP,IATACO,NBRINT,IAPOID,IANUIN,IOPT,
+     +                  NFNOCO,NINOCO,NFBCO,NIBCO)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : LECTURE DES DONNEES SPECIFIQUES DE TRIHER  ET TRIFRO
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE :
+C  ---------------------
+C  M      : SUPER TABLEAU DE TRAVAIL
+C  PARAMETRES RESULTATS :
+C  ----------------------
+C  NCOMP : NOMBRE DE COMPOSANTES CONNEXES DE LA FRONTIERE
+C  IATACO : TABLEAU DE CES COMPOSANTES
+C  NBRINT : NOMBRE DE POINTS INTERNES FOURNIS
+C  IANUIN : TABLEAU DES NUMEROS DE CES POINTS
+C  IAPOI  : POIDS DES POINTS INTERNES
+C  IOPT   : OPTION POUR LES POINTS INTERNES ( + 10 SI CONTROLE !!) 
+C  NFNOCO,NINOCO,NFBCO,NIBCO : NOPO ET B DE CONTROLE
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : PL GEORGE INRIA 1985       1993 (CONTROLE)
+C  ....................................................................
+      DIMENSION M(*),XM(*) 
+      CHARACTER*35 NOMFIC
+      INTEGER IMPRIM,IINFO,IMPRE
+C
+      IMPRIM = IINFO('I')
+      IMPRE = IINFO('BAVARD')
+C
+      CALL LIBENT(NCOMP)
+      CALL LIBENT(NBRINT)
+      CALL LIBENT(IOPT)
+      IF ( IOPT .EQ. 0  .OR. IOPT .EQ. 1 .OR. IOPT .EQ. - 1 ) THEN 
+C        ----------  STANDARD : FRONTAL OU VORONOI
+         NFNOCO = 0
+         NINOCO = 0
+         NFBCO  = 0
+         NIBCO  = 0
+      ELSE  IF ( IOPT .EQ. 10  .OR.  IOPT .EQ. 11 ) THEN
+C        ----------  CONTROLE : FRONTAL OU VORONOI
+         IOPT = IOPT - 10
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NINOCO)
+         CALL TRUNIT(NFNOCO)
+         CALL OUVRIS(NFNOCO,NOMFIC,'OLD,UNFORMATTED',0)
+         IF ( IMPRE .GT. 1 ) WRITE (IMPRIM,*) NOMFIC,NINOCO
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NIBCO)
+         CALL TRUNIT(NFBCO)
+         CALL OUVRIS(NFBCO,NOMFIC,'OLD,UNFORMATTED',0)
+         IF ( IMPRE .GT. 1 ) WRITE (IMPRIM,*) NOMFIC,NIBCO
+      ELSE  IF ( IOPT .EQ. 20  .OR.  IOPT .EQ. 21 ) THEN
+C        ----------  STANDARD : FRONTAL OU VORONOI + QUADRANGLE
+         IOPT = IOPT - 20 + 2 
+         NFNOCO = 0
+         NINOCO = 0
+         NFBCO  = 0
+         NIBCO  = 0
+      ELSE  IF ( IOPT .EQ. 30  .OR.  IOPT .EQ. 31 ) THEN
+C        ----------  CONTROLE: FRONTAL OU VORONOI + QUADRANGLE
+         IOPT = IOPT - 30 + 2 
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NINOCO)
+         CALL TRUNIT(NFNOCO)
+         CALL OUVRIS(NFNOCO,NOMFIC,'OLD,UNFORMATTED',0)
+         IF ( IMPRE .GT. 1 ) WRITE (IMPRIM,*) NOMFIC,NINOCO
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NIBCO)
+         CALL TRUNIT(NFBCO)
+         CALL OUVRIS(NFBCO,NOMFIC,'OLD,UNFORMATTED',0)
+         IF ( IMPRE .GT. 1 ) WRITE (IMPRIM,*) NOMFIC,NIBCO 
+      ELSE 
+         WRITE (IMPRIM,*) ' %% LIRHER : OPTION INCONNUE ',IOPT
+         STOP
+      END IF
+C
+C    LA BOUCLE SUR LES COMPOSANTES
+C    -----------------------------
+      LTACO  = NCOMP
+      IATACO = 0
+      CALL READRE(1,':TAC',IATACO,LTACO,M,IRET)
+      DO 1 J=1,NCOMP
+         CALL LIBENT(M(IATACO+J-1))
+    1 CONTINUE
+C
+      LNUIN  = NBRINT
+      IF ( LNUIN .GT. 0 ) THEN
+         CALL READRE(1,':NUI',IANUIN,LNUIN,M,IRET)
+         CALL READRE(2,':WEI',IAPOID,LNUIN,M,IRET)
+         DO 2 J=1,NBRINT
+            CALL LIBENT(M(IANUIN+J-1))
+            CALL LIBRSP(XM(IAPOID+J-1))
+    2    CONTINUE
+      END IF
+      END

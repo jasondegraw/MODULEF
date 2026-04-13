@@ -1,0 +1,72 @@
+      SUBROUTINE INVERD(M,DM,A,N,IND,EPS)
+      DIMENSION M(*)
+      DOUBLE PRECISION DM(*),A(N,*),EPS,PIVOT,Z
+      IMPRIM=IINFO('I')
+C     ---  VECTEUR B(N) DOUBLE PRECISION
+      NDP = 2 * N
+      IAVECB = 0
+      CALL READRE(5,'VECB',IAVECB,NDP,M,NSORTI)
+      IAVECB = (IAVECB+1)/2
+C     ---  VECTEUR C(N) DOUBLE PRECISION
+      IAVECC = 0
+      CALL READRE(5,'VECC',IAVECC,NDP,M,NSORTI)
+      IAVECC = (IAVECC+1)/2
+C     ---  VECTEUR IP(N) INTEGER
+      IAVEIP = 0
+      CALL READRE(1,'VEIP',IAVEIP,N,M,NSORTI)
+C     ---  VECTEUR IQ(N) INTEGER
+      IAVEIQ = 0
+      CALL READRE(1,'VEIQ',IAVEIQ,N,M,NSORTI)
+C     ---  INVERSION DE LA MATRICE PAR GAUSS
+      DO 16 K=1,N
+      PIVOT=0.
+      DO 4 I=K,N
+      DO 4 J=K,N
+      IF(ABS(A(I,J))-ABS(PIVOT))4,4,3
+    3 PIVOT=A(I,J)
+      M(IAVEIP+K-1) = I
+      M(IAVEIQ+K-1) = J
+    4 CONTINUE
+      IF(ABS(PIVOT)-EPS)27,27,5
+    5 IF(M(IAVEIP+K-1)-K)6,8,6
+    6 DO 7 J=1,N
+      Z=A(M(IAVEIP+K-1),J)
+      A(M(IAVEIP+K-1),J)=A(K,J)
+    7 A(K,J)=Z
+    8 IF(M(IAVEIQ+K-1)-K)9,11,9
+    9 DO 10 I=1,N
+      Z=A(I,M(IAVEIQ+K-1))
+      A(I,M(IAVEIQ+K-1))=A(I,K)
+   10 A(I,K)=Z
+   11 DO 15 J=1,N
+      IF(J-K)13,12,13
+   12 DM(IAVECB+J-1)=1.D0/PIVOT
+      DM(IAVECC+J-1)=1.D0
+      GOTO 14
+   13 DM(IAVECB+J-1)=-A(K,J)/PIVOT
+      DM(IAVECC+J-1)=A(J,K)
+   14 A(K,J)=0.
+   15 A(J,K)=0.
+      DO 16 I=1,N
+      DO 16 J=1,N
+   16 A(I,J)=A(I,J)+DM(IAVECC+I-1)*DM(IAVECB+J-1)
+      DO 25 KIP=1,N
+      K=N+1-KIP
+      IF(M(IAVEIP+K-1)-K)18,20,18
+   18 DO 19 I=1,N
+      Z=A(I,M(IAVEIP+K-1))
+      A(I,M(IAVEIP+K-1))=A(I,K)
+   19 A(I,K)=Z
+   20 IF(M(IAVEIQ+K-1)-K)21,25,21
+   21 DO 22 J=1,N
+      Z=A(M(IAVEIQ+K-1),J)
+      A(M(IAVEIQ+K-1),J)=A(K,J)
+   22 A(K,J)=Z
+   25 CONTINUE
+      IND=0
+      RETURN
+   27 CONTINUE
+      IND=1
+      WRITE(IMPRIM,*)'SUBROUTINE INVERD : PIVOT INFERIEUR A EPS'
+      STOP
+      END

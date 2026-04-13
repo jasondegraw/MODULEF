@@ -1,0 +1,80 @@
+      SUBROUTINE ELIMNO(M,NFNOPE,NINOPE,NBRE,LISTE,NFNOPS,NINOPS,IAPOI)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT   :  ELIMINER UN OU PLUSIEURS ELEMENTS D'UNE S.D. NOPO
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE :
+C  -------------------
+C  M          : LE SUPER TABLEAU
+C  NF(NI)NOPE : LA S.D. E. NOPO
+C  NBRE       : NOMBRE D'ELEMENTS A DETRUIRE
+C  LISTE      : NUMERO DES ELEMENTS A DETRUIRE
+C  NF(NI)NOPS : LA S.D. S. NOPO
+C  PARAMETRE DE SORTIE :
+C  -------------------
+C  IAPOI      : ADRESSE DANS M  DU TABLEAU DE CORRESPONDANCE DES
+C               NUMEROS DES POINTS
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEURS : STAGIAIRES ESIEA 1989
+C  ...................................................................
+      INTEGER M(*),NZNOPO(19),LISTE(NBRE)
+      CHARACTER*4 NOMT,CHAR4
+      COMMON/TRAVA1/NTITRE(20),IFIL1(9),IMPRE,IFIL(3)
+      COMMON/ALNOPO/NENOPO,NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,
+     +                     NNOP2,IANOP2,LNOP2,NNOP3,IANOP3,LNOP3,
+     +                     NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      EQUIVALENCE (NZNOPO(1),NENOPO)
+  100 FORMAT(1X,78('&')/' MODULE ELIMNO : ',20A4/1X,78('&'))
+  110 FORMAT(1X,78('&')/' FIN DU MODULE ELIMNO '/1X,78('&'))
+C
+      IMPRIM = IINFO('IMPRIMANTE')
+      IF ( IMPRE .GT. 0 ) WRITE (IMPRIM,100) NTITRE
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,19,NCNOPE,ICNOPE)
+C   ------   PREPARATION EN VUE DE LA SAUVEGARDE   ------
+      IF ( NINOPS .NE. NINOPE ) THEN
+       CALL COPISD(M,'NOPO',6,NINOPE,NCNOPE,ICNOPE,NINOPS,NCNOPS,ICNOPS)
+       CALL INICSD(M,'NOPO',NINOPS,NZNOPO,19,NCNOPS,ICNOPS)
+      ELSE
+       NCNOPS = NCNOPE
+       ICNOPS = ICNOPE
+      END IF
+C
+      IAE  = ICNOPE
+      IA2E = M( IAE + 8 )
+      IA4E = M( IAE + 14 )
+      IA5E = M( IAE + 17 )
+      IAS  = ICNOPS
+      IA2S = M( IAS + 8 )
+      IA4S = M( IAS + 14 )
+      IA5S = M( IAS + 17 )
+C
+      NDIM = M( IA2E )
+      NP   = M( IA2E + 21 )
+C     ------   LE TABLEAU POINT :
+      LONG = NP
+      CALL READRE(1,'POIN',IAPOI,LONG,M,NRET)
+C     ------   LE TRI DE LISTE :
+      CALL TRIEN1(LISTE,NBRE)
+C  ------   APPEL DU MODULE
+      CALL ELIMN1(NDIM,M(IA2E),M(IA2S),M(IA4E),M(IA4S),M(IA5E),M(IA5S),
+     +            M(IAPOI),LISTE,NBRE,L4S,L5S)
+      NTYCOO = M( IA2E + 22 )
+      IF (NTYCOO .EQ. 2) THEN
+         LONREE = 1
+      ELSE
+         LONREE = 2
+      ENDIF
+      N4S  = M( IAS + 13 )
+      NOMT = CHAR4(N4S)
+      CALL READRE(NTYCOO,NOMT,IA4S,LONREE*L4S,M,NRET)
+      N5S  = M( IAS + 16 )
+      NOMT = CHAR4(N5S)
+      CALL READRE(1,NOMT,IA5S,L5S,M,NRET)
+      IANOP4 = IA4S
+      LNOP4  = LONREE*L4S
+      IANOP5 = IA5S
+      LNOP5  = L5S
+C  ------   SAUVEGARDE SUR FICHIER   ------
+      CALL SDSAUV(M,'NOPO',NFNOPS,NINOPS,NZNOPO,19,NCNOPS,ICNOPS,NMOB)
+      IF ( IMPRE .GT. 0 ) WRITE (IMPRIM,110)
+      END

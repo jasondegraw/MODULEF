@@ -1,0 +1,13 @@
+         MACRO
+&NAME    FRETURN &RC=
+&NAME    L     13,4(0,13)
+         AIF   ('&RC' EQ 'S').RETSUP
+         LM    14,12,12(13)
+         AIF   (T'&RC EQ 'O').NORET
+         LA    15,&RC
+         AGO   .NORET
+..RETSUP  L     14,12(0,13)
+         LM    2,12,28(13)
+..NORET   OI    12(13),X'FF'
+         BR    14
+         MEND

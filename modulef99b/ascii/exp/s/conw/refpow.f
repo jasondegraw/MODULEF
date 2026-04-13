@@ -1,0 +1,32 @@
+      SUBROUTINE REFPOW(M)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C       PROGRAMME D'APPEL DE REFPOI
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      DIMENSION INDIC(1000),M(*)
+      CHARACTER*72 NOMFIC,OUINON*4
+  100 FORMAT(1X,15('*')/' APPEL DE REFPOI : ( POINTS REFERENCES ) '
+     +      /1X,15('*')/)
+  110 FORMAT(' -- REFERENCE DES POINTS A CHERCHER ? (NEGATIF=STOP)')
+  130 FORMAT(' -- NOM DU FICHIER DE LA S.D. NOPO ? ')
+C
+      IMPRIM = IINFO('I')
+      WRITE (IMPRIM,100)
+ 2    WRITE (IMPRIM,130)
+      CALL LIBCAR(NOMFIC)
+      NFNOPO = 10
+      CALL TRUNIT (NFNOPO)
+      CALL OUVRIR(NFNOPO,NOMFIC,'OLD,UNFORMATTED',0,IOSTAT)
+      IF (IOSTAT.NE.0) GOTO 2
+      CALL SDLEC2(M,NFNOPO,':XTB',IATAB2,LONG2,OUINON,NBTA1,NINOPO)
+      CALL TUER(':XTB',M)
+ 3    WRITE (IMPRIM,110)
+      CALL LIBENT(NREF)
+      IF(NREF .LT. 0) THEN
+        CLOSE (NFNOPO)        
+      ELSE
+        IMPRE = 2
+        CALL BAVARD(IMPRE)
+        CALL REFPOI(M,M,M,IAD,NP,NFNOPO,NINOPO,NREF,INDIC,LINDIC)
+        GO TO 3
+      ENDIF
+      END

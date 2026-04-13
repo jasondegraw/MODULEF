@@ -1,0 +1,59 @@
+#!/bin/sh
+# Patrick Laug, INRIA, octobre 87
+# ar_ : ar "ameliore"
+
+case $# in
+   0|1|2) echo "-- ar_ : donnez au moins 3 arguments"
+          exit 0 ;;
+esac
+
+if [ ! -f $3 ] 
+then 
+   echo "ar_ : pas de fichier $3"
+   exit 0
+fi
+
+case $1 in
+
+   rd|rdv) 
+      case $1 in
+         rd) key=r ;;
+        rdv) key=rv ; echo "+ ar_ $*" ;;
+      esac
+
+      archive=`pp $2`
+      shift ; shift
+
+      if ar $key $archive $*
+      then
+         rm -f $*
+         cd /tmp   # pour pouvoir creer __.SYMDEF
+#
+# ENLEVER OU NON LA COMMANDE "ranlib" SUIVANT VOTRE MACHINE
+         ranlib $archive
+         exit 0
+      else
+         # mettre un message tres voyant !
+         echo '************************************************************'
+         echo "ar_ : ERREUR AU COURS DE L'EXECUTION DE ar r $archive"
+         echo "DIRECTORY COURANT : `pwd`"
+         echo "LES FICHIERS SUIVANTS NE SONT PAS DETRUITS :"
+         for i in $*
+         do
+            echo $i
+         done
+         echo "ESSAYEZ DE REFAIRE :"
+         echo "cd `pwd`"
+         echo "ar r $archive $*"
+         echo "rm -f $*"
+         echo "cd /tmp"
+         echo "ranlib $archive"
+         echo '************************************************************'
+         exit 1
+      fi ;;
+
+   *) echo "ar_ : option inconnue : $1"
+      exit 0 ;;
+
+esac
+

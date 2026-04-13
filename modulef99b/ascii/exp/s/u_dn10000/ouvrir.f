@@ -1,0 +1,215 @@
+      SUBROUTINE OUVRIR(UNIT,FILE,SPEC,RECL1,IOSTAT)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     OUVRIR UN FICHIER   (OPEN)
+C     APRES UN APPEL A OUVRIR, TESTER IOSTAT (SINON APPELER OUVRIS)
+C
+C     LES CONVENTIONS SONT CELLES DE LA NORME FORTRAN 77, A PART
+C     L'EXTENSION SUIVANTE : SI SPEC CONTIENT 'OLD' ET 'DIRECT',
+C     ET SI RECL=0, ALORS LE FICHIER EST OUVERT AVEC LA LONGUEUR
+C     D'ENREGISTREMENT DONNEE LORS DE SA CREATION
+C
+C PARAMETRES D'ENTREE :
+C     UNIT   : NUMERO D'UNITE DU FICHIER
+C     FILE   : NOM DU FICHIER
+C              SI FILE=' ', OPEN SANS SPECIFIEUR FILE=...
+C     SPEC   : LISTE DE SPECIFIEURS   (EX: 'OLD,DIRECT,UNFORMATTED')
+C     RECL   : LONGUEUR D'UN ENREGISTREMENT
+C              SI RECL=0, OPEN SANS SPECIFIEUR RECL=...
+C
+C PARAMETRES DE SORTIE :
+C     IOSTAT : CODE D'ETAT DU SYSTEME D'ENTREES/SORTIES
+C              IOSTAT = 0 SI AUCUNE ERREUR N'EST SURVENUE
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : P. LAUG - INRIA - MARS 86
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      IMPLICIT INTEGER (A-Z)
+      PARAMETER (LONFIL = 150)
+      CHARACTER*(*) FILE,SPEC
+      CHARACTER*1   CAR,BUF*256,FILE1*150,MINUSC
+      CHARACTER*11  SP,TSP(4),T1(10)
+      INTEGER T2(10),RECL_REC_F,I,J
+      LOGICAL NODIR,IMPRE
+      COMMON /TRAVAI/ IM,LM,NOMTAB,NNN,NZ(1020)
+      DATA T1  /'OLD', 'NEW', 'SCRATCH', 'UNKNOWN', 'SEQUENTIAL',
+     &   'DIRECT', 'FORMATTED', 'UNFORMATTED', 'NULL', 'ZERO'/
+      DATA T2 /1, 1, 1, 1, 2, 2, 3, 3, 4, 4/
+ 1000 FORMAT (/' OUVRIR : ERREUR A L''OUVERTURE DU FICHIER :'/1X,A/
+     &   4(1X,A)/' UNIT =',I12,'   RECL =',I12,'   IOSTAT =',I12)
+ 2000 FORMAT (/' OUVRIR : ERREUR DANS LA LISTE DE SPECIFIEURS : ',A)
+ 3000 FORMAT (' ++ OPEN(',I3,',FILE=''',A,''',SPEC=''',A,''',RECL='
+     &       ,I10,')')
+C
+      FILE1=FILE
+      LONCHA = MIN(LONFIL,LEN(FILE))
+C      DO 20 I = 1 , LONCHA
+C        FILE1(I:I) = MINUSC(FILE(I:I))
+C   20 CONTINUE
+      IMPRE = IINFO('BAVARD').NE.0
+      TSP(1) = ' '
+      TSP(2) = ' '
+      TSP(3) = ' '
+      TSP(4) = ' '
+C BOUCLE SUR LA LISTE DE SPECIFIEURS
+      IF (SPEC .EQ. ' ') GOTO 700
+      ISP = 0
+      SP  = ' '
+      DO 500 ISPEC = 1,LEN(SPEC)
+         CAR = SPEC(ISPEC:ISPEC)
+C
+C SI ON A UN BLANC, ON L'IGNORE
+         IF (CAR .EQ. ' ') GOTO 500
+C
+C SI ON A UN CARACTERE QUI N'EST NI BLANC NI VIRGULE,
+C ON L'EMPILE DANS SP
+         IF (CAR .NE. ',') THEN
+            ISP = ISP + 1
+            IF (ISP.GT.11) GOTO 900
+            SP(ISP:ISP) = CAR
+            GOTO 500
+         END IF
+C
+C SI ON A UNE VIRGULE, ON CHERCHE SP DANS T1
+         DO 100 I = 1,10
+           IF (SP .EQ. T1(I)) THEN
+              IT = I
+              GOTO 110
+           END IF
+  100   CONTINUE
+        GOTO 900
+  110   I = T2(IT)
+        IF (TSP(I) .NE. ' ') GOTO 900
+        TSP(I) = SP
+        ISP = 0
+        SP  = ' '
+  500 CONTINUE
+C
+C APRES LA BOUCLE, IL FAUT ENCORE CHERCHER SP DANS T1
+        DO 200 I = 1,10
+           IF (SP .EQ. T1(I)) THEN
+              IT = I
+              GOTO 210
+           END IF
+  200   CONTINUE
+        GOTO 900
+  210   I = T2(IT)
+        IF (TSP(I) .NE. ' ') GOTO 900
+        TSP(I) = SP
+C
+C VALEURS PAR DEFAUT
+  700 IF (TSP(1) .EQ. ' ') TSP(1) = 'UNKNOWN'
+      IF (TSP(2) .EQ. ' ') TSP(2) = 'SEQUENTIAL'
+      IF (TSP(3) .EQ. ' ') THEN
+         IF (TSP(2) .EQ. 'SEQUENTIAL') THEN
+            TSP(3) = 'FORMATTED'
+         ELSE
+            TSP(3) = 'UNFORMATTED'
+         END IF
+      END IF
+      IF (TSP(4) .EQ. ' ') TSP(4) = 'NULL'
+C
+C     TEST SI OUVERTURE ACCES DIRECT ,UNFORMATTED,RECL1 = 0
+C----------------------------------------------------------
+      IF(TSP(2).EQ.'DIRECT') THEN
+       RECL = RECL1
+       IF(RECL1.LE.0)THEN
+         IF(TSP(3).EQ.'UNFORMATTED') THEN
+           RECL = RECL_REC_F(FILE1)
+           IF(RECL.EQ.0) THEN
+             GOTO 900
+           ELSE
+C            RECL1 = RECL
+             IF (IINFO('BAVARD').NE.0)
+     &       PRINT *,' OUVRIR (SPECIFIEURS:',SPEC
+     &              ,'), LONGUEUR TROUVEE =',RECL
+           ENDIF
+         ELSE
+           WRITE(IINFO('I'),*) 'ERREUR FICHIER ACCES DIRECT,FORMATTE'
+     &                        ,',RECL=',RECL1
+           GOTO 900
+         ENDIF
+       ENDIF
+      ELSEIF(TSP(3).EQ.'UNFORMATTED') THEN 
+        IF ( LM .GE. 4 000 000 ) THEN
+          RECL = 4 194 304
+        ELSE IF(LM.GE.2**20) THEN
+          RECL = 1 624 000
+        ELSE
+          RECL = 512 000
+        ENDIF
+      ELSE
+        RECL = 256
+      ENDIF
+      NODIR = TSP(2).NE.'DIRECT'
+C OUVERTURE AVEC FILE1 = ' ' ET RECL = 0
+      IF (FILE1 .EQ. ' ') THEN
+       IF (NODIR) THEN
+        IF (TSP(3) .EQ. 'FORMATTED') THEN
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP(1),
+     &   ACCESS=TSP(2), FORM='FORMATTED', BLANK=TSP(4))
+        ELSE
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP(1),
+     &   ACCESS=TSP(2), FORM='UNFORMATTED',RECL=RECL)
+        END IF
+C
+C OUVERTURE AVEC FILE1 = ' ' ET RECL /= 0
+       ELSE
+        IF (TSP(3) .EQ. 'FORMATTED') THEN
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP(1),
+     &   ACCESS='DIRECT', FORM='FORMATTED', RECL=RECL, BLANK=TSP(4))
+        ELSE
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP(1),
+     &   ACCESS='DIRECT', FORM='UNFORMATTED', RECL=RECL)
+        END IF
+       END IF
+C
+C OUVERTURE AVEC FILE1 /= ' ' ET RECL = 0
+      ELSE
+       IF (NODIR) THEN
+        IF (TSP(3) .EQ. 'FORMATTED') THEN
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=FILE1, STATUS=TSP(1),
+     &   ACCESS=TSP(2), FORM='FORMATTED', BLANK=TSP(4))
+        ELSE
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=FILE1, STATUS=TSP(1),
+     &   ACCESS=TSP(2), FORM='UNFORMATTED',RECL = RECL)
+        END IF
+C
+C OUVERTURE AVEC FILE1 /= ' ' ET RECL /= 0
+       ELSE
+        IF (TSP(3) .EQ. 'FORMATTED') THEN
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=FILE1, STATUS=TSP(1),
+     &   ACCESS='DIRECT', FORM='FORMATTED', RECL=RECL, BLANK=TSP(4))
+        ELSE
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=FILE1, STATUS=TSP(1),
+     &   ACCESS='DIRECT', FORM='UNFORMATTED', RECL=RECL)
+        END IF
+       END IF
+      END IF
+C
+C ERREUR A L'OUVERTURE
+      IF (IOSTAT.NE.0 .AND. IINFO('BAVARD') .NE. 0 ) THEN
+         WRITE (IINFO('I'),1000) FILE1,TSP,UNIT,RECL,IOSTAT
+CCC      SI POSSIBLE, IMPRIMER ICI EN CLAIR LE MESSAGE D'ERREUR
+CCC      CORRESPONDANT A IOSTAT :
+         CALL ERROR_$PRINT_NAME (IOSTAT,'UTIL_APOLLO . OUVRIR ',20)
+      ELSEIF(IMPRE) THEN
+         I=INDEX(FILE1,' ')
+         IF(I.EQ.0) I=LEN(FILE1)
+         WRITE(BUF,3000) UNIT,FILE1(1:I),SPEC,RECL1
+         J = 8
+         DO 10 I=9,256
+          IF(BUF(I:I).NE.' ') THEN
+            J = J + 1
+            BUF(J:J)=BUF(I:I)
+          ENDIF
+10       CONTINUE
+         WRITE (IINFO('I'),'(A)') BUF(1:J)
+      END IF
+      RETURN
+C
+C ERREUR DANS LES SPECIFIATIONS
+C EVITER CALL ARRET(XX), QUI CREERAIT UN CIRCUIT AVEC LA BIBLI. UTIL
+  900 WRITE (IINFO('I'),2000) SPEC
+      IOSTAT = -1
+      WRITE (IINFO('I'),1000) FILE1,TSP,UNIT,RECL,IOSTAT
+      END

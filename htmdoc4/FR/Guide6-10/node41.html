@@ -1,0 +1,457 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.3 Contraintes bidimensionnelles  TRSTXX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.3 Contraintes bidimensionnelles  TRSTXX">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1008 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1014 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1016 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1018 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1019 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node41.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node41.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node41.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1017 HREF="node42.html">3.4 Solutions tridimensionnelles  TRC3XX</A>
+<B>Sup.: </B> <A NAME=tex2html1015 HREF="node38.html">3 Visualisation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html1009 HREF="node40.html">3.2 Solutions bidimensionnelles  TRMCXX</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04430000000000000000>3.3 Contraintes bidimensionnelles  TRSTXX</A></H1>
+<P>
+<H2><A NAME=SECTION04431000000000000000>3.3.1 But et limites d'utilisation</A></H2>
+<P>
+Le préprocesseur <b> TRSTXX</b> permet de visualiser  des maillages et le champ des contraintes
+correspondant dans le cas d'un problème d'élasticité bidimensionnelle. Les contraintes
+sont contenues dans une structure de données <b> TAE</b> obtenue en remontant les solutions 
+(déplacements) par les contraintes élémentaires calculées en même temps que les
+matrices et second membres élémentaires (cf. partie 1 de ce guide).  <P>
+<P>
+<P>
+<P>
+Le module permet de visualiser les contraintes sous deux formes: 
+<UL><LI> en dessinant les contraintes principales sous la forme  d'un doublet de flèches,
+<LI> en  dessinant (sous forme de hachures plus ou moins dense ou en couleur) le module associé
+à ces contraintes. Le module correspond à un critère:
+<UL><LI> de Tresca qui dans le cas de contraintes planes s'écrit
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img71.gif"></DIV>
+<P>
+et dans le cas de déformations planes
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img72.gif"></DIV>
+<P>
+où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img73.gif"> dans le cas isotrope et
+     <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img74.gif"> dans le cas orthotrope. Le cas
+anisotrope pur n'est pas traité.
+<P>
+<LI> de Von Mises qui dans le cas de contraintes planes s'écrit
+<P>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img75.gif"></DIV>
+<P>
+et dans le cas de déformations planes
+<P>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img76.gif"></DIV>
+<P>
+ où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img77.gif"> est défini comme ci-dessus.  <P>
+</UL></UL>
+<P>
+<P>
+<P>
+On peut également visualiser les zones plastiques dans le cas
+ où l'on traite un problème  de plasticité. Dans ce cas, 
+ le critère de Von Mises ou de Drucker-Prager est utilisé pour
+déterminer les zones plastiques.  <P>
+<P>
+<P>
+<P>
+On peut, par ailleurs,  visualiser les températures et les flux obtenus dans le cas d'un 
+problème de thermique utilisant des éléments finis mixtes. Les températures ou flux
+sont contenues dans une structure de données <b> TAE</b> obtenue en remontant les solutions 
+(flux ou températures) par les températures ou flux élémentaires calculés en
+ même temps que les matrices et second membres élémentaires (cf. partie 1 de ce guide).  <P>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04432000000000000000>3.3.2 Utilisation de  TRSTXX</A></H2>
+<P>
+ On active le préprocesseur <b> TRSTXX</b>. <P>
+<P>
+<P>
+ On choisit le  terminal de sortie. <P>
+<P>
+<P>
+On donne le nom des fichiers contenant le maillage (S.D. <b> MAIL</b> et <b> COOR</b>). <P>
+<P>
+<P>
+<P>
+Apparaît alors le menu (cf. plus bas). <P>
+<P>
+<P>
+<P>
+Un tracé automatique (<b> maillage seul</b>) est alors obtenu en tapant 0. <P>
+<P>
+<P>
+<P>
+La valeur des paramètres de visualisation  est obtenue en tapant V. <P>
+<P>
+<P>
+<P>
+On modifie, si besoin est, ces valeurs en choisissant la clé correspondante et en donnant les
+informations demandées. Quand l'état désiré est atteint, on tape 0 et le tracé apparaît. 
+<b> En particulier</b>, la clé 10 permet de choisir de dessiner le champ associé (contraintes, 
+températures, flux ou zones plastiques) au maillage et de choisir le
+ type de tracé désiré. On demande alors le nom du fichier contenant la solution
+ (S.D. <b> TAE</b>) puis ce type.
+<P>
+<P>
+<P>
+<P>
+Sur le tracé, existe un menu <i> graphique</i> permettant de modifier le dessin, de finir ou
+ de revenir  dans le menu évoqué ci-dessus et décrit dans les  sections suivantes. <P>
+<P>
+<H2><A NAME=SECTION04433000000000000000> Description complète de  TRSTXX</A></H2>
+<P>
+En pratique et en utilisant le préprocesseur <b> TRSTXX</b>, on indiquera au module les
+différents choix retenus pour  les possibilités offertes. <P>
+<P>
+<P>
+<P>
+Le module calcule automatiquement les extrema associées au maillage et à la solution traité qui permettent
+ de définir  les coins de la boîte dans laquelle sera affiché le dessin. <P>
+<P>
+<P>
+<P>
+<P>
+<P>
+Le menu de TRSTRE (module appelé dans le cas de la visualisation des contraintes ou zones
+de plasticité) est indiqué ci-dessous. Dans le cas de la visualisation des températures
+ou flux, le module utilisé est TRFLUX (cf. plus bas).
+<P>
+<PRE> 
+ ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |  MAILLAGE SEUL                        
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |       1
+ ------------------------------------------------------------
+ | 12 | TITRE DU DESSIN           |                                                                                   
+ ------------------------------------------------------------
+ | 20 | S.D. MAIL A DESSINER      |  carre.mail                                                              
+ ------------------------------------------------------------
+ | 20 | S.D. COOR A DESSINER      |  carre.coor                                                              
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION                        
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ ------------------------------------------------------------
+ | 70 | NUMERO                    |  AUCUN                                
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  CONTINU                              
+ ------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée (par défaut on ne
+visualise que le maillage, pour demander à voir les contraintes, les zones plastiques, les
+flux ou les températures, il faut
+sélectionner la clé 10). Le tableau ci-dessus liste les choix
+automatiques retenus. Pour obtenir un tracé, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE SEUL (valeur par défaut), on peut également tracer:
+<UL><LI>  (1) des contraintes ou zones plastiques
+<LI>  (2) des températures
+<LI>  (3) des flux
+</UL>
+<LI> Clé 11 : le numéro du périphérique. 
+<LI> Clé 12 : le titre qui apparaîtra sur le dessin dans la partie légende générale (par
+défaut il n'y a pas de titre).
+<LI> Clé 20 : le nom des FICHIERs contenant le maillage (S.D. <b> MAIL</b> et <b> COOR</b>). Pour changer de fichiers, 
+on activera cette clé et on  donnera le nom des nouveaux fichiers à traiter.
+<LI> Clé 31 : en activant cette clé, on pourra &quot;interroger&quot; les S.D. présentes et obtenir des
+ informations les concernant.
+<LI> Clé 30 : le dessin sera PLEIN écran ou on donne sa taille en cm.
+<LI> Clé 40 : type des caractères tracés : HARDWARE (par défaut), software sinon. 
+<LI> Clé 50 : le choix des items à tracer: la TRIANGULATION (par défaut). En activant cette clé, on a le
+choix entre:
+<PRE>  -- MAILLAGE 
+     RIEN                    : 0            
+     TRIANGULATION           : 1            
+     CONTOUR GEOMETRIQUE     : 2            
+     FRONTIERE REFERENCEE    : 3            
+     SHRINK                  : 4  ?
+</PRE> 
+L'opération de shrink consiste à contracter, dans un rapport donné (0.8 par défaut, valeur 
+modifiable via la clé 23), chaque élément par rapport à son barycentre. 
+<LI> Clé 60 : la LEGENDE GENERALE (il y a une légende par défaut)  concerne les
+indications portées sur la partie droite du dessin (cf. exemples: titre, date, nomb du fichier, ...).
+<LI> Clé 70 : le choix des numéros à afficher, AUCUN (par défaut) ou, en activant cette clé, le
+choix entre: 
+<PRE>    PAS DE NUMERO : 0                          
+    ELEMENT : 1 - POINT : 2 - NOEUD : 3        
+    SOUS-DOMAINE       : 4                     
+    REFERENCE (TOUTES) : 5                     
+    REFERENCE POINTS   : 6 - NOEUDS : 7        
+    REFERENCE ARETES   : 8
+</PRE>                    
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage: CONTINU (par défaut) ou, en activant cette clé, le
+choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE>
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose, comme pour les autres modules,  d'un menu
+<i> graphique</i> permettant de :   <P>
+<P>
+<UL><LI>  SORTIE (0) de la session, 
+<LI>  CONTINUER (1), c'est-à-dire de retourner au menu principal du module,
+<LI>  afficher la vue SUIVANTE (2) ou  PRECEDENTE (3),
+<LI>  RAFRAICHIR (4) l'écran,
+<LI>  faire un ZOOM (5 ou M) (désignation de la zone à zoomer en cliquant ou désignation manuelle) 
+ou  un ZOOM - (6), 
+<LI>  déclencher un HARDCOPY (9) de l'écran ou faire un SOFTCOPY (8) sur un autre terminal graphique, ceci fait, 
+on se retrouve dans l'état de départ (de ce même menu <i> graphique</i>).   <P>
+</UL>
+<P>
+<P>
+<P>
+Nous donnons maintenant quelques précisions sur les choix possibles dépendant du type
+de visualisation choisi: <P>
+<P>
+<P>
+<P>
+  <b> Un maillage seul</b> :   <P>
+<P>
+<P>
+<P>
+ On retrouve alors le cas déjà décrit (identique quant à  ses possibilités au cas
+où on utilise le préprocesseur <b> TRNOXX</b> en 2D auquel nous renvoyons). <P>
+<P>
+  <b> Un champ de contraintes</b> :    <P>
+<P>
+<P>
+<P>
+On active la clé 10 et on choisit l'option 1. Il faut alors donner
+le nom du fichier contenant la S.D. <b> TAE</b> contenant les contraintes. Le menu s'enrichit 
+alors (clés en gras) et devient:  <P>
+<P>
+<PRE> ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |  MAILLAGE ET CONTRAINTES              
+ -------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |       1
+ -------------------------------------------------------------
+ | 12 | TITRE DU DESSIN           |                                                                                   
+ -------------------------------------------------------------
+ | 20 | S.D. MAIL A DESSINER      |  carre.mail1                                                             
+ -------------------------------------------------------------
+ | 20 | S.D. COOR A DESSINER      |  carre.coor1                                                             
+ -------------------------------------------------------------
+ | 21 | S.D. TAE UTILISEE         |  carre.taes                                                              
+ -------------------------------------------------------------
+ | 24 | CAS DE CHARGE             |       1
+ -------------------------------------------------------------
+ | 33 | CRITERE A TRACER          |   CONTRAINTES PRINCIPALES             
+ -------------------------------------------------------------
+ | 28 | EXTREMITE DES FLECHES     |      -1
+ -------------------------------------------------------------
+ | 29 | FLECHE MAXI EN CM.        |     2.000000    
+ -------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ -------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ -------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ -------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION                        
+ -------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ -------------------------------------------------------------
+ | 70 | NUMERO                    |  AUCUN                                
+ -------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  CONTINU                  
+ -------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (CONTRAI.)|  CONTINU                              
+ -------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée.
+ Le tableau ci-dessus liste les choix
+automatiques retenus dans le cas du tracé des contraintes. Pour obtenir un tracé, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE et CONTRAINTES (valeur par défaut).
+<LI> Clé 11 : déjà vue.
+<LI> Clé 12 : déjà vue.
+<LI> Clé 20 : déjà vue.
+<LI> <b> Clé 21</b> : le nom du FICHIER contenant la solution (S.D. <b> TAE</b>).
+ Pour changer de fichier, on activera cette clé et on  donnera le nom du nouveau fichier
+ à traiter.
+<LI> <b> Clé 24</b> : le cas de charge à traiter (1 par défaut). Cette valeur doit être comprise 
+entre 1 et NDSM le nombre de cas de charge présents dans la S.D. <b> TAE</b> (nombre
+égal à celui de la S.D. <b> B</b> ayant servie à construire cette structure). 
+<LI> <b> Clé 33</b> : le mode de visualisation des contraintes, 
+CONTRAINTES PRINCIPALES par défaut. Ce choix peut être modifié en choisissant
+entre : 
+<PRE>    CONTRAINTES PRINCIPALES       : 1   
+    CRITERE DE TRESCA             : 2   
+    CRITERE DE VON MISES          : 3   
+    ZONE PLASTIQUE VON-MISES      : 4   
+    ZONE PLASTIC DRUCKER-PRAGER   : 5 ?
+</PRE>
+<LI> <b> Clé 29</b> : la taille maximum d'une flèche (2. cm. par défaut), cette 
+valeur peut être changée en activant cette clé. 
+<LI> <b> Clé 28</b> : le type de tracé des extrémités des flèches, on a le choix pour
+définir la manière dont seront tracées les extrémités des flèches entre:
+<PRE>   EXTREMITE OUVERTE , NORMALISEE : -1        
+   EXTREMITE FERMEE , NORMALISEE  :  1        
+   EXTREMITE OUVERTE , FIXE       : -2        
+   EXTREMITE FERMEE , FIXE        :  2
+</PRE> 
+L'extrémité est ouverte (2 traits) ou fermée (un triangle) et sa 'longueur' est
+calculée en fonction de la taille de la flèche (taille liée au module de la vitesse) ou
+est fixée pour toutes les flèches à une valeur que l'on demande.
+<LI> Clé 31 : déjà vue.
+<LI> Clé 30 : déjà vue.
+<LI> Clé 40 : déjà vue.
+<LI> Clé 50 : déjà vue.
+<LI> Clé 60 : déjà vue.
+<LI> Clé 70 : déjà vue.
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage et les flèches:
+ CONTINU (par défaut) ou, en activant cette clé, le choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE> 
+</UL>
+<P>
+Dans le cas où on choisit de visualiser un critère (choix de la clé 33), celui-ci
+sera dessiner en hachures (définissable via la <b> clé 27</b> quant à leur densité) ou en couleurs.  <P>
+<P>
+<P>
+<P>
+<b> Attention</b> : Pour  
+un critère de Von Mises ou Tresca dans le cas de déformations planes, il est nécessaire 
+de connaître <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img78.gif"> le coefficient de Poisson et la nature (isotrope, etc.) du
+matériau, informations non stockées dans l'une  des S.D. présentes. Par suite 
+ces informations sont à fournir ici via les clés 42 ou 43 qui apparaîtront dans le menu
+général. <P>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose, comme pour les autres modules,  d'un menu
+<i> graphique</i> permettant d'effectuer les opérations (0), (1), (2), (3), (4), (5 ou M), (6), (8) et
+(9) déjà décrites.   <P>
+<P>
+<P>
+<P>
+Deux exemples de dessins de maillage bidimensionnel et de leurs contraintes obtenus via <b> TRSTXX</b>  sont
+donnés sur les figures <A HREF="#figtrstre1">3.7</A> à <A HREF="#figtrstre3">3.9</A>. Il s'agit de l'exemple du test 2 en élasticité 2D en
+déformations planes décrit dans [<A HREF="node106.html#guide1"><A NAME=tex2html335 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>].  <P>
+<P>
+<P>
+<P>
+ Les dessins ont été obtenus en tapant les séquences suivantes:
+<P>
+<UL><LI> figure <A HREF="#figtrstre1">3.7</A> : -1 t2mail t2coor 10 1 t2taes 80 2 1 0
+                       8 2 bw ncadre nlogo  x12 y12  ftrstre1 v
+<LI> figure <A HREF="#figtrstre2">3.8</A> : -1 t2mail t2coor 10 1 t2taes  33 2 27 .75 0
+                       8 2 bw ncadre nlogo  x12 y12  ftrstre2 v
+<LI> figure <A HREF="#figtrstre3">3.9</A> : -1 t2mail t2coor 10 1 t2taes  33 2 0
+                       8 2 ncadre nlogo  x12 y12  ftrstre3 v
+</UL>
+<P>
+<P><A NAME=2164>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img79.gif">
+<BR><STRONG>Figure 3.7:</STRONG> <i> Exemple TRSTXX 2D: maillage et contraintes principales</i><A NAME=2160iExempleTRSTXX2Dmaillageetcontraintesprincipalesi2160>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2175>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img80.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRSTXX 2D: maillage et contraintes (critère de Tresca)</i><A NAME=2171iExempleTRSTXX2DmaillageetcontraintescritredeTrescai2171>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2186>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img81.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRSTXX 2D: contraintes (critère de Tresca) en remplissage</i><A NAME=2182iExempleTRSTXX2DcontraintescritredeTrescaenremplissagei2182>&#160;</A><BR>
+<P>
+<P>
+<b> Les zones de plasticité</b> : <P>
+<P>
+<P>
+<P>
+Dans le cas d'un problème de plasticité, on retrouve le cas ci-dessus en prenant le choix 4 ou 5 pour la clé 33. On doit préciser 
+selon le type de plasticité choisi les valeurs du seuil de plasticité (4) via la clé 43  ou celles de
+l'angle de friction et du coefficient de cohésion (5) via la clé 43.  <P>
+<P>
+<P>
+<P>
+  <b> Un champ de températures</b> :    <P>
+<P>
+<P>
+<P>
+On active la clé 10 et on choisit l'option 2. Il faut alors donner
+le nom du fichier contenant la S.D. <b> TAE</b> contenant les températures. Le menu s'enrichit 
+alors (clés en gras) et devient:  <P>
+<P>
+  <b> Un champ de flux</b> :    <P>
+<P>
+<P>
+<P>
+On active la clé 10 et on choisit l'option 3. Il faut alors donner
+le nom du fichier contenant la S.D. <b> TAE</b> contenant les flux. Le menu s'enrichit 
+alors (clés en gras) et devient:  <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1008 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1014 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1016 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1018 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1019 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node41.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node41.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node41.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1017 HREF="node42.html">3.4 Solutions tridimensionnelles  TRC3XX</A>
+<B>Sup.: </B> <A NAME=tex2html1015 HREF="node38.html">3 Visualisation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html1009 HREF="node40.html">3.2 Solutions bidimensionnelles  TRMCXX</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

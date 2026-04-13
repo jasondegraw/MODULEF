@@ -1,0 +1,10 @@
+      SUBROUTINE PROIMT(M,L)
+C PROGRAMMEUR : P. LAUG - INRIA - AVRIL 85
+      DIMENSION M(L)
+C
+      WRITE (*,*) ' '
+      DO 100 I = 1,L,2
+         CALL PROIMN(2,M(I))
+  100 CONTINUE
+      CALL PROIMN(5,M)
+      END

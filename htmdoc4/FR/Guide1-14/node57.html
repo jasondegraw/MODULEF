@@ -1,0 +1,220 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> La structure de la bibliothèque MODULEF</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" La structure de la bibliothèque MODULEF">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html867 HREF="node56.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html873 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html875 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html877 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node57.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node57.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node57.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html876 HREF="node58.html">D Installation sous UNIX</A>
+<B>Sup.: </B> <A NAME=tex2html874 HREF="node48.html">Partie IV: Annexes</A>
+<B> Préc.: </B> <A NAME=tex2html868 HREF="node56.html"> Le préprocesseur général TOUTXX</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION06300000000000000000> La structure de la bibliothèque MODULEF</A></H1>
+ <A NAME=apppart2b>&#160;</A>
+<P>
+<BR><HR><P>
+<P>
+Quand on est confronté à une bibliothèque de programmes aussi grande que MODULEF, il est
+très utile de savoir répondre à des questions du type:
+<UL><LI> quelles sont les procédures contenues dans une bibliothèque?
+<LI> quelles sont les procédures appelées par une subroutine donnée?
+<LI> quels sont les noms des bibliothèques utiles pour faire exécuter telle procédure? 
+<LI> dans quelles subroutines se trouve tel COMMON?
+</UL> 
+etc. La réponse à ce type de questions se fait en utilisant une base des procédures 
+écrite dans ce but pour aider l'utilisateur.
+<P>
+Cette base des procédures peut être consultée interactivement pour connaître
+la hiérarchie des programmes. Par exemple, les informations concernant les routines appelées par
+un programme appelant sont disponibles: programmes appelés  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img266.gif"> programme appelant. 
+De plus, la table des procédures (voir la section <A HREF="node39.html#seccreate_db">9.5</A>, partie <A HREF="node25.html#part3"> iii</A>)  spécifie
+les  bibliothèques à référencer quand on appelle un
+préprocesseur. Pour pouvoir obtenir ces informations, il est nécessaire de:
+<UL><LI> créer la base des procédures (section <A HREF="node39.html#seccreate_db">9.5</A>, partie <A HREF="node25.html#part3"> iii</A>)
+via le programme <b> PROCAT</b> 
+        de la bibliothèque <b> PPAL</b>, en utilisant le fichier de données <b> SYMD.DATA</b> de la 
+bibliothèque <b> SYMD</b>, et
+  <LI> examiner  cette base des procédures via le programme <b> PROIMP</b> de la bibliothèque <b> PPAL</b>. 
+</UL>
+<P>
+Le programme <b> PROIMP</b> utilise le fichier de données créé par le programme <b> PROCAT</b>.
+<P>
+Un exemple d'interrogation de la base des procédures est donné maintenant. Quand le programme
+<b> PROIMP</b> est exécuté, un menu apparaît. Par exemple, si on veut connaître le nom de toutes les 
+subroutines appelées par la subroutine 
+<b> APNOXX</b>, on choisit l'option <b> PA</b> du menu, on sélectionne l'option <b> <b> &gt;</b></b>, et on entre le
+nom de la subroutine. On suit les mêmes indications, pour extraire, à la suite,  le nom de toutes les subroutines appelées
+par la subroutine <b> APNOPW</b>.
+Pour revenir dans le menu principal, on presse la touche &quot;return&quot;.
+<P>
+<PRE> 
+$ proimp
+
+ **** COMMANDE   ( OU ? = AIDE ) ? 
+?
+
+ BB   : RELATIONS BIBLIOTHEQUES &lt;--&gt; BIBLIOTHEQUES
+ F    : FINIR (IDENTIQUE A Q)
+ G    : GENERALITES
+ LC   : LONGUEUR D'UN COMMON
+ NB   : NOMS DES BIBLIOTHEQUES
+ NC   : NOMS DES COMMONS
+ NP   : NOMS DES PROCEDURES
+ PA   : RELATIONS DE PROCEDURES A APPELEES
+ PB   : RELATIONS DE PROCEDURES A BIBLIOTHEQUES
+ PC   : RELATIONS DE PROCEDURES A COMMONS
+ P*   : FERMETURE TRANSITIVE DES PROCEDURES APPELEES
+ Q    : QUITTER LE PROGRAMME (IDENTIQUE A F)
+
+ **** COMMANDE   ( OU ? = AIDE ) ? 
+PA
+
+ CHOISISSEZ LA RELATION :
+    &gt;          PROCEDURE &gt; APPELEES
+    &lt;            APPELEE &lt; PROCEDURES
+    (RETURN)   QUITTER
+&gt;
+
+ PROCEDURE ?   (OU *=LISTE COMPLETE, RETURN=QUITTER)
+APNOXX
+ &gt; APPELEES                      
+ APNOPW   FFRONT   INITIS   
+
+ NOMBRE D'ELEMENTS DU TABLEAU PRECEDENT :       3
+
+ PROCEDURE ?   (OU *=LISTE COMPLETE, RETURN=QUITTER)
+APNOPW
+ &gt; APPELEES                      
+ APNOPO   CNVAPN   IINFO    LECTEU   LIBCAR   LIBCOM   OUVRIR   TITRE    
+ TRUNIT   
+
+ NOMBRE D'ELEMENTS DU TABLEAU PRECEDENT :       9
+
+ PROCEDURE ?   (OU *=LISTE COMPLETE, RETURN=QUITTER)
+
+
+ CHOISISSEZ LA RELATION :
+    &gt;          PROCEDURE &gt; APPELEES
+    &lt;            APPELEE &lt; PROCEDURES
+    (RETURN)   QUITTER
+
+
+ **** COMMANDE   ( OU ? = AIDE ) ? 
+?
+
+ BB   : RELATIONS BIBLIOTHEQUES &lt;--&gt; BIBLIOTHEQUES
+ F    : FINIR (IDENTIQUE A Q)
+ G    : GENERALITES
+ LC   : LONGUEUR D'UN COMMON
+ NB   : NOMS DES BIBLIOTHEQUES
+ NC   : NOMS DES COMMONS
+ NP   : NOMS DES PROCEDURES
+ PA   : RELATIONS DE PROCEDURES A APPELEES
+ PB   : RELATIONS DE PROCEDURES A BIBLIOTHEQUES
+ PC   : RELATIONS DE PROCEDURES A COMMONS
+ P*   : FERMETURE TRANSITIVE DES PROCEDURES APPELEES
+ Q    : QUITTER LE PROGRAMME (IDENTIQUE A F)
+
+ **** COMMANDE   ( OU ? = AIDE ) ?
+</PRE>
+<P>
+Pour terminer une interrogation, on tape simplement la lettre <b> Q</b>. Montrons maintenant quelles sont les
+bibliothèques auxquelles la  subroutine <b> COMAXX</b>  accède. Pour ceci, on choisit l'option <b> P<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img267.gif"></b> 
+du menu principal, on sélectionne l'<b> B</b> et on tape le nom de la subroutine:
+<P>
+<PRE>P*
+
+ OPTION CHOISIE : 
+    A          ARBRE DES PROCEDURES
+    B          TABLEAU DES BIBLIOTHEQUES
+    P          TABLEAU DES PROCEDURES
+    BP         TABLEAU DES BIBLIOTHEQUES + PROCEDURES
+    F          FICHIER DES BIBLIOTHEQUES + PROCEDURES
+    (RETURN)   QUITTER
+B
+
+ PROCEDURE ?   (OU RETURN=QUITTER)
+COMAXX
+
+ PROCEDURE ?   (OU RETURN=QUITTER)
+
+
+ BIBLIOTHEQUES :
+
+ CONV     CONW     COSD     ELA2     ELA3     ELAS     ELCP     FLUI     
+ MAGN     PPAL     THER     UTIL     UTIL_SUN UTSD     ZZZZ     
+
+ NOMBRE D'ELEMENTS DU TABLEAU PRECEDENT :      15
+
+ OPTION CHOISIE : 
+    A          ARBRE DES PROCEDURES
+    B          TABLEAU DES BIBLIOTHEQUES
+    P          TABLEAU DES PROCEDURES
+    BP         TABLEAU DES BIBLIOTHEQUES + PROCEDURES
+    F          FICHIER DES BIBLIOTHEQUES + PROCEDURES
+    (RETURN)   QUITTER
+
+
+ **** COMMANDE   ( OU ? = AIDE ) ? 
+?
+
+ BB   : RELATIONS BIBLIOTHEQUES &lt;--&gt; BIBLIOTHEQUES
+ F    : FINIR (IDENTIQUE A Q)
+ G    : GENERALITES
+ LC   : LONGUEUR D'UN COMMON
+ NB   : NOMS DES BIBLIOTHEQUES
+ NC   : NOMS DES COMMONS
+ NP   : NOMS DES PROCEDURES
+ PA   : RELATIONS DE PROCEDURES A APPELEES
+ PB   : RELATIONS DE PROCEDURES A BIBLIOTHEQUES
+ PC   : RELATIONS DE PROCEDURES A COMMONS
+ P*   : FERMETURE TRANSITIVE DES PROCEDURES APPELEES
+ Q    : QUITTER LE PROGRAMME (IDENTIQUE A F)
+
+ **** COMMANDE   ( OU ? = AIDE ) ? 
+Q
+ NOMBRE DE MOTS UTILISES :  49236 / 5000000
+</PRE>
+<P>
+
+<P>
+
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html867 HREF="node56.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html873 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html875 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html877 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node57.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node57.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node57.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html876 HREF="node58.html">D Installation sous UNIX</A>
+<B>Sup.: </B> <A NAME=tex2html874 HREF="node48.html">Partie IV: Annexes</A>
+<B> Préc.: </B> <A NAME=tex2html868 HREF="node56.html"> Le préprocesseur général TOUTXX</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

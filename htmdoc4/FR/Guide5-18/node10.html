@@ -1,0 +1,187 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Correspondance opérateur-module</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Correspondance opérateur-module">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html444 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html448 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html450 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html452 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html453 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node10.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node10.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node10.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html451 HREF="node11.html">Partie II: Les modules</A>
+<B>Sup.: </B> <A NAME=tex2html449 HREF="node5.html"> Résolution des systèmes linéaires</A>
+<B> Préc.: </B> <A NAME=tex2html445 HREF="node9.html"> Résolution par décomposition de domaines</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03150000000000000000> Correspondance opérateur-module</A></H1>
+<P>
+
+<P>
+La résolution d'un système linéaire comporte plusieurs étapes, elle
+peut être décomposée en plusieurs opérateurs mathématiques :
+<UL><LI> construction de la matrice et du second membre,
+<LI> résolution proprement dite.
+</UL>
+<P> La construction  de la matrice se décompose elle-même en :
+<UL><LI> calcul des pointeurs définissant la structure de la matrice,
+<LI> assemblage de la matrice,
+<LI> assemblage du second membre,
+<LI> prise en compte des conditions aux limites.
+</UL>
+<P> Suivant le choix de la méthode, directe ou itérative, la résolution peut
+également être décomposée en plusieurs opérateurs :
+<UL><LI> Méthodes directes :
+  <UL><LI> factorisation de la matrice,
+  <LI> descente-remontée.
+  </UL>
+<LI> Méthodes itératives :
+  <UL><LI> construction du préconditionneur,
+  <LI> algorithme itératif.
+  </UL></UL>
+<P><P> Dans le cas particulier de la méthode de décomposition de domaines, 
+ il faut utiliser tous les opérateurs précédents, puisque cet algorithme effectue
+des itérations sur les inconnues de l'interface des sous-domaines, les inconnues
+ internes aux sous-domaines étant recalculées à chaque itération par une méthode directe.
+<P> Cet enchaîne peut être résumé de la manière suivante : 
+<UL><LI> Pour chaque sous-domaine :
+    <UL><LI> assemblage et factorisation de la matrice du problème de Dirichlet, 
+     <LI> assemblage et factorisation de la matrice du problème de Neumann,
+     <LI> construction du second membre. 
+    </UL>
+  <LI> Pour la résolution globale :
+    <UL><LI> construction du préconditionneur,
+       <LI> algorithme de résolution de gradient conjugué sur l'interface, 
+             comprenant à chaque itération une descente-remontée Dirichlet 
+             et une descente-remontée Neumann sur chaque sous-domaine.
+    </UL></UL>
+<P>
+<P><P> En fonction du type de méthode choisi d'une part, et des caractéristiques
+de la matrice d'autre part, à chaque opérateur correspondent plusieurs modules de la 
+bibliothèque <tt> RESO</tt>:
+<UL><LI> Calcul des pointeurs <A NAME=1278>&#160;</A>
+  <UL><LI> <b> PREPAC</b><A NAME=1281>&#160;</A> pour la structure MUA
+    <LI> <b> PREPAF</b><A NAME=1283>&#160;</A> pour la méthode frontale
+    <LI> <b> PREPGC</b><A NAME=1285>&#160;</A> pour la structure AMAT
+  </UL>
+<LI> Assemblage de la matrice<A NAME=1287>&#160;</A>
+  <UL><LI> <b> ASSSAMA</b><A NAME=1290>&#160;</A> pour la structure AMAT                       
+    <LI> <b> ASMAPS</b><A NAME=1292>&#160;</A> pour la structure MUA en mémoire secondaire
+    <LI> <b> ASSMUA</b><A NAME=1294>&#160;</A> pour la structure MUA en mémoire centrale
+  </UL>
+<LI> Assemblage du second membre<A NAME=1296>&#160;</A>
+  <UL><LI> <b> ASEMBV</b><A NAME=1299>&#160;</A> pour la structure B en mémoire centrale
+    <LI> <b> ASMBMS</b><A NAME=1301>&#160;</A> pour la structure B en mémoire secondaire
+  </UL>
+<LI> Prise en compte des conditions aux limites <A NAME=1303>&#160;</A>
+  <UL><LI> <b> CLIMGC</b><A NAME=1306>&#160;</A> pour la structure AMAT
+    <LI> <b> CLIMPC</b><A NAME=1308>&#160;</A> pour la structure MUA en mémoire centrale
+    <LI> <b> CLIMPS</b><A NAME=1310>&#160;</A> pour la structure MUA en mémoire secondaire
+  </UL>
+<LI> Résolution par méthode directe
+  <UL><LI> Factorisation <A NAME=1313>&#160;</A>
+       <UL><LI> <b> CHOLPC</b><A NAME=1316>&#160;</A> pour les matrices symétriques définies positives
+          (structure MUA symétrique en mémoire centrale)
+         <LI> <b> CHOLPS</b><A NAME=1318>&#160;</A> pour les matrices symétriques définies positives
+          (structure MUA symétrique en mémoire secondaire)
+         <LI> <b> CROUPC</b><A NAME=1320>&#160;</A> pour les matrices symétriques
+          (structure MUA symétrique en mémoire centrale)
+         <LI> <b> GAUSPC</b><A NAME=1322>&#160;</A> pour les matrices régulières
+          (structure MUA non symétrique en mémoire centrale)
+       </UL> 
+    <LI> Résolution par descente-remontée<A NAME=1324>&#160;</A>
+       <UL><LI> <b> DRCHPC</b><A NAME=1327>&#160;</A> pour les matrices symétriques définies positives
+          (structure MUA symétrique en mémoire centrale)
+         <LI> <b> DRCHPS</b><A NAME=1329>&#160;</A> pour les matrices symétriques définies positives
+          (structure MUA symétrique en mémoire secondaire)
+         <LI> <b> DRCRPC</b><A NAME=1331>&#160;</A> pour les matrices symétriques
+          (structure MUA symétrique en mémoire centrale)
+         <LI> <b> DRGAPC</b><A NAME=1333>&#160;</A> pour les matrices régulières
+          (structure MUA non symétrique en mémoire centrale)
+       </UL>  
+    <LI> Cas spécial de la méthode frontale<A NAME=1335>&#160;</A>
+       <UL><LI> <b> FRONT</b><A NAME=1338>&#160;</A> : ce module effectue à lui seul les tâches d'assemblage de 
+          la matrice et du second membre, de la prise en compte des conditions 
+          aux limites, de la factorisation de la matrice et enfin de la résolution
+          du système, quelles que soient les propriétés de la matrice.
+       </UL></UL>
+<LI> Résolution par méthode itérative
+  <UL><LI> Construction du préconditionneur <A NAME=1342>&#160;</A>
+       <UL><LI> <b> CONDLU</b><A NAME=1345>&#160;</A> factorisation incomplète de matrices  régulières
+          (structure AMAT non symétrique en mémoire centrale)
+         <LI> <b> FANIGC</b><A NAME=1347>&#160;</A> factorisation incomplète de matrices symétriques 
+          définies positives  (structure AMAT symétrique en mémoire centrale)
+       </UL> 
+     <LI> Algorithme itératif<A NAME=1349>&#160;</A>
+       <UL><LI> <b> DGRADA</b><A NAME=1352>&#160;</A> itérations de double
+	 gradient conjugué <A NAME=1353>&#160;</A> accéléré
+          et préconditionné pour les matrices régulières (structure AMAT en mémoire centrale)
+         <LI> <b> ICHRGC</b><A NAME=1355>&#160;</A> itérations de gradient conjugué 
+          préconditionné par une factorisation incomplète <A NAME=1356>&#160;</A> de Cholesky ou Crout,
+          pour les matrices 
+           symétriques définies positives
+           (structure AMAT en mémoire centrale)
+         <LI> <b> GCDIAG</b> <A NAME=1358>&#160;</A>
+          itérations de gradient conjugué avec un
+          préconditionnement diagonal <A NAME=1359>&#160;</A> pour les matrices 
+          symétriques définies positives
+           (structure AMAT en mémoire centrale)
+         <LI> <b> SSORGC</b> <A NAME=1361>&#160;</A>
+          itérations de gradient conjugué avec un
+          préconditionnement SSOR<A NAME=1362>&#160;</A>, pour les matrices 
+          symétriques définies positives     
+           (structure AMAT en mémoire centrale)
+         <LI> <b> SIMPGC</b> <A NAME=1364>&#160;</A>
+          itérations de gradient conjugué 
+          <b> non</b>  préconditionné pour les matrices 
+          symétriques définies positives
+           (structure AMAT en mémoire centrale)
+       </UL></UL></UL>
+<P><P> Dans le cas de la méthode de décomposition de domaines, 
+ il faut utiliser des opérateurs spécifiques (des super modules qui utilisent
+les algorithmes précédents) :
+<UL><LI> <b> PRSDOM</b> <A NAME=1371>&#160;</A>: ce programme crée, à partir des S.D NOPO des différents sous-domaines,
+et des S.D MILI et FORC les opérateurs nécessaires à l'algorithme de gradient conjugué.
+  <LI> <b> SDOMVR</b> <A NAME=1373>&#160;</A>: ce programme contient l'algorithme de gradient conjugué pour la
+   matrice complément de Schur <A NAME=1374>&#160;</A> en simple précision.
+  <LI> <b> SDOMVD</b> <A NAME=1376>&#160;</A>: ce programme contient l'algorithme de gradient conjugué pour la
+   matrice complément de Schur en double précision .
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html444 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html448 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html450 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html452 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html453 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node10.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node10.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node10.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html451 HREF="node11.html">Partie II: Les modules</A>
+<B>Sup.: </B> <A NAME=tex2html449 HREF="node5.html"> Résolution des systèmes linéaires</A>
+<B> Préc.: </B> <A NAME=tex2html445 HREF="node9.html"> Résolution par décomposition de domaines</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

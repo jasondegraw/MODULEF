@@ -1,0 +1,8 @@
+      PROGRAM COUPXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('COUPXX')
+      CALL INITIS(M,LM,0,0)
+      IPAS = 1
+      CALL COUP3W(M,M,M,IPAS)
+      END

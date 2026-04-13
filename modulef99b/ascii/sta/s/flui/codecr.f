@@ -1,0 +1,155 @@
+       SUBROUTINE CODECR(M,MAIL,J21,IDEN,IAITRI,ITRI1)
+C       CALCUL DE IDEN J21 ITRI
+C
+C ----------------------------------------------------------------------
+C PROGRAMMEUR : CONCA
+C               D. STEER  -  INRIA
+C               C. BOURGOIN  -  STAGE  SNCF
+C ----------------------------------------------------------------------
+C
+      DIMENSION MAIL(*),M(*)
+      DIMENSION J21(*),IDEN(*)
+      COMMON/NSC002/NSTP,NSTU,NSTU2,NELEM,NSIU,NSFU,NSIP,NSFP
+      COMMON/NSC004/NBTRID,NBTRIC,NBQUAD,NBQUAC,NBTRIR,NBQUAR
+C
+      DO 10 I=1,NSTU
+      J21(I)=0
+      IDEN(I)=1
+   10 CONTINUE
+C
+C
+C
+      IA=0
+      IAT1=ITRI1-1
+      IATRID=IAITRI-1
+      IATRIC=NBTRID*6+ IATRID
+      IAQUAD=NBTRIC*6 + IATRIC
+      IAQUAC=NBQUAD*8 + IAQUAD
+      IATRIR=IATRID+(NBTRID-NBTRIR)*6
+      IAQUAR=IAQUAD+(NBQUAD-NBQUAR)*8
+C
+C
+      DO 150 I=1,NELEM
+      NTYE=MAIL(IA+2)
+      NMAE=MAIL(IA+3)
+      GO TO (110,130,120,140),NTYE
+C
+C     ELEMENT TRIANGULAIRE DROIT
+C
+  110 IF (NMAE.GE.7) GO TO 111
+      IAT=IATRID
+      IATRID=IATRID+6
+      GO TO 112
+  111 IAT=IATRIR
+      IATRIR=IATRIR+6
+  112 CONTINUE
+      IA=IA+6
+      DO 113 J=1,6
+      M(J+IAT)=MAIL(IA+J)
+  113 CONTINUE
+      DO 114 J=1,3
+      NO=MAIL(IA+J)
+      NO1=M(IAT1+J)
+      J21(NO)=NO1
+  114 CONTINUE
+      IA=IA+11
+      IF (NMAE.EQ.0) GO TO 118
+      IF (NMAE.EQ.4) GO TO 118
+      DO 116 J=1,3
+      NO=M(J+3+IAT)
+      IDEN(NO)=MAIL(IA+J)+1
+      NO1=M(J+IAT)
+      IDEN(NO1)=MAIL(IA+J+3)+1
+  116 CONTINUE
+  118 IA=IA+NMAE-1
+      IAT1=IAT1+3
+      GO TO 150
+C
+C      ELEMENT TRIANGULAIRE COURBE
+C
+  120 IA=IA+6
+      DO 123 J=1,6
+      M(J+IATRIC)=MAIL(IA+J)
+  123 CONTINUE
+      DO 124 J=1,3
+      NO=MAIL(IA+J)
+      NO1=M(IAT1+J)
+      J21(NO)=NO1
+      IAJ3=IA+J+3
+      NO=MAIL(IAJ3)
+      NO1=MAIL(IAJ3+7)
+      J21(NO)=NO1
+  124 CONTINUE
+      IA=IA+14
+      DO 126 J=1,3
+      NO=M(J+3+IATRIC)
+      IDEN(NO)=MAIL(IA+J)+1
+      NO1=M(J+IATRIC)
+      IDEN(NO1)=MAIL(IA+J+3)+1
+  126 CONTINUE
+  128 IA=IA+NMAE-1
+      IATRIC=IATRIC+6
+      IAT1=IAT1+3
+      GO TO 150
+C
+C     ELEMENT QUADRANGULAIRE DROIT
+C
+  130 IF (NMAE.GE.9) GO TO 131
+      IAT=IAQUAD
+      IAQUAD=IAQUAD+8
+      GO TO 132
+  131 IAT=IAQUAR
+      IAQUAR=IAQUAR+8
+  132 CONTINUE
+      IA=IA+6
+      DO 133 J=1,8
+      M(J+IAT)=MAIL(IA+J)
+  133 CONTINUE
+      DO 134 J=1,4
+      NO=MAIL(IA+J)
+      NO1=M(IAT1+J)
+      J21(NO)=NO1
+  134 CONTINUE
+      IA=IA+14
+      IF (NMAE.EQ.0) GO TO 138
+      IF (NMAE.EQ.4) GO TO 138
+      DO 136 J=1,4
+      NO=M(J+4+IAT)
+      IDEN(NO)=MAIL(IA+J)+1
+      NO1=M(J+IAT)
+      IDEN(NO1)=MAIL(IA+J+4)+1
+  136 CONTINUE
+  138 IA=IA+NMAE-1
+      IAT1=IAT1+4
+      GO TO 150
+C
+C      ELEMENT TRIANGULAIRE COURBE
+C
+  140 IA=IA+6
+      DO 143 J=1,8
+      M(J+IAQUAC)=MAIL(IA+J)
+  143 CONTINUE
+      DO 144 J=1,4
+      NO=MAIL(IA+J)
+      NO1=M(IAT1+J)
+      J21(NO)=NO1
+      IAJ3=IA+J+4
+      NO=MAIL(IAJ3)
+      NO1=MAIL(IAJ3+9)
+      J21(NO)=NO1
+  144 CONTINUE
+      IA=IA+18
+      DO 146 J=1,4
+      NO=M(J+4+IAQUAC)
+      IDEN(NO)=MAIL(IA+J)+1
+      NO1=M(J+IAQUAC)
+      IDEN(NO1)=MAIL(IA+J+3)+1
+  146 CONTINUE
+  148 IA=IA+NMAE-1
+      IAQUAC=IAQUAC+8
+      IAT1=IAT1+4
+C
+C
+  150 CONTINUE
+C
+      END

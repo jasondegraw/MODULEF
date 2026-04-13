@@ -1,0 +1,405 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.3 Maillages tridimensionnels  TRNOXX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.3 Maillages tridimensionnels  TRNOXX">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html946 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html952 HREF="node33.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html954 HREF="node37.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html956 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html957 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node36.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node36.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node36.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html955 HREF="node37.html">2.4 Maillages tridimensionnels  REFEXX</A>
+<B>Sup.: </B> <A NAME=tex2html953 HREF="node33.html">2 Visualisation de maillages</A>
+<B> Préc.: </B> <A NAME=tex2html947 HREF="node35.html">2.2 Maillages bidimensionnels  TRNOXX</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04330000000000000000>2.3 Maillages tridimensionnels  TRNOXX</A></H1>
+<P>
+<H2><A NAME=SECTION04331000000000000000>2.3.1 But et limites d'utilisation</A></H2>
+<P>
+Le préprocesseur <b> TRNOXX</b> permet de visualiser  des maillages (le cas 3D est décrit ici). Il
+permet également, dans le cas d'un problème d'élasticité où l'on connaît le champ des
+déplacements, de visualiser le maillage déformé (on ajoute aux noeuds du maillage initial les
+déplacements correspondants multipliés par un facteur donné). <P>
+<P>
+<P>
+<P>
+<b> Attention</b> : la visualisation des déformées n'est possible que dans les cas suivants:
+<P>
+<UL><LI> les éléments finis sont de type Lagrange,
+<LI> les déplacements sont les NDIM (3 ici) premiers degrés de liberté de chaque noeud,
+<LI> <b> ND </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif"><b> 0</b> où <b>ND</b>  est le nombre de degrés de liberté par noeud.
+</UL>
+<P>
+En cas contraire, il faut utiliser le préprocesseur <b> TRC3XX</b> qui utilise les structures de données
+ <b> MAIL</b> et <b> COOR</b> alors strictement nécessaires. <P>
+<P>
+<H2><A NAME=SECTION04332000000000000000>2.3.2 Utilisation de  TRNOXX (3D)</A></H2>
+<P>
+ On active le préprocesseur <b> TRNOXX</b>.  <P>
+<P>
+<P>
+<P>
+  On choisit le terminal de sortie. <P>
+<P>
+<P>
+<P>
+  On donne  le nom du fichier contenant le maillage. <P>
+<P>
+<P>
+<P>
+  Apparaît le menu général (cf. plus bas). <P>
+<P>
+<P>
+<P>
+  Un tracé automatique est  obtenu en tapant 0. <P>
+<P>
+<P>
+<P>
+  La valeur des paramètres de visualisation est obtenue en tapant V. <P>
+<P>
+<P>
+<P>
+ On modifie, si besoin est, ces valeurs en choisissant la clé correspondante et en donnant les
+informations demandées. Quand l'état désiré est atteint, on tape 0 et le tracé apparaît. <P>
+<P>
+<P>
+<P>
+ Sur le tracé, existe un menu <i> graphique</i> permettant de modifier le dessin, de finir ou
+de revenir  dans le menu évoqué ci-dessus et décrit dans les  sections suivantes. <P>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04333000000000000000> Description complète de  TRNOXX (3D)</A></H2>
+<P>
+<P>
+<P>
+La première partie de cette description présente les différentes notions utiles à la
+ bonne compréhension des opérations effectuées lors  de la visualisation d'un maillage tridimensionnel. <P>
+<P>
+<P>
+<P>
+<b> Conditions d'observation</b> <P>
+<P>
+<P>
+<P>
+Le module calcule automatiquement les extrema associés au maillage traité qui permettent
+ de définir  les coins de la boîte dans laquelle sera affiché le dessin. <P>
+<P>
+<P>
+<P>
+Les conditions d'observation d'un maillage tridimensionnel sont définies par:
+<P>
+<UL><LI> le barycentre de la boite définie ci-dessus, qui est le point regardé, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif">
+<LI> le point d'observation, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">, qui est calculé de telle sorte que l'objet entier soit vu pour une
+ouverture <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif">, un angle de visée (ou longitude) <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img41.gif"> et une élévation (ou latitude) <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif">. En
+pratique, fixant <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img41.gif"> = 30, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif"> = 30  et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> = 10 degrés, on calcule la distance <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"> telle que
+l'objet soit vu en entier. <P>
+</UL>
+<P>
+<P><A NAME=1519>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img44.gif">
+<BR><STRONG>Figure 2.6:</STRONG> <i> Le mode d'observation</i><A NAME=1515iLemodedobservationi1515>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+Notons que l'ouverture et le point d'observation sont tels que les extrema sont pris vis-a-vis de ce point ce 
+qui, a priori, définit des extrema différents de ceux de la boîte initiale comme le montre la figure 
+<A HREF="#figextrema">2.7</A> réduite au cas 2D pour une meilleure lisibilité (les extrema <b>M</b> et <b>m</b> naturels sont
+remplacés par les couples <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> selon le choix de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"> ou de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif">).
+<P>
+<P><A NAME=1529>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img49.gif">
+<BR><STRONG>Figure 2.7:</STRONG> <i> Extrema fonction de l'observateur</i><A NAME=1525iExtremafonctiondelobservateuri1525>&#160;</A><BR>
+<P>
+<P>
+Le mode automatique correspond aux choix indiqués ci-dessus pour les valeurs de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img41.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif">. En
+mode manuel, l'utilisateur précise:
+<UL><LI> la visée, l'élévation et l'ouverture(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif">)  ou
+<LI> les points <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"> (en coordonnées cartésiennes).
+</UL>
+<P>
+Le type du mode d'observation et les paramètres associés sont affichés dans le menu (clés 15 et 16 ou
+clés 15, 17 et 18). Un dessin étant affiché, les deux jeux de paramètres sont indiqués et on peut 
+aisément passer d'un mode d'observation à l'autre. <P>
+<P>
+<P>
+<P>
+<b> Visibilité</b> <P>
+<P>
+<P>
+<P>
+En dimension 3, la lisibilité d'un dessin dépend étroitement de la manière dont il est tracé. Ils 
+existent a priori plusieurs types de tracés:
+<P>
+<UL><LI> le tracé <i> fil de fer</i> des arêtes des éléments,
+<LI> les tracés prenant en compte la visibilité de tel ou tel item du maillage qui incluent des
+algorithmes de parties <i> cachées</i>.   <P>
+</UL>
+<P>
+<P>
+<P>
+La notion de visibilité est traitée différemment selon les capacités du terminal
+utilisé. Pour un terminal sans effacement sélectif, une arête sera dite visible si la 
+normale de la face traitée à laquelle elle appartient est dirigée vers le point
+d'observation <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">. Cet algorithme, très simple, présente quelques imperfections. Dans
+le cas de terminal plus évolué, il sera remplacé par un algorithme du type &quot;peintre&quot;:
+les faces sont triées puis tracées en commençant par les plus éloignées, par suite, seules les
+faces non cachées par des faces plus proches seront visibles sur le dessin. <P>
+<P>
+<P>
+<P>
+<b> Choix des items à afficher</b> <P>
+<P>
+<P>
+<P>
+Un maillage tridimensionnel pourra être affiché en traçant:
+<P>
+<UL><LI> tous les éléments en mode fil de fer, shrinkés ou non,
+<LI> la peau seule en  traçant ses faces, celles-ci sont formées en affichant:
+<UL><LI>  toutes les arêtes avec ou sans élimination (par défaut) 
+des arêtes  appartenant à deux
+faces adjacentes coplanaires. Deux faces sont dites coplanaires si leurs normales
+sont identiques à un coefficient près (par défaut 0.00001, valeur modifiable via 
+la clé 53  (cf. plus bas)).
+<LI> toutes les arêtes visibles avec ou sans cette élimination.
+<LI> toutes les arêtes cachées  avec ou sans cette élimination.
+</UL></UL>
+<P>
+Les faces pourront être remplies (colorées) ou non.  <P>
+<P>
+<P>
+<P>
+Le menu général de TRGEOM (module appelé dans ce cas)  est indiqué ci-dessous.
+<P>
+ <PRE> ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |         MAILLAGE SEUL    
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |              1
+ ------------------------------------------------------------
+ | 20 | MAILLAGE A DESSINER       |         c3.nopo1         
+ ------------------------------------------------------------
+ | 15 | MODE D'OBSERVATION        | LONGITUDE / OX  LATITUDE OUVERTURE
+ ------------------------------------------------------------
+ | 16 | LONGIT. LATIT.  OUVERTURE | 30.00000    30.00000    10.00000    
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR CE MAILLAGE |          NON             
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |         AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |         HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |    ARETES DE LA PEAU (TOUTES)
+ ------------------------------------------------------------
+ | 51 | ARETES COPLANAIRES        |         ELIMINEES        
+ ------------------------------------------------------------
+ | 53 | CRITERE DE COPLANERITE    |           0.1000000E-04
+ ------------------------------------------------------------
+ | 54 | REMPLISSAGE DES FACES     |          FACES COLOREES  
+ ------------------------------------------------------------
+ | 56 | ORIENTATION DES FACES     |         ORIENTEES        
+ ------------------------------------------------------------
+ | 88 | STEREOSCOPIE              |          NON             
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |         OUI              
+ ------------------------------------------------------------
+ | 70 | NUMERO                    |         AUCUN            
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS           |         CONTINU          
+ ------------------------------------------------------------
+</PRE>
+<P>
+Pour chaque option, une valeur par défaut est 
+proposée. Le tableau ci-dessus liste les choix automatiques retenus. 
+Pour obtenir le tracé correspondant à cet état, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. 
+Certaines options sont identiques à celles utilisables dans le cas de maillages bidimensionnels et ont donc
+été  déjà décrites, par suite elles ne seront que brièvement rappelées. <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE SEUL (choix par défaut), on peut également 
+demander la visualisation d'un maillage et de son déformé : on tape 10, le
+programme demande alors le nom du fichier contenant la structure de données <b> B</b> des déplacements.
+Il apparaîtra alors quelques lignes supplémentaires au menu général (voir ci-dessous).
+<LI> Clé 11 : le numéro du périphérique.
+<LI> Clé 20 : le nom du FICHIER contenant le maillage. Pour changer de fichier, on activera cette clé et on
+donnera le nom du nouveau fichier à traiter. 
+<LI> Clé 15 : le mode d'observation : LONGITUDE, LATITUDE et OUVERTURE (mode par défaut). En tapant
+15, on passe à l'autre mode (point regardé, point d'observation) dont les paramètres seront
+accessibles via les clés 17 et 18.
+<LI> Clé 16 : les conditions d'observation c'est-à-dire les valeurs de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif"> (par défaut
+ 30, 30 et 10 degrés respectivement).  Pour modifier ces valeurs on tapera le numéro de la clé et on
+fournira les nouvelles valeurs.
+<LI> Clé 31 : en activant cette clé, on pourra &quot;interroger&quot; le maillage et obtenir des informations le concernant.
+<LI> Clé 30 : le dessin sera PLEIN écran ou on donne sa taille en cm.
+<LI> Clé 40 : le type des caractères tracés : HARDWARE (par défaut), software sinon. 
+<LI> Clé 50 : le choix des items à tracer: la TRIANGULATION (par défaut) ou, en activant cette clé, le
+choix entre: 
+<PRE>    -- MAILLAGE INITIAL                             : 
+       RIEN (TEST SEUL)          : 0          
+    ** ARETES PEAU (TOUTES)      : 1          
+       ARETES PEAU (VISIBLES)    : 2          
+       ARETES PEAU (INVISIBLES)  : 3          
+       SHRINK PEAU (TOUTES FACES): 4          
+       SHRINK PEAU (FACES VUES)  : 5          
+       SHRINK PEAU (F. NON VUES) : 6          
+    ** TOUS LES ELEMENTS         : 7          
+       TOUS LES ELEMENTS SHRINKES: 8 ?
+</PRE>
+<LI> Clé 51 : on ne trace pas les arêtes  appartenant à deux faces adjacentes coplanaires (par défaut)
+au coefficient contenu dans la ligne de clé 53 près.  En tapant 51, on trace toutes les arêtes.
+<LI> Clé 53 : le coefficient de coplanéarité (0.00001 par défaut), en tapant cette clé on peut 
+modifier cette valeur.
+<LI> Clé 54 : le remplissage des faces (OUI par défaut), tapant 54, on obtient le choix inverse.
+<LI> Clé 56 : l'orientation des faces (OUI par défaut). Ceci signifie que lors de l'élimination
+des faces cachées on ne trie que les faces regardant l'observateur. En sélectionnant cette clé on passe
+dans l'état opposé.
+<LI> Clé 88 : la stéréoscopie (NON par défaut), oui en tapant 88 (si le terminal le permet).
+<LI> Clé 60 : la LEGENDE GENERALE (il y a une légende par défaut)  concerne les
+indications portées sur la partie droite du dessin (cf. exemples: titre, date, nom du fichier, ...). En
+tapant 60, on indique que l'on ne veut pas de légende générale.
+<LI> Clé 70 : le choix des numéros à afficher, AUCUN (par défaut) ou, en activant cette clé, le choix
+entre: 
+<PRE>    PAS DE NUMERO : 0                          
+    ELEMENT : 1 - POINT : 2 - NOEUD : 3        
+    SOUS-DOMAINE       : 4                     
+    REFERENCE (TOUTES) : 5                     
+    REFERENCE POINTS   : 6                     
+    REFERENCE ARETES   : 8 - FACES  : 9
+</PRE>
+<LI> Clé 80 : le choix du type de tracé des traits: CONTINU (par défaut) ou, en activant cette clé, le 
+choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE>
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose  d'un menu
+<i> graphique</i> permettant de:   <P>
+<P>
+<UL><LI>  SORTIE (0) de la session, 
+<LI>  CONTINUER (1) , c'est-à-dire retourner au menu principal du module,
+<LI>  afficher la vue SUIVANTE (2) ou  PRECEDENTE (3),
+<LI>  RAFRAICHIR (4) l'écran,
+<LI>  faire un ZOOM (5),
+<LI>  définir une SECTION (6) (action décrite ci-dessous),
+<LI>  DEPLACER l'observateur vers la Droite (D) , la Gauche (G) , le Haut (H) , le Bas (B), se rapprocher (+),
+s'éloigner (-),
+<LI>  déclencher un HARDCOPY (9) de l'écran ou faire un SOFTCOPY (8) sur un autre terminal graphique, 
+ceci fait, on se retrouve dans l'état de départ (de ce même menu <i> graphique</i>).
+</UL>
+<P>
+ Toutes ces options graphiques sont identiques à celles  vues dans le cadre bidimensionnel. Seule l'option 
+<b> section</b> est spécifique. <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif">, le point d'observation et le point regardé étant inchangés, on
+donne les cotes de deux plans qui serviront à limiter la partie de l'objet à afficher (Par défaut les deux 
+sections sont aux cotes <b>0.</b> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img51.gif">, ce qui revient à voir tout l'objet).   <P>
+<P>
+<P><A NAME=1539>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img52.gif">
+<BR><STRONG>Figure:</STRONG> <i> Définition de deux sections extrémales</i><A NAME=1535iDfinitiondedeuxsectionsextrmalesi1535>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<b> Maillage et déformé</b> <P>
+<P>
+<P>
+<P>
+Le module permet (voir les limites d'utilisation) de visualiser un maillage et son état déformé. Le maillage 
+déformé est obtenu en ajoutant (avec un facteur d'amplification) aux coordonnées des noeuds les
+déplacements calculés en ces noeuds. <P>
+<P>
+<P>
+Pour les cas possibles,  la sélection de la clé 10 conduit à un menu général identique
+à celui de <b> TRNOXX</b> cas 2D auquel nous renvoyons. <P>
+<P>
+<P>
+<P>
+<b> Exemples</b> <P>
+<P>
+<P>
+<P>
+Quelques exemples de dessins de maillages tridimensionnels obtenus via <b> TRNOXX</b>  sont
+donnés sur les figures <A HREF="#figtrgeom1">2.9</A> à <A HREF="#figtrgeom5">2.13</A>. On notera que le menu 
+graphique ne figure pas car les figures correspondent à une softcopie effectuée sur une 
+imprimante laser, terminal n'ayant pas de moyens d'entrée.   <P>
+<P>
+<P>
+<P>
+Les dessins ont été obtenus en tapant les séquences suivantes:
+<P>
+<UL><LI> figure <A HREF="#figtrgeom1">2.9</A> : -1 crochet.nopo 0 8 2 bw ncadre nlogo x12 y12  fcrochet1 v
+<LI> figure <A HREF="#figtrgeom2">2.10</A> : (à partir du précédent) 1 50  2 51 0 D 8 2 bw ncadre nlogo 
+x12 y12  fcrochet2 v
+<LI> figure <A HREF="#figtrgeom3">2.11</A> : -1 levier.nopo 50 7 0 8 2 bw ncadre nlogo x12 y12  flevier1 v
+<LI> figure <A HREF="#figtrgeom4">2.12</A> : (à partir du précédent) 1 50 5 54 0 H 8 2 bw ncadre 
+nlogo x12 y12  flevier2 v
+<LI> figure <A HREF="#figtrgeom5">2.13</A> : -1 euclid.nopo 50 2 0 5 5 8 2 bw ncadre nlogo x12 y12  feuclid1 v
+</UL>
+<P>
+<P><A NAME=1549>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img53.gif">
+<BR><STRONG>Figure 2.9:</STRONG> <i> Exemple TRNOXX 3D: mode automatique</i><A NAME=1545iExempleTRNOXX3Dmodeautomatiquei1545>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1560>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img54.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRNOXX 3D: peau vue sans élimination</i><A NAME=1556iExempleTRNOXX3Dpeauvuesansliminationi1556>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1571>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img55.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRNOXX 3D: tracé fil de fer</i><A NAME=1567iExempleTRNOXX3Dtracfildeferi1567>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1582>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img56.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRNOXX 3D: déplacement et faces shrinkées</i><A NAME=1578iExempleTRNOXX3Ddplacementetfacesshrinkesi1578>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1593>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img57.gif">
+<BR><STRONG>Figure 2.13:</STRONG> <i> Exemple TRNOXX 3D: faces vues et zoom</i><A NAME=1589iExempleTRNOXX3Dfacesvuesetzoomi1589>&#160;</A><BR>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html946 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html952 HREF="node33.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html954 HREF="node37.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html956 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html957 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node36.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node36.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node36.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html955 HREF="node37.html">2.4 Maillages tridimensionnels  REFEXX</A>
+<B>Sup.: </B> <A NAME=tex2html953 HREF="node33.html">2 Visualisation de maillages</A>
+<B> Préc.: </B> <A NAME=tex2html947 HREF="node35.html">2.2 Maillages bidimensionnels  TRNOXX</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,97 @@
+      SUBROUTINE EMARGC(NOCAL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,
+     +                  SURFAC,LSURFA,AE)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT   :  CALCUL DE LA MATRICE ELEMENTAIRE DE MASSE DE L ELEMENT
+C  ---      DE COQUE TRIA_ARGC (ARGYRIS-BERNADOU).
+C  PARAMETRES D'ENTREE  :
+C  -------------------
+C  NOCAL   : NO D'APPEL DU SP  1: INITIALISATION DES CARACTERISTIQUES
+C                                 DE LA MATRICE DE RIGIDITE
+C                              2: CALCUL DE CETTE MATRICE
+C  NMMAST  : NBRE DE MOTS DE LA MATRICE
+C  NSTOC   : CODE DE STOCKAGE (ICI 1=SYMMETRIQUE)
+C  NTYTA   : TYPE DE LA MATRICE (5  :REELLE DOUBLE PRECISION)
+C  NINDI   : NBRE D'INDICES (1)
+C  SURFAC  : SURFAC(1) = DENSITE VOLUMIQUE
+C            SURFAC(2) = EPAISSEUR
+C  LSURFA  : NBRE DE MOTS DU TABLEAU SURFAC
+C  X , Y   : ABSCISSE ET ORDONNEE DES SOMMETS DE L'ELEMENT
+C  PARAMETRE DE SORTIE  :
+C  --------------------
+C  AE     : MATRICE DE MASSE STOCKE DE FACON SYMETRIQUE DE HAUT EN BAS
+C           ET DE LA GAUCHE VERS LA DROITE.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A. HASSIM  INRIA  MARS 1982.
+C ....................................................................
+      DOUBLE PRECISION SURFAC(2),X21,X31,Y21,Y31,DELTA,BG,ALAMBD(21),
+     +        AE(2016),AMASS(21,21),CB(3),POIDS,TDA,AE1(231),
+     +        AUX(21,21),DRETOU(15,15)
+      DIMENSION X(3),Y(3),NPERMU(63)
+      COMMON/THELA0/INDV,INDS,INDL,INDP,X21,X31,Y21,Y31,DELTA,
+     +              BG(2,3),TDA(21,21),NWW(116)
+      DATA NPERMU/1,2,3,4,5,6, 19,20,21,22,23,24, 37,38,39,40,41,42,
+     +            55,58,61,       7,8,9,10,11,12, 25,26,27,28,29,30,
+     +            43,44,45,46,47,48, 56,59,62,    13,14,15,16,17,18,
+     +            31,32,33,34,35,36, 49,50,51,52,53,54, 57,60,63   /
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST = 2016*NBREMO
+      NSTOC  = 1
+      IF(NOCAL-1)1,1,2
+    1 NINDI  = 1
+      LSURFA = 2*NBREMO
+      RETURN
+    2 IF(INDS)3,3,4
+    3 X21 = X(2) - X(1)
+      X31 = X(3) - X(1)
+      Y21 = Y(2) - Y(1)
+      Y31 = Y(3) - Y(1)
+      DELTA = X21*Y31-X31*Y21
+C  CALCUL DE TRANSPOSEE [D]*[A] , [BG] .
+      CALL CADAGA(X,Y,1,DRETOU)
+    4 CONTINUE
+C
+C  BOUCLE SUR LES POINTS D INTEGRATION NUMERIQUES
+C  (SCHEMA A 16 POINTS UTILISE POUR RIGIDITE (POLYNOMES DEGRES 8))
+C
+      CALL AZEROD(21,21,1,AMASS)
+      DO 5 I = 1,16
+C  ON RECUPERE LES 3 COOR. BARYC. CB(3) ET LE POIDS DU NOEUD I
+          CALL INTE12(CB,POIDS,I)
+          POIDS = .5D0*POIDS*DABS(DELTA)*SURFAC(1)*SURFAC(2)
+C  CALCUL DU VECTEUR [ALAMBD] (CF. FG.1.5.2 BERNADOU)
+          CALL CADLAM(CB,ALAMBD,DRETOU,1)
+C    CALCUL DU NOYAU DE LA MATRICE ELEMENTAIRE
+       DO 9 K = 1,21
+         DO 10 L    = 1,21
+         AMASS(K,L) = AMASS(K,L) + POIDS * ALAMBD(K) * ALAMBD(L)
+   10    CONTINUE
+    9   CONTINUE
+    5 CONTINUE
+C  CALCUL DE LA MATRICE DE MASSE ELEMENTAIRE
+      CALL TABAYD(21,21,TDA,AMASS,AE1,AUX,1)
+C  RANGEMENT PAR INC. VARIATIONNELLES ==> RANGEMENT PAR NOEUD ( D.L.)
+      CALL AZEROD(2016,1,1,AE)
+      DO 18 I = 1,21
+        I1    = NPERMU(I)
+        I2    = NPERMU(I+21)
+        I3    = NPERMU(I+42)
+          DO 16 J = I,21
+             J1      = NPERMU(J)
+             J2      = NPERMU(J+21)
+             J3      = NPERMU(J+42)
+             INCV1   = ( J  * (J -1) ) / 2 + I
+C  BLOC 1 ( I1 ET J1 )
+             K1      = ( J1 * (J1-1) ) / 2 + I1
+             AE(K1)  = AE1(INCV1)
+C  BLOC 2 ( I2 ET J2 )
+             K1      = ( J2 * (J2-1) ) / 2 + I2
+             AE(K1)  = AE1(INCV1)
+C  BLOC 3 ( I3 ET J3 )
+             K1      = ( J3 * (J3-1) ) / 2 + I3
+             AE(K1)  = AE1(INCV1)
+   16     CONTINUE
+   18 CONTINUE
+C
+      END

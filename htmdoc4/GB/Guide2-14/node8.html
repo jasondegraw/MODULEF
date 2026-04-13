@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.3 Free format</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.3 Free format">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html511 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html517 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html519 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html521 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html522 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node8.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node8.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node8.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html520 HREF="node9.html">1.4 Function interpreter</A>
+<B>Up: </B> <A NAME=tex2html518 HREF="node5.html">1 General</A>
+<B> Prev: </B> <A NAME=tex2html512 HREF="node7.html">1.2 Utilization levels</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03130000000000000000>1.3 Free format</A></H1>
+ <A NAME=493>&#160;</A> <A NAME=part1lib>&#160;</A>
+<P>
+<P>
+<P>
+ Only &quot;formatted&quot; data was accepted in Fortran 66. For example, the input format
+ (3I6,2X,F15.7) requests three &quot;integers&quot; appearing in columns 
+1 to 6, 7 to 12, 13 to 18, followed by a &quot;real&quot; number in columns 21 to 35. This type
+of read can be rather rigid and tedious.
+<P>
+Fortran 77 brought along a major improvement with the &quot;list directed read&quot;, which has the form:
+READ (UNIT,*). In this case the data items are entered more naturally,  one after the other.
+<P>
+With <em> free  format</em>, MODULEF further allows the user to include comments, arithmetic expressions,
+variables and commands. The example below illustrates the form in which data is entered into a program.
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION03130100000000000000> Example</A></H3>
+<P>
+<P>
+<P>
+Firstly, program <b> CHOLXX</b> is called interactively
+(section <A HREF="node7.html#part1actiproc">1.2.2</A>),  i.e. it creates a data file to be used subsequently
+(select the CREATE option  from the main menu by entering a capital  C in response to the first question). Each data item may start in any column: <BR>
+<P>
+<PRE>B$ cholxx
+ **************************************
+ EXECUTING THE CHOLESKY SOLUTION METHOD 
+ **************************************
+
+
+ -- CREATE THE DATA  =-=  EXECUTE MODULE (DATA EXISTING)  =-=  END  =-=  ?
+    -                     -                                    ---
+
+C                                                  -- FIRST DATA ITEM
+*******************************************************************************
+ CONVERSATIONAL DATA CREATION FOR THE CHOLESKY SEQUENCE (SEQUENTIAL)
+*******************************************************************************
+
+ -- NAME OF DATA FILE TO CREATE ?
+CHOLXX.D                                           -- SECOND DATA ITEM
+ -- FILE NAME OF THE INPUT D.S. MAIL ?
+X.MAIL                                             -- THIRD DATA ITEM
+ -- NUMBER OF LOAD CASES         (NDSM) ?
+    TYPE OF VALUES OF THE PROBLEM (NTYP) ?
+1 2
+ -- NUMBER OF D.O.F. PER NODE IS CONSTANT (YES-NO) ?
+YES
+...
+</PRE>
+<P>
+<P>
+<P>
+The preceding call resulted in the following editable data file:
+<P>
+<PRE>B$ cat cholxx.d
+ X.MAIL                                $ FILE NAME                       
+     1                                 $     AND LEVEL OF THE D.S. MAIL
+     1     2     3                     $ NDSM  NTYP  ND
+ X.TAE                                 $ FILE NAME                       
+     1                                 $     AND LEVEL OF THE D.S. TAE 
+     1                                 $ 1 IF BDCL IS USED , 0 IF NOT
+ X.BDCL                                $ FILE NAME                       
+     1                                 $     AND LEVEL OF THE D.S. BDCL
+     0                                 $ 1 IF BOUNDARY CONDITIONS I.T.O. LINEAR RELATIONS EXIST 
+ X.B                                   $ FILE NAME                       
+     1                                 $     AND LEVEL OF THE D.S. B   
+     5                                 $ IMPREB
+</PRE>
+<P>
+<P>
+This editable file is then read interactively by <b> CHOLXX</b> (select the EXECUTE option from the
+main menu by entering
+ a capital E in response to the first question):
+<P>
+<P>
+<P>
+<PRE>B$  cholxx
+ **************************************
+ EXECUTING THE CHOLESKY SOLUTION METHOD 
+ **************************************
+
+
+ -- CREATE THE DATA  =-=  EXECUTE MODULE (DATA EXISTING)  =-=  END  =-=  ?
+    -                     -                                    ---
+
+E
+ -- NAME OF DATA FILE ? 
+cholxx.d
+...
+</PRE>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION03130200000000000000> Quick description</A></H3>
+<P>
+<P>
+<P>
+The numerous possibilities available with free format are discussed in chapter
+<A HREF="node14.html#part2lib">1</A> of this user guide. For a beginner, it suffices to be familiar with the 
+following notions:
+<P>
+<DL COMPACT><DT>Reading data in a program:
+<DD>
+         
+<P>
+  <UL><LI> The data items are separated by one or several blanks.
+    <LI> The maximum length of a line is <b> 72 characters</b>.
+    <LI> If a character string contains one or several blanks it must be demarcated by single apostrophes, as
+     in Fortran. 
+     For example: <BR>
+<P>
+     'THIS STRING CONTAINS FOUR BLANKS' <BR>
+<P>
+    <LI> The entire area following two consecutive dashes (<code>--</code>)
+          is considered a comment zone.                     
+  </UL>
+<P>
+  <DT>Writing a program reading data:
+<DD>
+         <BR>
+<P>
+        It suffices to call a certain number of basic utilities (figure <A HREF="node16.html#part2libfl">1.1</A>),
+        for example: <BR>
+<P>
+        CALL LIBENT(I) reads an integer I
+<P>
+         and
+<P>
+        CALL LIBRSP(R) reads a single precision real R.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html511 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html517 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html519 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html521 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html522 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node8.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node8.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node8.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html520 HREF="node9.html">1.4 Function interpreter</A>
+<B>Up: </B> <A NAME=tex2html518 HREF="node5.html">1 General</A>
+<B> Prev: </B> <A NAME=tex2html512 HREF="node7.html">1.2 Utilization levels</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

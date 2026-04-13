@@ -1,0 +1,152 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Manipulation d'une S.D.  B issue d'un problème évolutif</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Manipulation d'une S.D.  B issue d'un problème évolutif">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html656 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html662 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html664 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html666 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html667 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node13.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node13.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node13.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html665 HREF="node14.html">2.4 Changement de type d'une S.D.  </A>
+<B>Sup.: </B> <A NAME=tex2html663 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html657 HREF="node12.html"> Symétrisation et recollement d'une S.D.  </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03330000000000000000> Manipulation d'une S.D.  B issue d'un problème évolutif</A></H1>
+<P>
+La résolution d'un problème parabolique par une méthode à pas variables conduit à
+calculer les solutions en des temps a priori inconnus. Le but du module INTERQ est donc d'interpoler
+ces solutions pour obtenir une structure <b> B</b> contenant des solutions en des temps
+choisis. <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE INTERQ(M,XM,NQ,NFB,NIB,PAS,NPAS,T0,TSAV,NFBS,NIBS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   SOUS PROGRAMME INTERQ  . SIMPLE PRECISION
+C   BUT  : INTERPOLER A L ORDRE NQ LES SOLUTIONS ISSUES DE EVO*GE(RK)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M et XM représentent le super-tableau, 
+<LI> NQ est l'ordre de l'interpolation, il code également le choix du mode de sauvegarder des solutions:
+<UL><LI>  1 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> NQ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> 10 :  interpolation à l'ordre NQ et sauvegarde de la solution au seul temps TSAV,
+<LI>  11 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> NQ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> 20 :  interpolation à l'ordre NQ - 10 et sauvegarde des solutions à tous les
+temps,
+</UL>
+<LI> NFB, NIB sont le numéro de fichier et le niveau de la structure <b> B</b> issue du module évolutif,
+<LI> PAS est le pas de temps,
+<LI> NPAS est le nombre de pas de temps (solution initiale comprise),
+<LI> T0  est le temps initial,
+<LI> TSAV est inutile si NQ <b>&gt;</b> 10 ou est le temps où l'on désire sauver la solution. Ce temps est 
+nécessairement l'une des valeurs atteintes par la suite définie par T0, PAS et NPAS:
+<P>
+ <b>TSAV = T0 + j * PAS</b> <b>    pour    </b> <b>j=1,NPAS</b>
+<P>
+<LI> NFBS, NIBS sont le numéro de fichier et le niveau de la structure <b> B</b> de sortie. <P>
+</UL>
+<P>
+<P>
+<P>
+La résolution d'un problème parabolique par une méthode quelconque peut, dans certains cas,
+ conduire à calculer les solutions dans deux intervalles de temps
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> se
+chevauchant. Le but du module UNIONB est donc de former la solution
+dans l'intervalle  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> en supprimant l'éventuelle intersection.  <P>
+<P>
+Plusieurs options sont offertes. Pour les préciser donnons l'exemple suivant:
+<P>
+<UL><LI> la première structure <b> B</b> contient les solutions aux temps 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif"><b> = 0,</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> <b>= 10, ... ,</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img11.gif"><b> = 100 </b> 
+et a un tableau associé contenant les valeurs des <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"> 
+<LI> la seconde structure contient les solutions aux temps
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img13.gif"><b> = 80,</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img14.gif"><b> = 90, ... ,</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img15.gif"><b> = 200 </b> 
+et a un tableau associé contenant les valeurs des <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img16.gif"></UL>  
+alors
+<P>
+<UL><LI> la structure concaténée contiendra les solutions aux temps:
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif"> <b>= 0, </b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> <b> = 10, ... , </b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img17.gif"> <b> = 80,</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img14.gif"> <b> = 90,
+... </b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img15.gif"> <b> = 200 </b> 
+si on choisit l'option de troncature dans l'ordre croissant. Son tableau
+associé contiendra les valeurs de tous ces temps.
+<LI> la structure concaténée contiendra les solutions aux temps:
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif"><b> = 0, </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"><b> = 10, ... , </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img18.gif"><b> = 70, </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img13.gif"><b> = 80, ... </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img15.gif"><b> = 200 </b> 
+si on choisit l'option de troncature dans l'ordre décroissant. Son tableau
+associé contiendra les valeurs de tous ces temps.
+<LI> la structure concaténée contiendra les solutions mises bout à bout
+si on choisit  cette option.   <P>
+</UL>
+<P>
+<P>
+<P>
+ Le préprocesseur <b> UNIOXX</b> appelle le module UNIONB qui permet cette concaténation. <P>
+<P>
+<PRE>      SUBROUTINE UNIONB(M,XM,NFB1,NIB1,NFB2,NIB2,JOPTIO,NFBS,NIBS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   SOUS PROGRAMME UNIONB  . SIMPLE PRECISION
+C   BUT  : RECOLLER 2  S.D.E. B EN UNE SEULE S.D.S. B
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M et XM représentent le super-tableau,
+<LI> NFB1, NIB1 sont le numéro de fichier et le niveau de la première structure <b> B</b>,
+<LI> NFB2, NIB2 sont le numéro de fichier et le niveau de la seconde structure <b> B</b>, 
+<LI> JOPTIO est l'option de troncature
+<DL COMPACT><DT>.
+<DD> 0 : mise bout à bout
+<DT>.
+<DD> 1 : ordre croissant selon le dernier tableau associé,
+<DT>.
+<DD> 2 : ordre décroissant selon le dernier tableau associé,
+<P>
+ </DL>
+<LI> NFBS, NIBS sont le numéro de fichier et le niveau de la structure <b> B</b> de sortie. <P>
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html656 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html662 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html664 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html666 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html667 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node13.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node13.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node13.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html665 HREF="node14.html">2.4 Changement de type d'une S.D.  </A>
+<B>Sup.: </B> <A NAME=tex2html663 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html657 HREF="node12.html"> Symétrisation et recollement d'une S.D.  </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,9 @@
+      PROGRAM SDOMVD
+      PARAMETER (LM = 8000000)
+      COMMON M(LM)
+      NNN   = 0
+      IMPRE = 3
+      CALL ESPION('SDOMVD')
+      CALL INITIS(M,LM,IMPRE,NNN)
+      CALL SDOVDW(M)
+      END

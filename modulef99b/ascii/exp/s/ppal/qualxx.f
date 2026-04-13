@@ -1,0 +1,10 @@
+       PROGRAM QUALXX
+C
+       PARAMETER (LM = 2000000)
+       COMMON M(LM)
+C
+      CALL ESPION('QUALXX')
+       CALL INITIS(M,LM,0,0)
+       CALL QUALIW(M,M)
+C
+       END

@@ -1,0 +1,83 @@
+      SUBROUTINE ECTAFO(M,XM,DM,LM,NFSD,LPAGE,NEFSD,NOSD,NTASD,NMETAS)
+C **********************************************************************
+C BUT:ECRIRE SUR LE FICHIER DE NO LOGIQUE NFSD SOUS FORME FORMATTE
+C      LES TABLEAUX ASSOCIES A LA S.D
+C ......................................................................
+C
+C PROGRAMMEUR:B.MULLER INRIA
+C ----------------------------------------------------------------------
+C PARAMETRES D ENTREE:
+C --------------------
+C       M:SUPER TABLEAU DE TRAVAIL EQUIVALLENCE A XM DM LM DANS LEUR
+C         TYPE RESPECTIF
+C       NFSD:INDICATEUR DE SUPPORT DE LA SD
+C       LPAGE:NBRE DE MOTS D UNE PAGE DU FICHIER SI ACCES DIRECT
+C       NEFSD:NUMREO DU DERNIER ENREGISTREMENT ECRIT
+C       NOSD:TABLEAU DE LA SD,CONTIENT EN SEQUENCE,POUR TOUS LES
+C            TABLEAUX ASSOCIES -LE NOM DU TABLEAU
+C                              - L'ADRESSE DANS M
+C                              - LE NOMBRE DE MOTS DE CE TABLEAU
+C                              - LE TYPE DU TABLEAU
+C                              - UN COMMENTAIRE DE 18 MOTS QUI INDIQUE,
+C                                 EN CLAIR LE CONTENU DU TABLEAU
+C       NTASD:NOMBRE DE TABLEAUX ASSOCIES A LA S.D
+C       NMETAS:NOMBRE DE MOTS TRANSFERES SUR FICHIER
+C ----------------------------------------------------------------------
+      DOUBLE PRECISION DM(*)
+      LOGICAL LM(*)
+      DIMENSION M(*),NOSD(*),XM(*)
+C
+   10 FORMAT( 6 I8)
+   20 FORMAT( I8 , (4E15.7) )
+   30 FORMAT( I8 , (50L1) )
+   40 FORMAT( I8 , (18A4) )
+   50 FORMAT( I8 , (3D23.16) )
+   60 FORMAT( I8 , (6E15.6) )
+   70 FORMAT( ' %% ERREUR ECTAFO : TYPE DE VALEUR ',I8,' INCONNU ')
+   80 FORMAT( ' %% ERREUR ECTAFO :ACCES DIRECT NON PROGRAMME ')
+      IF(NTASD.EQ.0) RETURN
+      IMPRIM = IINFO('I')
+      IF (NFSD .LE. 0) THEN
+         WRITE(IMPRIM,80)
+         STOP
+      ENDIF
+      I=0
+      DO 6  J = 1 , NTASD
+              IA    = NOSD( I + 2)
+              LE    = NOSD( I + 3)
+              ITYP  = NOSD(I + 4)
+              NMETAS= NMETAS + LE + 1
+              GOTO (100,200,300,400,500,600) ITYP
+      WRITE(IMPRIM,70) ITYP
+      CALL ARRET(82)
+  100 CONTINUE
+C     ECRITURE D'ENTIERS
+      WRITE(NFSD,*) LE
+      CALL ECFLIB(NFSD,ITYP,M(IA),XM,DM,LE)
+      GOTO 7
+  200 CONTINUE
+C     ECRITURE DE REELS
+      WRITE(NFSD,*) LE
+      CALL ECFLIB(NFSD,ITYP,M,XM(IA),DM,LE)
+      GOTO 7
+  300 CONTINUE
+C     ECRITURE DE LOGIQUES
+      WRITE(NFSD,30) LE,(LM(IA+K-1),K=1,LE)
+      GOTO 7
+  400 CONTINUE
+C     ECRITURE DE CHARACTERES
+      WRITE(NFSD,40) LE,(M(IA+K-1),K=1,LE)
+      GOTO 7
+  500 CONTINUE
+C     ECRITURE DE DOUBLES PRECISIONS
+      WRITE(NFSD,*) LE
+      CALL ECFLIB(NFSD,ITYP,M,XM,DM((IA+1)/2),LE/2)
+      GOTO 7
+  600 CONTINUE
+C     ECRITURE DE COMPLEX
+      WRITE(NFSD,60) LE,(XM(IA+K-1),K=1,LE)
+              I=I+22
+    7 I = I + 22
+    6 CONTINUE
+    2 RETURN
+      END

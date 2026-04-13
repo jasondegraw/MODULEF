@@ -1,0 +1,23 @@
+      SUBROUTINE GENPLY(RAYON,ANGLE,NBSEGM,ARRAY)
+      INTEGER  NBSEGM
+      REAL RAYON,ANGLE,ARRAY(2,NBSEGM)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++F3BI+
+C  BUT :     GENERE DANS ARRAY  NBSEGM+1 COUPLES X,Y
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     ATTENTION ON RENVOIE PAR REFLET NBSEGM + 1 POINTS DANS ARRAY
+      REAL SINUS,COSINU
+      DOUBLE PRECISION DELTA
+      INTEGER  K
+C
+      IF (NBSEGM.LE.0)RETURN
+      DELTA=ANGLE/NBSEGM
+      ARRAY(1,1)=RAYON
+      ARRAY(2,1)=0.
+      COSINU=COS(DELTA)
+      SINUS=SIN(DELTA)
+      DO 1K=1,NBSEGM
+      ARRAY(1,K+1)=ARRAY(1,K)*COSINU-ARRAY(2,K)*SINUS
+      ARRAY(2,K+1)=ARRAY(1,K)*SINUS+ARRAY(2,K)*COSINU
+1     CONTINUE
+      END

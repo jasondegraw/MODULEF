@@ -1,0 +1,423 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.5.8 Internal data structure</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.5.8 Internal data structure">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1165 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1171 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1173 HREF="node27.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1175 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1176 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node26.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node26.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node26.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1174 HREF="node27.html">1.5.9 Index</A>
+<B>Up: </B> <A NAME=tex2html1172 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1166 HREF="node25.html">1.5.7 Limitations and bugs</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00358000000000000000>1.5.8 Internal data structure</A></H2>
+<P>
+We use a system of lists with two elements, which we call CAR and CDR.
+The empty address is NIL=0 (parameter).
+ In the following pictures, CAR will always be on the left and CDR on the
+right. 
+<DIV ALIGN=center>
+<TABLE COLS=2 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+CAR </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> CDR </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+</TABLE>
+<P>
+</DIV>
+<P>
+The free atoms are in a list of free atoms. The beginning of this list is FREE.
+Free atoms are linked through their CDR.
+
+<H3><A NAME=SECTION00358100000000000000> Description of the DB for the  CONSTRUCTION application</A></H3>
+<P>
+<A NAME=2608>&#160;</A> <P><A NAME=3151>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img97.gif">
+<BR><STRONG>Figure 1.44:</STRONG> Description of the DB for the CONSTRUCTION application <A NAME=DescriptionoftheDBfortheCONSTRUCTIONapplication>&#160;</A><BR>
+<P>
+<P>
+Figure <A HREF="#emc2construc">1.44</A> describes the DB for the  CONSTRUCTION
+application with,
+<DL COMPACT><DT>TYPE
+<DD>  the type of DB element
+<UL><LI>  POINT   = 0.    X,Y POINT.
+<LI>   RADIUS   <b>&gt;</b> 0.   CIRCLE of center XC,YC and radius RADIUS.
+<LI>   LINE  = -1.   STRAIGHT LINE  of equation <b>A*x + B*y + C =0
+</b><BR>  with <b>A*A + B*B = 1</b>
+<LI>   SEGMENT = -3.   SEGMENT going from point X1,Y1 to point
+X2,Y2. 
+<LI>   ARC     = -2.   ARC of center XC,YC passing through 
+      point X1,Y1 <BR> 
+                       and with an angle ANGLE from this point.
+<LI>   SPLINE  = -4.   SPLINE.
+<LI>   EMPTY    = -1000.  empty element.
+</UL> 
+ </DL>
+for SPLINE,
+<UL><LI>   NB is the number of definition points.
+ <LI>  PT is the pointer on the list of definition POINTS of the SPLINE.
+<LI> NUREF  is the reference number of the element 
+(ARC or SEGMENT). Default: NUREF=0.
+<LI> NUREF1 is the reference number of extremity 1 of the element (ARC
+or SEGMENT). Default: NUREF1=0. 
+<LI> NUREF2 is the reference number of extremity 2 of the element (ARC
+or SEGMENT). Default: NUREF2=0.  
+<LI> NBNODE is the number of intermediate points in the element
+(extremities are included). Default:  NBNODE=2. 
+<LI> RATIO is the ratio of the geometric progression used to distribute the
+NBNODE-2 points from extremity 1 to extremity 2.  Default: RATIO=1.
+</UL>
+
+<H3><A NAME=SECTION00358200000000000000> Description of the DB for the  PREP MESH application</A></H3>
+<P>
+<A NAME=2624>&#160;</A>
+<P>
+<P><A NAME=3159>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img98.gif">
+<BR><STRONG>Figure 1.45:</STRONG> Description of the DB for the  PREP MESH application<A NAME=DescriptionoftheDBforthePREPMESHapplication>&#160;</A><BR>
+<P>
+   
+Figure <A HREF="#emc2prepmesh">1.45</A> describes the DB for the PREP MESH
+application, where  <DL COMPACT><DT>TYPE
+<DD>  is the type of DB element
+<UL><LI>   POINT   = 0.         X,Y POINT.
+<LI>   SEGMENT = -3.  SEGMENT going from point X1,Y1 to point
+X2,Y2. 
+<LI>   ARC     = -2.    ARC of center XC,YC passing through 
+      point X1,Y1 and with an angle ANGLE from this point.
+<LI>   SPLINE  = -4.        SPLINE.
+<LI>   EMPTY    = -1000.    empty element.
+</UL>
+<P>
+<DT>NUREF
+<DD>  is the reference number of the element 
+(ARC or SEGMENT).
+<DT>ADP1
+<DD> <A NAME=adp1>&#160;</A>  DB pointer on the POINT extremity 1 of the
+element
+          (If the element is not cracked, NUREF of this POINT contains the
+reference number of extremity 1 of the element).
+<DT>ADP2
+<DD>   DB pointer on the POINT extremity 2 of the
+element or on the last POINT of the SPLINE.
+          (If the element is not cracked, NUREF of this POINT contains the
+reference number of extremity 2 of the element).
+<DT>NBNODE
+<DD> is the number of intermediate points in the element
+(extremities are included).
+<DT>RATIO
+<DD>  is the ratio of the geometric progression used to distribute the
+NBNODE-2 points from extremity 1 to extremity 2.
+<DT>CONX(2)
+<DD> DB pointers,  used for the circular chaining of the
+elements of a connex component. Given one element, there are two and only
+two connex component that contain this element: the left component and the
+right component (left and right are relative to the orientation of the
+element). There are thus two chainings denoted by CONXG and CONXD.
+<DT>CNX(2)
+<DD>  indicates which CONX is to be used for the next element 
+(CONXG or CONXD) depending on whether CNX equals LEFT or RIGHT  
+(LEFT=1, RIGHT=2)(parameter). 
+<DT>COMPOS(2)
+<DD> inverse pointers to the two components to which
+the element belongs.
+        CNXG is associated with CONXG and COMPOSG (exist only for ARCS and
+SEGMENTS).
+        CNXD is associated with CONXD and COMPOSD (exist only for ARCS and
+SEGMENTS). 
+<DT>ADJABD
+<DD>  Beginning of the list of elements passing through the
+point (exists only for
+POINTS). (See the description of this list below).
+<P>
+ </DL>
+<P>
+
+<P>
+<H4><A NAME=SECTION00358210000000000000> Description of the list of elements passing through point i</A></H4>
+<P>
+The beginning of the list of elements passing through a point is
+ADJABD. <BR> 
+Figure <A HREF="#emc2listeelem">1.46</A> describes the list of elements passing through
+point i. <P><A NAME=3167>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img99.gif">
+<BR><STRONG>Figure 1.46:</STRONG> Description of the list of elements passing through point i<A NAME=Descriptionofthelistofelementspassingthroughpointi>&#160;</A><BR>
+<P>
+<P>
+
+<H4><A NAME=SECTION00358220000000000000> Description of the list of components</A></H4>
+<P>
+ The beginning of the list of components is COMP.<BR> 
+Figure <A HREF="#emc2listecomp">1.47</A> describes the list of components.
+<P><A NAME=3175>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img100.gif">
+<BR><STRONG>Figure 1.47:</STRONG> Description of the list of components<A NAME=Descriptionofthelistofcomponents>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+<H4><A NAME=SECTION00358230000000000000> Description of the list of domains</A></H4>
+<P>
+ The beginning of the list of domains is SDOMN.<BR> 
+Figure <A HREF="#emc2listedom">1.48</A> describes the list of  domains.
+<P>
+<P><A NAME=3183>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img101.gif">
+<BR><STRONG>Figure 1.48:</STRONG> Description of the list of domains<A NAME=Descriptionofthelistofdomains>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+<H3><A NAME=SECTION00358300000000000000> Description of the DB for the EDIT_MESH application</A></H3>
+<P>
+<A NAME=2666>&#160;</A>
+ The DB is the same as in the  PREP_MESH application and the data
+structure DS_MESH<A NAME=2667>&#160;</A> is as follows:
+  <DL COMPACT><DT>nbs
+<DD> is the number of the last vertex
+    <DT>nbt
+<DD> is the number of the last triangle
+    <DT>nba
+<DD> is the number of edges that lie on curves (segment, arc,  spline)
+           that we will call boundary edges
+    <DT>nbsd
+<DD> is the number of subdomains
+    <DT>nbsrft
+<DD> is the number of vertices that are referenced by the
+elements
+    <DT>nbtria
+<DD> is the number of triangles
+    <DT>nbquad
+<DD> is the number of quadrangles
+    <DT>nbtrou
+<DD> is the number of holes in the mesh
+    <DT>freetr
+<DD> is the beginning of the list of detroyed triangles
+    <DT>finbd3
+<DD> is the number of the last DB element of PREP_MESH
+
+    <DT>The vertices
+<DD> are defined in the following four parallel arrays:
+    <DL COMPACT><DT>cr(1:2,nbs)
+<DD> is the array of vertex coordinates.
+      <DT>nsorig(1:nbs)
+<DD> is the array giving the original vertex number of
+vertices that lie on a crack. The actual coordinates of vertex <b>i</b> are
+<b>cr(1:2,nsorig(i))</b>, while coordinates <b>cr(1:2,i)</b> are only used to visualize
+the crack.
+<P>
+      Note: if vertex <b>i</b> is not on a crack, then  <b>nsorig(i) = 
+i</b>.
+      <DT>abcurv(1:nbs)
+<DD> is:
+        <UL><LI> 0 if the vertex is not on a curve (segment, arc, spline),
+            i.e. is an internal vertex of a subdomain,
+           <LI> the abscissa of the point on a curve if this vertex is not an
+extremity of the curve,
+            0 if this vertex is the extremity of a curve. <i> Note: curves are
+always parametrized between 0 and 1.</i>
+        </UL>       
+       <DT>refs(1:nbs)
+<DD> is the array giving the DB number of the element
+(point, segment, arc, spline) that supports the vertex, if it exists, or 0
+otherwise.
+<P>
+          Note: if the vertex is the extremity of a curve then the element in
+question will be the point extremity of the curve (cf. ADP1 and ADP2
+(Appendix <A HREF="node26.html#adp1">1.5.8</A>))
+<P>
+ </DL>
+
+       <DT>The finite elements
+<DD> are triangles or quadrangles, which are
+internally represented with triangles whose edges are visible or not. This is
+used to draw the quadrangles.
+The arrays that define the triangles are:
+       <DL COMPACT><DT>nsea(1:6,nbt)
+<DD> gives for each triangle the vertices and 
+the adjacent triangles or boundaries edges. If <b>nsea(1,ie)&lt; 1</b> then triangle <b>ie</b> does not exist
+and <b>reft(ie)</b> gives the next destroyed triangle. Otherwise, triangle <b>ie</b> 
+exists and
+           <UL><LI> <b>nsea(1:3,ie)</b> gives for each triangle the vertex numbers
+counterclocwise.
+             <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img102.gif">, the 
+3 edges <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img103.gif"> of the triangle numbered from 4 to 6 have as vertices
+                <b>nsorig(nsea(i-3,ie))</b> and <b>(nsorig(nsea(mod(i,3)+1,ie))</b>.
+                <UL><LI> if <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img104.gif"> the edge is a boundary edge. It is defined in
+<b>aretdb</b> with number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img105.gif">,
+                   <LI> otherwise the edge is internal and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> 
+                      where <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> is the number of the triangle adjacent to the edge
+                      and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img108.gif"> is the number of the edge in <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">.
+                </UL></UL>
+         <DT>anovue(1:nbt)
+<DD> gives the visibility of the 3  edges for each
+triangle. If <b>anovue(i)</b> equals
+         <DL COMPACT><DT>0
+<DD> all the edges of triangle <b>i</b> are visible,
+           <DT>1
+<DD> only edge 4 of triangle <b>i</b> is not visible,
+           <DT>2
+<DD> only edge 5 of triangle <b>i</b> is not visible,
+           <DT>3
+<DD> only edge 6 of triangle <b>i</b> is not visible.
+<P>
+ </DL>
+         <DT>reft(1:nbt)
+<DD> is:
+            <UL><LI> the array of the numbers of subdomain that contain the
+triangle,
+           <LI> or the array of the chaining of triangles in a
+subdomain. <b>reft(ie)</b> gives the next  triangle in the
+subdomain,
+<P>
+              if <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img109.gif"> , see also the <b>tetdt</b> array
+              for the beginnings of lists of subdomains.
+            </UL> 
+ </DL>     
+
+       <DT>The boundary edges 
+<DD> of the mesh are defined as follows:
+        <DL COMPACT><DT>aretbd(1:2,nba)
+<DD> gives for each edge its two vertex numbers,
+          <DT>areadj(gauche:droite,nba)
+<DD> : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img110.gif">
+           same definition as <b>nsea</b>,
+          <DT>refa(nba)
+<DD> gives the DB address of the support of the edge,
+which always exists by definition.
+<P>
+ </DL> 
+
+       <DT>The subdomains
+<DD> are defined in the following arrays:
+       <DL COMPACT><DT>refsd(nbsd)
+<DD>  gives the reference numbers of subdomains, if
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img111.gif"> then the subdomain does not exist.
+       <DT>trfsd(3,3,i)
+<DD> gives the transformation applied to subdomain
+<b>ptorsd(i)</b> to obtain this subdomain <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img112.gif">.
+       <DT>strfsd(i)
+<DD>  gives the sign of the transformation 
+                 (for example: -1 for a symmetry with respect to a straight line)
+       <DT>ptorsd(i)
+<DD>  gives the number of the original subdomain 
+                 (if <b>ptorsd(i)=i</b> then subdomain <b>i</b> is not transformed
+<i>(original subdomain)</i>)
+       <DT>tetsd(nbsd)
+<DD> is an array that gives for each subdomain the first
+triangle of the list of triangles of this subdomain (cf. <b>reft</b>)
+<P>
+ </DL> 
+ </DL><H3><A NAME=SECTION00358400000000000000> Description of AM, AM_FMT, AMDBA meshes</A></H3>
+<P>
+ <A NAME=2697>&#160;</A><A NAME=2698>&#160;</A><A NAME=2699>&#160;</A>
+ The mesh is only composed of triangles and can be defined with the help of
+the following two integers and four arrays:
+  <DL COMPACT><DT>nbt
+<DD> is the number of triangles
+  <DT>nbs
+<DD> is the number of vertices
+  <DT>nu(1:3,1:nbt)
+<DD> is an integer array giving the three vertex numbers
+counterclockwise for each triangle.
+<P>
+  <DT>c(1:2,nbs)
+<DD>    is a real array giving the 2 coordinates of each vertex.
+  <DT>refs(nbs)
+<DD>     is an integer array giving the reference numbers of the
+vertices. 
+  <DT>reft(nbs)
+<DD>     is an integer array giving the reference numbers of the 
+triangles.
+<P>
+ </DL>
+<P>
+Note: the vertices that are not referenced by a triangle will be eliminated. In
+this case the vertex numbering will be compressed accordingly.
+<P>
+<H4><A NAME=SECTION00358410000000000000> AM files</A></H4>
+<A NAME=AM>&#160;</A>
+<A NAME=2704>&#160;</A>
+<tt> xxx.am</tt> files are read as follows:
+<P>
+<PRE>     open(1,file='xxx.am',form='unformatted',status='old')
+       read (1) nbs,nbt
+       read (1)
+     +                 ((nu(i,j),i=1,3),j=1,nbt)
+     +                ,((c(i,j),i=1,2),j=1,nbs)
+     +                ,( reft(i),i=1,nbt)
+     +                ,( refs(i),i=1,nbs)
+
+     close(1)
+</PRE>
+<H4><A NAME=SECTION00358420000000000000> AM_FMT files</A></H4>
+<A NAME=AMFMT>&#160;</A>
+<A NAME=2708>&#160;</A>
+<P>
+<tt> xxx.am_fmt</tt>  files are read as follows:
+<P>
+<PRE>     open(1,file='xxx.am_fmt',form='formatted',status='old')
+       read (1,*) nbs,nbt
+       read (1,*)  ((nu(i,j),i=1,3),j=1,nbt)
+       read (1,*)  ((c(i,j),i=1,2),j=1,nbs)
+       read (1,*)  ( reft(i),i=1,nbt)
+       read (1,*)  ( refs(i),i=1,nbs)
+     close(1)
+</PRE>
+<P>
+<H4><A NAME=SECTION00358430000000000000> AMDBA files</A></H4>
+<A NAME=AMDBA>&#160;</A>
+<A NAME=2712>&#160;</A>
+  <tt> xxx.amdba</tt>  files are read as follows:
+<P>
+<PRE>     open(1,file='xxx.am_fmt',form='formatted',status='old')
+       read (1,*) nbs,nbt
+       read (1,*) (k,(c(i,k),i=1,2),refs(k),j=1,nbs)
+       read (1,*) (k,(nu(i,k),i=1,3),reft(k),j=1,nbt)
+     close(1)
+</PRE>
+
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1165 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1171 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1173 HREF="node27.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1175 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1176 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node26.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node26.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node26.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1174 HREF="node27.html">1.5.9 Index</A>
+<B>Up: </B> <A NAME=tex2html1172 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1166 HREF="node25.html">1.5.7 Limitations and bugs</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,96 @@
+      SUBROUTINE  CLVIT (M,PSI,C,COO4,NOE,VIT)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+C              ****************
+C              *  SP  CLVIT   *
+C              ****************
+C
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C -----
+C CREER LE TAB VIT DES VITESSES (VZ,VR,VPHI) AUX NOEUDS A PARTIR DES
+C VALEURS DE PSI ET C .
+C IMPRESSION DES VITESSES SELON LA VALEUR DE IMPRE :
+C    IMPRE=0     : PAS D'IMPRESSION
+C  1<IMPRE<=3    : IMPRESSION  DES VALEURS AUX 100  1-ERS NOEUDS
+C  3<IMPRE<=5    : ------------- ' ----------- 1000 ----- ' ----
+C  5<IMPRE       : ------------ ' -------- EN TOUS LES NOEUDS
+C
+C PARAMETRES D'ENTREE :
+C ---------------------
+C
+C M : SUPER-TABLEAU
+C PSI : TABLEAU CONTENANT LES VALEURS DE PSI AUX NOEUDS
+C C   : -------------- ' ---------------  C  ---- ' ---
+C COO4: TABLEAU DES COORDONNEES (Z,R) DES NOEUDS
+C NOE : NB DE NOEUDS DU MAILLAGE
+C
+C PARAMETRES DE SORTIE :
+C ----------------------
+C VIT : TABLEAU CONTENANT LES VALEURS DE (VZ,VR,VPHI)
+C       VIT(1,I)=VZ(I) , VIT (2,I)=VR(I) , VIT (3,I)=VPHI(I)
+C
+C REMARQUE :
+C ----------
+C
+C LES TAB. 'MAI0','MAI1' ET LES TAB. ASS. A LA SD MAIL DOIVENT ETRE
+C EN MC AVANT EXECUTION .
+C
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PH. CAUSSIGNAC , EPFL , MARS 82 .
+C ......................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),PSI(*),C(*),VIT(3,*),COO4(2,*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTI(29),IMPRE,NF(3)
+      COMMON/ALMAIL/N1(2),IAMAI0,N2(64)
+      COMMON/TABCOM/NBTAB,NBCOL,NENT,NTAM
+ 1000 FORMAT(//,1X,'NOEUD NO',14X,'VZ',16X,'VR',15X,'VPHI',//)
+ 1001 FORMAT(3X,I6,4X,3(5X,E13.6),/)
+C
+C     INITIALISATION DU COMMUN TABCOM
+C
+      NOMT=ICHAR4('/NTA')
+      CALL TROUVE (NTT,CHAR4(NOMT),IA,L,NU,M)
+      CALL LECNTA (M(IAMAI0),M(IA))
+C
+C     ADRESSER LES TAB. 4HNONO ET 4HIVEC
+C
+      IANONO=0
+      CALL READRE (1,'NONO',IANONO,3,M,NS)
+      IAIVEC=0
+      LIVEC=NBCOL*NBTAB+2
+      CALL READRE (1,'IVEC',IAIVEC,LIVEC,M,NS)
+C
+C     EFFECTUER POUR CHAQUE NOEUD LA SOMME PONDEREE DES DERIVEES
+C     SUR LES TRIANGLES LE CONTENANT ; METTRE LE RESULTAT DANS LE
+C     TABLEAU VIT ( VIT(1,I)=R*VZ ,VIT(2,I)=R*VR
+C
+      CALL DZRPSI (M(1),COO4(1,1),PSI(1),M(IAIVEC),M(IANONO),VIT(1,1))
+C
+C     TUER IVEC ET NONO
+C
+      CALL TUER ('IVEC',M)
+      CALL TUER ('NONO',M)
+C
+C     METTRE DS VIT(3,I) C/R(I) .  DIVISER VIT(1,I),VIT(2,I) PAR R(I)
+C
+      DO 10 I=1,NOE
+      R=COO4(2,I)
+      VIT(3,I)=C(I)/R
+      VIT(2,I)=VIT(2,I)/R
+   10 VIT(1,I)=VIT(1,I)/R
+C
+      IF (IMPRE.EQ.0)  RETURN
+C
+C     IMPRESSION DES VITESSES
+C
+      LL=MIN(100,NOE)
+      IF (IMPRE.GT.3)  LL=MIN(1000,NOE)
+      IF (IMPRE.GT.5)  LL=NOE
+C
+      WRITE (IMPRIM,1000)
+      DO 20 I=1,LL
+   20 WRITE (IMPRIM,1001) I,VIT(1,I),VIT(2,I),VIT(3,I)
+C
+      END

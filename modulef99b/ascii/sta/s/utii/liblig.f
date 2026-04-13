@@ -1,0 +1,77 @@
+      SUBROUTINE LIBLIG (LIGNE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     FORMAT LIBRE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : F. HECHT - INRIA - AVRIL 86
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*(*) LIGNE
+C
+C //////////////////////////////////////////////////////////////////////
+C     DEBUT DES COMMON  DU FORMAT LIBRE
+C ----------------------------------------
+C
+      DOUBLE PRECISION RVAL
+      INTEGER PTBUF,IVAL,TYPVAL,SIZDEN,CARLUE
+C
+      INTEGER MXETIQ
+      PARAMETER (MXETIQ=20)
+      LOGICAL ECHO,SOUFFL
+      INTEGER PTETIQ,NUETIQ(MXETIQ),TRACE,LGNETI(MXETIQ),PPILE,KKMODE
+C
+C     MXID=NOMBRE MAXI D'ID
+C     MXVAL=TAILLE DE LA PILE D'EVALUATION DES EXPRESSIONS
+C     MXOPER = TAILLE DE LA PILE DES OPERATEURS
+C     ID=NOMS DES IDENTIFICATEURS (12 CARAC)
+C     VALID= VALEUR DE L'IDENTIFICATEUR
+C           C'EST LE NOMBRE D'ELEMENTS DE L'ID
+C
+      INTEGER MXVAL,MXID,MXOPER
+      PARAMETER(MXID=200,MXVAL=100,MXOPER=50)
+      DOUBLE PRECISION VALID(MXID)
+      INTEGER NBID
+      CHARACTER ID(MXID)*12
+C
+C
+      CHARACTER IDENT*256
+      CHARACTER IBUF(256)*1,BUF*256,CSTRNG*256
+C
+       DOUBLE PRECISION RESULT
+       INTEGER TYPEAT,LSTRNG
+       LOGICAL STRING,ERRLEC,IDEM,ERRSMT
+      INTEGER INISCN
+      COMMON /LIB001/ RESULT,VALID,RVAL
+     +               ,TYPEAT,LSTRNG
+     +               ,STRING,ERRLEC,ERRSMT,IDEM
+     +               ,INISCN,NBID
+     +               ,PTBUF,TYPVAL,IVAL,SIZDEN,CARLUE
+     +               ,ECHO,TRACE,PTETIQ,NUETIQ,LGNETI,SOUFFL,PPILE
+     +               ,KKMODE
+      COMMON /LIB002/ ID, IBUF,BUF,IDENT,CSTRNG
+C     FIN DES COMMON  DU FORMAT LIBRE
+C ----------------------------------------
+C //////////////////////////////////////////////////////////////////////
+      INTEGER LECTEU,IMPRIM,INTERA,NFNEWS,NFSAUV,PADUNI(27)
+      COMMON /UNITES/ LECTEU,IMPRIM,INTERA,NFNEWS,NFSAUV,PADUNI
+      IF(SOUFFL) WRITE (IMPRIM, *) 'ENTREZ UNE LIGNE '
+    3 CONTINUE
+      READ(NUETIQ(PTETIQ),'(A)',END=203) LIGNE
+      I=INDEX(LIGNE,'--')
+      IF (I.NE.0) LIGNE(I:) = ' '
+      LGNETI(PTETIQ)=LGNETI(PTETIQ)+1
+      IF(TRACE.NE.0.AND.NUETIQ(1).EQ.NUETIQ(PTETIQ))
+     +    WRITE (TRACE,'(A)') LIGNE
+      IF(ECHO)THEN
+        WRITE(IMPRIM,'(1X,I2,'','',I4,'' :'',A)')PTETIQ,LGNETI(PTETIQ)
+     +        ,LIGNE
+      ENDIF
+      RETURN
+  203 CONTINUE
+      IF(PTETIQ.LE.1) THEN
+         WRITE (IMPRIM, *)'FATAL ERROR :FIN DE FICHIER SUR SDT INPUT'
+         STOP 'SUBROUTINE LIBLIG'
+      ENDIF
+      IF(NUETIQ(1).NE.NUETIQ(PTETIQ)) CLOSE(NUETIQ(PTETIQ))
+      PTETIQ=PTETIQ-1
+      GOTO 3
+      END

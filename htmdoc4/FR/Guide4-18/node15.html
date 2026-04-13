@@ -1,0 +1,437 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.4 Le module CONDL1</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.4 Le module CONDL1">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html552 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html556 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html558 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html560 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html561 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html559 HREF="node16.html"> Calcul des tableaux élémentaires</A>
+<B>Sup.: </B> <A NAME=tex2html557 HREF="node11.html">2 Interpolation</A>
+<B> Préc.: </B> <A NAME=tex2html553 HREF="node14.html">2.3 Le module CORNOE</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04240000000000000000>2.4 Le module CONDL1</A></H1>
+ <A NAME=parcondl1>&#160;</A>
+<P>
+<H2><A NAME=SECTION04241000000000000000>2.4.1 But</A></H2>
+<P>
+ Ce module<A NAME=2167>&#160;</A> crée une S.D. de type NDL1<A NAME=2168>&#160;</A>.
+Cette S.D. permet de connaître pour chaque noeud du
+maillage les degrés de liberté qui lui sont associés.
+<P>
+ Soit ND le
+nombre de degré de liberté par noeud.
+<P>
+ Deux cas peuvent se présenter :
+<UL><LI> à chaque noeud est associé un même nombre de degrés de
+liberté 
+<b> ND &gt; 0 </b>
+<LI> le nombre de degrés de liberté n'est pas constant par noeud
+<b> ND = 0 </b></UL> 
+Dans le premier cas, les ND degrés de liberté associés au noeud
+j sont :
+<b> (j-1)*ND + 1</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img77.gif"> <b>j*ND</b>
+dans le second cas, un calcul direct n'est pas possible, on utilise un
+pointeur : la
+S.D. NDL1.
+<P>
+ Différents algorithmes doivent connaître les numéros des
+d.l. associés à un noeud, le fait que ND soit ou non égal à 0
+est rendu transparent à l'utilisateur (et au programmeur de tels
+algorithmes) grâce à  la fonction NDL, où
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img78.gif"></DIV>
+<P>
+ Quelque soit la valeur de ND les d.l. associés au noeud K
+sont donc :
+<b> NDL(K) + 1</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img77.gif"> <b>NDL(K+1)</b>
+<P>
+ Avant la première utilisation de NDL il est nécessaire
+d'initialiser le système à l'aide de la fonction LRNDL1.
+<P>
+Si ND est constant (non nul) la S.D. NDL1 n'existe pas, les appels des
+modules utilisent NFNDL1 égal à 0. Sinon, deux cas se présentent,
+suivant la valeur de la variable NNPSEG : nombre de noeuds par
+page dans la S.D. NDL1.
+<P>
+
+<P>
+ Cette S.D. n'est pas toujours utile ; en effet, lorsque
+
+<P>
+ Cependant, pour des raisons de transparence, on suppose toujours
+
+<P>
+ Lorsque l'on désire connaître le contenu de la
+
+<P>
+
+<P>
+
+<P>
+
+<P>
+
+<P>
+<OL><LI> Si <b>NNPSEG &gt; NOE</b>, alors un tableau NNDL1, d'adresse IANDL1, contenant <b>(NOE+1)</b> mots
+réside en  mémoire centrale, 
+et 
+<b> NDL(K+1) =  M(IANDL1+K)</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img79.gif"> 0
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"> <b>K</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"> <b>NOE - 1</b>
+Si NFNDL1 est strictement positif, le tableau est lu sur fichier.
+<P>
+<LI> si <b>NNPSEG &lt; NOE</b>,  alors
+<UL><LI> NFNDL1 doit être strictement positif,
+<LI> le tableau NNDL1 est paginé et stocké en mémoire secondaire,
+<LI> seule une page (NNPSEG valeurs) réside en mémoire centrale.
+</UL> 
+La fonction NDL recherche si la bonne page (<b>I</b>) est en mémoire
+centrale,  sinon elle la retrouve, la charge et retourne :
+<b> NDL(K+1) = M(IANDL1 + K - NNPSEG* I)</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img80.gif"> 0
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"> <b>K</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"> <b>NOE -1 </b></OL> 
+<b> Remarque :</b> Cette dernière option n'est pratiquement jamais utilisée.
+<P>
+<H2><A NAME=SECTION04242000000000000000>2.4.2 Mise en oeuvre du module CONDL1</A></H2>
+<P>
+    <H3><A NAME=SECTION04242100000000000000> Le programme d'appel :</A></H3>
+<P>
+<UL><LI> <b> COMMON M(LM)</b>   déclaration du super-tableau  M de longueur  LM mots
+  <LI> <b> DOUBLE PRECISION DM</b> ou bien  <b> DOUBLE COMPLEX CM</b>
+  <LI> <b> EQUIVALENCE (DM, M(1))</b> ou bien <b> EQUIVALENCE (CM,
+M(1))</b> <BR> alignement entre les entiers et les double
+précision ou les complexes
+  <LI> <b> CALL INITIS(M, LM, IMPRE, NNN)</b> <BR> 
+initialisation des COMMONS de  TRAVAIL <BR> 
+avec
+          <DL COMPACT><DT>IMPRE :
+<DD> (I) taux d'impression lors de l'exécution des modules
+            <DT>NNN :
+<DD> (I) taux d'impression des adressages  dans le
+super-tableau
+<P>
+ </DL>
+<P>
+<LI> <b> CALL CONDL1(M, NNSEG, NFMAIL, NIMAIL, NFNDL1, <BR>[4] NINDL1,
+       LNOET, NNOMAX, ND, NDLMAX)</b><A NAME=2210>&#160;</A>
+<UL><LI>  paramètres d'entrée :
+<DL COMPACT><DT>M : 
+<DD>  (I) le super-tableau de travail de longueur LM,
+<DT>NNSEG : 
+<DD> (I) nombre de noeuds par page (segment) de
+NDL1. 
+<DT>NF(NI)MAIL : 
+<DD>  (I) indicateur de support et niveau de
+la S.D. MAIL 
+<DT>NF(NI)NDL1 : 
+<DD> (I) indicateur de support et niveau de
+la S.D. NDL1
+<P>
+ </DL> 
+<LI>  paramètres de sortie :
+<DL COMPACT><DT>LNOET : 
+<DD> (I)  somme du nombre de noeuds de tous les
+types  d'élément,
+nombre total de noeuds des types  
+d'éléments,
+<DT>NNOMAX : 
+<DD>  (I)  nombre maximum de noeud associé à un
+élément,
+<DT>ND  : 
+<DD>   (I)  nombre de d.l constant en tous les noeuds, 
+0 sinon, 
+<DT>NDLMAX : 
+<DD> (I)  nombre maximum de d.l associé à un
+noeud.
+<P>
+ </DL></UL> 
+<LI>  appel d'autres modules ou fin du programme.
+</UL>
+<P>
+En outre, le module CONDL1 initialise le commun associé à la S.D.
+NDL1, ce commun contient cinq variables :
+<PRE>COMMON/ALNDL1/NENDL1,NNDL1,IANDL1,LNDL1,NNPSEG
+</PRE> 
+<DL COMPACT><DT>NENDL1  : 
+<DD>  (I) nombre de pages,
+<DT>NNDL1 : 
+<DD>  (I) nom du tableau contenant les informations
+sur les degrés de liberté,
+<DT>IANDL1 : 
+<DD> (I) adresse dans le super-tableau M du
+tableau NNDL1,
+<DT>LNDL1 : 
+<DD>  (I) longueur du tableau NNDL1 <b>(NNPSEG+1)</b>
+<DT>NNPSEG : 
+<DD> (I) longueur d'une page (nombre de noeuds
+par page),
+<b> NNPSEG =</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img81.gif"> <b>(NOE, NNSEG) </b>
+<b> Remarque :</b> On initialisera toujours NNPSEG à une valeur très
+grande afin que toute la S.D. NDL1 réside entièrement en
+mémoire centrale.
+<P>
+ </DL><H3><A NAME=SECTION04242200000000000000> Sous-programmes et fonctions supplémentaires :</A></H3>
+<P>
+ Le module CONDL1 n'appelle aucun sous-programme ou fonctions
+supplémentaires. 
+
+  Les fonctions LRNDL1 et NDL ne sont pas utilisées par le
+
+<P>
+    <H3><A NAME=SECTION04242300000000000000> Les fichiers et bibliothèques nécessaires :</A></H3>
+<P>
+ La S.D. d'entrée MAIL ne doit pas
+nécessairement être en mémoire secondaire 
+<b>NFMAIL</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img82.gif"> 0
+<P>
+ La S.D. de sortie NDL1 doit résider en mémoire secondaire
+uniquement si <BR>[4]
+<b>NNPSEG &lt; NOE</b>, sinon elle peut rester en mémoire centrale.
+<P>
+ Les bibliothèques Modulef utilisées par le module CONDL1 sont dans
+l'ordre : <BR> 
+ COSD    UTSD    UTII     U_xxx<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> utilitaires
+spécifiques à une machine)</I></FONT>
+<P>
+    <H3><A NAME=SECTION04242400000000000000> Les cartes associés :</A></H3>
+<P>
+Eventuellement  celle du module INITI :
+<UL><LI> le titre, 80 caractères au plus,
+<LI> la date, 8 caractères au plus,
+<LI> le nom de l'utilisateur, 24 caractères au plus.
+</UL> 
+Le plus souvent, ces deux dernières cartes de données sont
+initialisées automatiquement.
+<P>
+<H2><A NAME=SECTION04243000000000000000>2.4.3 Exemple  d'utilisation</A></H2>
+<P>
+  Cet exemple est un problème de plaque, avec une formulation
+variationnelle en déplacement, l'élément fini utilisé est TRIA CLOT.
+Cet élément fini a deux inconnues variationnelles <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img83.gif"> et
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img29.gif">. Les degrés de liberté définissent deux types de noeuds :
+<DL COMPACT><DT>type 1 :
+<DD>  les sommets, 3 d.l. par noeud, 'VN,DX,DY' pour
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img83.gif"> 
+<DT>type 2 : 
+<DD>  les milieux des arêtes, 1 d.l. par noeud, 'DN'
+pour <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img29.gif"> 
+ </DL> 
+ Le maillage est celui décrit 
+dans [<A HREF="node49.html#bibguide1"><A NAME=tex2html126 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>]<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Fichier de commande <tt> d1nopo.d</tt> de la bibliothèque <tt> tesd</tt> de 
+Modulef)</I></FONT>.
+<P>
+ Nous donnons maintenant le listing d'un programme appelant le module CONDL1 (CALL_CONDL1), 
+ainsi qu'un listing d'exécution de ce programme.<BR>
+<P>
+ Listing du programme appelant le module CONDL1
+{
+<P>
+<PRE>     1	      PROGRAM CALL_CONDL1
+     2	C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     3	C
+     4	C    CREATION DE LA  S.D. NDL1, CETTE S.D. DECRIT LES D.L. ASSOCIES
+     5	C    A CHAQUE NOEUDS DU MAILLAGE 
+     6	C
+     7	C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     8	C
+     9	      INTEGER M, LM
+    10	      PARAMETER ( LM = 50 000 )
+    11	      COMMON M(LM)
+    12	C
+    13	      INTEGER IMPRE, NNN, IMPRIM, NIMAIL, NFMAIL, NFNDL1, NINDL1, 
+    14	     1        IINFO, NNSEG, LNOET, NNOMAX, ND, NDLMAX
+    15	      CHARACTER*72 NOMSD
+    16	 
+    17	  100 FORMAT(' -- NOM DE LA S.D.E. MAIL ')
+    18	C
+    19	C    INITIALISATION
+    20	C    --------------
+    21	      IMPRE = 10
+    22	      NNN = 0
+    23	      CALL INITIS (M, LM, IMPRE, NNN)
+    24	C
+    25	      IMPRIM = IINFO('I')
+    26	C
+    27	C    OUVERTURE DE LA S.D.E MAIL
+    28	C    --------------------------
+    29	      WRITE(IMPRIM,100)
+    30	      CALL LIBCAR(NOMSD)
+    31	      CALL TRUNIT(NFMAIL)
+    32	      CALL OUVRIS (NFMAIL, NOMSD, 'OLD, UNFORMATTED', 0)
+    33	      NIMAIL = 1
+    34	C
+    35	C    LA   S.D. NDL1 RESIDE EN MEMOIRE CENTRALE
+    36	C    -----------------------------------------
+    37	      NFNDL1 = 0
+    38	      NINDL1 = 1
+    39	C
+    40	C
+    41	      NNSEG = 10000
+    42	      CALL CONDL1(M, NNSEG, NFMAIL, NIMAIL, NFNDL1, NINDL1, LNOET, 
+    43	     1            NNOMAX, ND, NDLMAX)
+    44	C
+    45	C    FERMETURE DU FICHIER CONTENANT LA S.D.E. MAIL
+    46	C    ---------------------------------------------
+    47	      CLOSE(NFMAIL)
+    48	      END
+    49
+</PRE>
+}
+<P>
+ Listing d'exécution
+
+<PRE>fletan_pate % call_lrndl1
+
+ M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F      VERSION 92
+
+ DATE   : 12/10/92
+ AUTEUR : pate                    
+ -- NOM DE LA S.D.E. MAIL 
+T1MAIL
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CONDL1 :     
+ NOMBRE TOTAL DE NOEUDS DES TYPES D ELEMENT   (LNOET) :     6
+ NOMBRE MAXIMUM DE NOEUDS D UN ELEMENT       (NNOMAX) :     6
+ NOMBRE CONSTANT DE D.L. EN TOUS LES NOEUDS OU 0 (ND) :     0
+ NOMBRE MAXIMUM DE D.L. EN UN NOEUD          (NDLMAX) :     3
+ NOMBRE DE NOEUDS PAR PAGE DE NDL1           (NNPSEG) :    77
+
+0TABLEAU DU NOMBRE DE DEGRES DE LIBERTE EN CHAQUE NOEUD
+
+ NDLN(  1)=  3   NDLN(  2)=  3   NDLN(  3)=  3   NDLN(  4)=  1   NDLN(  5)=  1  
+ NDLN(  6)=  1   NDLN(
+0TABLEAU DU NUMERO DU DERNIER DEGRE DE LIBERTE EN CHAQUE NOEUD 
+***************************************************************
+ NDL1(     1)=        0    NDL1(     2)=        3    NDL1(     3)=        4   
+ NDL1(     4)=        5    NDL1(     5)=        6    NDL1(     6)=        9   
+ NDL1(     7)=       12    NDL1(     8)=       13    NDL1(     9)=       14   
+ NDL1(    10)=       15    NDL1(    11)=       16    NDL1(    12)=       19   
+ NDL1(    13)=       20    NDL1(    14)=       23    NDL1(    15)=       24   
+ NDL1(    16)=       27    NDL1(    17)=       28    NDL1(    18)=       29   
+ NDL1(    19)=       30    NDL1(    20)=       31    NDL1(    21)=       32   
+ NDL1(    22)=       33    NDL1(    23)=       34    NDL1(    24)=       37   
+ NDL1(    25)=       40    NDL1(    26)=       41    NDL1(    27)=       44   
+ NDL1(    28)=       47    NDL1(    29)=       48    NDL1(    30)=       49   
+ NDL1(    31)=       50    NDL1(    32)=       51    NDL1(    33)=       52   
+ NDL1(    34)=       53    NDL1(    35)=       54    NDL1(    36)=       55   
+ NDL1(    37)=       58    NDL1(    38)=       59    NDL1(    39)=       62   
+ NDL1(    40)=       63    NDL1(    41)=       66    NDL1(    42)=       67   
+ NDL1(    43)=       70    NDL1(    44)=       71    NDL1(    45)=       72   
+ NDL1(    46)=       73    NDL1(    47)=       74    NDL1(    48)=       75   
+ NDL1(    49)=       76    NDL1(    50)=       77    NDL1(    51)=       78   
+ NDL1(    52)=       81    NDL1(    53)=       84    NDL1(    54)=       85   
+ NDL1(    55)=       88    NDL1(    56)=       91    NDL1(    57)=       92   
+ NDL1(    58)=       93    NDL1(    59)=       94    NDL1(    60)=       97   
+ NDL1(    61)=       98    NDL1(    62)=       99    NDL1(    63)=      100   
+ NDL1(    64)=      103    NDL1(    65)=      104    NDL1(    66)=      105   
+ NDL1(    67)=      106    NDL1(    68)=      109    NDL1(    69)=      110   
+ NDL1(    70)=      111    NDL1(    71)=      114    NDL1(    72)=      115   
+ NDL1(    73)=      116    NDL1(    74)=      117    NDL1(    75)=      120   
+ NDL1(    76)=      123    NDL1(    77)=      124    NDL1(    78)=      125   
+ FIN DU MODULE CONDL1 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+</PRE>
+
+<P>
+D'après la sortie de la fonction NDL1, nous voyons que notre problème est composé de
+<b> 77 noeuds</b> et <b> 125 degrés de liberté</b>.
+<P>
+<H2><A NAME=SECTION04244000000000000000>2.4.4 Les fonctions LRNDL1 et NDL</A></H2>
+ <A NAME=parlrndl1>&#160;</A>
+<P>
+ Ces deux fonctions permettent à l'utilisateur de relire la S.D. NDL1
+sans se préoccuper de sa forme ou de son existence.
+<P>
+ La fonction <b> LRNDL1</b> doit <b> toujours être utilisée avant</b> la
+fonction <b> NDL</b>, car celle-ci initialise les tableaux utilisés  par la
+fonction NDL.
+Nous donnons maintenant les paramètres d'entrée et de  sortie de
+ces deux fonctions.
+<P>
+<DL COMPACT><DT>FUNCTION LRNDL1(I, M, ND, NP1, NFNDL1)<A NAME=2268>&#160;</A> : 
+<DD>  (I) <BR> 
+<UL><LI>  paramètres d'entrée :
+<DL COMPACT><DT>I : 
+<DD>  (I) numéro pour lequel on veut  NDL(I),
+  <DT>M :
+<DD>   (I) super-tableau de travail,
+ <DT>ND :
+<DD>   (I) nombre de d.l de associé à chaque
+noeud , 0 sinon,
+ <DT>NP1 :
+<DD>   (I) nombre total de noeuds  plus 1,
+ <DT>NFNDL1 : 
+<DD>  (I) indicateur de support de la S.D NDL1
+<P>
+ </DL>
+<LI>  paramètre de sortie :
+<DL COMPACT><DT>LRNDL1(...) : 
+<DD>  (I) valeur de NDL(I)
+<P>
+ </DL></UL>
+<P>
+<DT>FUNCTION NDL(I)<A NAME=2283>&#160;</A> : 
+<DD> (I)<BR>
+<P>
+<UL><LI>  paramètre d'entrée :
+<DL COMPACT><DT>I   : 
+<DD>  (I) numéro du noeud
+<P>
+ </DL> 
+<LI>  paramètre de sortie :
+<DL COMPACT><DT>NDL(I)  :  
+<DD> (I) numéro global du dernier degré de
+liberté associé au noeud  I-1.
+<P>
+ </DL></UL> 
+ </DL>
+<P>
+ 
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html552 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html556 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html558 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html560 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html561 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html559 HREF="node16.html"> Calcul des tableaux élémentaires</A>
+<B>Sup.: </B> <A NAME=tex2html557 HREF="node11.html">2 Interpolation</A>
+<B> Préc.: </B> <A NAME=tex2html553 HREF="node14.html">2.3 Le module CORNOE</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

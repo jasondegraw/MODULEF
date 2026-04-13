@@ -1,0 +1,252 @@
+      SUBROUTINE REFHEX(ELEM,IEL,PROV,REFPO,REFAR,REFFA)
+C     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     BUT : AFFECTER LES REFERENCES A ELEM ( CAS DE L'HEXAEDRE )
+C     ---   POUR L'ELEMENT IEL
+C     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PROGRAMMEUR : PL. G INRIA 1988
+C     .................................................................
+      INTEGER ELEM(36,*),PROV(8,2),REFPO(*),REFAR(*),REFFA(*)
+      INTEGER SOMME,NUM(12),INDP(4),INDA(4),INDF(4),FTEM(4),IP(4)
+      INTEGER NARHEX(24),FACHEX(24)
+C
+      DATA NARHEX / 1,2, 2,3, 3,4, 4,1, 1,5, 2,6, 3,7, 4,8, 5,6, 6,7 ,
+     +              7,8, 8,5 /
+      DATA FACHEX / 1,4,3,2, 1,5,8,4, 1,2,6,5, 5,6,7,8, 2,3,7,6,
+     +              3,4,8,7 /
+C
+      INING = 0
+C     ------   REFERENCE DES 8 SOMMETS   ------
+      SOMME = 0
+      DO 1 I=1,8
+         NUM(I) = 0
+         IP1  = PROV(I,1)
+         ITEM = PROV(I,2)
+         IF ( IP1 .EQ. 1 ) THEN
+            NUM(I) = REFPO(ITEM)
+         ELSE IF ( IP1 .EQ. 2 ) THEN
+            NUM(I) = REFAR(ITEM)
+         ELSE IF ( IP1 .EQ. 3 ) THEN
+            NUM(I) = REFFA(ITEM)
+         END IF
+         SOMME  = SOMME + NUM(I)
+    1 CONTINUE
+      IF ( SOMME .NE. 0 ) THEN
+         INING = 3
+         DO 10 I=1,8
+            ELEM(10+I,IEL) = NUM(I)
+   10    CONTINUE
+      END IF
+C     ------   REFERENCE DES 12 ARETES   ------
+      SOMME = 0
+      DO 2 I=1,12
+         NUM(I) = 0
+         I1   = NARHEX(2*(I-1) + 1 )
+         I2   = NARHEX(2*(I-1) + 2 )
+         IP1   = PROV(I1,1)
+         IP2   = PROV(I2,1)
+         ITEM1 = PROV(I1,2)
+         ITEM2 = PROV(I2,2)
+         IF (       IP1 .EQ. 1 ) THEN
+            IF (    IP2 .EQ. 1 ) THEN
+C              +++   POINT POINT   +++
+               ICODE = MIN(ITEM1,ITEM2) + 9 * MAX(ITEM1,ITEM2)
+               IF ( ICODE .EQ. 19 ) NUM(I) = REFAR(1)
+               IF ( ICODE .EQ. 29 ) NUM(I) = REFAR(2)
+               IF ( ICODE .EQ. 39 ) NUM(I) = REFAR(3)
+               IF ( ICODE .EQ. 37 ) NUM(I) = REFAR(4)
+               IF ( ICODE .EQ. 46 ) NUM(I) = REFAR(5)
+               IF ( ICODE .EQ. 56 ) NUM(I) = REFAR(6)
+               IF ( ICODE .EQ. 66 ) NUM(I) = REFAR(7)
+               IF ( ICODE .EQ. 76 ) NUM(I) = REFAR(8)
+               IF ( ICODE .EQ. 59 ) NUM(I) = REFAR(9)
+               IF ( ICODE .EQ. 69 ) NUM(I) = REFAR(10)
+               IF ( ICODE .EQ. 79 ) NUM(I) = REFAR(11)
+               IF ( ICODE .EQ. 77 ) NUM(I) = REFAR(12)
+            ELSE IF ( IP2 .EQ. 2 ) THEN
+C              +++   POINT ARETE   +++
+               NUM(I) = REFAR(ITEM2)
+            ELSE IF ( IP2 .EQ. 3 ) THEN
+C              +++   POINT FACE    +++
+               NUM(I) = REFFA(ITEM2)
+            END IF
+         ELSE IF (    IP1 .EQ. 2 ) THEN
+            IF (      IP2 .EQ. 1 ) THEN
+C              +++   ARETE POINT   +++
+               NUM(I) = REFAR(ITEM1)
+            ELSE IF ( IP2 .EQ. 2 ) THEN
+C              +++   ARETE ARETE   +++
+               IF ( ITEM1 .EQ. ITEM2 ) THEN
+                  NUM(I) = REFAR(ITEM1)
+               ELSE
+                  JTEM1 = MIN(ITEM1,ITEM2)
+                  JTEM2 = MAX(ITEM1,ITEM2)
+                  IF (         JTEM1 .EQ. 1 ) THEN
+                     IF (      JTEM2 .EQ. 2 ) THEN
+                        NUM(I) = REFFA(1)
+                     ELSE IF ( JTEM2 .EQ. 5 ) THEN
+                        NUM(I) = REFFA(3)
+                     END IF
+                  ELSE IF (    JTEM1 .EQ. 2 ) THEN
+                     IF (      JTEM2 .EQ. 6 ) THEN
+                        NUM(I) = REFFA(5)
+                     END IF
+                  ELSE IF (    JTEM1 .EQ. 3 ) THEN
+                     IF (      JTEM2 .EQ. 7 ) THEN
+                        NUM(I) = REFFA(6)
+                     END IF
+                  ELSE IF (    JTEM1 .EQ. 4 ) THEN
+                     IF (      JTEM2 .EQ. 5 ) THEN
+                        NUM(I) = REFFA(2)
+                     END IF
+                  ELSE IF (    JTEM1 .EQ. 9 ) THEN
+                     IF (      JTEM2 .EQ. 10 ) THEN
+                        NUM(I) = REFFA(4)
+                     END IF
+                  END IF
+               END IF
+            ELSE IF ( IP2 .EQ. 3 ) THEN
+C              +++   ARETE FACE    +++
+               NUM(I) = REFFA(ITEM2)
+            END IF
+         ELSE IF (    IP1 .EQ. 3 ) THEN
+            IF (      IP2 .EQ. 1 ) THEN
+C              +++   FACE POINT    +++
+               NUM(I) = REFFA(ITEM1)
+            ELSE IF ( IP2 .EQ. 2 ) THEN
+C              +++   FACE ARETE    +++
+               NUM(I) = REFFA(ITEM1)
+            ELSE IF ( IP2 .EQ. 3 ) THEN
+C              +++   FACE FACE     +++
+               IF ( ITEM1 .EQ. ITEM2 ) THEN
+                  NUM(I) = REFFA(ITEM1)
+               ELSE
+               END IF
+            END IF
+         END IF
+         SOMME  = SOMME + NUM(I)
+    2 CONTINUE
+      IF ( SOMME .NE. 0 ) THEN
+         INING = 2
+         DO 20 I=1,12
+            ELEM(18+I,IEL) = NUM(I)
+   20    CONTINUE
+      END IF
+C     ------   REFERENCE DES 6 FACES   ------
+      SOMME = 0
+      DO 3 I=1,6
+         NUM(I) = 0
+         I1   = FACHEX(4*(I-1) + 1 )
+         I2   = FACHEX(4*(I-1) + 2 )
+         I3   = FACHEX(4*(I-1) + 3 )
+         I4   = FACHEX(4*(I-1) + 4 )
+         IP(1)   = PROV(I1,1)
+         IP(2)   = PROV(I2,1)
+         IP(3)   = PROV(I3,1)
+         IP(4)   = PROV(I4,1)
+         FTEM(1) = PROV(I1,2)
+         FTEM(2) = PROV(I2,2)
+         FTEM(3) = PROV(I3,2)
+         FTEM(4) = PROV(I4,2)
+C
+         NBRP = 0
+         NBRA = 0
+         NBRF = 0
+         DO 32 K=1,4
+            IF ( IP(K) .EQ. 1 ) THEN
+               NBRP = NBRP + 1
+               INDP(NBRP) = K
+            ELSE IF ( IP(K) .EQ. 2 ) THEN
+               NBRA = NBRA + 1
+               INDA(NBRA) = K
+            ELSE IF ( IP(K) .EQ. 3 ) THEN
+               NBRF = NBRF + 1
+               INDF(NBRF) = K
+            END IF
+   32    CONTINUE
+C           ---   ARBRE DES CAS REALISABLES   ---
+            IF (      NBRP .EQ. 1 ) THEN
+               IF (   NBRA .EQ. 2   .AND.  NBRF .EQ. 1 ) THEN
+C                 +++   POINT - ARETE - ARETE - FACE   +++
+                  NUM(I) = REFFA(FTEM(INDF(1)))
+               END IF
+            ELSE IF ( NBRP .EQ. 2 ) THEN
+               IF (   NBRA  .EQ. 2 ) THEN
+C                 +++   POINT - POINT - ARETE - ARETE  +++
+                  SOMME =      MIN(FTEM(INDA(1)),FTEM(INDA(2))) +
+     +                    13 * MAX(FTEM(INDA(1)),FTEM(INDA(2)))
+                  IF ( SOMME .EQ.  40 ) NUM(I) = REFFA(1)
+                  IF ( SOMME .EQ.  44 ) NUM(I) = REFFA(1)
+                  IF ( SOMME .EQ. 160 ) NUM(I) = REFFA(2)
+                  IF ( SOMME .EQ. 109 ) NUM(I) = REFFA(2)
+                  IF ( SOMME .EQ. 118 ) NUM(I) = REFFA(3)
+                  IF ( SOMME .EQ.  83 ) NUM(I) = REFFA(3)
+                  IF ( SOMME .EQ. 150 ) NUM(I) = REFFA(4)
+                  IF ( SOMME .EQ. 166 ) NUM(I) = REFFA(4)
+                  IF ( SOMME .EQ. 132 ) NUM(I) = REFFA(5)
+                  IF ( SOMME .EQ.  95 ) NUM(I) = REFFA(5)
+                  IF ( SOMME .EQ. 144 ) NUM(I) = REFFA(6)
+                  IF ( SOMME .EQ. 111 ) NUM(I) = REFFA(6)
+               END IF
+            ELSE IF ( NBRP .EQ. 4 ) THEN
+C                 +++   POINT - POINT - POINT - POINT  +++
+                  SOMME = FTEM(1) + FTEM(2) + FTEM(3) + FTEM(4)
+                  MINI  = MIN(FTEM(1),FTEM(2),FTEM(3),FTEM(4))
+                  IF ( SOMME .EQ.  10) NUM(I) = REFFA(1)
+                  IF ( SOMME .EQ.  18) THEN
+                     IF ( MINI .EQ. 1 )  NUM(I) = REFFA(2)
+                     IF ( MINI .EQ. 2 )  NUM(I) = REFFA(5)
+                  END IF
+                  IF ( SOMME .EQ.  14) NUM(I) = REFFA(3)
+                  IF ( SOMME .EQ.  26) NUM(I) = REFFA(4)
+                  IF ( SOMME .EQ.  22) NUM(I) = REFFA(6)
+            ELSE IF ( NBRA .EQ. 2 ) THEN
+              IF (    NBRF .EQ. 2 ) THEN
+C                 +++   ARETE - ARETE - FACE  - FACE   +++
+                  IF ( FTEM(INDF(1)) .EQ. FTEM(INDF(2)) ) THEN
+                     NUM(I) = REFFA( FTEM(INDF(1)) )
+                  END IF
+              END IF
+            ELSE IF ( NBRA .EQ. 4 ) THEN
+C                 +++   ARETE - ARETE - ARETE - ARETE  +++
+                        IMIN = MIN(FTEM(1),FTEM(2),FTEM(3),FTEM(4))
+                        IMAX = MAX(FTEM(1),FTEM(2),FTEM(3),FTEM(4))
+                        IF (      IMIN .EQ. 1 ) THEN
+                           IF ( IMAX .EQ. 3 ) NUM(I) = REFFA(1)
+                           IF ( IMAX .EQ. 9 ) NUM(I) = REFFA(3)
+                        ELSE IF ( IMIN .EQ. 2 ) THEN
+                           IF ( IMAX .EQ. 4 ) NUM(I) = REFFA(1)
+                           IF ( IMAX .EQ. 10) NUM(I) = REFFA(5)
+                        ELSE IF ( IMIN .EQ. 3 ) THEN
+                           IF ( IMAX .EQ. 11) NUM(I) = REFFA(6)
+                        ELSE IF ( IMIN .EQ. 4 ) THEN
+                           IF ( IMAX .EQ. 12) NUM(I) = REFFA(2)
+                        ELSE IF ( IMIN .EQ. 5 ) THEN
+                           IF ( IMAX .EQ. 6 ) NUM(I) = REFFA(3)
+                           IF ( IMAX .EQ. 8 ) NUM(I) = REFFA(2)
+                        ELSE IF ( IMIN .EQ. 6 ) THEN
+                           IF ( IMAX .EQ. 7 ) NUM(I) = REFFA(5)
+                        ELSE IF ( IMIN .EQ. 7 ) THEN
+                           IF ( IMAX .EQ. 8 ) NUM(I) = REFFA(6)
+                        ELSE IF ( IMIN .EQ. 9 ) THEN
+                           IF ( IMAX .EQ. 11) NUM(I) = REFFA(4)
+                        ELSE IF ( IMIN .EQ. 10 ) THEN
+                           IF ( IMAX .EQ. 12) NUM(I) = REFFA(4)
+                        END IF
+            ELSE IF ( NBRF .EQ. 4 ) THEN
+C                 +++   FACE  - FACE  - FACE  - FACE   +++
+                        IF ( FTEM(1) .EQ. FTEM(2) .AND.
+     +                       FTEM(2) .EQ. FTEM(3) .AND.
+     +                       FTEM(3) .EQ. FTEM(4) ) THEN
+                           NUM(I) = REFFA(FTEM(1))
+                        END IF
+            END IF
+            SOMME  = SOMME + NUM(I)
+    3 CONTINUE
+      IF ( SOMME .NE. 0 ) THEN
+         INING = 1
+         DO 30 I=1,6
+            ELEM(30+I,IEL) = NUM(I)
+   30    CONTINUE
+      END IF
+      ELEM(10,IEL) = INING
+      END

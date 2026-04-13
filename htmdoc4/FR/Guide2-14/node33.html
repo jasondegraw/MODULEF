@@ -1,0 +1,230 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5.4 Manipulation de fichiers</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5.4 Manipulation de fichiers">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html823 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html827 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html829 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html831 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html832 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node33.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node33.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node33.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html830 HREF="node34.html">Partie III: Description des SD par </A>
+<B>Sup.: </B> <A NAME=tex2html828 HREF="node29.html">5 Utilitaires divers</A>
+<B> Préc.: </B> <A NAME=tex2html824 HREF="node32.html"> Obtention d'informations générales</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04540000000000000000>5.4 Manipulation de fichiers</A></H1>
+
+<A NAME=2718>&#160;</A>
+<A NAME=part2utfic>&#160;</A>
+<P>
+<H3><A NAME=SECTION04540100000000000000> Utilitaire  DEFDIR</A></H3>
+<A NAME=2921>&#160;</A><A NAME=UTDEFDIR>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE DEFDIR(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img106.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img107.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img108.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">
+)
+<P>
+      INTEGER UNIT, IPGD, ILON, M(*)
+</tt>
+<P>
+<P>
+Il est conseillé d'appeler cet utilitaire après l'ouverture de
+tout fichier en accès direct.
+<P>
+En réalité, il n'est <em> obligatoire</em> d'appeler cet utilitaire
+qu'avant l'appel de modules utilisant <tt> MEFDIR</tt>
+(manipulation des fichiers en accès direct à l'aide des
+utilitaires <tt> OUVDIR</tt>, <tt> LECDIR</tt>, <tt> ECRDIR</tt>, <tt> FERDIR</tt>,
+... volontairement omis dans ce guide).
+Depuis la mise en application de la norme [<A HREF="node57.html#Fortran77">Fortran 77</A>],
+il est possible d'éviter l'emploi de <tt> MEFDIR</tt> en utilisant
+directement les ordres
+<tt> OPEN</tt>, <tt> READ</tt>, <tt> WRITE</tt>, <tt> CLOSE</tt>.
+<P>
+<tt> UNIT</tt> est le numéro d'unité du fichier
+(seule sa valeur absolue importe).
+<P>
+<tt> IPGD</tt> est le plus grand numéro de page que pourra contenir le
+fichier.
+<P>
+<tt> ILON</tt> est la longueur en mots d'une page.
+<P>
+<tt> M</tt> est le super-tableau (inutilisé).
+<P>
+<H3><A NAME=SECTION04540200000000000000> Utilitaire  OUVRIR</A></H3>
+<A NAME=2935>&#160;</A><A NAME=UTOUVRIR>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE OUVRIR(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img106.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img109.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img110.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img111.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img112.gif">
+)
+<P>
+      INTEGER UNIT, RECL, IOSTAT
+<P>
+      CHARACTER*(*) FILE, SPEC
+</tt>
+<P>
+<P>
+Cet utilitaire ouvre un fichier (voir aussi <tt> OUVRIS</tt>).
+L'appel de cet utilitaire assure une meilleure portabilité
+que l'utilisation directe de l'ordre <tt> OPEN</tt>.
+<P>
+<DL COMPACT><DT><tt> UNIT</tt>
+<DD>
+      est le numéro d'unité du fichier.
+      Dans un ordre <tt> OPEN</tt>, ce numéro apparaîtrait
+      après le mot-clé <tt> UNIT</tt>.
+<DT><tt> FILE</tt>
+<DD>
+      est le nom du fichier.
+      Dans un ordre <tt> OPEN</tt>, ce nom apparaîtrait
+      après le mot-clé <tt> FILE</tt>,
+      sauf s'il est égal à <tt> ' '</tt>.
+<DT><tt> SPEC</tt>
+<DD>
+      est la liste des spécifications.
+      Dans un ordre <tt> OPEN</tt>, ces spécifications apparaîtraient
+      après les mots-clés
+      <tt> STATUS</tt>, <tt> ACCESS</tt>, <tt> FORM</tt>, <tt> BLANK</tt> :
+<P>
+<TABLE COLS=2 RULES=NONE>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+(<tt> STATUS =</tt>) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> OLD</tt>, <tt> NEW</tt>, <tt> SCRATCH</tt> ou <tt> UNKNOWN</tt> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+(<tt> ACCESS =</tt>) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> SEQUENTIAL</tt> ou <tt> DIRECT</tt> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+(<tt> FORM =</tt>)   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> FORMATTED</tt> ou <tt> UNFORMATTED</tt> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+(<tt> BLANK =</tt>)  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> NULL</tt> ou <tt> ZERO</tt>
+</TD></TR>
+</TABLE>
+<P>
+Ces spécifications sont données dans un ordre quelconque,
+séparées par des virgules, les blancs étant ignorés.
+<P>
+Les valeurs par défaut sont celles de la
+norme [<A HREF="node57.html#Fortran77">Fortran 77</A>] :
+<P>
+<TABLE COLS=2 RULES=NONE>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<tt> STATUS =</tt> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> UNKNOWN</tt> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<tt> ACCESS =</tt> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> SEQUENTIAL</tt> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<tt> FORM =</tt>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> FORMATTED  </tt> si <tt> ACCESS = SEQUENTIAL</tt> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<tt>  </tt>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> UNFORMATTED</tt> si <tt> ACCESS = DIRECT</tt> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<tt> BLANK =</tt>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> NULL</tt>
+</TD></TR>
+</TABLE>
+<P>
+<DT><tt> RECL</tt>
+<DD> est la longueur d'un enregistrement,
+      en unités-machines (cf. <tt> IINFO('RECL')</tt>).
+      Dans un ordre <tt> OPEN</tt>, cette longueur apparaîtrait
+      après le mot-clé <tt> RECL</tt>.
+<P>
+<DT><tt> IOSTAT</tt>
+<DD> est un code de retour.
+      Dans un ordre <tt> OPEN</tt>, ce code apparaîtrait
+      après le mot-clé <tt> IOSTAT</tt>.
+      Si aucune erreur n'intervient à l'ouverture,
+      <tt> IOSTAT = 0</tt>.
+<P>
+ </DL>
+<P>
+<b> Exemple d'appel :</b>
+<P>
+<tt>       CALL OUVRIR(10, 'POBA.DIRECT', 'OLD, DIRECT', 1024, IOSTAT)</tt>
+<P>
+<H3><A NAME=SECTION04540300000000000000> Utilitaire  OUVRIS</A></H3>
+<A NAME=2951>&#160;</A><A NAME=UTOUVRIS>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE OUVRIS(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img106.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img109.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img110.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img111.gif">
+)
+<P>
+      INTEGER UNIT, RECL
+<P>
+      CHARACTER*(*) FILE, SPEC
+</tt>
+<P>
+<P>
+Cet utilitaire ouvre un fichier et arrête l'exécution en cas
+d'erreur.
+<P>
+Il évite ainsi au programmeur d'effectuer lui-même le test :
+<P>
+<tt>       CALL OUVRIR(UNIT,FILE,SPEC,RECL,IOSTAT)</tt>
+<P>
+<tt>       IF (IOSTAT.NE.0) CALL ARRET(IOSTAT)</tt>
+<P>
+<H3><A NAME=SECTION04540400000000000000> Utilitaire  TRUNIT</A></H3>
+<A NAME=2965>&#160;</A><A NAME=UTTRUNIT>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE TRUNIT(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img113.gif">
+)
+<P>
+      INTEGER UNIT
+</tt>
+<P>
+<P>
+Cet utilitaire trouve un numéro d'unité libre,
+c'est-à-dire connecté à aucun fichier.
+Il est souvent appelé avant <tt> OUVRIR</tt>.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html823 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html827 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html829 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html831 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html832 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node33.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node33.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node33.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html830 HREF="node34.html">Partie III: Description des SD par </A>
+<B>Sup.: </B> <A NAME=tex2html828 HREF="node29.html">5 Utilitaires divers</A>
+<B> Préc.: </B> <A NAME=tex2html824 HREF="node32.html"> Obtention d'informations générales</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

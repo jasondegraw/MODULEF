@@ -1,0 +1,646 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.6.2 Keywords</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.6.2 Keywords">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1341 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1345 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1347 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1349 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1350 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node40.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node40.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node40.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1348 HREF="node41.html">2.7 A complete example</A>
+<B>Up: </B> <A NAME=tex2html1346 HREF="node38.html">2.6 Implementation of  module APNOP3</A>
+<B> Prev: </B> <A NAME=tex2html1342 HREF="node39.html">2.6.1 Callinglibraries and files</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00562000000000000000>2.6.2 Keywords</A></H2>
+<P>
+<P>
+<P>
+<b> POIN </b> : Definition  of the characteristic points<A NAME=3938>&#160;</A>.
+<P>
+<UL><LI> POIN<A NAME=3940>&#160;</A>  (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution 
+  <LI> NPOINT (I) : number of points to describe
+  <LI> Loop from J=1 to NPOINT, the number of characteristic points
+  <UL><LI>  NOP (I) : the point number
+    <LI>  NOREF (I) : its reference
+    <LI>  X (R) : the abscissa
+    <LI>  Y (R) : the ordinate 
+    <LI>  Z (R) : the height
+  </UL>
+  <LI> end  of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> The points may be entered in any order (due to NOP).
+<LI> If the points do not lend itself to a manual capturing (due to their number or position), but
+are easier to capture via a subroutine, we can use subroutine <b> SPDPTS</b>, which is called by module
+<b> APNOP3</b>. This is done by:
+<P>
+<UL><LI> fixing the value of NPOINT to -NPOINT, and omitting the loop,
+<LI> supplying  subroutine <b> SPDPTS</b> as follows:
+<P>
+<DIV ALIGN=center>SUBROUTINE SPDPTS(NPOINT,MPPOI,MNRPC,XY)
+</DIV>
+<P>
+where
+<DL COMPACT><DT>NPOINT
+<DD> is the number of points (input),
+<DT>MPPOI(*)
+<DD> is the integer array linking local point I to global point J=MPPOI(I),
+<DT>MNRPC(*)
+<DD> is the array of point references (indexed by I), and
+<DT>XY(3,*)
+<DD> is the real array of point coordinates (indexed by I), i.e.,   <BR> 
+ X = XY(1,.), Y = XY(2,.), Z = XY(3,.).
+<P>
+ </DL></UL></UL>
+<P>
+<b> INTR </b> : Calls module <b> SDREST</b> to introduce<A NAME=3958>&#160;</A> a mesh residing  on file into main
+memory in order to modify it.
+<P>
+<UL><LI> INTR<A NAME=3960>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution 
+  <LI> NINOPO (I) : the level of the D.S. to introduce into m.m.
+  <LI> NOM    (A) : the name of the file containing the D.S.
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> To be usable by the geometric modification modules,  the meshes introduced in this way must be of type
+ P1, i.e., the nodes are the vertices.
+</UL>
+<P>
+<b> MA23 </b> :  Calls module  <b> MA2D3E</b> to create a  3D mesh from the data of a  2D mesh of one of
+the sections of the domain. The latter is thus topologically a cylinder defined by a stacking
+<A NAME=3967>&#160;</A> constructed from the given section.
+<P>
+<UL><LI> MA23<A NAME=3969>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution 
+  <LI> NINOPE (I) : the level of the I.D.S. serving as data   
+  <LI> NINOPS (I) : the level of the resulting O.D.S.        
+</UL>
+<P>
+The data belonging to <b> MA23XX</b>, the preprocessor which corresponds to module <b> MA2D3D</b>,
+then follows, to which we will return to later (chapter <A HREF="node43.html#chap3">3</A>).
+<P>
+<b> SU23 </b> :  Calls module <b> TN2D3D</b> to create a surface<A NAME=3976>&#160;</A> from the data of a 
+2D mesh.
+<P>
+<UL><LI> SU23<A NAME=3978>&#160;</A>  (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution 
+  <LI> NINOPE (I) : the level of the I.D.S. serving as data   
+  <LI> NINOPS (I) : the level of the resulting O.D.S.         
+  <LI> FONINT (I) : option to give the projection function defining the map from the 2D mesh to that 
+of the surface:
+  <UL><LI> 0 : the projection function <b> F2D3D</b> is given in the form of a subroutine (see chapter <A HREF="node64.html#chap4">4</A>,
+   module <b> TN2D3D</b>);
+    <LI> 1 : the function is input via a function parser,  i.e.  the data must be input in the following form
+(see chapter <A HREF="node4.html#chap1">1</A>, keyword <b> COUR</b>):
+<P>
+    <UL><LI>  'X01(X,Y)  =   function of  X  and Y ;'  <BR> 
+       the expression must be between ' and terminated with a ;
+       <LI>  'Y01(X,Y)  =   function of  X  and Y ;'  <BR> 
+       <LI>  'Z01(X,Y)  =   function of  X  and Y ;'  <BR> 
+       <LI> FIN(A) : indicates the end of data for this function
+    </UL></UL></UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> X01, Y01 and Z01 defines the coordinates (x,y and z) of the surface points from  those
+(X  and Y) of the initial  mesh points.
+</UL>
+<P>
+<b> MANU </b> : Calls the mesh generator <b> CONOPO</b> which corresponds to a manual description<A NAME=3994>&#160;</A>,
+ i.e., from points (keyword <b> POIN</b>).
+<P>
+<UL><LI> MANU<A NAME=3997>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL (I) : the level of the resulting D.S.
+  <LI> NE (I) : the number of elements to create
+  <LI> Loop from J=1 to NE, the number of elements
+  <UL><LI> NCGE (I) : type of element: 1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> point, 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> segment,
+     3 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> triangle, <BR> 4 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> quadrangle, 5 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> tetrahedra, 
+     6 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> pentahedra, 7 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> hexahedra;
+    <LI> NUDSD (I) : the sub-domain number of the element
+    <LI> Loop from  K=1 to the number of element vertices
+    <DL COMPACT><DT>.
+<DD> NUMSOM(K) (I) : the number of element vertices
+<P>
+ </DL>
+    <LI> end of loop K <BR> 
+    <LI> Loop from L=1 to the number of element edges   (if NTYP <b>&gt;</b> 2)
+    <DL COMPACT><DT>.
+<DD> NREFA(L) (I) : the reference number of the element edges
+<P>
+ </DL>
+    <LI> end of loop L 
+     <LI> Loop from M=1 to the number of element faces   (if NTYP <b>&gt;</b> 4)
+    <DL COMPACT><DT>.
+<DD> NREFF(M) (I) : the reference number of the element faces
+<P>
+ </DL></UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> NUMSOM(*) is one of the points created with keyword <b> POIN</b>.
+<LI> The order of the vertices, edges and faces is the standard order of the D.S. <b> NOPO</b>.
+</UL>
+<P>
+<b> OBJE </b>: Calls the mesh generator <b> CONOPO</b> corresponding to the case of a single element.
+<P>
+<UL><LI> OBJE<A NAME=4015>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL (I) : the level of the resulting D.S.
+  <LI> NCGE (I) : the type of element: 1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> point, 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> segment,
+     3 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> triangle, <BR> 4 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> quadrilateral,  5 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> tetrahedron, 
+     6 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> pentahedron, 7 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> hexahedron;
+<P>
+  <LI> IREF (I) : reference  option 
+  <UL><LI>  0 : all references are set to  0
+    <LI>  1 : the references are different:
+    <OL><LI> for the vertices:  1, 2, 3, 4, ..., n
+      <LI> for the edges: n+1, ..., n+p
+      <LI> for the faces: n+p+1, ...,
+    </OL></UL></UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> The sub-domain number is set to 1.
+<LI> The keyword  <b> NUME</b> can be used to modify the numbers.
+<LI> This module is used when doing simple tests rapidly.
+</UL>
+<P>
+<b> TRAN </b> : Calls module  <b> MODNOP</b> to generate a mesh resulting from a translation<A NAME=4027>&#160;</A> of a
+given mesh.
+<P>
+<UL><LI> TRAN<A NAME=4029>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)  
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced by NOLD(J)  
+  </UL>
+  <LI> end of loop J 
+  <LI> TRANX (R) : the <b>x</b> component of the translation
+  <LI> TRANY (R) : the <b>y</b> component of the translation
+  <LI> TRANZ (R) : the <b>z</b> component of the translation
+</UL>
+<P>
+<b> ROTA </b> : Calls module <b> MODNOP</b> to generate a mesh resulting from a rotation<A NAME=4037>&#160;</A> of
+a given mesh.
+<P>
+<UL><LI> ROTA<A NAME=4039>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> VX (R) : the first component of the axis of rotation
+  <LI> VY (R) : its second component
+  <LI> VZ (R) : its third component
+  <LI> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> (R) : the rotation angle in <b> degrees</b> 
+  <LI> XC (R) : the abscissa of the center of rotation
+  <LI> YC (R) : the ordinate 
+  <LI> ZC (R) : the height
+</UL>
+<P>
+<b> SYMP </b> : Calls module <b> MODNOP</b> to generate the mesh resulting from  symmetry<A NAME=4048>&#160;</A> with
+respect to a plane in a given mesh.
+<P>
+<UL><LI> SYMP<A NAME=4050>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> <b>A</b> (R) : the parameters defining the plane of symmetry given in the form <BR> 
+   <b> AX + BY + CZ + D = 0</b>.
+  <LI> <b>B</b> (R) : the second coefficient of the plane equation
+  <LI> <b>C</b> (R) : the third coefficient
+  <LI> <b>D</b> (R) : the fourth coefficient
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> <b> SYMD</b> is similar to <b> SYMP</b>.
+</UL>
+<P>
+<b> DILA </b> : Calls module <b> MODNOP</b> to generate the mesh resulting from a dilation<A NAME=4063>&#160;</A> of
+given mesh.
+<P>
+<UL><LI> DILA<A NAME=4065>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> DILX (R) : the dilation coefficient in the <b>x</b> direction
+  <LI> DILY (R) : the dilation coefficient in the <b>y</b> direction
+  <LI> DILZ (R) : the dilation coefficient in the <b>z</b> direction
+  <LI> XINV (R) : the abscissa of a point which is invariant by this transformation
+  <LI> YINV (R) : the ordinate
+  <LI> ZINV (R) : the height
+</UL>
+<P>
+<b> TETR</b> : Calls  module <b> DTRI3D</b> to split<A NAME=4073>&#160;</A> each element of the given mesh
+into tetrahedra.
+<P>
+<UL><LI> TETR<A NAME=4075>&#160;</A> (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> RETR </b> : Calls module  <b> RETRIN</b> to split<A NAME=4079>&#160;</A> each element of a given mesh
+into sub-elements of the same type.
+<P>
+<UL><LI> RETR<A NAME=4081>&#160;</A> (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> N (I) : the splitting parameter
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> Each element is split into  N³ elements of the same type  (N in the case of a segment,
+ N² for triangles and quadrangles, or else N³).
+</UL>
+<P>
+<b> NUME </b> : Calls  module <b> MODNOP</b> to modify attributes (reference or sub-domain numbers)
+ in a given mesh.
+<P>
+<UL><LI> NUME<A NAME=4089>&#160;</A>  (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<b> RECO </b> : Calls module <b> RECOLC</b> to &quot;glue together&quot;<A NAME=4097>&#160;</A> two meshes to form a new mesh.
+<P>
+<UL><LI> RECO<A NAME=4099>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  first initial D.S.
+  <LI> LEVEL2 (I) : level of the second initial D.S.
+  <LI> LEVEL3 (I) : level of the resulting D.S.
+  <LI> EPS (R) :  the precision of the union (for example 0.01)
+  <LI> IOPT (I) : the gluing option: 0 geometrical, 1 physical.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1  to NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> A geometrical &quot;gluing together&quot; consists of identifying the points by taking only  their 
+positions into account.
+<LI> On the contrary, a physical &quot;gluing together&quot; consists of identifying the points by taking their
+position and reference number
+ into account  (two points are said identical if their positions and references are the same).
+</UL>
+<P>
+<b> ADPO </b> : Calls  module <b> ADPNOP</b>  to define the nodes<A NAME=4110>&#160;</A> 
+of a given mesh (as opposed to a mesh for which the nodes are identical to the vertices).
+<P>
+<UL><LI> ADPO<A NAME=4112>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> N1 (I) :  the number of nodes on the edges (endpoints excluded)
+  <LI> ISET (I) : the number of internal nodes in each triangle or triangular face
+  <LI> ISEQ (I) : the number of internal nodes in each quadrilateral  or quadrilateral face 
+  <LI> ISETE (I) : the number of internal nodes in each tetrahedron
+  <LI> ISEPE (I) : the number of internal nodes in each pentahedron
+  <LI> ISEHE (I) : the number of internal nodes in each hexahedron
+  <LI> NOESOM (I) : <BR> 
+     1 : vertices are  nodes <BR> 
+     0 : if not
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> It is no longer possible to activate the preceding keywords, consequently this keyword is called
+once the entire geometry has been processed.
+<LI> Renumbering is desired after this operation.
+</UL>
+<P>
+<b> EXTR </b> : Calls module  <b> TRCOAC</b> to construct a D.S. <b> NOPO</b> containing the faces possessing a given
+reference number.
+<P>
+<UL><LI> EXTR<A NAME=4121>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of face reference numbers to consider
+  <LI> Loop from J=1 to NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NREF(J) (I) : the face reference numbers to  retain
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<b> RENC </b> : Calls  module <b> GIBBS</b> to renumber<A NAME=4127>&#160;</A> the nodes of a mesh.
+<P>
+<UL><LI> RENC<A NAME=4129>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword usually comes just before saving the final mesh on file.
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> RENE </b> : Calls  module <b> GIBBS</b> to renumber<A NAME=4136>&#160;</A> the elements and the nodes of a mesh.
+<P>
+<UL><LI> RENE<A NAME=4138>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword usually comes just before saving the final mesh on file.
+</UL>
+<P>
+<b> COUL </b> : Calls module <b> COULE1</b> to renumber<A NAME=4145>&#160;</A> the elements by coloring.
+<P>
+<UL><LI> COUL<A NAME=4147>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> LVECT (I) : the maximum number of elements per color
+  <LI> NLC (I) : the number of curved  boundaries described
+  <LI> NOMTAB (A) : the name of the array to be associated with the D.S.
+  <LI> Loop from J=1 to NLC, the number of curved lines
+    <UL><LI> NREF(J) (I) the reference number of line J
+    </UL> 
+  <LI> end of loop J
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword is used to regroup the elements of a mesh into disjoint sets. Consequently, it
+enables us to perform a calculation, for example of element matrices, on super-calculators.   
+</UL>
+<P>
+<b> SAUV </b> : Calls  module <b> SAUVER</b> to store<A NAME=4156>&#160;</A> a mesh, residing in main memory, on file.
+<P>
+<UL><LI> SAUV<A NAME=4158>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> NINOPO (I) : level of the  D.S. to be saved on file
+  <LI> NTNOPO (I) : the number of arrays to associate to the D.S. (usually  0)
+  <LI> NOM    (A) : the file name  
+  <LI> Loop from J=1 to NTNOPO  (if  NTNOPO <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOMTAB (A) : the name of array J (4 characters)
+   <LI> NTYP (I) : its type
+    <LI> LONG (I) : the number of  <b> words</b> 
+    <LI> Loop from K=1 to the number of variables
+    <UL><LI>  VAL(K) (NTYP) : the variables of the array
+    </UL>  
+    <LI> end of loop K  
+    <LI> COMMENT (A) : comment regarding the contents of array J
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword may be activated at any time to save a partial or final mesh.
+</UL>
+<P>
+<b> INTR </b> : Calls  module <b> SDREST</b> to introduce<A NAME=4170>&#160;</A> a mesh residing on file into main
+memory.
+<P>
+<UL><LI> INTR<A NAME=4172>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> NINOPO (I) : the level of the D.S. after it is introduced into m.m.
+  <LI> NOM    (A) : the name of the file containing the D.S.
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> In order to be usable by the geometrical transformation modules, a mesh introduced in this way
+must be of type P1, i.e., their nodes and vertices must coincide.
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> TUER </b> : Calls  module <b> TUERSD</b> to remove one or several mesh data structures (D.S.) from memory.
+<P>
+<UL><LI> TUER<A NAME=4180>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> NBRE (I) : the number of D.S. to &quot;kill&quot;
+  <LI> Loop from J=1 to NBRE
+  <UL><LI> LEVEL(J) (I) : the level of D.S. J to delete from the arrays
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword can be activated to economize on memory space.
+</UL>
+<P>
+<b> IMPR </b> : Call module <b> IMNOPO</b> to print<A NAME=4189>&#160;</A> the contents of a mesh data structure (D.S.).
+<P>
+<UL><LI> IMPR<A NAME=4191>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> NINOPO (I) : the level of the D.S. to print
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> DESS </b> : Calls  module <b> TRNOPO</b> to plot<A NAME=4195>&#160;</A> a mesh.
+<P>
+<UL><LI> DESS<A NAME=4197>&#160;</A>  (A) : the keyword to activate 
+  <LI> ITERM1  (I) : the terminal number in the nomenclature of <i> your</i> 
+  installation of the software package F3D
+  <LI> ITERM2  (I) : set  0
+  <LI> IOPT  (I) : the mesh plotting option: 1 the edges, 2 the visible edges, 3 the invisible edges, 
+    4 the shrunken mesh, 5 the same, visible, 6 the same, invisible, 7 all the elements, 8 the same, shrunken.
+  <LI> LEVEL (I) : the level of the D.S. to plot
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> The couple (ITERM1, ITERM2) defines the graphics device.
+<LI> The  preprocessor <b> TRNOXX</b> is more frequently used to plot meshes.
+<LI> Consequently, by deleting this keyword from the <b> APNOP3</b> facilities, we avoid loading the
+graphics libraries at the time the meshes are conceived.
+</UL>
+<P>
+<P> 
+<P>
+<P>
+<b> FIN</b> : Request to terminate the job.
+<P>
+<UL><LI> FIN<A NAME=4207>&#160;</A>  (A) : the keyword to activate 
+</UL>
+<P>
+In addition, the following keywords are found in  preprocessor <b> APN3XX</b>:
+<P>
+<DL COMPACT><DT>LIRE
+<DD> : request to read<A NAME=4211>&#160;</A> another data file (of the same format).
+<DT>CONT
+<DD> : request to suppress the data coherence controls<A NAME=4212>&#160;</A>. 
+<DT>MENU
+<DD> : request to obtain a  list of the keywords in the menu<A NAME=4213>&#160;</A>.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<b> Remarks</b>
+<P>
+<UL><LI> &quot; ? &quot;, or anything : has the same effect as keyword <b> MENU</b>. 
+<LI> In case of an error, keyword <b> MENU</b> is selected. 
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1341 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1345 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1347 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1349 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1350 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node40.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node40.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node40.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1348 HREF="node41.html">2.7 A complete example</A>
+<B>Up: </B> <A NAME=tex2html1346 HREF="node38.html">2.6 Implementation of  module APNOP3</A>
+<B> Prev: </B> <A NAME=tex2html1342 HREF="node39.html">2.6.1 Callinglibraries and files</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

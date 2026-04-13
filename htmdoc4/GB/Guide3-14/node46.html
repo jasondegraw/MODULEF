@@ -1,0 +1,181 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2.1 Quick description of the method</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2.1 Quick description of the method">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1419 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1425 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1427 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1429 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1430 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node46.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node46.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node46.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1428 HREF="node47.html">3.2.2 Calling of module COLIB2</A>
+<B>Up: </B> <A NAME=tex2html1426 HREF="node45.html">3.2 Multi-block method</A>
+<B> Prev: </B> <A NAME=tex2html1420 HREF="node45.html">3.2 Multi-block method</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00621000000000000000>3.2.1 Quick description of the method</A></H2>
+<P>
+<P>
+<P>
+The multi-block method<A NAME=4312>&#160;</A>, [<A HREF="node76.html#bibgeo4">George-1989d</A>] and [<A HREF="node76.html#bibgeo7">George-1991</A>], 
+generates a mesh of a two- or three-dimensional domain from a structured splitting (by an algebraic method) 
+of a coarse mesh of this domain. This mesh consists of an assembly of geometrically standard  blocks
+ (segment, triangle, quadrilateral, tetrahedron, pentahedron, hexahedron) on the sides on which
+control points are given.
+The control points determine, on one hand, the geometry of the domain in terms of their position and,
+on the other hand, the fineness of the splitting and therefore the size of the elements of the final mesh.
+They must be equal, in number,  on 2 logically connected sides.
+<P>
+<P><A NAME=4544>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img116.gif">
+<BR><STRONG>Figure 3.1:</STRONG> <i> Domain, initial blocks and approximate domain</i><A NAME=4540iDomaininitialblocksandapproximatedomaini4540>&#160;</A><BR>
+<P>
+<P>
+Figure <A HREF="#figbloc0">3.1</A> shows the domain under consideration, the coarse meshing into 2 blocks and its
+approximation by the given control points. Note that the number of points on the connected sides are
+the same. Figure <A HREF="#figbloc1">3.2</A> exhibits the result obtained.
+<P>
+<P><A NAME=4554>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img117.gif">
+<BR><STRONG>Figure 3.2:</STRONG> <i> Mesh of the domain obtained from the description given</i><A NAME=4550iMeshofthedomainobtainedfromthedescriptiongiveni4550>&#160;</A><BR>
+<P>
+<P>
+The principal steps of the method are given below:
+<P>
+<UL><LI> Data corresponding to the coarse vertices:
+<P>
+The data corresponding to the coarse vertices  defines the blocks of the coarse mesh. The latter is input in 
+R³ (to obtain a R²  mesh we fix side <b>z</b> to the value 0 by indicating that we only want to store the 
+abscissa and ordinates, in the case of blocks of type: segment, triangle and quadrilateral; if not, a surface 
+mesh<A NAME=4324>&#160;</A> is obtained which is coarsely described via these triangular or
+quadrilateral blocks).
+<P>
+The coarse mesh must fulfill the usual conditions of conformity.
+<P>
+The list of vertices defining the blocks obeys certain rules:
+<UL><LI> for a segment or triangle: no order specified
+<LI> for a quadrilateral: the first vertex given, input the remaining by traversing the boundary in a given
+ direction (arbitrary)
+<LI> for a tetrahedron: no order specified
+<LI> for a pentahedron: we input the first triangle (arbitrary order), followed by the second triangle in the same 
+order
+<LI> for a hexahedron: we input a quadrilateral face (see the quadrilateral case), followed by  the opposite face
+in the same order
+</UL>
+<P>
+<LI> Data corresponding to the control points on the coarse edges:
+<P>
+The control points enable us to define the real geometry of the block better. They also
+indicate  the number of subdivisions of the splitting to be done. The following rules must by respected:
+<UL><LI> for a segment: an arbitrary number of points, <b>n</b>, can be specified
+<LI> for a triangle: the same number of points, <b>n</b>,  must be specified on each side
+<LI> for a quadrilateral: there are 2 numbers to specify: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> points on sides 1 and 3, and  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> points
+on sides 2 and 4 (these 2 values are independent)
+<LI> for a tetrahedron: one single parameter, <b>n</b>, for all the edges
+<LI> for a pentahedron: a value <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> on the edges of the triangular faces and an independent value
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> on the remaining edges
+<LI> for a hexahedron: 3 independent parameters, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img120.gif">, corresponding to the opposite edges 
+</UL> 
+The control points  are created automatically or input explicitly.
+<P>
+<LI> Mesh of the edges:
+<P>
+The edges are split into sub-segments joining the control points  (created by a module or entered 
+explicitly). A global numbering is allocated to these points.
+<P>
+<LI> Mesh of the faces:
+<P>
+The edge points of the faces are mapped, according to their type, onto a unit triangle or quadrilateral 
+while respecting their respective positions; the unit face is meshed in a canonical fashion and this mesh is 
+projected onto the real face. 
+Let  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img121.gif"> be a point in the preceding canonical mesh, with coordinates <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img122.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img123.gif">, 
+then for a face analogous to a triangle, the following transformation is used:
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img124.gif"></DIV> 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img125.gif"></DIV>
+<P>
+where <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img103.gif"> designates vertex i of the real face, and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img126.gif"> is a parametrization of side  i of the same 
+face.
+<P>
+In the case of a face  analogous to a quadrilateral,  the following transformation is used:
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img127.gif"></DIV>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img128.gif"></DIV>
+using the same notation.
+<P>
+<LI> Splitting of the blocks:
+<P>
+The points obtained at this stage (coarse points, control points of the edges and points on the faces) enable
+us to apply the same method to blocks. For each block, the collection of these points is projected onto
+the unit block with corresponding geometry. The latter is meshed in a canonical fashion  and then
+projected onto the real block. The numbers corresponding to the vertices created is constructed with the aid of
+a global  pointer, associated to the triple, i, j, k, giving the position of the point in the block whose
+value depends on the block treated.
+<P>
+<LI> Final mesh:
+<P>
+The final mesh is obtained as the union of the meshes of the different blocks (the gluing together is automatic
+as the interfaces (points, edges and common faces of 2 blocks) have been meshed using a global numbering).
+</UL>
+<P>
+The physical attributes of the items created are as follows:
+<P>
+<UL><LI> Point references: the points are either coarse points, or control points on the coarse edges, or coarse face 
+points, or internal points in the blocks. Consequently, reference numbers are those of the coarse points, 
+the coarse edges, the coarse faces, or 0.
+<LI> Edge references: the edges are either coarse edges, or edges of a coarse face, or internal 
+edges in the blocks. Consequently, their reference numbers are those of the coarse edges,  the 
+coarse faces, or 0.
+<LI>  Face references: the faces are either supported  by a coarse face, or are internal faces in the blocks. 
+Consequently, their reference numbers are those of the coarse faces or 0.
+<LI> Element sub-domain numbers: the sub-domain number of the block to which the  element belongs is assigned to 
+it.
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<UL><LI>  
+Because the blocks have a positive volume, the sub-elements are oriented correctly (the program ensures this 
+correct  orientation from the start).  
+<LI> A mesh created is false if, generally, the geometry of the initial block  is too complicated, or if the
+edge control points are badly positioned.
+<LI> The point numbering is in no case optimal (see renumbering method).  
+</UL>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1419 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1425 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1427 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1429 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1430 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node46.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node46.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node46.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1428 HREF="node47.html">3.2.2 Calling of module COLIB2</A>
+<B>Up: </B> <A NAME=tex2html1426 HREF="node45.html">3.2 Multi-block method</A>
+<B> Prev: </B> <A NAME=tex2html1420 HREF="node45.html">3.2 Multi-block method</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,3194 @@
+                  { ' | * f ' }  /*   grammaire "action" de ppyg */     
+
+%INCLUDE td2d_ecran.gra_ins
+%INCLUDE menu.gra_ins
+%INCLUDE visu3d.gra_ins
+%INCLUDE lecture.gra_ins
+%INCLUDE solution.gra_ins
+%INCLUDE fonction.gra_ins
+%INCLUDE comment_voir.gra_ins
+%INCLUDE decoration.gra_ins
+%INCLUDE def_coupe.gra_ins
+%INCLUDE isovaleurs.gra_ins        
+%INCLUDE deformees.gra_ins
+%INCLUDE vecteur.gra_ins
+%INCLUDE tenseur.gra_ins
+
+#<visu>=  *<interactions>; 
+<interactions> =   /* Definition du programe des interactions */
+     /*  Gestions des boutons et des menus */
+    visu3d        [call_visu3d;ecran_ctrl]     /* MENU VISU3D */
+      | copier_vis3d  [ini_copier_vis3d]   *( screen [copier_vis3d] | <interactions>)  /* copie des params de visualisation */
+      | pvuz          [pvuz;upd_cur1;ecran_ctrl]  /* z du point regarde */
+      | pvuy          [pvuy;upd_cur1;ecran_ctrl]  /* y du point regarde */
+      | pvux          [pvux;upd_cur1;ecran_ctrl]  /* x du point regarde */
+      | obsz          [obsz;upd_cur1;ecran_ctrl]  /* z de l'obsevateur */
+      | obsy          [obsy;upd_cur1;ecran_ctrl]  /* y de l'obsevateur */
+      | obsx          [obsx;upd_cur1;ecran_ctrl]  /* x de l'obsevateur */
+      | latitude      [latitude;upd_cur2;ecran_ctrl]  /* latitude de l'observateur */
+      | longitude     [longitude;upd_cur2;ecran_ctrl]  /* longitude de l'observateur */
+      | dobs          [dobs;upd_cur2;ecran_ctrl] /* distance observateur/ point regarde */
+      | verticale     [verticale;ecran_ctrl] /* axe verticale */
+      | ouverture     [ouverture;ecran_ctrl] /* angle d'ouverture */
+      | auto          [auto] /* choix automatique */
+
+  | lecture       [call_lecture]      /* MENU LECTURE  */
+      | det_obj ( outbd [detruire_objet] | <interactions> ) /* detruire objet lu */
+                        /* choix du type de l'objet a lire */
+      | msh2 ( input [push_text;lire_objet] | <interactions>)   /* bouton MSH2 */ 
+      | msh3 ( input [push_text;lire_objet] | <interactions>)   /* bouton MSH3 */
+      | nopo ( input [push_text;lire_objet] | <interactions>)   /* bouton NOPO */
+      | mail ( input [push_text;lire_objet] | <interactions>)   /* bouton MAIL */
+      | mesh ( input [push_text;lire_objet] | <interactions>)   /* bouton MESH */
+      | coor ( input [push_text;lire_objet] | <interactions>)   /* bouton COOR */
+      | sd_b ( input [push_text;lire_objet] | <interactions>)   /* bouton B */
+      | blec ( input [push_text;lire_objet] | <interactions>)   /* bouton SOLU */
+      | geom ( input [push_text;lire_objet] | <interactions>)   /* bouton GEOM */
+      | emc2 ( input [push_text;lire_objet] | <interactions>)   /* bouton EMC2 */
+      | fonc ( input [push_text;lire_objet] | <interactions>)   /* bouton FONC */
+      | retirer_occ ( outocc [retirer_occurence] | <interactions> )   /* retirer occurence d'un objet a voir */
+      | outbd    ( outocc      [add_occurence]       /* choix d'un objet pour le voir */
+                 | solutions [call_solution;verif_solution]  /* appel menu solution pour creation d'une solution */
+                 | <interactions>)
+                /* MENU CREER SOLUTION */
+         | qual_elm_solut [qual_solution]     /* solution qualite des elements */
+         | hloc_som_solut [hloc_solution]     /* solution h aux sommets */
+         | ref_som_solut  [ref_som_solution]  /* ref aux sommets comme solution */
+         | ref_elm_solut  [ref_elm_solution]  /* ref aux elements comme solution */
+         | surf_solut     [surf_solution]     /* solution surfacique */
+         | coef_solut     [coef_solut]        /* coef multiplicateur de la solution */
+         | ech_solut      [ech_solut]         /* echelle multiplicative de la solution */
+         | tresca         [tresca_solution]   /* tresca */
+      | fonctions     [call_fonction]   /* MENU FONCTION */
+         | d2_fonc          [d2_fonc]            /* fonction 2D */
+         | d3_fonc          [d3_fonc]            /* fonction 3D */
+         | courbe_fonc      [courbe_fonc]        /* courbe */
+         | surface_fonc     [surface_fonc]       /* surface */
+         | cartesienne_fonc [cartesienne_fonc]   /* coordonnees cartesiennes */
+         | spherique_fonc   [spherique_fonc]     /* coordonnees spheriques */
+         | cylindrique_fonc [cylindrique_fonc]   /* coordonnees cynlindriqes */
+         | min1_fonc        [min1_fonc]          /* min parametre 1 */
+         | max1_fonc        [max1_fonc]          /* max parametre 1 */
+         | step1_fonc       [step1_fonc]         /* step parametre 1 */
+         | min2_fonc        [min2_fonc]          /* min parametre 2 */
+         | max2_fonc        [max2_fonc]          /* max parametre 2 */
+         | step2_fonc       [step2_fonc]         /* step parametre 2 */
+         | equa1_fonc       [ini_equa1_fonc] (input [push_text;equa1_fonc] | <interactions>) /* equation 1 */
+         | equa2_fonc       [ini_equa2_fonc] (input [push_text;equa2_fonc] | <interactions>) /* equation 2 */
+         | equa3_fonc       [ini_equa3_fonc] (input [push_text;equa3_fonc] | <interactions>) /* equation 3 */
+         | name_fonc        [ini_name_fonc]  (input [push_text;name_fonc]  | <interactions>) /* nom de la fonction */
+         | next_fonc        [next_fonc]
+         | creation_fonc    [creation_fonc;cree_gen_fonc]                /* creer nouvelle fonction */
+         | generation_fonc  [generation_fonc;cree_gen_fonc]              /* genere fonction */
+
+   | comment_voir  [call_comment_voir]    /* MENU COMMENT VOIR */
+        | vshrink         [verif_cvoir;vshrink]           /* shrink des elements d'un objet */
+        | wshrink         [verif_cvoir;wshrink]           /* shrink volumique */ 
+        | voir_quoi       [verif_cvoir;voir_quoi]         /* voir faces_vues, peau trait,... */
+        | coplanaritee    [verif_cvoir;coplanaritee]      /* angle de coplanarite */
+        | suround         [verif_cvoir;suround]           /* trace de la boite englobante */
+        | type_trait_voir [verif_cvoir;type_trait_voir]   /* type des traits */
+        | type_trace_voir [verif_cvoir;type_trace_voir]   /* numero | reference | rien */
+        | trace_voir      [verif_cvoir;trace_voir]        /* noeuds | aretes | sous-dom | tout | un_numero */
+        | voirsousdoms    [verif_cvoir;voirsousdoms]      /* entree des sous-doms a voir */
+        | input           [verif_cvoir;numsdom]           /* entree d'un numero particulier */
+        | coupe           [verif_cvoir;coupe]             /* coupe ou pas_coupe */
+        | coul_arete      [verif_cvoir;coul_arete]        /* choix de la couleur des aretes */
+        | coul_faces      [verif_cvoir;coul_faces]        /* choix de la couleur des faces */
+        | coul_texte      [verif_cvoir;coul_texte]        /* choix de la couleur des textes | traits */
+        | def_coupe       [verif_cvoir;def_coupe]         /* appel menu def_coupe */
+                     /* MENU DEFINITION D'UNE COUPE */
+           | equa_plan_coupe     *(input[push_text;equaplan] | <interactions>)  /* saturation des 4 parametres */
+           | trois_points        *(screen[pushxyz;plan3p]    | <interactions>)  /* saturation des 3 parametres */
+           | trois_points_proche *(screen[xpushxyz;plan3p]   | <interactions>)  /* saturation des 3 parametres */
+           | trois_coor ( input [push_text]|<interactions>) ( input [push_text]|<interactions>) ( input [push_text;plan3c]|<interactions>)
+                        ( input [push_text]|<interactions>) ( input [push_text]|<interactions>) ( input [push_text;plan3c]|<interactions>)
+                        ( input [push_text]|<interactions>) ( input [push_text]|<interactions>) ( input [push_text;plan3c]|<interactions>)
+           | aff_coupe    [aff_coupe]    /* mode affichage de la coupe: opaque, transparente, section  */
+           | gen_section  [gen_section]  /* generation de la section dans nombre de dimensions inferieur*/
+           | gen_coupe    [gen_coupe]    /* generation de la coupe  dans le meme nombre de dimensions */
+
+   | decoration    [call_decor]      /* MENU DECORATION */
+        | c_choix [verif_decor]         /* choix des decorations ( texte trait cadre ... ) */
+        | c_typ_coord [c_typ_coord]    /* coordonnees en % fenetre ou en coordonnees utilisateur */
+        | c_couleur    *( screen [verif_decor;screen;c_couleur;c_trace] | <interactions> )     /* couleur decorations */
+        | c_type       *( screen [verif_decor;screen;c_type;c_trace] | <interactions> )        /* type trace des decorations */
+        | c_thick      *( screen [verif_decor;screen;c_thick;c_trace] | <interactions> )       /* epaisseur trace des decorations */
+        | c_centrage_x *( screen [verif_decor;screen;c_centrage_x;c_trace] | <interactions> )  /* centrage x des textes des decorations */
+        | c_centrage_y *( screen [verif_decor;screen;c_centrage_y;c_trace] | <interactions> )  /* centrage y des textes des decorations */
+        | c_taille     *( screen [verif_decor;screen;c_taille;c_trace] | <interactions> )      /* taille des textes des decorations */
+        | c_angle      *( screen [verif_decor;screen;c_angle;c_trace] | <interactions> )       /* angle des textes des decorations */
+        | c_creer      *( input[push_text] | screen[verif_decor;screen;c_creer;c_trace] | <interactions> ) /* creer une decoration */
+        | c_bouger     *( (screen[verif_decor;screen] | <interactions>) ( screen [screen;c_bouger;c_trace]  | <interactions>) )  /* bouger une decoration */
+        | c_modifier   *( (screen[verif_decor;screen] | <interactions>)          /* appliquer les nouveaux parametres a une decoration */
+                               (   input [push_text;c_modifier;c_trace]                   /* nouveau texte */
+                                 | screen [screen;c_modifier;c_trace]                     /* designe une decoration */
+                                 | <interactions> ) )
+        | c_detruire *( screen [screen;c_detruire] | <interactions> )              /* detruire une decoration */
+
+   | no_interprete [no_interpretation]     /* Pas d'interprations des solutions */
+   | isovaleurs    [call_isovaleurs]      /* MENU ISOVALEURS */
+        | nb_isos                   [nb_isos]      /* nombre d'isovaleurs a tracer */
+        | rais_dens  *( ecran_iso [isovaleurs] ( input [edit_iso] | <interactions>) | <interactions>) /* editer raison ou densite */
+        | traits_iso                [traits_iso]      /* isovaleurs aux traits | en remplissage */
+        | surf_vol_iso              [surf_vol_iso]    /* isovaleurs surfaciques | volumiques */
+        | type_trait_iso            [type_trait_iso]  /* type de trace des traits des isovaleurs */
+        | rvbhsl                    [rvbhsl]          /* interpolation en rvb ou hsl */
+        | fondre_v_iso   *( ecran_iso [isovaleurs;edit_iso] | <interactions>)  /* fondre 2 extremitees courbe valeur-couleur */
+        | modifier_v_iso *( ecran_iso [isovaleurs] ( ecran_iso [isovaleurs;edit_iso] | <interactions>) | <interactions>) /*modifier une valeur de base */
+        | suprimer_v_iso *( ecran_iso [isovaleurs;edit_iso] | <interactions>)   /* suprimer valeur de base */
+        | ajouter_v_iso  *( ecran_iso [isovaleurs;edit_iso] | <interactions>)   /* ajouter valeur de base */
+        | modifier_c_iso *( ecran_iso [isovaleurs;edit_iso] | <interactions>)   /* modifier couleur de base */
+        | suprimer_c_iso *( ecran_iso [isovaleurs;edit_iso] | <interactions>)   /* suprimer couleur de base */
+        | ajouter_c_iso  *( ecran_iso [isovaleurs;edit_iso] | <interactions>)   /* ajouter une couleur de base */
+        | type_iso                  [type_iso]                           /* standard | thermique | ... */
+        | sens_spectre_iso          [sens_spectre_iso]                   /* inversion du spectre des isovaleurs */
+        | copier_iso[isovaleurs]  *( screen [isovaleurs] | <interactions>)      /* copier params des isovaleurs dans une autre femetre */
+
+   | deformee      [call_deformees]          /* MENU DEFORMEES */
+        | coef_deformation [coef_def]        /* coef multiplicatif de deformatiom */
+        | ech_deformation  [ech_def]         /* echelle multiplicative de deformatiom */
+        | type_trait_def   [type_trait_def]  /* type de trace des traits des deformees */
+
+   | vecteur       [call_vecteur]              /* MENU VECTEURS */
+        | valeur_vecteur     [coef_vect]       /* coef multiplicatif de trace des vecteurs */
+        | echelle_vecteur    [ech_vect]        /* echelle multiplicative de trace des vecteurs */
+        | type_trait_vecteur [type_trait_vect] /* type de trace des traits des vecteurs */
+        | choix_fleche       [style_vect]      /* choix trace des vecteurs */
+        | pt_critic          [pt_critic]       /* trace des points et lignes critiques */
+        | ech_lgn_vect       [ech_lgn_vect]    /* echelle multiplicative de trace des fleches sur les lignes de courant */
+        | cof_lgn_vect       [cof_lgn_vect]    /* coef multiplicatif de trace des fleches sur les lignes de courant */
+        | ligne_courant2     [ligne_courant2_on]  *(screen [pushxyz;lgncur2] | <interactions>) /* lance de particules */
+
+   | tenseur       [call_tenseur]               /* MENU TENSEUR */
+        | valeur_tenseur     [coef_tens]       /* coef multiplicatif de trace des tenseurs */
+        | echelle_tenseur    [ech_tens]        /* echelle multiplicative de trace des tenseurs */
+        | type_trait_tenseur [type_trait_tens] /* type de trace des traits des tenseurs */
+        | choix_flechet      [style_tens]      /* choix trace des tenseurs */
+        | ligne_force2       [ligne_force_on]  *(screen [pushxyz;lgnfrc2] | <interactions>)  /* lignes de forces */
+        | pt_critict         [pt_critict]
+        | ech_lgn_tens       [ech_lgn_tens]    /* echelle multiplicative de trace des fleches sur les lignes de forces */
+        | cof_lgn_tens       [cof_lgn_tens]    /* coef multiplicatif de trace des fleches sur les lignes de forces */
+
+   | breturn   [return]                        /* return des menus */
+   | -($breturn)   [pas_compris]#
+ ;
+
+
+/*                DEFINITION DES ACTIONS    */
+            
+/*  declaration de la subroutine d'action */
+[=]={!
+      logical function action(act,ptbut)
+      integer act,ptbut
+c===================================================================
+      include 'td2d.ins'
+      include 'lgparam.ins'
+      include 'bds.ins'
+      external lire_obj
+      integer  lire_obj
+      external pticod
+      integer pticod
+      external get_obj,find_obj
+      integer get_obj,find_obj
+      external lgqnu,lgscan
+      real lgqnu
+      integer lgscan
+      external zfndtc
+      integer zfndtc
+      external hitcom
+      integer hitcom
+      external longg
+      integer longg
+c ====================================================================== 
+      save
+      integer typbt,icod,lcod,litm,rflx
+      character*132 cod,itm
+      logical onof,desbt,afic
+      real valgr,xxcp,yycp
+      integer status
+      character*64 mess
+      integer i,j,k,l,fmark2,ptbut1
+      integer pto,ptoc,adr1,na,nf,ns,adrc
+      real valmi,valma,valdef
+      real obsph(3)        ! Angle/ox (quelconque)                            
+                           ! Angle elevation/xoy [ -pi/2 ... pi/2 ]           
+                           ! Distance/pvu ( >=0 )                             
+      double precision rrval
+      integer coltxt,colfnd
+      integer i1,i2,i3,opt,ptt,lident,res,add,prec,ptf
+      real rr,vv,bb
+      real valnu
+      real dx,dy,vvv(2),p0(3),msq(4),bbeta
+      integer tab(maxref)
+      integer echsol
+      real cofsol
+      character*16 identt
+      character*4 typccc(0:1)
+      real ccc(0:1)
+      logical ctypc
+      character*64 nommn(8)
+      integer lnommn(8),nmn
+      character*2 vert(3)
+      data vert/'OX','OY','OZ'/
+!};
+
+/* initialisation des data de action */
+[#]={!
+c      print*,'initialisation des data des actions de ACTION '
+c      print*,'    ptbut=',ptbut,' act=',act
+      action=.true.
+      call inqbut(ptbut,typbt,cod,lcod,icod,itm,litm,valgr
+     +             ,onof,desbt,afic,rflx)
+c      if(lcod.gt.0)print*,'cod="',cod(1:lcod),'"'
+c      if(litm.gt.0)print*,'itm="',itm(1:litm),'"'
+!};
+
+/*  initialisation du code de action */
+[*]={!
+c      print*,'initialisation du code des actions de ACTION'
+      call ini_menus !};
+     
+
+/*        actions de la grammaire */
+[return]              ={!
+      call popfn('fmenus',1)
+      call ini_menus
+!};
+[pas_compris]         ={!
+      call instxt(outfil,'ERREUR: ON N''A RIEN COMPRIS!  (analyseur1)') #FR
+c     call instxt(outfil,'ERROR: WE DO NOT UNDERSTAND!  In analyser1')  #GB
+      call instxt(outfil,'-------------------------------------------')
+      call afftxt(outfil)
+      call dring
+      print*,'[pas_compris]: ptbut=',ptbut,' icod=',icod
+      if(lcod.ne.0)then
+        print*,'  cod= "',cod(1:lcod),'"'
+      endif
+      if(litm.ne.0)then
+        print*,'  itm= "',itm(1:litm),'"'
+      endif
+!};
+/*      ACTIONS POUR MENU */
+[call_comment_voir]   ={!
+      call ini_com_voir  ! mise a jour eventuelle 
+      call pushmn('comment_voir')
+      call inivsd
+!};
+[call_visu3d]         ={!
+      call ini_visu3d(1)  ! mise a jour eventuelle des curseurs
+      call pushmn('visu3d')
+!};
+[call_decor]          ={!
+      if(fmark.le.0)return
+      call ini_decor
+      call pushmn('decoration')
+      ctypc=.false.   ! coord % fenetre
+!};
+[call_lecture]        ={!
+      call ini_lecture ! mise a jour eventuelle des outxt de lecture
+      call pushmn('lecture')
+      call lister_obj(ptoutbd)
+!};
+[call_isovaleurs]     ={!
+      if(fmark.le.0)return
+      itrsdb(1,fmark)=isovaleurs
+      call ini_isoval  ! mise a jour eventuelle 
+      call pushmn('isovaleurs')
+      call ctrl_iso
+      if(tracet.ne.0)then
+        write(tracet,*)' with isovalue '
+      endif
+!};
+[call_deformees]      ={!
+      if(fmark.le.0)return
+      itrsdb(2,fmark)=deformee
+      call ini_deforme
+      call pushmn('deformees')
+      if(tracet.ne.0)then
+        write(tracet,*)' with deformed '
+      endif
+!};
+[call_vecteur]        ={!
+      if(fmark.le.0)return
+      itrsdb(2,fmark)=vecteur
+      call ini_vecteur
+      call pushmn('vecteur')
+      if(tracet.ne.0)then
+        write(tracet,*)' with vector '
+      endif
+!};
+[call_tenseur]        ={!
+      if(fmark.le.0)return
+      itrsdb(3,fmark)=tenseur
+      call ini_tenseur
+      call pushmn('tenseur')
+      if(tracet.ne.0)then
+        write(tracet,*)' with tensor '
+      endif
+!};
+[no_interpretation]   ={!
+      if(fmark.le.0)return
+      itrsdb(1,fmark)=no_interprete
+      itrsdb(2,fmark)=no_interprete
+      itrsdb(3,fmark)=no_interprete
+      call ini_menus
+      vnblgc(fmark)=0 ! nombre de lignes de courant memorisees
+      tnblgc(fmark)=0 ! nombre de lignes de courant memorisees
+      if(tracet.ne.0)then
+        write(tracet,*)'with no_interpretation'
+      endif
+!};
+/*      ACTIONS POUR LECTURE */
+[add_occurence]       ={!
+      i2=pstktx
+      i1=mod(pstktx+mxsktx-1,mxsktx) ! precedent 
+      k=0
+      call add_occ(fmark,stktxt(i1),stktxt(i2),k)
+      call lister_obj(ptoutbd)  ! liste des fichiers deja dans la fenetre 
+      if(tracet.ne.0)then
+        i3=longg(stktxt(i1))
+        write(tracet,*)'look :',k,'   ',stktxt(i1)(8:11)
+     +                     ,' D',stktxt(i1)(1:1)
+     +                     ,' ''',stktxt(i1)(13:i3),''''
+      endif
+      pstktx=0
+!};
+[retirer_occurence]   ={!
+      i1=pstktx
+      i2=mod(pstktx+mxsktx-1,mxsktx) ! precedent 
+      k=0
+      call det_occ(fmark,stktxt(i1),stktxt(i2),k)
+      call lister_obj(ptoutbd)  ! liste des fichiers deja dans la fenetre 
+      if(tracet.ne.0)then
+        i3=longg(stktxt(i1))
+        write(tracet,*)'supress :',k,'   ',stktxt(i1)(14:17)
+     +                      ,' D',stktxt(i1)(7:7)
+     +                     ,' ''',stktxt(i1)(19:i3),''''
+      endif
+      pstktx=0
+!};
+[lire_objet]       ={!
+      i2=pstktx
+      i1=mod(pstktx+mxsktx-1,mxsktx) ! precedent 
+c      print*,'i1=',i1,' i2=',i2,' pstktx=',pstktx
+c      if(lstktx(i1).gt.0)print*,'"',stktxt(i1)(1:lstktx(i1)),'"'
+c      if(lstktx(i2).gt.0)print*,'"',stktxt(i2)(1:lstktx(i2)),'"'
+      if(lstktx(i1).gt.0 .and. lstktx(i2).gt.0)then
+        pto=lire_obj(stktxt(i1)(1:lstktx(i1)),stktxt(i2)(1:lstktx(i2)))
+        if(tracet.ne.0)then
+          if(stktxt(i1)(1:lstktx(i1)).eq.'sd_b')then
+            write(tracet,*)'readg  bb ''',stktxt(i2)(1:lstktx(i2)),''''
+          else
+            if(lstktx(i2).gt.0)then
+              write(tracet,*)'readg ',stktxt(i1)(1:lstktx(i1))
+     +                         ,' ''',stktxt(i2)(1:lstktx(i2)),''''
+            else
+              write(tracet,*)'readg ',stktxt(i1)(1:lstktx(i1))
+     +                       ,' ''---------------------------'''
+            endif
+          endif
+        endif
+      else
+        pto=0
+        call instxt(outfil,'LIRE_OBJ: MAUVAIS NOM')                     #FR
+c       call instxt(outfil,'LIRE_OBJ: BAD NAM')                         #GB
+        call afftxt(outfil)
+        call dring
+        print*,'LIRE_OBJ: MAUVAIS NOM'                                  #FR
+c       print*,'LIRE_OBJ: BAD NAM'                                      #GB
+      endif
+      call lister_obj(ptoutbd)  ! liste des fichiers deja dans la fenetre 
+      pstktx=0   ! init pointeur pile des textes
+!};
+[detruire_objet]      ={!
+      call det_objj(stktxt(pstktx))
+      call lister_obj(ptoutbd)  ! liste des fichiers deja dans la fenetre 
+      if(tracet.ne.0)then
+        i3=longg(stktxt(pstktx))
+        write(tracet,*)'destroy ',stktxt(pstktx)(8:11)
+     +                      ,' D',stktxt(pstktx)(1:1)
+     +                     ,' ''',stktxt(pstktx)(13:i3),''''
+      endif
+      pstktx=0   ! init pointeur pile des textes
+!};
+[push_text]           ={!
+c      print*,'action push_text incremente pstktx',pstktx,ltext
+      pstktx=mod(pstktx+1,mxsktx)       ! empile le texte clique
+      lstktx(pstktx)=ltext
+      if(ltext.gt.0)then
+        stktxt(pstktx)(1:ltext)=text(1:ltext)
+      endif
+!};
+[call_fonction]       ={!
+      call ini_fonction
+      call pushmn('fonction')
+      pstktx=0
+!};
+[call_solution]       ={!
+      cofsol=1.
+      echsol=0
+      call ini_solution(cofsol,echsol)
+      call pushmn('solution')
+!};
+
+
+
+
+/*      ACTIONS POUR VISU3D */
+[pvuz]={!
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      pvu(3,fmark)=valgr
+      ptbut1=ptbut 
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d pvu'
+     +   ,pvu(1,fmark),',',pvu(2,fmark),',',pvu(3,fmark)
+      endif
+!};
+[pvuy]={! 
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      pvu(2,fmark)=valgr
+      ptbut1=ptbut 
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d pvu'
+     +   ,pvu(1,fmark),',',pvu(2,fmark),',',pvu(3,fmark)
+      endif
+!};
+[pvux]={!
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      pvu(1,fmark)=valgr
+      ptbut1=ptbut  
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d pvu'
+     +   ,pvu(1,fmark),',',pvu(2,fmark),',',pvu(3,fmark)
+      endif
+!};
+[obsz]={!
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      pobs(3,fmark)=valgr
+      ptbut1=ptbut  
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d obsxyz'
+     +   ,pobs(1,fmark),',',pobs(2,fmark),',',pobs(3,fmark)
+      endif
+!};
+[obsy]={!
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      pobs(2,fmark)=valgr
+      ptbut1=ptbut  
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d obsxyz'
+     +   ,pobs(1,fmark),',',pobs(2,fmark),',',pobs(3,fmark)
+      endif
+!};
+[obsx]={!
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      pobs(1,fmark)=valgr
+      ptbut1=ptbut  
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d obsxyz'
+     +   ,pobs(1,fmark),',',pobs(2,fmark),',',pobs(3,fmark)
+      endif
+!};
+[latitude]={!
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      obsph(2)=valgr*pi/180.
+      call sphcar(obsph,pvu(1,fmark),pobs(1,fmark),verti(fmark))   ! spherique ==>cartesienne 
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d latitude',valgr
+      endif
+!};            
+[longitude]={!
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      obsph(1)=valgr*pi/180.
+      call sphcar(obsph,pvu(1,fmark),pobs(1,fmark),verti(fmark))   ! spherique ==>cartesienne 
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d longitude',valgr
+      endif
+!};
+[dobs]={!
+      call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+      obsph(3)=valgr
+      call getcur(ptbut,valmi,valma,valdef)
+      if( valgr.gt.valmi+0.9*(valma-valmi)
+     +  .or.valgr.lt.valmi+0.1*(valma-valmi))then
+        valmi=max(0.5*valgr,1.e-5) ! toujours a une distance >0 
+        valma=4.*valmi
+        call setcur(ptbut,valmi,valma,valgr)
+      endif
+      call sphcar(obsph,pvu(1,fmark),pobs(1,fmark),verti(fmark))   ! spherique ==>cartesienne 
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d distance',obsph(3)
+      endif
+!};
+[verticale]={!
+        verti(fmark)=mod(verti(fmark),3)+1     ! verticale suivante 
+        call setitm(ptbut,'Verticale\\'//vert(verti(fmark)) )
+c       mise a jour des curseurs dependants du curseur clique    
+        call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+        call valcur(ptlon,obsph(1)*180./pi)
+        call valcur(ptlat,obsph(2)*180./pi)
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d verticale',verti(fmark)
+      endif
+!};  
+[ouverture]={!
+        alpha(fmark)=valgr*pi/180.
+        if(alpha(fmark).eq.0.)then
+          call nopers(.true.)
+          call auto_fmark(2)
+          call setvisu3d
+          return
+        else
+          call nopers(.false.)
+        endif
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d aperture',valgr
+      endif
+!};
+[auto]={!
+        call auto_fmark(0)
+        call setvisu3d
+      if(tracet.ne.0)then
+        write(tracet,*)'with visu3d auto'
+      endif
+!}; 
+[ini_copier_vis3d]={!
+        call instxt(outfil,
+     +  'Montrer la fenetre sur la quelle on va copier la description'  #FR
+     +  // ' de la visualisation')                                      #FR
+c    +  'Show the window on which we shall copy the description'        #GB
+c    +  // ' of the visualisation parameters')                          #GB
+       call instxt(outfil,'NE LA "MARQUEZ" PAS S.V.P.!!!')              #FR
+c      call instxt(outfil,'DO NOT "MARK" IT PLEASE!!!')                 #GB
+       call afftxt(outfil)
+!}; 
+[copier_vis3d]={!
+        call clique_fen(xxcm,yycm)
+        if(lev.eq.0)then
+          call instxt(outfil,
+     +     'VISU3D: Vous n''avez pas montre une fenetre!')              #FR
+c    +     'VISU3D: You have not show a window!')                       #GB
+          call afftxt(outfil)
+          call dring
+          return
+        endif
+        fmark2=stkfen(lev)   ! fenetre but 
+        call instxt(outfil,'On copie la description de la visualisation'#FR
+     +   //' sur cette fenetre')                                        #FR
+c       call instxt(outfil,'We copy the visualisation parameters'       #GB
+c    +   //' on that window')                                           #GB
+        call afftxt(outfil)
+        do i=1,3
+          pobs(i,fmark2)=pobs(i,fmark)
+          pvu(i,fmark2) =pvu(i,fmark)
+        enddo
+        alpha(fmark2)=alpha(fmark)
+        verti(fmark2)=verti(fmark)
+       if(tracet.ne.0)then
+         write(tracet,*) 'mark',fmark2
+         write(tracet,*) 'with visu3d idem ',fmark
+         write(tracet,*) 'mark',fmark
+       endif
+!};
+[upd_cur1]={!
+        ptbut=ptbut1
+        call getcur(ptbut,valmi,valma,valdef)    ! mise a jour du curseur clique 
+        call adaptc(ptbut,valmi,valma,valgr)
+c       mise a jour des curseurs dependants du curseur clique    
+        call carsph(pobs(1,fmark),pvu(1,fmark),obsph,verti(fmark))   ! cartesiennes ==> spheriques
+        call valcur(ptlon,obsph(1)*180./pi)
+        call valcur(ptlat,obsph(2)*180./pi)
+        call getcur(ptdis,valmi,valma,valdef)
+        valgr=obsph(3)
+        if( valgr.gt.valmi+0.9*(valma-valmi)
+     +  .or.valgr.lt.valmi+0.1*(valma-valmi))
+     +  then
+          valmi=max(0.5*valgr,1.e-5)   ! distance toujours >0
+          valma=4.*valmi
+          call setcur(ptdis,valmi,valma,valgr)
+        else
+          call valcur(ptdis,valgr)
+        endif
+!};
+[upd_cur2]={!
+        call getcur(ptobsx,valmi,valma,valdef)
+        valgr=pobs(1,fmark)
+        call adaptc(ptobsx,valmi,valma,valgr)
+        call getcur(ptobsy,valmi,valma,valdef)
+        valgr=pobs(2,fmark)
+        call adaptc(ptobsy,valmi,valma,valgr)
+        call getcur(ptobsz,valmi,valma,valdef)
+        valgr=pobs(3,fmark)
+        call adaptc(ptobsz,valmi,valma,valgr)
+!};
+[ecran_ctrl]={!      call ecran_ctrl !};
+
+
+/*      ACTIONS POUR COMMENT_VOIR */
+[verif_cvoir]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: COMMENT_VOIR: PAS DE FENETRE MARQUEE: ABANDON')          #FR
+c    +'ERROR: HOW2LOOK: NO MARK WINDOW: WE LEAVE ')                     #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      ptoc=ptocc(fmark)    ! pointeur sur occurence 
+      if(ptoc.le.0)then
+        call instxt(outfil,
+     +  'ERREUR: IL N''Y A PAS D''OBJET DANS LA FENETRE: ABANDON')      #FR
+c    +  'ERROR: THERE NO OBJECT IN THAT WINDOW: WE LEAVE')              #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+99981     continue
+      if(ptoc.ne.0)then
+        pto=ptobj(ptoc)   ! pointeur sur objet 
+        if(typage(pto).eq.topologie)then  ! extremes valables uniquement dans ces cas 
+           return
+        endif
+        ptoc=nxtocc(ptoc)
+        goto 99981
+      endif
+      call instxt(outfil,'ERREUR: Il faut une msh2 | msh3 | coor | mesh'#FR
+c     call instxt(outfil,'ERROR: We need  msh2 | msh3 | coor | mesh'    #GB
+     +                     //'| nopo | geom | emc2 (topologie)')
+      call instxt(outfil,' pour pouvoir definir COMMENT VOIR')          #FR
+c     call instxt(outfil,' to defined HOW TO LOOK')                     #GB
+      call afftxt(outfil)
+      call dring
+!};
+[vshrink]={!
+c       shrink /facette
+        shrink(fmark)=valgr  
+        if(tracet.ne.0)then
+          write(tracet,*)' how2look shrink ',valgr
+        endif
+!};
+[wshrink]={!
+c       shrink /objet
+        vshrnk(fmark)=valgr  
+        if(tracet.ne.0)then
+          write(tracet,*)' how2look v_shrink ',valgr
+        endif
+!};
+[voir_quoi]={!
+        if(qvoir(fmark).eq.faces_vues)then
+          qvoir(fmark)=faces_cachees
+          if(tracet.ne.0)then
+            write(tracet,*)' how2look faces_cachees'
+          endif
+        elseif(qvoir(fmark).eq.faces_cachees)then
+          qvoir(fmark)=peau_traits
+          if(tracet.ne.0)then
+            write(tracet,*)' how2look line_skin'
+          endif
+        elseif(qvoir(fmark).eq.peau_traits)then
+          qvoir(fmark)=pas_peau
+          if(tracet.ne.0)then
+            write(tracet,*)' how2look no_skin'
+          endif
+        elseif(qvoir(fmark).eq.pas_peau)then
+          qvoir(fmark)=faces_vues
+          if(tracet.ne.0)then
+            write(tracet,*)' how2look faces_vues'
+          endif
+        endif
+        call ini402
+!};
+[coplanaritee]={!
+        coplan(fmark)=valgr ! angle en degres   
+        if(tracet.ne.0)then
+          write(tracet,*)' how2look coplanarity ',valgr
+        endif
+!};
+[suround]={!
+        surnd(fmark)=.not.surnd(fmark)
+        call bonoff(pticod(suround),surnd(fmark))
+        if(tracet.ne.0)then
+          if(surnd(fmark))then
+            write(tracet,*)' how2look box .true.'
+          else
+            write(tracet,*)' how2look box .false.'
+          endif
+        endif
+!};
+[type_trait_voir]={!
+        if(drwtra(fmark).eq.continue)then
+          drwtra(fmark)=pointille
+        elseif(drwtra(fmark).eq.pointille)then
+          drwtra(fmark)=tirete
+        elseif(drwtra(fmark).eq.tirete)then
+          drwtra(fmark)=mixte
+        elseif(drwtra(fmark).eq.mixte)then
+          drwtra(fmark)=transparent
+        elseif(drwtra(fmark).eq.transparent)then
+          drwtra(fmark)=continue
+        endif
+        call ini404
+!};
+[trace_voir]={!
+        if(typtra(fmark).eq.aucun)then
+          call instxt(outfil,'Il n''y a pas de numeros a tracer!')      #FR
+c         call instxt(outfil,'There is no number to trace!')            #GB
+          call afftxt(outfil)
+          call dring
+          k=0
+          if(tracet.ne.0)then
+            write(tracet,*)' how2look nothing all' 
+          endif
+        elseif(typtra(fmark).eq.numeros)then
+          k=1
+          if(tracet.ne.0)then
+            write(tracet,*)' how2look numbers'
+          endif
+        elseif(typtra(fmark).eq.references)then
+          k=2
+          if(tracet.ne.0)then
+            write(tracet,*)' how2look references'
+          endif
+        endif
+        if(k.gt.0)then
+          if(numtra(k,fmark).eq.noeuds)then
+            numtra(k,fmark)=aretes
+            if(tracet.ne.0)then
+              write(tracet,*)'                        edges'
+            endif
+          elseif(numtra(k,fmark).eq.aretes)then
+            numtra(k,fmark)=faces
+            if(tracet.ne.0)then
+              write(tracet,*)'                        faces'
+            endif
+          elseif(numtra(k,fmark).eq.faces)then
+            numtra(k,fmark)=sous_dom
+            if(tracet.ne.0)then
+              write(tracet,*)'                        domains'
+            endif
+          elseif(numtra(k,fmark).eq.sous_dom)then
+            numtra(k,fmark)=tout
+            if(tracet.ne.0)then
+              write(tracet,*)'                        all'
+            endif
+          elseif(numtra(k,fmark).eq.tout)then
+            numtra(k,fmark)=-abs(valgr)  ! en negatif pour le numero particilier
+            if(tracet.ne.0)then
+              write(tracet,*)'                        ',-abs(valgr)
+            endif
+          elseif(numtra(k,fmark).le.0)then
+            numtra(k,fmark)=noeuds
+            if(tracet.ne.0)then
+              write(tracet,*)'                        nodes'
+            endif
+          endif
+        endif
+        call ini407
+!};
+[type_trace_voir]={!
+        if(typtra(fmark).eq.numeros)then
+          typtra(fmark)=references
+        elseif(typtra(fmark).eq.references)then
+          typtra(fmark)=aucun
+        elseif(typtra(fmark).eq.aucun)then
+          typtra(fmark)=numeros
+        endif
+        call ini406
+        call ini407
+!}; 
+[coupe]={!
+        if(cutbd(fmark).eq.coupe)then
+          cutbd(fmark)=coupe+1
+          if(tracet.ne.0)then
+            write(tracet,*)' no_cut'
+          endif
+        else
+          cutbd(fmark)=coupe
+        endif
+        call ini405
+!}; 
+[def_coupe]={!
+         call ini_coupe
+         call pushmn('def_coupe')
+         call aff_equa(pticod(equa_plan))
+!};
+[coul_arete]={!
+        rr=r(coltrt(fmark))
+        vv=v(coltrt(fmark))
+        bb=b(coltrt(fmark))
+        call couleur(rr,vv,bb,outfil,'fmenus')
+        coltrt(fmark)=zfndtc(rr,vv,bb,r,v,b,nbcolo)
+        if(tracet.ne.0)then
+          write(tracet,*)' color_edge'
+        endif
+!}; 
+[coul_faces]={!
+        rr=r(colfac(fmark))
+        vv=v(colfac(fmark))
+        bb=b(colfac(fmark))
+        call couleur(rr,vv,bb,outfil,'fmenus')
+        colfac(fmark)=zfndtc(rr,vv,bb,r,v,b,nbcolo)
+        if(tracet.ne.0)then
+          write(tracet,*)' color_face'
+        endif
+!}; 
+[coul_texte]={!
+        call colbut(ptecran,colfnd,coltxt)
+        rr=r(coltxt)
+        vv=v(coltxt)
+        bb=b(coltxt)
+        call couleur(rr,vv,bb,outfil,'fmenus')
+        coltxt=zfndtc(rr,vv,bb,r,v,b,nbcolo)
+        call setcbt(ptecran,colfnd,coltxt)
+        if(tracet.ne.0)then
+          write(tracet,*)' color_text'
+        endif
+!}; 
+[voirsousdoms]={!
+         if(ltext.le.0)then
+           ltext=1
+           text(1:1)='0'
+         endif
+         opt=-1
+         k=lgscan(opt,identt,lident,rrval,text(1:ltext)//';'
+     +      ,status,ptt)
+         opt=0
+         k=0
+         valnu=1.  ! signe des references
+567      continue
+         j=lgscan(opt,identt,lident,rrval,text(1:ltext)//';',status,ptt)
+         if(j.eq.300)then  ! un nombre entier
+           k=min(k+1,maxref)
+           filtref(k,fmark)=min(rrval,2.d0**30)*valnu
+           valnu=1.  ! signe des references
+           goto 567
+         elseif(j.eq.ichar('-'))then
+           valnu=-1.
+           goto 567
+         elseif(j.ne.ichar(';'))then
+           valnu=1.  ! signe des references
+           goto 567
+         endif
+         call heapi(filtref(1,fmark),k)
+c        supression des doubles
+         j=0
+         do i=2,k
+           filtref(i-j,fmark)=filtref(i,fmark)
+           if(filtref(i-j-1,fmark).eq.filtref(i-j,fmark))then
+             j=j+1
+           endif
+         enddo
+         k=k-j
+c        supression de ceux qui ne sont pas  dans la liste des sous domaines
+         j=0
+         call  xtrefe(tab,j)
+         l=0
+         do i=1,k
+           filtref(i-l,fmark)=filtref(i,fmark)
+           i3=0
+           do i1=1,min(j,maxref)
+             if(filtref(i,fmark).eq.tab(i1))then
+               i3=1
+             endif
+           enddo
+           if(i3.eq.0) l=l+1
+         enddo
+         k=k-l
+         if(tracet.ne.0)then
+           if(k.lt.1)then
+             write(tracet,*)' how2look sub_domains '
+           else
+             write(tracet,*)' how2look sub_domains '
+     +         ,filtref(1,fmark),(',',filtref(i,fmark),i=2,k)
+           endif
+         endif
+         if(k.lt.maxref)then
+           k=k+1
+           filtref(k,fmark)=fin
+         endif    
+         call inivsd
+!};
+[numsdom]={!
+        if(ltext.le.0)then
+          text(1:1)='0'
+          ltext=1
+        endif
+c        print*,'numero particulier="',text(1:ltext),'"'
+        status=ok
+        valgr=lgqnu(text(1:ltext),status,outfil)
+        valnu=max(valgr,0.)
+        if(status.ne.0)then
+          call instxt(outfil,'ERREUR:COMMENT_VOIR: Numero incorrect')   #FR
+c         call instxt(outfil,'ERROR:HOW TO LOOK: Wrong number')         #GB
+          call afftxt(outfil)
+          call dring
+          return
+        endif
+        if(typtra(fmark).eq.numeros)then
+          numtra(1,fmark)=-abs(valnu)  ! en negatif pour le numero particulier
+c          print*,'numero de noeud a voir=',abs(valnu)
+        elseif(typtra(fmark).eq.references)then
+          numtra(2,fmark)=-abs(valnu)  ! en negatif pour le numero particulier
+c          print*,'numero de references a voir=',abs(valnu)
+        endif
+        call ini407
+!};
+/*      ACTIONS POUR ISOVALEURS */
+[isovaleurs]          ={!      
+      call isovaleur(ptbut,xxcm,yycm)
+!};
+[nb_isos]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: ISOVALEUR: PAS DE FENETRE MARQUEE: ABANDON')             #FR
+c    +'ERROR: ISOVALUE: NO MARK WINDOW: WE LEAVE')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      nbiso(fmark)=min(max(int(valgr),nbvals(fmark)-1),maxiso)
+      if(nbvals(fmark).eq.1)nbiso(fmark)=0     ! cas d'une seule valeur 
+      call valcur(ptbut,float(nbiso(fmark)))
+      call ctrl_iso
+      if(tracet.ne.0)then
+        write(tracet,*)' with isovalue number',nbiso(fmark)
+      endif
+!};
+[traits_iso]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: ISOVALEUR: PAS DE FENETRE MARQUEE: ABANDON')             #FR
+c    +'ERROR: ISOVALUE: NO MARK WINDOW: WE LEAVE')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+c    print*,'   CODE DU BOUTON  :"',cod(1:lcod),'"  icod=',icod
+      if(filiso(fmark).eq.traits_iso)then
+        filiso(fmark)=remplies_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue filling'
+        endif
+      else
+        filiso(fmark)=traits_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue drawing'
+        endif
+      endif
+      call ini_iso1(fmark)
+      call ctrl_iso
+!};
+[surf_vol_iso ]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: ISOVALEUR: PAS DE FENETRE MARQUEE: ABANDON')             #FR
+c    +'ERROR: ISOVALUE: NO MARK WINDOW: WE LEAVE')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      if(sviso(fmark).eq.surfaces_iso)then
+        sviso(fmark)=volumes_iso
+cx        filiso(fmark)=traits_iso
+cx        call ini_iso1(fmark)
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue volume'
+        endif
+      else
+        sviso(fmark)=surfaces_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue surface'
+        endif
+      endif
+      call ini_iso4(fmark)
+      call ctrl_iso
+!};  
+[type_trait_iso]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: ISOVALEUR: PAS DE FENETRE MARQUEE: ABANDON')             #FR
+c    +'ERROR: ISOVALUE: NO MARK WINDOW: WE LEAVE')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      if(drwiso(fmark).eq.continue)then
+        drwiso(fmark)=pointille
+      elseif(drwiso(fmark).eq.pointille)then
+        drwiso(fmark)=tirete
+      elseif(drwiso(fmark).eq.tirete)then
+        drwiso(fmark)=mixte
+      elseif(drwiso(fmark).eq.mixte)then
+        drwiso(fmark)=transparent
+      elseif(drwiso(fmark).eq.transparent)then
+        drwiso(fmark)=continue
+      endif
+      call ini_iso5(fmark)
+      if(tracet.ne.0)then
+        write(tracet,*)' with isovalue draw_style',drwiso(fmark)
+      endif
+!};
+[rvbhsl ]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: ISOVALEUR: PAS DE FENETRE MARQUEE: ABANDON')             #FR
+c    +'ERROR: ISOVALUE: NO MARK WINDOW: WE LEAVE')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      if(rvbiso(fmark).eq.rvb)then
+        rvbiso(fmark)=hsl
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue hsl'
+        endif
+      elseif(rvbiso(fmark).eq.hsl)then
+        rvbiso(fmark)=rvb
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue rvb'
+        endif
+      endif 
+      call ini_iso6(fmark)
+      call ctrl_iso
+!}; 
+[type_iso]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: ISOVALEUR: PAS DE FENETRE MARQUEE: ABANDON')             #FR
+c    +'ERROR: ISOVALUE: NO MARK WINDOW: WE LEAVE')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      if(spciso.eq.standard_iso)then
+        spciso=arc_en_ciel_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue rain_bow'
+        endif
+      elseif(spciso.eq.arc_en_ciel_iso)then
+        spciso=thermique_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue thermic'
+        endif
+      elseif(spciso.eq.thermique_iso)then
+        spciso=maxi_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue full'
+        endif
+      elseif(spciso.eq.maxi_iso)then 
+        spciso=noir_blanc_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue bw'
+        endif
+      elseif(spciso.eq.noir_blanc_iso)then 
+        spciso=geo_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue geo'
+        endif
+      elseif(spciso.eq.geo_iso)then 
+        spciso=standard_iso
+        if(tracet.ne.0)then
+          write(tracet,*)' with isovalue standard'
+        endif
+      endif
+      call ini_iso2(fmark)
+      call initbas(fmark,0)  ! reinitialise les iso avec le spectre spciso
+      call valcur(pticod(nb_isos),float(nbiso(fmark)))
+      call ctrl_iso
+!};
+[sens_spectre_iso]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: ISOVALEUR: PAS DE FENETRE MARQUEE: ABANDON')             #FR
+c    +'ERROR: ISOVALUE: NO MARK WINDOW: WE LEAVE')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      call invbas
+      call ctrl_iso
+      if(tracet.ne.0)then
+        write(tracet,*)' with isovalue direct'
+        write(tracet,*)' with isovalue inverse'
+      endif
+!};
+[edit_iso]            ={!      call edit_iso(ptbut) !};
+/*      ACTIONS POUR DEF_COUPE */
+[equaplan]            ={!
+      if(fmark.le.0)then
+        pstktx=0
+        call instxt(outfil,
+     +'ERREUR: EQUAPLAN: PAS DE FENETRE MARQUEE: ABANDON')              #FR
+c    +'ERROR: EQUAPLAN: NO MARK WINDOW: WE LEAVE')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      if(pstktx.ne.dimfen(fmark)+1)then     ! si pas asser de coefs on ne fait rien 
+        return
+      endif
+      call equaplan 
+      if(tracet.ne.0)then
+        write(tracet,*)' def_cut plan '
+     +      ,(planco(i,fmark),',',i=1,dimfen(fmark))
+     +      ,planco(dimfen(fmark)+1,fmark)
+      endif
+!};
+[plan3p]              ={!
+      call plan3p(res)
+      if(tracet.ne.0.and.res.ne.0)then
+        write(tracet,*)' def_cut plan '
+     +       ,(planco(i,fmark),',',i=1,dimfen(fmark))
+     +      ,planco(dimfen(fmark)+1,fmark)
+      endif
+!}; 
+[plan3c]              ={!
+      call plan3c(res) ! plan passant par 3 points donnes par leurs coordonnees  
+      if(tracet.ne.0.and.res.ne.0)then
+        write(tracet,*)' def_cut plan '
+     +       ,(planco(i,fmark),',',i=1,dimfen(fmark))
+     +      ,planco(dimfen(fmark)+1,fmark)
+      endif
+!};
+[pushxyz]             ={!
+c     conversion em % fenetre
+      xxcp= (xxcm-f(1,fmark))/(f(2,fmark)-f(1,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      yycp= (yycm-f(3,fmark))/(f(4,fmark)-f(3,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      call pushxyz(.false.,xxcp,yycp) 
+!};
+[xpushxyz]            ={!
+c     conversion em % fenetre
+      xxcp= (xxcm-f(1,fmark))/(f(2,fmark)-f(1,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      yycp= (yycm-f(3,fmark))/(f(4,fmark)-f(3,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      call pushxyz(.true.,xxcp,yycp)  ! points les plus proche d'un point du maillage  
+!};
+[aff_coupe]           ={!
+      call mode_coupe ! mode d'affichage de la coupe  
+      if(modcut(fmark).eq.opaque_cut)Then
+        if(tracet.ne.0)then
+          write(tracet,*)' def_cut opaque '
+        endif
+      elseif(modcut(fmark).eq.transpar_cut)then
+        if(tracet.ne.0)then
+          write(tracet,*)' def_cut transparent '
+        endif
+      elseif(modcut(fmark).eq.section_cut)then
+        if(tracet.ne.0)then
+          write(tracet,*)' def_cut section '
+        endif
+      endif
+!};
+[gen_section]         ={!
+      if(tracet.ne.0)then
+        write(tracet,*)' def_cut generation section '
+      endif
+      call gen_sections(0) 
+!};
+[gen_coupe]           ={!      
+      if(tracet.ne.0)then
+        write(tracet,*)' def_cut generation cut '
+      endif
+       call gen_sections(1) 
+!};
+/*      ACTIONS POUR DEFORMEES */
+[coef_def]={!
+      cofdef(fmark)=valgr
+      call ini_deforme
+      if(tracet.ne.0)then
+        write(tracet,*)' with deformed coef ',cofdef(fmark)
+      endif
+!};
+[ech_def]={!
+      echdef(fmark)=nint(valgr)
+      call ini_deforme
+      if(tracet.ne.0)then
+        write(tracet,*)' with deformed scale ',echdef(fmark)
+      endif
+!};
+[type_trait_def]={!
+      if(drwdef(fmark).eq.continue)then
+        drwdef(fmark)=pointille
+      elseif(drwdef(fmark).eq.pointille)then
+        drwdef(fmark)=tirete
+      elseif(drwdef(fmark).eq.tirete)then
+        drwdef(fmark)=mixte
+      elseif(drwdef(fmark).eq.mixte)then
+        drwdef(fmark)=transparent
+      elseif(drwdef(fmark).eq.transparent)then
+        drwdef(fmark)=continue
+      endif
+      call ini_deforme
+      if(tracet.ne.0)then
+        write(tracet,*)' with deformed draw_style ',drwdef(fmark)
+      endif
+!};
+/*      ACTIONS POUR VECTEUR */
+[coef_vect]={!
+      cofvct(fmark)=valgr
+      call ini_vecteur
+      if(tracet.ne.0)then
+        write(tracet,*)' with vector coef ',cofvct(fmark)
+      endif
+!};
+[ech_vect]={!
+      echvct(fmark)=nint(valgr)
+      call ini_vecteur
+      if(tracet.ne.0)then
+        write(tracet,*)' with vector scale ',echvct(fmark)
+      endif
+!};
+[type_trait_vect]={!
+      if(drwvct(fmark).eq.continue)then
+        drwvct(fmark)=pointille
+      elseif(drwvct(fmark).eq.pointille)then
+        drwvct(fmark)=tirete
+      elseif(drwvct(fmark).eq.tirete)then
+        drwvct(fmark)=mixte
+      elseif(drwvct(fmark).eq.mixte)then
+        drwvct(fmark)=transparent
+      elseif(drwvct(fmark).eq.transparent)then
+        drwvct(fmark)=continue
+      endif
+      call ini_vecteur
+      if(tracet.ne.0)then
+        write(tracet,*)' with vector draw_style ',drwvct(fmark)
+      endif
+!};
+[style_vect]={!
+      if(typvct(fmark).eq.normale)then
+        typvct(fmark)=conique
+      elseif(typvct(fmark).eq.conique)then
+        typvct(fmark)=prismatique
+      elseif(typvct(fmark).eq.prismatique)then
+        typvct(fmark)=normale
+      endif
+      call ini_vecteur
+      if(tracet.ne.0)then
+        write(tracet,*)' with vector style ',typvct(fmark)
+      endif
+!};
+[pt_critic]={!
+      crivct(fmark)= .not. crivct(fmark)
+      call ini_vecteur
+      if(tracet.ne.0)then
+        if(crivct(fmark))then
+          write(tracet,*)' with vector critic .true.'
+        else
+          write(tracet,*)' with vector critic .false.'
+        endif
+      endif
+!};
+[ech_lgn_vect]={!
+      echlgv(fmark)=nint(valgr)
+      call ini_vecteur
+      if(tracet.ne.0)then
+        write(tracet,*)' with vector integral_scale ',echlgv(fmark)
+      endif
+!};
+[cof_lgn_vect]={!
+      coflgv(fmark)=valgr
+      call ini_vecteur
+      if(tracet.ne.0)then
+        write(tracet,*)' with vector integral_coef ',coflgv(fmark)
+      endif
+!};
+
+[lgncur2]             ={!
+c     conversion em % fenetre
+      xxcp= (xxcm-f(1,fmark))/(f(2,fmark)-f(1,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      yycp= (yycm-f(3,fmark))/(f(4,fmark)-f(3,fmark))   ! empile les coordonnees du clique en % de l'ecran
+c      print*,' lgncur2: fenetre=',(f(k,fmark),k=1,4)
+c      print*,'          xxcm=',xxcm,' yycm=',yycm
+c     +      ,' xxcp=',xxcp,' yycp=',yycp
+      if(dimfen(fmark).eq.3)then
+        call pushxyz(.false.,xxcp,yycp)     !  la 2ieme designation
+        call pushxyz(.false.,xxcp,yycp)     !  la 3ieme designation
+        p0(1)=stkxyz(1,mxsktx)
+        p0(2)=stkxyz(2,mxsktx)
+        p0(3)=stkxyz(3,mxsktx)
+      else
+        call pushxyz(.false.,xxcp,yycp)     !  la 2ieme designation
+        p0(1)=stkxyz(1,1)
+        p0(2)=stkxyz(2,1)
+        p0(3)=stkxyz(3,1)
+      endif
+      pskxyz=0
+      pstktx=0 
+      if(vnblgc(fmark).lt.maxlgc)then
+        vnblgc(fmark)=vnblgc(fmark)+1
+      else
+        call instxt(outfil
+     +  ,'WARNING:Plus de place pour memoriser les lignes de courant')  #FR
+c    +  ,'WARNING:No more room for stream jets')                        #GB
+        call afftxt(outfil)
+        call dring
+      endif
+      do i=1,dimfen(fmark)
+        vlgcur(i,vnblgc(fmark),fmark)=p0(i)
+      enddo
+      if(tracet.ne.0)then
+        write(tracet,*)' with vector integral_curve '
+     +                    ,p0(1),(',',p0(i),i=2,dimfen(fmark))
+      endif
+      call lgncur2(p0,2,fmark,vecteur,.true.)
+!};
+[ligne_courant2_on]   ={!
+      call bonoff(pticod(ligne_courant2),.true.) 
+      call instxt(outfil,
+     + 'Montrez les points de depart des lignes de courant')            #FR
+c    + 'show the start point for stream jets')                          #GB
+       call afftxt(outfil)
+!};
+/*      ACTIONS POUR TENSEUR */
+[coef_tens]={!
+      coftsr(fmark)=valgr
+      call ini_tenseur
+      if(tracet.ne.0)then
+        write(tracet,*)' with tensor coef ',coftsr(fmark)
+      endif
+!};
+[ech_tens]={!
+      echtsr(fmark)=nint(valgr)
+      call ini_tenseur
+      if(tracet.ne.0)then
+        write(tracet,*)' with tensor scale ',echtsr(fmark)
+      endif
+!};
+[type_trait_tens]={!
+      if(drwtsr(fmark).eq.continue)then
+        drwtsr(fmark)=pointille
+      elseif(drwtsr(fmark).eq.pointille)then
+        drwtsr(fmark)=tirete
+      elseif(drwtsr(fmark).eq.tirete)then
+        drwtsr(fmark)=mixte
+      elseif(drwtsr(fmark).eq.mixte)then
+        drwtsr(fmark)=transparent
+      elseif(drwtsr(fmark).eq.transparent)then
+        drwtsr(fmark)=continue
+      endif
+      call ini_tenseur
+      if(tracet.ne.0)then
+        write(tracet,*)' with tensor draw_style ',drwtsr(fmark)
+      endif
+!};
+[style_tens]={!
+      if(typtsr(fmark).eq.normale)then
+        typtsr(fmark)=conique
+      elseif(typtsr(fmark).eq.conique)then
+        typtsr(fmark)=prismatique
+      elseif(typtsr(fmark).eq.prismatique)then
+        typtsr(fmark)=normale
+      endif
+      call ini_tenseur
+      if(tracet.ne.0)then
+        write(tracet,*)' with tensor style ',typtsr(fmark)
+      endif
+!};
+[ech_lgn_tens]={!
+      echlgt(fmark)=nint(valgr)
+      call ini_vecteur
+      if(tracet.ne.0)then
+        write(tracet,*)' with tensor integral_scale ',echlgv(fmark)
+      endif
+!};
+[cof_lgn_tens]={!
+      coflgt(fmark)=valgr
+      call ini_vecteur
+      if(tracet.ne.0)then
+        write(tracet,*)' with tensor integral_coef ',coflgv(fmark)
+      endif
+!};
+
+[lgnfrc2]             ={!
+c     conversion em % fenetre
+      xxcp= (xxcm-f(1,fmark))/(f(2,fmark)-f(1,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      yycp= (yycm-f(3,fmark))/(f(4,fmark)-f(3,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      if(dimfen(fmark).eq.3)then
+        call pushxyz(.false.,xxcp,yycp)     !  la 2ieme designation
+        call pushxyz(.false.,xxcp,yycp)     !  la 3ieme designation
+        p0(1)=stkxyz(1,mxsktx)
+        p0(2)=stkxyz(2,mxsktx)
+        p0(3)=stkxyz(3,mxsktx)
+      else
+        call pushxyz(.false.,xxcp,yycp)     !  la 2ieme designation
+        p0(1)=stkxyz(1,1)
+        p0(2)=stkxyz(2,1)
+        p0(3)=stkxyz(3,1)
+      endif
+      pskxyz=0
+      pstktx=0 
+      if(tnblgc(fmark).lt.maxlgc)then
+        tnblgc(fmark)=tnblgc(fmark)+1
+      else
+        call instxt(outfil
+     +  ,'WARNING:Plus de place pour memoriser les lignes de courant')  #FR
+c    +  ,'WARNING:No more room for stream jets')                        #GB
+        call afftxt(outfil)
+        call dring
+      endif
+      do i=1,dimfen(fmark)
+        tlgcur(i,tnblgc(fmark),fmark)=p0(i)
+      enddo
+      if(tracet.ne.0)then
+        write(tracet,*)' with tensor integral_curve '
+     +                    ,p0(1),(',',p0(i),i=2,dimfen(fmark))
+      endif
+      call lgncur2(p0,2,fmark,tenseur,.true.)
+!};
+[ligne_force_on]   ={!
+      call bonoff(pticod(ligne_force2),.true.) 
+      call instxt(outfil,
+     + 'Montrez les points de depart des lignes de force')              #FR
+c    + 'Show the start point for strenght lines')                       #GB
+       call afftxt(outfil)
+!};
+[pt_critict]={!
+      critsr(fmark)= .not. critsr(fmark)
+      call ini_tenseur
+      if(tracet.ne.0)then
+        if(critsr(fmark))then
+          write(tracet,*)' with tensor critic .true.'
+        else
+          write(tracet,*)' with tensor critic .false.'
+        endif
+      endif
+!};
+/*      ACTIONS POUR DECORATION */
+[verif_decor]={!
+      if(fmark.le.0)then
+        call instxt(outfil,
+     +'ERREUR: DECORATION: PAS DE FENETRE MARQUEE: ABANDON')            #FR
+c    +'ERROR: DECORATION: NO MARK WINDOW: WE LEAVE')                    #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      call colbut(ptecran,colfnd,coltxt)
+!}; 
+[screen]={!
+c     empile le point
+      if(  xxcm.lt.f(1,fmark).or.xxcm.gt.f(2,fmark)
+     +   .or.yycm.lt.f(3,fmark).or.yycm.gt.f(4,fmark)  )then
+          call instxt(outfil,
+     +   'ERREUR: DECORATION: CLIQUE HORS DE LA FENETRE MARQUEE!')      #FR
+c    +   'ERROR: DECORATION: CLICK OUT OF MARKED WINDOW!')              #GB
+          call afftxt(outfil)
+          call dring
+          return
+      endif
+c     conversion em % fenetre
+      xxcp= (xxcm-f(1,fmark))/(f(2,fmark)-f(1,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      yycp= (yycm-f(3,fmark))/(f(4,fmark)-f(3,fmark))   ! empile les coordonnees du clique en % de l'ecran
+      cpxy=mod(cpxy+1,2)
+      tyccom(cpxy)=0   ! coord % fenetre
+      if(ctypc)then
+        tyccom(cpxy)=1   ! coord utilisateur
+c       conversion en unitees utilisateur
+        if(dimfen(fmark).eq.2)then
+          call qmsq(masque(1,fmark),f(1,fmark),msq)
+        else
+          if(alpha(fmark).eq.0.)then
+            call qmsq(masque(1,fmark),f(1,fmark),msq)
+          else
+            dx=f(2,fmark)-f(1,fmark)
+            dy=f(4,fmark)-f(3,fmark)
+            bbeta=atan(dy/dx*tan(alpha(fmark)))
+            masque(1,fmark)=-tan(alpha(fmark))
+            masque(2,fmark)=tan(alpha(fmark))
+            masque(3,fmark)=-tan(bbeta)
+            masque(4,fmark)=tan(bbeta)
+            call qmsq(masque(1,fmark),f(1,fmark),msq)
+          endif
+        endif
+        xxcp=msq(1)+(msq(2)-msq(1))*xxcp
+        yycp=msq(3)+(msq(4)-msq(3))*yycp
+      endif
+      cxxc(cpxy)=xxcp
+      cyyc(cpxy)=yycp
+!}; 
+[c_typ_coord]={!
+        ctypc=.not.ctypc
+        if(ctypc)then
+          call setitm(ptbut,'Coord\\Utilisateur')
+        else
+          call setitm(ptbut,'Coord %\\Fenetre')
+        endif
+!};
+[c_trace]={!
+      if(adrc.le.0)return
+      if(tracet.ne.0)then
+        j=adcomm(fmark)
+        i=0
+50022  continue
+       if(j.gt.0)then
+         i=i+1
+         if(j.ne.adrc)then
+           j=lkcomm(j)
+           goto 50022 
+         endif
+       endif
+       write(tracet,*)' decorations ',i
+       typccc(0)=' '
+       ccc(0)=100.
+       typccc(1)=' '
+       ccc(1)=100.
+       if(tccomm(0,adrc).eq.1)then
+         typccc(0)='util'
+         ccc(0)=1.
+       endif
+       if(tccomm(1,adrc).eq.1)then
+         typccc(1)='util'
+         ccc(1)=1.
+       endif
+       if(chcomm(adrc).eq.ctext)then
+         write(tracet,*)'  text ''',comm(adrc)(1:lcomm(adrc)),''''
+           write(tracet,*)'  at ',typccc(0),ccc(0)*p1comm(1,adrc)
+     +                                 ,',',ccc(0)*p1comm(2,adrc)
+         write(tracet,*)'  size',szcomm(adrc)
+         write(tracet,*)'  angle',sscomm(adrc)
+         write(tracet,*)'  centring',ctcomm(1,adrc),',',ctcomm(2,adrc)
+         write(tracet,*)'  thick',thcomm(adrc)
+         write(tracet,*)'  draw_style',tycomm(adrc)
+         write(tracet,*)'  color',cocomm(1,adrc)
+     +                     ,(' ,',cocomm(i,adrc),i=2,3)
+        elseif(chcomm(adrc).eq.ctrait)then
+         write(tracet,*)'  line from ',typccc(0),ccc(0)*p1comm(1,adrc)
+     +                                     ,' ,',ccc(0)*p1comm(2,adrc)
+     +                         ,' to ',typccc(1),ccc(1)*p2comm(1,adrc)
+     +                                     ,' ,',ccc(1)*p2comm(2,adrc)
+         write(tracet,*)'  thick',thcomm(adrc)
+         write(tracet,*)'  draw_style',tycomm(adrc)
+         write(tracet,*)'  color',cocomm(1,adrc)
+     +                     ,(' ,',cocomm(i,adrc),i=2,3)
+        elseif(chcomm(adrc).eq.ccad)then
+         write(tracet,*)'  box  from ',typccc(0),ccc(0)*p1comm(1,adrc)
+     +                                     ,' ,',ccc(0)*p1comm(2,adrc)
+     +                         ,' to ',typccc(1),ccc(1)*p2comm(1,adrc)
+     +                                     ,' ,',ccc(1)*p2comm(2,adrc)
+         write(tracet,*)'  thick',thcomm(adrc)
+         write(tracet,*)'  draw_style',tycomm(adrc)
+         write(tracet,*)'  color',cocomm(1,adrc)
+     +                     ,(' ,',cocomm(i,adrc),i=2,3)
+        elseif(chcomm(adrc).eq.ciso)then
+         write(tracet,*)'  iso  from ',typccc(0),ccc(0)*p1comm(1,adrc)
+     +                                     ,' ,',ccc(0)*p1comm(2,adrc)
+     +                         ,' to ',typccc(1),ccc(1)*p2comm(1,adrc)
+     +                                     ,' ,',ccc(1)*p2comm(2,adrc)
+         write(tracet,*)'  size',szcomm(adrc)
+         write(tracet,*)'  thick',thcomm(adrc)
+        elseif(chcomm(adrc).eq.caxe)then
+         write(tracet,*)'  axe  from ',typccc(0),ccc(0)*p1comm(1,adrc)
+     +                                     ,' ,',ccc(0)*p1comm(2,adrc)
+     +                         ,' to ',typccc(1),ccc(1)*p2comm(1,adrc)
+     +                                     ,' ,',ccc(1)*p2comm(2,adrc)
+         write(tracet,*)'  size',szcomm(adrc)
+         write(tracet,*)'  thick',thcomm(adrc)
+         write(tracet,*)'  draw_style',tycomm(adrc)
+         write(tracet,*)'  color',cocomm(1,adrc)
+     +                     ,(' ,',cocomm(i,adrc),i=2,3)
+
+        endif
+      endif
+!};
+[c_taille]={!
+      adrc=hitcom(cxxc(cpxy),cyyc(cpxy),tyccom(cpxy),res)
+      cpxy=0
+      if(adrc.le.0)then
+        call instxt(outfil,
+     +   'ERREUR: EDIT DECORATION: MAUVAISE DESIGNATION!')              #FR
+c    +   'ERROR: EDIT DECORATION: WRONG PICKING!')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      call affcom(0,adrc,fmark)     ! effacer le decoration
+      szcomm(adrc)=sizcom
+      call affcom(1,adrc,fmark)    ! tracer le decoration
+!};
+[c_centrage_x]={!
+      adrc=hitcom(cxxc(cpxy),cyyc(cpxy),tyccom(cpxy),res)
+      cpxy=0
+      if(adrc.le.0)then
+        call instxt(outfil,
+     +   'ERREUR: EDIT DECORATION: MAUVAISE DESIGNATION!')              #FR
+c    +   'ERROR: EDIT DECORATION: WRONG PICKING!')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+        call affcom(0,adrc,fmark)     ! effacer le decoration
+        ctcomm(1,adrc)=ctxcom
+        ctcomm(2,adrc)=ctycom
+        call affcom(1,adrc,fmark)    ! tracer le decoration
+!};
+[c_centrage_y]={!
+      adrc=hitcom(cxxc(cpxy),cyyc(cpxy),tyccom(cpxy),res)
+      cpxy=0
+      if(adrc.le.0)then
+        call instxt(outfil,
+     +   'ERREUR: EDIT DECORATION: MAUVAISE DESIGNATION!')              #FR
+c    +   'ERROR: EDIT DECORATION: WRONG PICKING!')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+        call affcom(0,adrc,fmark)     ! effacer le decoration
+        ctcomm(1,adrc)=ctxcom
+        ctcomm(2,adrc)=ctycom
+        call affcom(1,adrc,fmark)    ! tracer le decoration
+!}; 
+[c_angle]={!
+      adrc=hitcom(cxxc(cpxy),cyyc(cpxy),tyccom(cpxy),res)
+      cpxy=0
+      if(adrc.le.0)then
+        call instxt(outfil,
+     +   'ERREUR: EDIT DECORATION: MAUVAISE DESIGNATION!')              #FR
+c    +   'ERROR: EDIT DECORATION: WRONG PICKING!')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+        call affcom(0,adrc,fmark)     ! effacer le decoration
+        sscomm(adrc)=pi*angcom/180. 
+        call affcom(1,adrc,fmark)    ! tracer le decoration
+!};                          
+[c_thick]={!
+      adrc=hitcom(cxxc(cpxy),cyyc(cpxy),tyccom(cpxy),res)
+      cpxy=0
+      if(adrc.le.0)then
+        call instxt(outfil,
+     +   'ERREUR: EDIT DECORATION: MAUVAISE DESIGNATION!')              #FR
+c    +   'ERROR: EDIT DECORATION: WRONG PICKING!')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+        call affcom(0,adrc,fmark)     ! effacer le decoration
+        thcomm(adrc)=thicom
+        call affcom(1,adrc,fmark)    ! tracer le decoration
+!};
+[c_couleur]={!
+      adrc=hitcom(cxxc(cpxy),cyyc(cpxy),tyccom(cpxy),res)
+      cpxy=0
+      if(adrc.le.0)then
+        call instxt(outfil,
+     +   'ERREUR: EDIT DECORATION: MAUVAISE DESIGNATION!')              #FR
+c    +   'ERROR: EDIT DECORATION: WRONG PICKING!')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+        call affcom(0,adrc,fmark)     ! effacer le decoration
+        cocomm(1,adrc)=coucom(1)
+        cocomm(2,adrc)=coucom(2)
+        cocomm(3,adrc)=coucom(3)
+        call affcom(1,adrc,fmark)    ! tracer le decoration
+!};
+[c_type]={!
+      adrc=hitcom(cxxc(cpxy),cyyc(cpxy),tyccom(cpxy),res)
+      cpxy=0
+      if(adrc.le.0)then
+        call instxt(outfil,
+     +   'ERREUR: EDIT DECORATION: MAUVAISE DESIGNATION!')              #FR
+c    +   'ERROR: EDIT DECORATION: WRONG PICKING!')                      #GB
+        call afftxt(outfil)
+        call dring
+        return
+      endif
+      call affcom(0,adrc,fmark)     ! effacer le decoration
+      tycomm(adrc)=typcom
+      call affcom(1,adrc,fmark)    ! tracer le decoration
+!};
+[c_bouger]            ={!
+      adrc=hitcom(cxxc(mod(cpxy+1,2)),cyyc(mod(cpxy+1,2))
+     +         ,tyccom(mod(cpxy+1,2)),res) ! le precedent 
+c      print*,'res=',res,' cpxy=',cpxy
+      if(adrc.le.0)then
+          call instxt(outfil,
+     +   'ERREUR: MOVE DECORATION: MAUVAISE DESIGNATION!')              #FR
+c    +   'ERROR: MOVE DECORATION: WRONG PICKING!')                      #GB
+          call afftxt(outfil)
+          call dring
+          return
+      endif
+      call affcom(0,adrc,fmark)  ! effacer la decoration
+      if(res.eq.1)then
+          vvv(1)=cxxc(cpxy)-p1comm(1,adrc)
+          vvv(2)=cyyc(cpxy)-p1comm(2,adrc)
+      elseif(res.eq.2)then
+          vvv(1)=cxxc(cpxy)-p2comm(1,adrc)
+          vvv(2)=cyyc(cpxy)-p1comm(2,adrc)
+      elseif(res.eq.3)then
+          vvv(1)=cxxc(cpxy)-p2comm(1,adrc)
+          vvv(2)=cyyc(cpxy)-p2comm(2,adrc)
+      elseif(res.eq.4)then
+          vvv(1)=cxxc(cpxy)-p1comm(1,adrc)
+          vvv(2)=cyyc(cpxy)-p2comm(2,adrc)
+      endif
+      do k=1,2
+          p1comm(k,adrc)=p1comm(k,adrc)+vvv(k)
+          p2comm(k,adrc)=p2comm(k,adrc)+vvv(k)
+      enddo
+      call affcom(1,adrc,fmark)  ! tracer la decoration
+      cpxy=0
+!};
+[c_modifier]          ={!
+      adrc=hitcom(cxxc(mod(cpxy+1,2)),cyyc(mod(cpxy+1,2))
+     +         ,tyccom(mod(cpxy+1,2)),res) ! le precedent 
+c      print*,'res=',res,' cpxy=',cpxy
+      if(adrc.le.0)then
+        call instxt(outfil,
+     +   'ERREUR: MODIFIER DECORATION: MAUVAISE DESIGNATION!')          #FR
+c    +   'ERROR: MODIFIER DECORATION: WRONG PICKING!')                  #GB
+          call afftxt(outfil)
+          call dring
+          return
+        endif
+        call affcom(0,adrc,fmark)    ! effacer le decoration
+        cocomm(1,adrc)=coucom(1)
+        cocomm(2,adrc)=coucom(2)
+        cocomm(3,adrc)=coucom(3)
+        do j=1,3     ! extrema graduation axes
+          gdcomm(1,j,adrc)=grdcom(1,j)
+          gdcomm(2,j,adrc)=grdcom(2,j)
+        enddo
+        tycomm(adrc)=typcom
+        thcomm(adrc)=thicom
+        szcomm(adrc)=sizcom
+        ctcomm(1,adrc)=ctxcom
+        ctcomm(2,adrc)=ctycom
+        sscomm(adrc)=pi*angcom/180. 
+        tccomm(cpxy,adrc)=tyccom(cpxy)
+        if(res.eq.1)then
+          p1comm(1,adrc)=cxxc(cpxy)
+          p1comm(2,adrc)=cyyc(cpxy)
+        elseif(res.eq.2)then
+          p2comm(1,adrc)=cxxc(cpxy)
+          p1comm(2,adrc)=cyyc(cpxy)
+        elseif(res.eq.3)then
+          p2comm(1,adrc)=cxxc(cpxy)
+          p2comm(2,adrc)=cyyc(cpxy)
+        elseif(res.eq.4)then
+          p1comm(1,adrc)=cxxc(cpxy)
+          p2comm(2,adrc)=cyyc(cpxy)
+        endif
+        if(chcomm(adrc).eq.ctext)then
+          if(pstktx.gt.0)then
+            if(lstktx(pstktx).gt.0)then ! si longueur nulle on ne fait rien
+              lcomm(adrc)=lstktx(pstktx)
+              comm(adrc)(1:lcomm(adrc))=stktxt(pstktx)(1:lcomm(adrc))
+            endif
+          endif
+        elseif(chcomm(adrc).eq.ctrait)then
+        elseif(chcomm(adrc).eq.ccad)then
+        elseif(chcomm(adrc).eq.ciso)then
+        elseif(chcomm(adrc).eq.caxe)then
+        endif
+        call affcom(1,adrc,fmark)    ! tracer la decoration
+        cpxy=0
+!};
+[c_creer]             ={!
+        if(frcomm.le.0)then
+          call instxt(outfil,
+     +   'ERREUR: CREER DECORATION: PLUS DE PLACE LIBRE!')              #FR
+c    +   'ERREUR: CREER DECORATION: NO MORE ROOM!')                     #GB
+          call afftxt(outfil)
+          call dring
+          return
+        endif
+        if(chxcom.eq.ctext)then
+          if(pstktx.le.0)then
+            return
+          endif
+          if(lstktx(pstktx).le.0)then 
+            return
+          endif
+        else
+          if(cpxy.ne.0)then
+            return
+          endif
+        endif
+c       recherche de la fin de liste ou d'une decoration vide
+        adrc=adcomm(fmark)
+        i=0
+50023   continue
+        if(adrc.gt.0)then
+          i=adrc  ! precedant de adrc
+          if(chcomm(i).eq.vide)then
+            goto 50024  ! decoration de vide
+          else
+            adrc=lkcomm(adrc)
+            goto 50023 
+          endif
+        endif
+c       on alloue une decoration
+        adrc=frcomm     ! prend une decoration dans la free liste
+        if(adrc.le.0)then
+          call instxt(outfil,
+     +   'ERREUR: CREER DECORATION: PLUS DE PLACE LIBRE!')              #FR
+c    +   'ERREUR: CREER DECORATION: NO MORE ROOM!')                     #GB
+          call afftxt(outfil)
+          call dring
+          return
+        endif
+        frcomm=lkcomm(frcomm)       ! alloue un decoration
+        lkcomm(adrc)=0   ! mark fin de liste
+        chcomm(adrc)=vide      ! decoration vide
+c       on la chaine sur la fenetre , a la fin de la liste
+        if(i.ne.0)then
+          lkcomm(i)=adrc
+        else
+          adcomm(fmark)=adrc
+        endif
+50024   continue
+        p1comm(1,adrc)=cxxc(cpxy)
+        p1comm(2,adrc)=cyyc(cpxy)
+        p1comm(3,adrc)=0.
+        chcomm(adrc)=chxcom
+        szcomm(adrc)=sizcom
+        ctcomm(1,adrc)=ctxcom
+        ctcomm(2,adrc)=ctycom
+        sscomm(adrc)=pi*angcom/180. 
+        cocomm(1,adrc)=coucom(1)
+        cocomm(2,adrc)=coucom(2)
+        cocomm(3,adrc)=coucom(3)
+        do j=1,3     ! extrema graduation axes
+          gdcomm(1,j,adrc)=grdcom(1,j)
+          gdcomm(2,j,adrc)=grdcom(2,j)
+        enddo
+        tycomm(adrc)=typcom
+        thcomm(adrc)=thicom
+        tccomm(cpxy,adrc)=tyccom(cpxy)
+        if(chcomm(adrc).eq.ctext)then
+          lcomm(adrc)=lstktx(pstktx)
+          comm(adrc)(1:lcomm(adrc))=stktxt(pstktx)(1:lcomm(adrc))
+          tccomm(0,adrc)=tyccom(cpxy)
+        elseif(chcomm(adrc).eq.ctrait)then
+          cpxy=mod(cpxy+1,2)
+          p2comm(1,adrc)=cxxc(cpxy)
+          p2comm(2,adrc)=cyyc(cpxy)
+          tccomm(cpxy,adrc)=tyccom(cpxy)
+        elseif(chcomm(adrc).eq.ccad
+     +  .or.chcomm(adrc).eq.ciso
+     +  .or.chcomm(adrc).eq.caxe
+     +  )then
+          cpxy=mod(cpxy+1,2)
+          p2comm(1,adrc)=cxxc(cpxy)
+          p2comm(2,adrc)=cyyc(cpxy)
+          p2comm(3,adrc)=1.
+          tccomm(cpxy,adrc)=tyccom(cpxy)
+          if(p2comm(1,adrc).lt.p1comm(1,adrc))then
+            dx=p2comm(1,adrc)
+            p2comm(1,adrc)=p1comm(1,adrc)
+            p1comm(1,adrc)=dx
+          endif
+          if(p2comm(2,adrc).lt.p1comm(2,adrc))then
+            dx=p2comm(2,adrc)
+            p2comm(2,adrc)=p1comm(2,adrc)
+            p1comm(2,adrc)=dx
+          endif
+          if(p2comm(3,adrc).lt.p1comm(3,adrc))then
+            dx=p2comm(3,adrc)
+            p2comm(3,adrc)=p1comm(3,adrc)
+            p1comm(3,adrc)=dx
+          endif
+        endif
+        cpxy=0
+        call affcom(1,adrc,fmark)    ! tracer le decoration
+!};
+[c_detruire]          ={!
+        adrc=hitcom(cxxc(cpxy),cyyc(cpxy),tyccom(cpxy),res)
+        if(adrc.le.0)then
+          call instxt(outfil,
+     +   'ERREUR: DETRUIRE DECORATION: MAUVAISE DESIGNATION!')          #FR
+c    +   'ERREUR: DETRUIRE DECORATION: WRONG PICKING!')                 #GB
+          call afftxt(outfil)
+          call dring
+          return
+        endif
+        call affcom(0,adrc,fmark)     ! effacer le decoration
+        if(adrc.le.0)return
+        if(tracet.ne.0)then
+          j=adcomm(fmark)
+          i=0
+50025     continue
+          if(j.gt.0)then
+            i=i+1
+            if(j.ne.adrc)then
+              j=lkcomm(j)
+              goto 50025 
+            endif
+          endif
+          chcomm(adrc)=vide
+          write(tracet,*)' decoration ',i,' nothing'
+        endif
+c       restitution de la decoration a la free liste
+        add=adcomm(fmark)
+        prec=0
+99971   continue
+        if(add.gt.0)then
+          if(add.eq.adrc)then
+            if(prec.eq.0)then
+              adcomm(fmark)=lkcomm(adrc)
+            else
+              lkcomm(prec)=lkcomm(adrc)
+            endif
+            lkcomm(adrc)=frcomm
+            frcomm=adrc
+            cpxy=0
+            return
+          endif
+          prec=add
+          add=lkcomm(add)
+          goto 99971
+        endif
+!};
+/*      ACTIONS POUR FONCTION */
+[d2_fonc]={!
+        call bonoff(pticod(d3_fonc),.false.)
+        call bonoff(pticod(d2_fonc),.true.)
+        if(choixf.eq.surface_fonc)then
+          call bonoff(pticod(courbe_fonc),.true.)
+          call bonoff(pticod(surface_fonc),.false.)
+          choixf=courbe_fonc
+        endif
+        if(typf.eq.cylindrique_fonc)then
+          call bonoff(pticod(cartesienne_fonc),.false.)
+          call bonoff(pticod(spherique_fonc),.true.)
+          call bonoff(pticod(cylindrique_fonc),.false.)
+          typf=spherique_fonc
+        endif
+        dimf=2
+
+!};
+[d3_fonc]={!
+        call bonoff(pticod(d2_fonc),.false.)
+        call bonoff(pticod(d3_fonc),.true.)
+        dimf=3
+!};
+[courbe_fonc]={!
+        call bonoff(pticod(courbe_fonc),.true.)
+        call bonoff(pticod(surface_fonc),.false.)
+        choixf=icod
+!};
+[surface_fonc]={!
+        if(dimf.eq.3)then
+          call bonoff(pticod(courbe_fonc),.false.)
+          call bonoff(pticod(surface_fonc),.true.)
+          choixf=icod
+        endif
+!};  
+[cartesienne_fonc]={!
+        call bonoff(pticod(cartesienne_fonc),.true.)
+        call bonoff(pticod(spherique_fonc),.false.)
+        call bonoff(pticod(cylindrique_fonc),.false.)
+        typf=icod
+!}; 
+[spherique_fonc]={!
+        call bonoff(pticod(cartesienne_fonc),.false.)
+        call bonoff(pticod(spherique_fonc),.true.)
+        call bonoff(pticod(cylindrique_fonc),.false.)
+        typf=icod
+!};  
+[cylindrique_fonc]={!
+        if(dimf.eq.3)then
+          call bonoff(pticod(cartesienne_fonc),.false.)
+          call bonoff(pticod(spherique_fonc),.false.)
+          call bonoff(pticod(cylindrique_fonc),.true.)
+          typf=icod
+        else
+          call instxt(outfil,'NON!. Car il faut etre en dimension 3!')  #FR
+c         call instxt(outfil,'NO!. You must be in dimention 3!')        #GB
+          call afftxt(outfil)
+          call dring
+          return
+        endif
+!};   
+[min1_fonc]={!
+        minp(1)=min(valgr,maxp(1)) 
+!};
+[min2_fonc]={!
+        minp(2)=min(valgr,maxp(2)) 
+!};
+[max1_fonc]={!        
+        maxp(1)=max(valgr,minp(1)) 
+!};
+[max2_fonc]={!
+        maxp(2)=max(valgr,minp(2)) 
+!};
+[step1_fonc]={!
+        stepp(1)=max(epsillon,min(valgr,maxp(1)-minp(1))) 
+!};
+[step2_fonc]={!
+        stepp(2)=max(epsillon,min(valgr,maxp(2)-minp(2))) 
+!};   
+[next_fonc]={!
+        k=0
+90001   continue
+c        print*,'on avait ptofon=',ptofon
+        do i=ptofon+1,nbobj
+          if(lnamobj(i).gt.0.and.typobj(i).eq.'fonc')then
+            k=i
+c            print*,k,'namf="',namobj(k)(1:lnamobj(k)),'"'
+            goto 90002
+          endif
+        enddo
+90002   continue
+c        print*,'k=',k
+        if(k.eq.0.and.ptofon.gt.0)then
+          ptofon=0
+          goto 90001
+        endif
+        ptofon=k
+c        print*,'on choisi ptofon=',ptofon
+        if(ptofon.gt.0)then
+          typf=tyfobj(ptofon)
+          choixf=chfobj(ptofon)
+          lnamf=lnamobj(ptofon)
+          namf=namobj(ptofon)(1:lnamf)
+          do k=1,3
+            lequa(k)=leqobj(k,ptofon)
+            equa(k)=equobj(k,ptofon)
+          enddo
+          do k=1,2
+            minp(k)=mipobj(k,ptofon) 
+            maxp(k)=mapobj(k,ptofon) 
+            stepp(k)=stpobj(k,ptofon)
+          enddo
+          dimf=dimobj(ptofon)
+        endif
+c        print*,'namf="',namf(1:lnamf),'"'
+        call ini_fonc_aff
+!};
+[generation_fonc]={!
+        if(ptofon.le.0)then
+          ptofon=get_obj()   ! demande une place de libre dans l'ensemble des objets 
+        endif
+        if(tracet.ne.0)then
+          write(tracet,*)' functions dimension ',dimf
+          if(choixf.eq.courbe_fonc)then
+            write(tracet,*)'      curve'
+          elseif(choixf.eq.surface_fonc)then
+            write(tracet,*)'      surface'
+          endif
+          if(typf.eq.cartesienne_fonc)then
+            write(tracet,*)'      cartesienne'
+          elseif(typf.eq.spherique_fonc)then
+            write(tracet,*)'      spherical'
+          elseif(typf.eq.cylindrique_fonc)then
+            write(tracet,*)'      cylindrical'
+          endif
+          write(tracet,*)'        from',minp(1),',',minp(2)
+          write(tracet,*)'        to',maxp(1),',',maxp(2)
+          write(tracet,*)'        step',stepp(1),',',stepp(2)
+          write(tracet,*)'        named ''',namf(1:lnamf),''''
+          write(tracet,*)'     equations '
+          do i=1,dimf
+            if(lequa(i).gt.0)then
+              if(i.eq.1)then
+                write(tracet,*)'          ''',equa(i)(1:lequa(i)),''''
+              else
+                write(tracet,*)'         ,''',equa(i)(1:lequa(i)),''''
+              endif
+            endif
+          enddo
+        endif
+!};
+[creation_fonc]={!
+          pto=find_obj(namf(1:lnamf),'fonc',topologie,dimf)
+          if(pto.gt.0)then
+            call instxt(outfil,
+     +      'L''objet "'//namf(1:lnamf)//'" est deja present.')         #FR
+c    +      'Object "'//namf(1:lnamf)//'" is still here.')              #GB
+            call instxt(outfil,'Avec comme type: "FONC"')               #FR
+c           call instxt(outfil,'With type: "FONC"')                     #GB
+            call afftxt(outfil)
+            call dring
+            return  ! l'objet existe deja 
+          endif
+          ptofon=get_obj()   ! demande une place de libre dans l'ensemble des objets 
+        if(tracet.ne.0)then
+          write(tracet,*)' functions dimension ',dimf
+          if(choixf.eq.courbe_fonc)then
+            write(tracet,*)'      curve'
+          elseif(choixf.eq.surface_fonc)then
+            write(tracet,*)'      surface'
+          endif
+          if(typf.eq.cartesienne_fonc)then
+            write(tracet,*)'      cartesienne'
+          elseif(typf.eq.spherique_fonc)then
+            write(tracet,*)'      spherical'
+          elseif(typf.eq.cylindrique_fonc)then
+            write(tracet,*)'      cylindrical'
+          endif
+          write(tracet,*)'        from',minp(1),',',minp(2)
+          write(tracet,*)'        to',maxp(1),',',maxp(2)
+          write(tracet,*)'        step',stepp(1),',',stepp(2)
+          write(tracet,*)'        named ''',namf(1:lnamf),''''
+          write(tracet,*)'     equations '
+          do i=1,dimf
+            if(lequa(i).gt.0)then
+              if(i.eq.1)then
+                write(tracet,*)'          ''',equa(i)(1:lequa(i)),''''
+              else
+                write(tracet,*)'         ,''',equa(i)(1:lequa(i)),''''
+              endif
+            endif
+          enddo
+        endif
+!};
+[cree_gen_fonc]={!
+        pto=ptofon
+c        print*,'creation en ',ptofon,'  "',namf(1:lnamf),'"'
+        if(pto.le.0)then
+        call instxt(outfil,'FONCTION:ERREUR:Trop de noms crees.Abandon')#FR
+c       call instxt(outfil,'FONCTION:ERROR:Too many created names.')    #GB
+          call afftxt(outfil)
+          call dring
+          return  ! si plus de place 
+        endif
+        lnamobj(pto)=lnamf
+        namobj(pto)(1:lnamf)=namf(1:lnamf)       ! nom de l'objet 
+        call instxt(outfil,namf(1:lnamf))
+        call afftxt(outfil)
+        dimobj(pto)=dimf                 ! dimension de l'objet 
+        typage(pto)=topologie
+        typobj(pto)='fonc'
+        ns=3   ! nombre de sommets par element
+        nf=0   ! nombre de faces par element
+        na=3   ! nombre d'aretes par element
+        if(dimf.eq.2)then
+          extrem(1,3,pto)=0.
+          extrem(2,3,pto)=0.
+          if(choixf.eq.courbe_fonc)then
+            ns=2
+            na=1
+            nbsobj(pto)=abs(maxp(1)-minp(1))/abs(stepp(1))+1
+            nbeobj(pto)=abs(maxp(1)-minp(1))/abs(stepp(1))
+          endif
+        else
+          if(choixf.eq.courbe_fonc)then
+            ns=2
+            na=1
+            nbsobj(pto)=abs(maxp(1)-minp(1))/abs(stepp(1))+1
+            nbeobj(pto)=abs(maxp(1)-minp(1))/abs(stepp(1))
+          else  ! surface 
+            nbsobj(pto)=int(abs(maxp(1)-minp(1))/abs(stepp(1))+1)
+     +                 *int(abs(maxp(2)-minp(2))/abs(stepp(2))+1)
+            nbeobj(pto)=2*int(abs(maxp(1)-minp(1))/abs(stepp(1)))
+     +                   *int(abs(maxp(2)-minp(2))/abs(stepp(2)))
+          endif
+        endif
+c       allocation 
+        call alloc_obj(pto,status)
+          if(status.ne.0)goto 20000
+        call aldyalc(m,nbsobj(pto),adr1,'action adr1 [cree_gen_fonc]')  ! tableau de travail 1 
+          if(adr1.le.0)goto 20000 ! tableau de travail 
+        do i=1,nbeobj(pto)
+          m(adnume(pto)+i-1)=0
+        enddo
+        do i=1,nbsobj(pto)
+          m(adnum(pto)+i-1)=0
+        enddo
+        call gen_fonc(dimobj(pto),pto,nbsobj(pto),nbeobj(pto)
+     + ,m(adtyp(pto)),m(adsom(pto)),m(adflg(pto)),m(adcoor(pto))
+     + ,m(adr1),status,adcoor(pto)
+     + ,m(advoi(pto)),m(adrefe(pto)),m(adreff(pto)),m(adrefs(pto)) )
+        call aldydl(m,adr1)
+        if(status.ne.0)then
+          call instxt(outfil,'ERREUR dans generation fonction')         #FR
+c         call instxt(outfil,'ERROR in function generation')            #GB
+          call afftxt(outfil)
+          goto 20000
+        endif
+        if(ptofon.gt.0)then
+          tyfobj(ptofon)=typf
+          chfobj(ptofon)=choixf
+          lnamobj(ptofon)=lnamf
+          namobj(ptofon)=namf(1:lnamf)
+          do k=1,3
+            leqobj(k,ptofon)=lequa(k)
+            equobj(k,ptofon)=equa(k)
+          enddo
+          do k=1,2
+            mipobj(k,ptofon) =minp(k)
+            mapobj(k,ptofon) =maxp(k)
+            stpobj(k,ptofon)=stepp(k)
+          enddo
+          dimobj(ptofon)=dimf
+        endif
+c        do k=1,3
+c          lequa(k)=0
+c        enddo
+        return
+20000 continue ! erreurs d'allocation 
+      call instxt(outfil,'FONCTION A DETECTE UNE ERREUR D''ALLOCATION:')#FR
+      call instxt(outfil,'ON DESALOUE')                                 #FR
+c     call instxt(outfil,'FUNCTION  DETECTED ALLOCATOR ERROR:')         #GB
+c     call instxt(outfil,'WE DEALLOCATE')                               #GB
+      call afftxt(outfil)
+      call dring
+      status=1
+      lnamobj(pto)=0
+      call de_alloc(pto)
+      if(adr1.gt.0)call aldydl(m,adr1)
+      call aldyimc(m)    ! etat du super tableau 
+!}; 
+
+[ini_name_fonc]={!        affect=icod !};
+
+[ini_equa1_fonc]={!
+        affect=icod
+        mess='?'
+        if(ptofon.gt.0)then
+          if(  dimobj(ptofon).eq.dimf
+     +    .and.chfobj(ptofon).eq.choixf
+     +    .and.tyfobj(ptofon).eq.typf
+     +    )then
+            mess=equobj(1,ptofon)(1:leqobj(1,ptofon))
+           endif
+        endif
+        if(lequa(1).gt.1.and.equa(1)(1:1).ne.'1'
+     +  .and.mess(1:1).eq.'?')then
+          mess=equa(1)(1:lequa(1))
+        elseif(mess(1:1).eq.'?')then
+          if(dimf.eq.2)then
+            if(choixf.eq.courbe_fonc)then
+              if(typf.eq.cartesienne_fonc)then
+                mess='x(u)=cos(u);'
+              elseif(typf.eq.spherique_fonc)then
+                mess='ro(u)=3+sin(u);'
+              endif
+            endif
+          else  ! 3d 
+            if(choixf.eq.courbe_fonc)then
+              if(typf.eq.cartesienne_fonc)then
+                mess='x(u)=u;'
+              elseif(typf.eq.spherique_fonc)then
+                mess='ro(u)=u;'
+              elseif(typf.eq.cylindrique_fonc)then
+                mess='ro(u)=u;'
+              endif
+            else  ! surface 
+              if(typf.eq.cartesienne_fonc)then
+                mess='x(u,v)=u+v;'
+              elseif(typf.eq.spherique_fonc)then
+                mess='ro(u,v)=1;'
+              elseif(typf.eq.cylindrique_fonc)then
+                mess='ro(u,v)=cos(u);'
+              endif
+            endif
+          endif
+        endif
+        call instxt(outfil,mess)
+        call afftxt(outfil)
+        call inintx(ptin,mess)
+!};
+[ini_equa2_fonc]={!
+        affect=icod
+        mess='?'
+        if(ptofon.gt.0)then
+          if(  dimobj(ptofon).eq.dimf
+     +    .and.chfobj(ptofon).eq.choixf
+     +    .and.tyfobj(ptofon).eq.typf
+     +    )then
+            mess=equobj(2,ptofon)(1:leqobj(2,ptofon))
+          endif
+        endif
+        if(lequa(2).gt.1.and.equa(2)(1:1).ne.'2'
+     +  .and.mess(1:1).eq.'?')then
+          mess=equa(2)(1:lequa(2))
+        elseif(mess(1:1).eq.'?')then
+          if(dimf.eq.2)then
+            if(choixf.eq.courbe_fonc)then
+              if(typf.eq.cartesienne_fonc)then
+                mess='y(u)=sin(u);'
+              elseif(typf.eq.spherique_fonc)then
+                mess='theta(u)=u;'
+              endif
+            endif
+          else  ! 3d 
+            if(choixf.eq.courbe_fonc)then
+              if(typf.eq.cartesienne_fonc)then
+                mess='y(u)=sin(u);'
+              elseif(typf.eq.spherique_fonc)then
+                mess='theta(u)=u;'
+              elseif(typf.eq.cylindrique_fonc)then
+                mess='theta(u)=u;'
+              endif
+            else  ! surface 
+              if(typf.eq.cartesienne_fonc)then
+                mess='y(u,v)=u+v;'
+              elseif(typf.eq.spherique_fonc)then
+                mess='theta(u,v)=u;'
+              elseif(typf.eq.cylindrique_fonc)then
+                mess='theta(u,v)=sin(u);'
+              endif
+            endif
+          endif
+        endif
+        call instxt(outfil,mess)
+        call afftxt(outfil)
+        call inintx(ptin,mess)
+!};
+[ini_equa3_fonc]={!
+        affect=icod
+        mess='?'
+        if(dimf.eq.2)then
+          mess='RIEN'
+        else  ! 3d 
+          if(ptofon.gt.0)then
+            if(  dimobj(ptofon).eq.dimf
+     +      .and.chfobj(ptofon).eq.choixf
+     +      .and.tyfobj(ptofon).eq.typf
+     +      )then
+              mess=equobj(3,ptofon)(1:leqobj(3,ptofon))
+            endif
+          endif
+          if(lequa(3).gt.1.and.equa(3)(1:1).ne.'3'
+     +    .and.mess(1:1).eq.'?')then
+            mess=equa(3)(1:lequa(3))
+          elseif(mess(1:1).eq.'?')then
+            if(choixf.eq.courbe_fonc)then
+              if(typf.eq.cartesienne_fonc)then
+                mess='z(u)=u;'
+              elseif(typf.eq.spherique_fonc)then
+                mess='phi(u)=u;'
+              elseif(typf.eq.cylindrique_fonc)then
+                mess='z(u)=u;'
+              endif   
+            else  ! surface 
+              if(typf.eq.cartesienne_fonc)then
+                mess='z(u,v)=u+v;'
+              elseif(typf.eq.spherique_fonc)then
+                mess='phi(u,v)=v;'
+              elseif(typf.eq.cylindrique_fonc)then
+                mess='z(u,v)=v;'
+              endif
+            endif
+          endif
+        endif
+        call instxt(outfil,mess)
+        call afftxt(outfil)
+        call inintx(ptin,mess)
+!};
+[equa1_fonc]={!
+          if(lstktx(pstktx).gt.0)then
+            lequa(1)=lstktx(pstktx)         
+            equa(1)(1:lequa(1))=stktxt(pstktx)(1:lstktx(pstktx))
+          else
+            lequa(1)=1
+            equa(1)=' '
+          endif
+          call setitm(pticod(equa1_fonc),equa(1)(1:lequa(1)))
+        pstktx=0
+        affect=-1
+!};
+[equa2_fonc]={!
+          if(lstktx(pstktx).gt.0)then
+            lequa(2)=lstktx(pstktx)         
+            equa(2)(1:lequa(2))=stktxt(pstktx)(1:lstktx(pstktx))
+          else
+            lequa(2)=1
+            equa(2)=' '
+          endif
+          call setitm(pticod(equa2_fonc),equa(2)(1:lequa(2)))
+        pstktx=0
+        affect=-1
+!};
+[equa3_fonc]={!
+          if(dimf.eq.3)then
+            if(lstktx(pstktx).gt.0)then
+              lequa(3)=lstktx(pstktx)         
+              equa(3)(1:lequa(3))=stktxt(pstktx)(1:lstktx(pstktx))
+            else
+              lequa(3)=1
+              equa(3)=' '
+            endif
+          else
+            call instxt(outfil,'NON!. Car il faut etre en dimension 3!')#FR
+c           call instxt(outfil,'NO!. You must be in dimention 3!')      #GB
+            call afftxt(outfil)
+            call dring
+            pstktx=0
+            affect=-1
+            return
+          endif
+          call setitm(pticod(equa3_fonc),equa(3)(1:lequa(3)))
+        pstktx=0
+        affect=-1
+!};  
+[name_fonc]={!
+          if(lstktx(pstktx).gt.0)then
+            lnamf=lstktx(pstktx)         
+            namf(1:lnamf)=stktxt(pstktx)(1:lstktx(pstktx))
+            j=0 ! suprime les blancs 
+            do i=1,lnamf  ! suprime les blancs dans le nom 
+              if(j.ne.0)namf(i-j:i-j)=namf(i:i)
+              if(namf(i:i).eq.' ')then
+                j=j+1
+              endif
+            enddo
+            lnamf=lnamf-j
+          else
+            lnamf=1
+            namf=' '
+          endif
+          call setitm(pticod(name_fonc),namf(1:lnamf))
+        pstktx=0
+        affect=-1 
+!};  
+
+/*      ACTIONS POUR SOLUTION */
+[coef_solut]={!      cofsol=valgr
+      call valcur(pticod(coef_solut),cofsol)   !};
+[ech_solut] ={!      echsol=nint(valgr) 
+      call valcur(pticod(ech_solut),float(echsol))   !};
+[verif_solution] ={!       call solution(0,cofsol,echsol) !};
+[hloc_solution]  ={!       call solution(1,cofsol,echsol) !};
+[ref_som_solution]={!       call solution(5,cofsol,echsol) !};
+[ref_elm_solution]={!       call solution(6,cofsol,echsol) !};
+[qual_solution]  ={!       call solution(2,cofsol,echsol) !};
+[surf_solution]  ={!       call solution(3,cofsol,echsol) !};
+[tresca_solution]={!       call solution(4,cofsol,echsol) !};
+                   
+input                 =99;
+breturn               =1000;
+
+
+
+
+/*         DEFINITION DU HELP ASSOCIE A LA GRAMMAIRE  */
+<visu>={@    Dans le cadre de ce logiciel de visualisation des resultats numeriques,
+cette partie decrit les differents menus interactifs permettant:
+  -de definir les parametres de la visualisation 3D.
+  -de lire differents types de bases de donnees topologiques et de solutions
+   et de les associer dans des fenetres pour la visualisation
+      - de creer des solutions associees:
+          carte des h locaux,
+          carte des qualites des elements,
+          carte des references aux sommets ou aux elements.
+      - de definir des "fonctions" courbes ou surfaces en 2D ou 3D avec
+        differents types de parametrisation.
+  -de definir comment voir les objets (shrink, coplanarite,...)
+      -de definir une coupe par un plan.
+  -d'editer une "decoration" : texte, trait, cadre, degrade isovaleurs, axes.
+  -de definir le trace d'isovaleurs pour des solutions scalaires.
+  -de definir le trace de vecteurs, de points critiques, de lignes de courant pour des solutions vectorielles.
+  -de definir le trace de deformes pour des solutions vectorielles.
+  -de definir le trace de tenseurs pour des solutions tensorielles.
+Les menus generaux, c'est a dire ceux qui ne commutent pas et qui sont donc toujours actifs.
+sont decrit dans le help associe a la grammaire yg.
+@}; 
+<interactions>={@
+ UTILISATION DE LA SOURIS:
+   La designation sur l'ecran se fait avec la souris.
+ UTILISATION DES BOUTONS DE TYPE CURSEUR
+   Les boutons de type curseur ont deux zones permettant d'afficher 
+   et de modifier la valeur.
+     - une zone graduations
+     _ une zone editable qui affiche la valeur en numerique
+   Pour obtenir une nouvelle valeur sur un curseur:
+     - on clique avec la souris dans la zone graduation sur la valeur que l'on veut obtenir,
+         l'aiguille et la valeur numerique sont mis a jour automatiquement
+     - on edite la zone editable avec le clavier, l'aiguille est mise a jour sur la touche RC (return).
+       Les possibilitees d'edition dependent du terminal.
+         - sur X11:
+           Controls correspondants aux touches d'edition:
+              bs        ^h ; back_space ^h ; return    ^m ; cr         ^m ;
+              line_del  ^k ; char_del   ^  ; curs_left ^b ; curs_right ^f ;
+              marg_left ^a ; marg_right ^e ; mark      ^~ ;
+              pad_left  ^q ; pad_right  ^r ;
+         - sur APOLLO:
+            les noms des controls PRECEDANTS CORRESPONDENT DIRECTEMENT AUX TOUCHES DU CLAVIER.  
+ UTILISATION DES BOUTONS DE TYPE ENTREE OU SORTIE DE TEXTES
+       Les possibilites d'edition dependent du terminal.
+         - sur X11:
+           Controls correspondants aux touches d'edition:
+                bs        ^h ; back_space ^h ; return   ^m ; cr         ^m;
+                lf        ^j ; line_del   ^k ; char_del ^\ ;
+                marg_left ^a ; marg_right ^e ; undo     ^_ ; hold      ^s ;
+                pad_left  ^q ; pad_right  ^r ; pad_up   ^z ; pad_down  ^v ;
+                curs_left ^b ; curs_right ^f ; curs_up  ^n ; curs_down ^p ;
+                pop       ^u ; again      ^i ; exit     ^d ; shell     ^x ;
+                copy      ^o ; tpast      ^y ; grow     ^g ; cut       ^w ;
+                help      ^t ; cmd        ^c ; mark     ^~ ; move      ^l ;
+
+         - sur APOLLO:
+            les noms des controls precedants correspondent directement aux touches du clavier.  
+       Sur les boutons de type sortie de texte, l'ascenseur peut aussi se manipuler avec le curseur,
+         il suffi de cliquer avec la touche centrale sur la position desiree de l'ascenseur.
+REMARQUE:
+  Les BOUTONS APELLANTS un MENU sont RECTANGULAIRES AVEC les COINS COUPES.
+@};
+screen = {@
+  Ecran sur lequel sont affiches les dessins. @};
+decoration = {@
+  Appel au MENU editant des decorations sur la fenetre marquee 
+Ces decorations peuvent etre des : 
+Textes, Traits, Cadres, Degrade de couleur des isovaleurs, Axes. @};
+vecteur={@
+Appel au MENU definissant le trace des vecteur sur les donnees 
+ vectorielles associees aux objets.
+La topologie du champs de vecteurs est constituee des points critiques
+ ( la ou V=0 ) et de lignes de courant connectants ces points.
+La classification des points critiques se fait en examinant les valeurs
+ propres du Jacobien du vecteur.
+Les lignes de courant tracees a une petite distance de certaints points
+ critiques ( points selles) dans les directions des vecteurs propres, 
+ rejoignent d'autres points critiques ou vont vers les bords.
+Ce trace est effectue en 2D et 3D ainsi que sur la peau des objets 3D 
+ (en utilisant la projection des vecteurs sur la peau).
+De plus en 2D et sur la peau des objets 3D, un programme de lance de 
+ particules est realise.
+ @};
+tenseur={@
+  Appel au MENU definissant le trace des tenseurs sur les donnees 
+  tensorielles associees aux objets. @};
+deformee={@
+  Appel au MENU definissant les deformees sur les donnees vectorielles
+  associees aux objets. @};
+isovaleurs={@
+  Appel au MENU definissant les isovaleurs sur les donnees scalaires
+ associees aux objets. @};
+no_interprete={@
+  Pas d'interpretation des donnees associees aux topologies des objets @};
+comment_voir={@
+  Appel au MENU definissant ce que l'on veut voir d'un objet
+  ( Coupe, Shrink, Coplanarite,...). @};
+lecture={@
+  Appel au MENU permettant de lire des B.D. et de les affecter aux fenetres. @};
+visu3d={@
+  Appel au MENU definissant la maniere de regarder les objets en 3 dimensions. @};
+   
+breturn= {@ Retour au menu appelant. @};
+return_visu3d= {@ Retour au menu appelant. @};
+return_lecture= {@ Retour au menu appelant. @};
+return_comment_voir= {@ Retour au menu appelant. @};
+return_decor= {@ Retour au menu appelant. @};
+return_def_coupe= {@ Retour au menu appelant. @};
+return_deformees= {@ Retour au menu appelant. @};
+return_vecteur= {@ Retour au menu appelant. @};
+return_tenseur= {@ Retour au menu appelant. @};
+return_fonc= {@ Retour au menu appelant. @};
+return_solut= {@ Retour au menu appelant. @};
+
+/*   .......................... VISU3D  .......................*/
+auto= {@
+  Defini automatiquement des parametres de visualition correctes. @};
+pvuz= {@
+  Defini le Z du point regarde. @};
+pvuy= {@
+  Defini le Y du point regarde. @};
+pvux= {@
+  Defini le Y du point regarde. @};
+obsz= {@
+  Defini le Z de l'observateur. @};
+obsy= {@
+  Defini le Y de l'observateur. @};
+obsx= {@
+  Defini le X de l'observateur. @};
+verticale= {@
+  Defini l'axe qui sera la verticale (OX, OY, OZ). @};
+dobs= {@
+  Defini la distance de l'observateur au point regarde. @};
+ouverture= {@
+  Defini l'angle de regard en Degres. @};
+latitude= {@
+  Defini la latitude de l'observateur en Degres. @};
+longitude= {@                                    
+  Defini la longitude de l'observateur en Degres.@};
+copier_vis3d= {@
+  Copie la definition de la visualisation dans une autre fenetre.
+Usage:
+  -Cliquer ce bouton
+  -Cliquer une ou plusieurs autres fenetres
+    pour y copier les parametres de la visualisation de la fenetre courante. @};
+input={@ 
+  Ecran d'entree de texte
+       Les possibilitees d'edition dependent du terminal.
+         - sur X11:
+           Controls correspondants aux touches d'edition:
+             bs        ^h ; back_space ^h ; return    ^m ; cr         ^m ;             
+             line_del  ^k ; char_del   ^  ; curs_left ^b ; curs_right ^f ;
+             marg_left ^a ; marg_right ^e ; mark      ^~ ;
+             pad_left  ^q ; pad_right  ^r ;
+         - sur APOLLO:
+            les noms des controls PRECEDANTS CORRESPONDENT DIRECTEMENT
+            AUX TOUCHES DU CLAVIER.  
+ L'insertion de caracteres se fait apres la 'marque' qui est positionnee par:
+   mark ; met la marque a l'endroit on l'on a clique
+   curs_left, curs_right ; qui la deplace de un caractere a gauche ou a droite
+   marg_left, marg_right ; qui la met en tete de texte a gauche ou en fin de texte a droite
+ La destruction de caracteres se fait par:
+   bs ; detruit le caractere precedant la marque
+   char_del ; detruit le caractere suivant la marque
+   line_del ; detruit tous les caracteres de la ligne
+ Le glissement de la ligne de texte se fait par:
+   pad_left, pad_right ; utile si la ligne est trop longue
+ L'envoie de la ligne de texte se fait par:
+   return
+ @};
+ecran_control={@
+Dans le menu VISU3D, c'est l'ecran on l'on affiche la boite englobante
+ de l'objet. Cf Annexes.
+Il montre en temps reel les modifications des parametres de visualisation.@};
+
+/*.......................... LECTURE  .......................*/
+fonctions= {@
+   Appel le MENU de generation de fonctions:
+  Courbes, Surfaces, 2|3 Dimensions, differents espaces de parametrisation
+@};
+det_obj= {@
+  Detruit un objet deja lu.
+Cliquez le bouton "Detruire Objet" puis l'objet a detruire
+ dans la liste des objets deja lu :
+  "Objets charges en B.D.", Cf. outbd et Annexes @};
+msh3= {@ 
+  Defini le type de B.D. que l'on desire lire: TOPOLOGIE
+          xxx.noboite  xxx.points
+    ou    xxx.amdba3  
+Structure des mailleurs automatiques. Il faut les fichiers de nom:
+  xxx.noboite
+  xxx.points   ( il peut ne pas exister ---> pas de references sur les points)
+Si on trouve pas le fichier xxx.noboite, on essaiera de lire:
+  xxx.amdba3
+Definition de la structure des fichiers precedants:
+  xxx.points
+       nbpoints
+       * x y [z] reference_point
+  xxx.noboite fichier 'FORMATTED' construit par le mailleur tetraedrique GHS3D
+       nbti  nbs  nbs_init  0 0  avec: nbs_init = nbpoints du fichier xxx.points
+       * p1 p2 p3 p4   les sommets des  nbti tetraedres
+       * x y z         les coordonnees des nbs points
+  xxx.amdba3 
+       nb_points  nb_tetraedres nb_faces
+       * x y z               les coordonnees  ( nb_points)
+       * p1 p2 p3 p4         les tetraedres   ( nb_tetraedres)
+       * references_faces    les references des faces (nb_faces)
+       * p1 p2 p3            les faces (nb_faces)
+ @};
+nopo= {@ 
+  Defini le type de B.D. que l'on desire lire: TOPOLOGIE
+Structure de donnee MODULEF. Voir notices MODULEF. Il faut un fichier de nom:
+          xxx.nopo ( fichier 'UNFORMATTED' )  @};
+msh2= {@ Structure des mailleurs automatiques.
+  Defini le type de B.D. que l'on desire lire: TOPOLOGIE  
+  Il faut les fichiers de nom: 
+  xxx.faces
+  xxx.points
+Definition de la structure des fichiers precedants:
+  xxx.faces     ( fichier 'FORMATTED' ) 
+    nbfaces 0
+    * nombre_de_sommets_(3 | 4)  numeros_des_sommets  reference_face  references_des_aretes
+  xxx.points    ( fichier 'FORMATTED' ) 
+    nbpoints
+    * x y [z] reference_point
+ @};
+mail= {@ 
+  Defini le type de B.D. que l'on desire lire: TOPOLOGIE
+          xxx.coor, xxx.mail
+  NON IMPLEMENTEE  @};
+mesh= {@
+   Defini le type de B.D. que l'on desire lire: TOPOLOGIE
+          xxx.mesh 
+ @};
+coor= {@ 
+  Defini le type de B.D. que l'on desire lire:
+          xxx.coor 
+  NON IMPLEMENTEE  @};
+geom={@
+  Defini le type de B.D. que l'on desire lire: TOPOLOGIE
+          xxx.geom
+  NON IMPLEMENTEE  @};
+emc2= {@ Structure de donnees de EMC2. 
+  Defini le type de B.D. que l'on desire lire: TOPOLOGIE
+Voir notice EMC2. Il faut un fichier de nom:
+  xxx.am_fmt 
+Si on trouve pas le fichier xxx.am_fmt. Voir notice EMC2. Il faut un fichier de nom:
+  xxx.amdba
+Si on trouve pas le fichier xxx.amdba. Voir notice EMC2. Il faut un fichier de nom:
+  xxx.am
+Definition de la structure des fichiers precedants:
+  xxx.am_fmt ( fichier 'FORMATTED' ) 
+    nb_points  nb_faces
+    * p1 p2 p3            les triangles        ( nb_faces)
+    * x y                 les coordonnees      ( nb_points)
+    * reff                references triangles ( nb_faces)
+    * refs                references points    ( nb_points)
+  xxx.amdba  ( fichier 'FORMATTED' ) 
+    nb_points  nb_faces
+    * k x y refs         numero_du_point coordonnees ref ( nb_points)
+    * k p1 p2 p3 reff    numero_triangle sommets ref     ( nb_faces)
+  xxx.am      ( fichier 'UNFORMATTED' ) 
+    nb_points  nb_faces
+    * p1 p2 p3     numero_triangle sommets         ( nb_faces)
+    * x y          numero_du_point coordonnees ref ( nb_points)
+    * reff         references triangles            ( nb_faces)
+    * refs         references points               ( nb_points)
+
+ @};
+fonc={@ 
+  Type de B.D. cree par l'utilisation du menu fonction: TOPOLOGIE
+ En LECTURE c'est:
+  Structure de courbe ou surface. Il faut un fichier de nom:
+    xxx.fonc
+Definition de la structure du fichier    ( fichier 'FORMATTED' ) 
+    dimension  nb_colonnes  nb_lignes  nb_plans
+    * x y [z]   coordonees (nb_colonnes*nb_lignes*nb_plans)
+ Si nb_lignes=1 & nb_plans=1 ---> une courbe
+    nb_lignes>1 & nb_plans=1 ---> une surface rectangulaire
+    nb_lignes>1 & nb_plans>1 ---> un  volume parallelepipedique
+ Remarque:
+  -Si on ne donne pas les coordonnees, le programme GENERE une 
+   GRILLE REGULIERE de points
+  -Le programme MAILLE automatiquement l'ensemble des POINTS
+En TYPAGE c'est:
+  Une topologie qui est une fonction generee ou une courbe lue
+ @};
+sd_b= {@
+ Structure de donnees FORMATTED de type: SOLUTIONS.
+  Il faut un fichier de nom:
+   xxx.bb     ( fichier 'FORMATTED' ) 
+Definition de la structure du fichier :
+  dimension   nombre_de_champs  nombre_de_valeurs typage
+   *  v  (Il y en a: nombre_de_champs * nombre_de_valeurs)
+typage= 2   pour des solutions aux sommets
+typage= 1   pour des solutions aux elements 
+dimension_espace = 2 | 3
+si nombre_de_champs=1               --> solution scalaire
+si nombre_de_champs=dim             --> solution vectorielle
+si nombre_de_champs=dim*(dim+1)/2   --> solution matricielle symetrique
+si nombre_de_champs=dim*dim         --> solution matricielle @};
+blec= {@ Structure de donnees FORMATTED de type: SOLUTIONS.
+ Il faut un fichier de nom:
+   xxx.BB    ( fichier 'FORMATTED' ) 
+Definition de la structure du fichier :
+    dimension  nombre_de_types *types  nombre_de_valeurs  typage
+    nombre_de_valeurs bloc de solutions
+    
+avec: typage =1 si solution aux elements
+             =2 si solution aux sommets
+      types =1 scalaire   (1 valeur)
+            =2 vectoriel  (dimension valeurs)
+            =3 matrice symetrique  (dimension*(dimension+1)/2 valeurs)
+            =4 matrice pleine      (dimension*dimension valeurs)
+  Ex:
+ On veut mettre 4 solutions sur les 32 sommets de l'objet:
+ dimension 3, 4 solutions par bloc, 32 blocs de solutions aux sommets
+  avec un bloc de solution forme de:
+   1 solution scalaire
+   1 solution vectorielle
+   1 solution scalaire
+   1 solution scalaire
+ 1ere ligne:   3   4 1 2 1 1   32   2
+ 32 lignes suivantes:  x1 vx vy vz x2 x3
+@};
+retirer_occ= {@
+   Retire un objet de la liste des objets affichable dans la fenetre marquee
+Cliquez dabord le bouton "Retirer Objet" puis cliquez l'objet que vous
+ desirez retirer dans la fenetre des objets affichables
+( "Affiches dans fenetre marquee" Cf. outocc et Annexes). @};
+solutions= {@
+   Appel le MENU de creation de solutions: 
+                     (h local, qualite des elements, ...).
+C'est un SOUS_MENU de LECTURE
+Usage:
+  Pour creer solution h-local ou qualite des elements ou ref_som ou ref_elm;
+    -Cliquer dans le menu LECTURE une topo dans la liste des "Objets charges en B.D."
+  Pour creer une surface;
+    -Cliquer dans le menu LECTURE une topo ET une solution vectorielle
+       dans la liste des "Objets charges en B.D." 
+  -Cliquer sur SOLUTIONS
+  -Cliquer sur un bouton   h_local | qualite | ref_som | ref_elm | surface
+ @};
+outocc= {@
+   Fenetre affichant la liste des objets AFFICHABLES DANS LA FENETRE MARQUEE.
+Usage:
+  Pour y introduire un objet;
+  -Cliquer sur un objet de la liste des objets deja lu 
+             (le nom passe en video inverse)
+  -Cliquer dans la fenetre des objets affichables, sur l'endroit ou l'on veut inserer.
+Remarques:
+ -Il faut commencer par introduire une topologie avant d'introduire
+   les solutions.
+ -Comme on peut avoir plusieurs topologies associees avec leurs solutions,
+   les associations sont separees par un trait tirete. @};
+outbd= {@
+   Fenetre donnant la liste des OBJETS DEJA LU.
+Usage:
+   Pour lire un objet;
+  -Cliquer un type d'objet (MSH3, EMC2, NOPO, MAIL,...)
+  -Taper le nom suivi de (RC).
+SYNTAXE des noms:
+  Le nom est de la forme   string  |  *([string][format]);n1:n2*(;n1:n2)
+    string est une chaine alpha numerique
+    format est %i ou %dn avec n un entier 1...9 donnant le nombre de digit
+    ce format genera des nombres entier compris entre n1 et n2
+      n1 et n2 des entiers >0 donnant les bornes inf et sup du format correspondant
+      EX:
+       xxxx%iyyyy;1:3     ---> xxxx1yyyy    xxxx2yyyy    xxxx3yyyy
+       xxxx%d3yyyy;1:3    ---> xxxx001yyyy  xxxx002yyyy  xxxx003yyyy
+       xx%iyy%izz;1:3;4:5 ---> xx1yy4zz xx1yy5zz xx2yy4zz xx2yy5zz xx3yy4zz xx3yy5zz
+
+Pour apeller "Generation solution", on clique un nom de topologie 
+ et eventuellement un nom de solution scalaire  dans la liste
+ des objets deja lu (le ou les noms passent en video inverse),
+ puis on clique le bouton " Generation solution".@};
+/*.......................... COMMENT_VOIR  .......................*/
+def_coupe= {@
+  Appel le MENU de definition de coupes.@};
+coupe= {@
+  Flip/Flop Fait ou ne fait pas la coupe@};
+trace_voir= {@
+  Deroule la liste des elements pour les quels on affichera des references.
+   Noeuds, Aretes, Faces, Sous_dom, Tout, Numero particulier @};
+type_trace_voir= {@
+  Deroule ce que l'on affichera en chaque elements.
+  Pas de numeros, numeros, references @};
+type_trait_voir= {@
+  Deroule le type de trace des elements.
+    Continue, Pointille, tirete, mixte, transparent @};
+coplanaritee= {@
+  Defini en Degres l'angle de coplanarite.@};
+voir_quoi= {@
+  Deroule les possibilite d'affichage des elements.
+   Faces vues, Faces cachees, Peau trait, Pas peau @};
+vshrink= {@
+  Defini le coeficient de retrecissement de chaque ELEMENT / a son barycentre.
+  Un element etant un (triangle | tetraedre | segment).
+  Remarque: si le coef=0 , on ne retrecit pas. @};
+wshrink= {@
+  Defini le coeficient de retrecissement de chaque OBJET / a son barycentre.
+  Remarque: si le coef=0 , on ne retrecit pas. @};
+suround={@
+  Flip-flop permettant de visualiser la boite englobante de l'objet affiche @};
+voirsousdoms={@
+  Defini les numeros de sous domaines que l'on desire voir @};
+sousdoms={@ 
+  Affiche les numeros de sous domaines que l'on desire voir @};
+coul_texte={@
+  Menu permettant de choisir la couleur de trace des textes | traits @};
+coul_arete={@
+  Menu permettant de choisir la couleur de trace des aretes @};
+coul_faces={@
+  Menu permettant de choisir la couleur de trace des faces  @};
+/*.......................... DECORATION  .......................*/
+c_type= {@
+  Deroule les differents types de trace des decorations.
+    Continue, Pointille, tirete, mixte, transparent @};
+c_choix= {@
+  Deroule les differents types de decorations possibles:
+    Texte, Traits, Axes, Isovaleurs, Cadres.
+  Cela permet d'editer la decoration ainsi choisie.@};
+c_thick= {@
+  Epaisseur en m.m. des decorations de type choisi que vous designerez. @};
+c_detruire= {@
+  Detruit la decoration de type choisi que vous designerez.@};
+c_angle= {@
+  Angle de trace des decorations de type textes que vous designerez.@};
+c_couleur= {@
+  Apel le menu definissant la couleur de la decoration de type choisi que vous designerez.@};
+c_centrage_x= {@
+  Centrage des decorations de type textes en X .@};
+c_centrage_y= {@
+  Centrage des decorations de type textes en Y .@};
+c_taille= {@
+  Taille des decorations de type textes en c.m. .@};
+c_creer= {@
+  Creer une decoration de type choisie.
+Usage:
+  -Vous cliquez 2 fois pour definir la position de 2 coins opposes
+   definissant le cadre de la decoration a creer.
+   Si il sagit d'un texte vous cliquez une seule fois pour indiquer
+   la position du centre (cela depend des valeurs de centrage).
+@};
+c_modifier= {@
+  Modifie la decoration que vous designerez.
+Usage:
+  -Vous cliquez d'abord sur un coin de la decoration a modifier,
+   Si il sagit d'un texte, vous cliquez sur le centre de ce texte
+       (cela depend des valeurs de centrage)
+  - Puis vous cliquez sur la nouvelle position de ce coin ou de ce centre.
+   Si la decoration a un cadre, elle se deforme sinon elle se translate.
+@};
+c_bouger= {@
+  Bouge la decoration que vous designerez.
+Usage:
+  -Vous cliquez d'abord sur un coin de la decoration a bouger
+   Si il sagit d'un texte, vous cliquez sur le centre de ce texte
+       (cela depend des valeurs de centrage)
+  -Puis vous cliquez sur la nouvelle position de ce coin ou de ce centre.
+   Toute la decoration est translatee.
+@};
+c_typ_coord={@
+  Flip_Flop de coordonnees en % fenetre a coordonnees utilisateur
+ Pour les decorations de type choisi que vous designerez. @};
+
+/*.......................... ISOVALEURS  .......................*/
+rvbhsl= {@
+  Flip/Flop Entre une definition par RVB ou HSL des couleurs.@};
+rais_dens= {@
+  Previent que l'on va modifier la (valeur | la raison | densite) 
+  des isovaleurs.
+Usage:
+  -Cliquer sur ce bouton
+  -Cliquer dans l'ecran des isovaleurs dans les lignes
+    (Valeurs | Raison | Densitee)
+   a l'endroit ou vous voulez faire une modification.
+   ( ceci permet de choisir ce que vous voulez modifier
+     (Valeurs | Raison | Densitee) et la quelle sera modifier)
+  -Tapez la valeur et (RC).
+JAUNE --------------------**********
+                        * |
+ROUGE ----------------*---|---------
+                   *  |   |
+VERT  -----------*----|---|---------
+             *   |    |   |    
+BLEU  *****------|----|---|---------
+          |      |    |   |
+Valeurs  from    at   at  to
+Raison       r1    r2   r3
+Densitee     d1    d2   d3
+@};
+copier_iso= {@
+  Copie la definition des isovaleurs dans une autre fenetre.
+Usage:
+  -Cliquer le bouton
+  -Cliquer l'ecran sur lequel vous voulez copier @};
+
+modifier_c_iso= {@
+  Modifie la position des valeurs de base.
+Usage:
+  -Cliquer le bouton
+  -Cliquer dans l'ecran des iso un point de la courbe
+  -Cliquer dans l'ecran des iso la nouvelle position du point precedant@};
+ajouter_c_iso= {@
+  Ajoute une couleur de base.
+Usage:
+  -Cliquer le bouton
+  -Cliquer dans l'ecran iso sur une couleur.
+   (on rajoute la couleur avant la couleur designe). @};
+
+suprimer_c_iso= {@
+  Suprime une couleur de base.
+Usage:
+  -Cliquer le bouton
+  -Cliquer dans l'ecran iso sur une couleur. @};
+
+ajouter_v_iso= {@
+  Ajoute une valeur de base.
+Usage:
+  -Cliquer le bouton
+  -Cliquer dans l'ecran iso sur une valeur.
+    ( on rajoute une valeur a cet endroit ) @};
+
+suprimer_v_iso= {@
+  Suprime une valeur de base.
+Usage:
+  -Cliquer le bouton
+  -Cliquer dans l'ecran iso sur une valeur. @};
+
+modifier_v_iso= {@
+   Modifie une valeur de base et la couleur associee.
+Usage:
+  -Cliquer le bouton
+  -Cliquer dans l'ecran iso sur une extremitee de la courbe
+  -Cliquer dans l'ecran iso la ou vous voulez mettre l'extremitee designee
+Si le 1er clique est a droite/gauche de la valeur, cela implique que 
+seulement l'extremite de droite/gauche sera modifier en position 
+(l'on aura une courbe de reponse discontinue).
+Cette possibilite est toujours vrais mais l'affichage de la courbe 
+de reponse peut dans certains cas montrer une courbe continue.
+ Ces cas sont: trace traits, iso volumiques, nbcolo<8  @};
+
+fondre_v_iso= {@
+  Permet de rendre continue une courbe de reponse qui ne l'est pas.
+Usage:
+  -Cliquer le bouton
+  -Cliquer dans l'ecran iso sur une extremitee de la courbe
+Si le clique est a droite/gauche de la valeur, on met l'autre
+extremite sur la valeur clique@};
+
+ecran_iso= {@
+  Ecran sur lequel est affiche la correspondance couleur/valeur
+pour les isovaleurs. Cette courbe de reponse peut etre editee @};
+
+type_trait_iso= {@
+  Deroule les types de trace des isovaleurs au traits.
+    Continue, Pointille, tirete, mixte, transparent @};
+
+surf_vol_iso= {@
+  Flip/Flop Choissant entre isovaleurs volumiques/surfaciques
+ iso surfaciques: Trace les nb_iso isovaleurs au trait ou en remplissage
+                  sur la surface de l'objet
+ iso volumiques: Valable uniquemenet en 3D. Trace les surfaces
+                 isovaleurs a l'interieur de l'objet, on en trace une
+                 pour chaque couleur de base. Pour bien voir, il faut
+                 tracer l'objet au traits. @};
+
+sens_spectre_iso= {@
+  Inverse le spectre des isovaleurs.@};
+type_iso= {@
+  Deroule les differents spectres d'isovaleurs.
+    Standard, arc en ciel, thermique, max iso, noir & blanc  @};
+traits_iso= {@
+  Deroule les differents possibilitees de trace des isovaleurs 
+    Continue, pointille, tirete, mixte, transparent@};
+nb_isos= {@
+  Defini le nombre d'isovaleurs. @};
+/*.......................... DEF_COUPE  .......................*/
+gen_section= {@
+   Genere une B.D. en dimension inferieure qui est la section. @};
+gen_coupe={@
+  Genere les data de la coupe de l'objet. @};
+aff_coupe= {@
+  Deroule les differents types de coupe.
+    Continue, Pointille, tirete, mixte, transparent @};
+trois_coor= {@
+   Defini le plan de coupe par 2/3 points dont on donne les coordonnees.@};
+trois_points_proche= {@
+   Defini le plan de coupe par 2/3 points cliques sur le maillage.@};
+trois_points= {@
+  Defini le plan de coupe par 2/3 points cliques sur le maillage.
+  On prend les noeuds les plus proches des ces points. @};
+equa_plan= {@
+  Ecran ou l'on affiche l'equation du plan de coupe.@};
+equa_plan_coupe= {@
+  Defini le plan de coupe par son equation.@};
+/*.......................... DEFORMEES  .......................*/
+type_trait_def= {@
+  Deroule le type de trace des deformees.
+    Continue, Pointille, tirete, mixte, transparent. @};
+coef_deformation= {@
+  Defini le coeficient de deformation. @};
+ech_deformation={@
+  Defini une echelle en puissance de 10 des deformations. @};
+/*.......................... VECTEUR  .......................*/
+type_trait_vecteur= {@
+  Deroule les differents types de trace de vecteurs
+    Continue, Pointille, tirete, mixte, transparent. @};
+valeur_vecteur= {@
+  Coefficient [0...1] sur les longueurs de trace des vecteurs.@};
+echelle_vecteur={@
+  Defini une echelle en puissance de 10 des longueurs de trace des vecteurs. @};
+choix_fleche= {@
+  Deroule les differentes facons de tracer les fleches representant les vecteurs. @};
+ligne_courant2={@
+  Trace une ligne de courant a partir du point clique. @};
+pt_critic={@
+  Demande de tracer les points critiques (champs nul) et les
+lignes caracteristiques (reliant les points critiques).
+ En 3D les points critiques sont ceux de la peau sauf si l'on affiche en mode line_skin
+ dans ce dernier cas les lignes integrales seront aussi trace DANS les tetraedres. 
+ @};
+ech_lgn_vect={@ 
+  Defini une echelle en puissance de 10 des longueurs de trace des fleches
+ des lignes de courant. @};
+cof_lgn_vect={@ 
+  Coefficient [0...1] sur les longueurs de trace des fleches des lignes de courant. @};
+/*.......................... TENSEUR  .......................*/
+valeur_tenseur={@
+  Coefficient [0...1] sur la taille des vecteurs representants les tenseurs .@};
+echelle_tenseur={@
+  Defini une echelle en puissance de 10 des longueurs des vecteurs representants les tenseurs. @};
+choix_flechet= {@
+  Deroule les differentes facons de tracer les vecteurs representants le tenseur. @};
+type_trait_tenseur= {@
+  Deroule les differents types de trace des tenseurs
+    Continue, Pointille, tirete, mixte, transparent. @};
+ligne_force2={@
+  Trace les 2 lignes de force a partir du point clique. @};
+pt_critict={@
+  Demande de tracer les points critiques (champs nul) et les
+lignes caracteristiques (reliant les points critiques). @};
+ech_lgn_tens={@ 
+  Defini une echelle en puissance de 10 des longueurs de trace des fleches
+ des lignes de forces. @};
+cof_lgn_tens={@ 
+  Coefficient [0...1] sur les longueurs de trace des fleches des lignes de forces. @};
+/*.......................... FONCTION  .......................*/
+d3_fonc= {@
+  Choisi une fonction en 3 dimensions (x,y,z) (2 parametres). @};
+d2_fonc= {@
+  Choisi une fonction en 2 dimensions (x,y) (1 parametre). @};
+next_fonc= {@
+  Affiche la fonction suivante. @};
+creation_fonc= {@
+  Creer une fonction de nom donne. @};
+generation_fonc= {@
+  Remplace la fonction de meme nom. @};
+name_fonc= {@
+  Nom de la fonction. @};
+step2_fonc= {@
+  Step pour le 2iem parametre. @};
+max2_fonc= {@
+  Max pour le 2iem parametre. @};
+min2_fonc= {@
+  Min pour le 2iem parametre. @};
+step1_fonc= {@
+  Step pour le 1er parametre. @};
+max1_fonc= {@
+  Max pour le 1er parametre. @};
+min1_fonc= {@
+  Min pour le 1er parametre. @};
+equa3_fonc= {@
+  3ieme equation de la fonction. @};
+equa2_fonc= {@
+  2ieme equation de la fonction. @};
+equa1_fonc= {@
+  1ere equation de la fonction.
+On edite les equations au clavier ( "input" cf. input et Annexe).
+On clique ce bouton puis on edite l'equation dans la fenetre d'entree de texte marquee <  .
+ @};
+cylindrique_fonc= {@
+  Coordonnees cylindriques. @};
+spherique_fonc= {@
+  Coordonnees spheriques. @};
+cartesienne_fonc= {@       
+  Coordonnees cartesienne. @};
+surface_fonc= {@
+  Fonction surface ( 2 parametres aux equations). @};
+courbe_fonc= {@
+  Fonction courbe ( 1 parametre aux equations). @};
+/*.......................... SOLUTION  .......................*/
+surf_solut= {@
+  Genere une surface a partir d'une topologie et d'un champs vectoriel.
+Usage:
+    -Cliquer au prealable dans le menu LECTURE une topo ET une solution
+     vectorielle dans la liste des "Objets charges en B.D." 
+  Cela permet de creer l'objet deforme de l'objet initial.
+  Cette deformee est aussi sensible a coef_solut et a ech_solut. 
+@};
+ref_som_solut= {@
+  Cree une solution aux sommets qui est la reference de chaqu'un des sommets.
+Usage:
+    -Cliquer au prealable dans le menu LECTURE une topo dans la liste des "Objets charges en B.D."
+@};
+ref_elm_solut= {@
+  Cree une solution aux elements qui est la reference en chaqu'un des elements.
+Usage:
+    -Cliquer au prealable dans le menu LECTURE une topo dans la liste des "Objets charges en B.D."
+@};
+hloc_som_solut= {@
+  Cree une solution aux sommets qui est le h local de chaqu'un des sommet.
+Usage:
+    -Cliquer au prealable dans le menu LECTURE une topo dans la liste des "Objets charges en B.D."
+ @};
+qual_elm_solut= {@   
+  Cree une solution aux elements qui est la qualite de chaque element. 
+Usage:
+    -Cliquer au prealable dans le menu LECTURE une topo dans la liste des "Objets charges en B.D."
+@};
+tresca= {@
+  NON implemente. @};
+coef_solut= {@
+  Coeficient multiplicateur des solutions generees.
+  N'est actif que pour la solution surface
+ @};
+ech_solut= {@ 
+  Echelle multiplicatrice des solutions generees.
+  N'est actif que pour la solution surface
+ @};
+.

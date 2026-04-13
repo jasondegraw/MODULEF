@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2.4 Module COLIBR</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2.4 Module COLIBR">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1455 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1461 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1463 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1465 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1466 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node49.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node49.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node49.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1464 HREF="node50.html">3.2.5 Preprocessor COLIXX</A>
+<B>Up: </B> <A NAME=tex2html1462 HREF="node45.html">3.2 Multi-block method</A>
+<B> Prev: </B> <A NAME=tex2html1456 HREF="node48.html">3.2.3 Calling of the derived modules</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00624000000000000000>3.2.4 Module COLIBR</A></H2>
+<P>
+This module is similar to the general module <b> COLIB2</b>, but the data is entered by &quot;cards&quot;.
+<P>
+<UL><LI> dimension array M (in the blank common)  
+<LI> call <b> INITI</b>  <BR> 
+<LI> call the module <BR>
+<P>
+<P>
+<P>
+CALL COLIBR (M,NFNOPO,NINOPO)
+<P>
+<P>
+<P>
+where
+<UL><LI> M is the super array
+<LI> NF(NI)NOPO is the support number of the O.D.S. <b> NOPO</b> and its level
+</UL>
+<P>
+and as data &quot;cards&quot;:
+<UL><LI> a card containing 6 integer values, where:
+ <UL><LI> NBS is the number of vertices in the coarse mesh,
+<LI> NA is the number of edges in the coarse mesh,
+<LI> NBGRO is the number of blocks (or elements) in the coarse mesh,
+<LI> IMPRE is the print parameter
+<LI> NBFR is the number of faces to describe in order to assign a non-zero reference number to them,
+<LI> NDIMS  is the dimension of the output space, if NDIMS = 2, side  Z is ignored (without control); this allows
+us to create segments, triangles or quadrilaterals in the R² space,
+</UL>
+<LI> NBS cards containing the description of the coarse vertices, where:
+<UL><LI> I is the number of the coarse vertex
+<LI> NOREF is its reference
+<LI> XYZ(3,I) its 3 coordinates
+</UL>
+<LI> NA cards containing the description of the coarse edges, where:
+<UL><LI> I is the number of the coarse edge
+<LI> NS1 is the number of the vertex which is the origin of the edge 
+<LI> NS2 is the number of its end-point
+<LI> IDEC is the splitting code of the edge: 0 for a straight edge split automatically into segments of
+the same length;  1 if we input the intermediate points (see  XYZINT)
+<LI> NPC is the number of control points to be created  on the edge (end-points excluded)
+<LI> NOREF is the edge reference number
+ <DL COMPACT><DT>      
+<DD> 
+   XYZINT(3,.) are the coordinates of the control points of the edges given. If IDEC = 1,
+   we enter these values as follows:
+   XYZINT(J,K) is coordinate  J of point K of the edge,  where K = 1, NPC
+<P>
+ </DL></UL>  
+<LI> NBFR cards containing the description of the coarse faces, where:   
+<UL><LI> NOREF is the reference number of  the face described
+<LI> NCGE is its geometric code  (3: triangle, 4: quadrilateral)
+<LI> LISTE(1:NCGE) is the list of its vertices 
+</UL> 
+<LI> NBGRO cards  containing the description of the coarse blocks, where:
+<UL><LI> I is the number of the  coarse element  or block
+<LI> NCGE is the geometric type of the block (2: segment, 3: triangle, <BR> 4: quadrilateral, 5: tetrahedron,
+6: pentahedron, 7: hexahedron)
+<LI> LIST(1,.) is the list of its vertices 
+<LI> NCGED is the geometric type of the finite elements  resulting from the splitting of the block
+ (see remark below)
+<LI> NDSDE is the sub-domain number of the block (therefore that of all the sub-elements created)
+ </UL></UL></UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<UL><LI>  In the present version NCGED = NCGE.
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1455 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1461 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1463 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1465 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1466 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node49.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node49.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node49.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1464 HREF="node50.html">3.2.5 Preprocessor COLIXX</A>
+<B>Up: </B> <A NAME=tex2html1462 HREF="node45.html">3.2 Multi-block method</A>
+<B> Prev: </B> <A NAME=tex2html1456 HREF="node48.html">3.2.3 Calling of the derived modules</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

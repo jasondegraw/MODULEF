@@ -1,0 +1,136 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.5 Dynamic arrays</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.5 Dynamic arrays">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html535 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html541 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html543 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html545 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html546 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node10.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node10.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node10.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html544 HREF="node11.html">1.6 Data Structures</A>
+<B>Up: </B> <A NAME=tex2html542 HREF="node5.html">1 General</A>
+<B> Prev: </B> <A NAME=tex2html536 HREF="node9.html">1.4 Function interpreter</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03150000000000000000>1.5 Dynamic arrays</A></H1>
+ <A NAME=558>&#160;</A> <A NAME=part1dyn>&#160;</A>
+<P>
+<P>
+<P>
+Dynamic arrays are the concern of the <em> developer</em> of new modules, rather than 
+the <em> user</em> of existing modules. The latter merely needs to write a main program, as indicated
+in figure
+<A HREF="node10.html#part1ppal">1.2</A>.
+<P>
+<P><A NAME=801>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img3.gif">
+<BR><STRONG>Figure 1.2:</STRONG> Example of a main program<A NAME=part1ppal>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+The program consists of:
+<P>
+<UL><LI> The declaration, by means of a &quot;COMMON&quot; statement, of a unique array called the
+        <em> super-array</em><A NAME=582>&#160;</A> which must be big enough for the problem under consideration.
+        Due to the virtual memory systems currently available, it is often possible to declare an array of
+        several million words, while effectively using only a small part of this array.
+  <LI> Calling of the initialization program, called <b> INITIS</b>.
+  <LI> Calling of a module, or several modules.
+</UL>
+<P>
+<P>
+<P>
+The notion of <em> arrays</em> is very current in programming for <em> developers</em> of new modules.
+Nevertheless, the Fortran arrays are inconvenient as they are totally static: it is, for example, impossible
+to read an integer,  N, and then to declare an array, T, containing N real values.   
+<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> In C this is written as: t = (float<b>*</b>)malloc(n<b>*</b>sizeof(float)))</I></FONT>   
+The approach consisting of sub-dimensioning each array becomes unusable as soon as the number of arrays becomes
+too large. Another approach, adopted by MODULEF, consists of generating all the dynamic arrays within the
+same static array  
+(figure <A HREF="node10.html#part1dynfig">1.3</A>).
+<P>
+<P><A NAME=803>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img4.gif">
+<BR><STRONG>Figure 1.3:</STRONG> MODULEF dynamic arrays<A NAME=part1dynfig>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+This unique static array, called the super-array<A NAME=619>&#160;</A>  M,  is declared in the 
+main program and is passed as a parameter to all modules. Some modules, however, escape this rule,
+explaining the use of the COMMON statements.
+<P>
+A certain number of utilities are available to create, delete, or &quot;visualize&quot; dynamic arrays.
+This type of management is facilitated by employing a symbolic name associated with each array
+(see TAB, appendix <A HREF="node54.html#notations">A</A>). 
+In reality, each array is located by its <em> address</em>, IATAB, in the super-array:  
+the creation utility returns an index, IATAB, such that 
+M(IATAB) corresponds to the first element of the array created.
+<P>
+The super-array may contain different types of arrays (integer, real, double precision, etc.)
+Consequently, a few precautions are necessary:
+<P>
+<UL><LI> The super-array must be double aligned in memory  (in principle, the COMMON command ensures a correct position. 
+  <LI> The utility for creating a dynamic array in double precision always returns an odd index, A,  (the
+first element of the super-array being assigned the odd index 1).
+  <LI> The Fortran compiler must be permissive:
+<P>
+It is in fact convenient, even though it does not conform to the 
+ [<A HREF="node57.html#Fortran77">Fortran 77</A>] standard, to call a subroutine as follows:
+<P>
+<blockquote> CALL SP(M(IA), ...) 
+</blockquote>
+<P>
+       and to declare the subroutine <b> SP</b> by:
+<P>
+<blockquote> SUBROUTINE SP(D, ...)
+<P>
+DOUBLE PRECISION D(*)   
+</blockquote>
+<P>
+D is therefore manipulated as a classical Fortran array.
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html535 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html541 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html543 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html545 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html546 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node10.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node10.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node10.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html544 HREF="node11.html">1.6 Data Structures</A>
+<B>Up: </B> <A NAME=tex2html542 HREF="node5.html">1 General</A>
+<B> Prev: </B> <A NAME=tex2html536 HREF="node9.html">1.4 Function interpreter</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,318 @@
+      SUBROUTINE LANCZO(M,NROOT,NCL,TETA,NFNDL1,NINDL1,NFBDCL,
+     +                  NIBDCL,NFMUA,NIMUA,NFMUB,NIMUB,NFVVPR,NIVVPR,
+     +                  NTVVPR)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CE MODULE CALCULE LES NROOT PLUS PETITES VALEURS PROPRES LAMBDA
+C  ---   DU PROBLEME (K-LAMBDA*M)*X=0
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C  M       : SUPER TABLEAU DE TRAVAIL
+C  NROOT   : EN ENTREE NBRE DES PLUS PETITES VALEURS PROPRES A CALCULER
+C            EN SORTIE NBRE DE VALEURS PROPRES CALCULEES ET STOCKEES
+C               DANS LA S.D.S. VVPR
+C  NCL     : 0 SI PAS DE C.L. IMPOSEES , 1 SINON
+C  TETA    : FACTEUR DE TRANSLATION DE LA MATRICE DE MASSE M
+C  NF(NI)SD  : INDICATEUR DE SUPPORT ET NIVEAU DES SD NDL1, BDCL,
+C             MUA ( RAIDEUR ET MASSE ) , VVPR ( OUT )
+C  NTVVPR  : NOMBRE DE TABLEAU ASSOCIES A LA S.D.S. VVPR
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : J. GALLEGO  (1978) + A.PERRONNET (1979) LAN 189 PARIS
+C  MODIFICATION : AOUT 90
+C  MODOF PS 1996
+C  ....................................................................
+      CHARACTER CHAR4*4,NTITRE*20,KINFO*80
+      DOUBLE PRECISION DTETA,SECON,DINFO
+      DIMENSION M(*),NZMUA(19),NZVVPR(16),NZBDCL(22)
+ 100  FORMAT(1X,78('&')/' MODULE LANCZO : ',20A4/1X,78('&'),/)
+ 110  FORMAT(' NOMBRE DE VALEURS PROPRES A CALCULER (NROOT) : ',I6/
+     +       ' PRESENCE DE BLOCAGES (1) OU NON (0)    (NCL) : ',I6/
+     +       ' TRANSLATION ( K + TETA * M )          (TETA) : ',G15.7/
+     +       ' S.D.E. MUA (RIGIDITE)     (NFMUA  ET NIMUA ) : ',2I6/
+     +       ' S.D.E. MUA (MASSE)        (NFMUA  ET NIMUA ) : ',2I6/
+     +       ' S.D.E. NDL1               (NFNDL1 ET NINDL1) : ',2I6/
+     +       ' S.D.E. BDCL               (NFBDCL ET NIBDCL) : ',2I6/
+     +       ' S.D.S. VVPR               (NFVVPR ET NIVVPR) : ',2I6/)
+ 120  FORMAT(' %% ERREUR LANCZO : LES CARACTERISTIQUES SUIVANTES',
+     +       ' DES MATRICES K ET M DOIVENT ETRE IDENTIQUES : '/
+     +       '    TYPE ',2I6/'   NCODST(M) ',I6,' AU LIEU DE 1 '/
+     +       '    NOMBRE DE D.L PAR NOEUDS (ND) ',2I6/
+     +       '    ORDRE DES MATRICES     (NTDL) ',2I6/)
+ 130  FORMAT(' %% ERREUR LANCZO : NIVEAUX EGAUX DES S.D MUA'/)
+ 140  FORMAT(' NOMBRE DE D.L. BLOQUES               (LNOBL) : ',I6/
+     +       ' ORDRE DE LA MATRICE TRIDIAGONALE     (NITER) : ',I6/)
+ 150  FORMAT(1X,78('&')/' FIN DU MODULE LANCZO '/1X,78('&'),/)
+ 160  FORMAT(' NOMBRE TOTAL DE D.L.      :',I6/
+     +       ' NOMBRE D.L. BLOQUES       ;',I6/
+     +       ' NOMBRE RELATIONS LINEAIRES:',I6)
+ 170  FORMAT(' NOMBRE DE DL LIBRES :',I7)
+ 200  FORMAT(' TEMPS LANCZR', E13.6 )
+ 210  FORMAT(' TEMPS LANCZD', E13.6 )
+C
+      IMPRIM = IINFO('I')
+      IMPRE  = IINFO('BAVARD')
+      NTITRE = KINFO('TITRE')
+C
+      IF (IMPRE.NE.0) WRITE (IMPRIM,100) (NTITRE)
+      IF (IMPRE.GE.2) WRITE (IMPRIM,110) NROOT,NCL,TETA,NFMUA,
+     +                                   NIMUA,NFMUB,NIMUB,NFNDL1,
+     +                                   NINDL1,NFBDCL,NIBDCL,NFVVPR,
+     +                                   NIVVPR
+C
+C     RESTAURATION DE LA S.D.E MUA(A)
+C     -------------------------------
+      CALL SDREST(M,'MUA ',NFMUA,NIMUA,NZMUA,19,NCMUA,ICMUA)
+      IF (NFMUA.GT.0) READ (NFMUA) LE,(M(M(ICMUA+17)-1+I),I=1,LE)
+      IAMUA2 = M(ICMUA+8)
+      IAMUA4 = M(ICMUA+14)
+      IAMUA5 = M(ICMUA+17)
+      NTY    = M(IAMUA2)
+      NCODSA = M(IAMUA2+5)
+C      LBDPDL = M(IAMUA2+7)    OPTIM
+      ND     = M(IAMUA2+8)
+      NOE    = M(IAMUA2+9)
+      NTDL   = M(IAMUA2+10)
+      IMUA   = IAMUA4
+      IAAA   = IAMUA5
+C
+C     RESTAURATION DE LA S.D.E MUA(B)
+C     -------------------------------
+      CALL SDREST(M,'MUA ',NFMUB,NIMUB,NZMUA,19,NCMUB,ICMUB)
+      IF (NFMUB.GT.0) READ (NFMUB) LE,(M(M(ICMUB+17)-1+I),I=1,LE)
+      IAMUA2 = M(ICMUB+8)
+      IAMUA4 = M(ICMUB+14)
+      IAMUA5 = M(ICMUB+17)
+      NTY1   = M(IAMUA2)
+      NCODSB = M(IAMUA2+5)
+C      LBDPD1 = M(IAMUA2+7)    OPTIM
+      ND1    = M(IAMUA2+8)
+      NOE1   = M(IAMUA2+9)
+      NTDL1  = M(IAMUA2+10)
+      IMUB   = IAMUA4
+      IAAB   = IAMUA5
+C
+C     ETUDE DE COMPATIBILITE
+C     ----------------------
+      IF (NTY.EQ.NTY1 .AND. NCODSA.EQ.1 .AND. ND.EQ.ND1 .AND.
+     +   NOE.EQ.NOE1 .AND. NTDL.EQ.NTDL1)  THEN
+         IF (NIMUA.NE.NIMUB) THEN
+            CALL TYPMOT(NTY,NBREMO)
+         ELSE
+            WRITE (IMPRIM,130) NIMUA,NIMUB
+            STOP
+         ENDIF
+      ELSE
+         WRITE (IMPRIM,120) NTY,NTY1,NCODSA,ND,ND1,NOE,NOE1,NTDL,NTDL1
+         STOP
+      ENDIF
+C
+C     RESTAURATION DE LA S.D.E. NDL1
+C     ------------------------------
+      NTDL = LRNDL1(NOE+1,M,ND,NOE+1,NFNDL1)
+C
+C     LES CONDITIONS AUX LIMITES
+C     --------------------------
+      NF0    = 0
+      IAVABL = 0
+      LVABL  = 0
+      IF (NCL.EQ.0) THEN
+C
+C        PAS DE BLOCAGE DE DEGRE DE LIBERTE
+         IANOBL = 1
+         LNOBL  = 0
+         NBCLRL = 0
+C
+      ELSE
+C
+C        PRISE EN COMPTE DES CONDITIONS AUX LIMITES
+C        CALCUL DU TABLEAU NNODLB  NO DES D.L. BLOQUES
+C                          NVALB   VALEUR DES D.L. BLOQUES
+         IANOBL = 0
+         LNOBL  = 0
+         CALL SDREST(M,'BDCL',NFBDCL,NIBDCL,NZBDCL,22,NCBDCL,ICBDCL)
+         CALL DLBLOQ(M,NFNDL1,ND,NOE,NFBDCL,NIBDCL,
+     +               ':NOD',IANOBL,LNOBL,':VAB',IAVABL,LVABL,NZBDCL(2))
+         IABDC2 = M(ICBDCL+8)
+         NBCLRL = M(IABDC2+2)
+      ENDIF
+      WRITE (IMPRIM,160) NTDL,LNOBL,NBCLRL
+C
+C     PRISE EN COMPTE DES CONDITIONS AUX LIMITES
+C     S'IL EXISTE DES RELATIONS LINEAIRES
+C     ------------------------------------------
+      IF (NBCLRL.GT.0) THEN
+C
+C        SUR LA MASSE (B)
+         IF (NCODSB.EQ.0) THEN
+            WRITE(IMPRIM,*) ' ERREUR : MATRICE DE MASSE DIAGONALE'
+            WRITE(IMPRIM,*) '   REVOIR LA PREPARATION DE LA MASSE'
+            CALL TUER( ':NOD' , M )
+            CALL TUER( ':VAB' , M )
+            RETURN
+         ENDIF
+C
+         IMPRS = IMPRE
+C         IMPRE = MAX(ABS(IMPRE)-5,0)   OPTIM
+         NIVO  = 4
+         VTG   = 1.
+         CALL CLIMPC(M,NIVO,VTG, NFNDL1,NINDL1,NF0,NIMUB,NF0,NF0,NFBDCL,
+     +               NIBDCL,NF0,NIMUB,NF0,NF0)
+C AJOUT PS 1996
+         CALL SDREST(M,'MUA ',NF0,NIMUB,NZMUA,19,NCMUB,ICMUB)
+         IAMUA4 = M(ICMUB+14)
+         IAMUA5 = M(ICMUB+17)
+C FIN AJOUT PS 1996
+         IMUB  = IAMUA4
+         IAAB  = IAMUA5
+C
+C        SUR LA RAIDEUR (A)
+         CALL CLIMPC(M,NIVO,VTG, NFNDL1,NINDL1,NF0,NIMUA,NF0,NF0,NFBDCL,
+     +               NIBDCL,NF0,NIMUA,NF0,NF0)
+C AJOUT PS 1996
+         CALL SDREST(M,'MUA ',NF0,NIMUA,NZMUA,19,NCMUA,ICMUA)
+         IAMUA4 = M(ICMUA+14)
+         IAMUA5 = M(ICMUA+17)
+C FIN AJOUT PS 1996
+         IMUA  = IAMUA4
+         IAAA  = IAMUA5
+         IMPRE = IMPRS
+      ENDIF
+C
+C     COMPARAISON DES PROFILS DES MATRICES DE RAIDEUR ET DE MASSE
+C     -----------------------------------------------------------
+      CALL EVPROF(M,NCODSB,NCODSA,NTDL,IMUB,IMUA,IAAB,IAAA,MEMEPR,
+     +            NZMUA(2))
+      IF (MEMEPR.NE.1) THEN
+         MEMEPR = 0
+      ENDIF
+C
+C     RENUMEROTATION DES DEGRES DE LIBERTE LIBRES NODLIB
+C     NODLIB(I) = NUMERO DU DEGRE DE LIBERTE S'IL EST LIBRE
+C                 -INDICE DANS LA LISTE DES DL BLOQUES S'IL EST BLOQUE
+C     NTDLIB    = NOMBRE TOTAL DE DEGRES DE LIBERTE LIBRES
+C     ----------------------------------------------------------------
+      CALL REDLIB(M,LNOBL,M(IANOBL),NTDL,IADLIB,NTDLIB)
+      IF (IMPRE.GE.4) WRITE (IMPRIM,170) NTDLIB
+C
+C     SUPPRESSION DES LIGNES ET COLONNES DES DL BLOQUES DES 2 MATRICES
+C     ----------------------------------------------------------------
+      IF (NCL .NE. 0) THEN
+         IF (NTY.EQ.5) THEN
+            CALL PCDLID(M,NTDL,M(IADLIB),NCODSA,M(IMUA),M(IAAA))
+            CALL PCDLID(M,NTDL,M(IADLIB),NCODSB,M(IMUB),M(IAAB))
+         ELSE
+            CALL PCDLIR(M,NTDL,M(IADLIB),NCODSA,M(IMUA),M(IAAA))
+            CALL PCDLIR(M,NTDL,M(IADLIB),NCODSB,M(IMUB),M(IAAB))
+         ENDIF
+      ENDIF
+C
+C     SAUVEGARDE DANS LE TABLEAU RAID (AU LIEU DU FICHIER NFMUA)
+C     DE LA MATRICE DE MASSE INITIALE
+C     ----------------------------------------------------------
+      IARAID = 0
+      LARAID = NBREMO * M( IMUA + NTDLIB )
+      CALL READRE(NTY,':AID',IARAID,LARAID,M,NR)
+C      IAA = IAAA    OPTIM
+      CALL TRTATA( M(IAAA),M(IARAID),LARAID )
+C
+C     CREATION DE LA S.D.S VVPR
+C     -------------------------
+C     TABLEAU VVP0 EVENTUELLEMENT VVP1 ET TABLEAUX ASSOCIES
+C
+      NITER = MIN(NTDL,2*NROOT+4)
+      IF (ABS(IMPRE).GE.3) WRITE (IMPRIM,140) LNOBL,NITER
+      CALL INICSD(M,'VVPR',NIVVPR,NZVVPR,16,NCVVPR,ICVVPR)
+      CALL SAUCSD(M,'VVPR',NIVVPR,M(ICVVPR),16,NCVVPR,ICVVPR)
+      DO 1 I=1,16
+         M(ICVVPR+I-1) = NZVVPR(I)
+ 1    CONTINUE
+      M(ICVVPR+3) = 32
+      CALL READRE(1,CHAR4(M(ICVVPR+1)),M(ICVVPR+2),M(ICVVPR+3),M,L)
+      CALL INTAB0('VVPR',NIVVPR,NTVVPR,M(M(ICVVPR+2)))
+      IF (NTVVPR.GT.0) CALL COTASD(M,NTVVPR,NTVVPR,M(ICVVPR+4),
+     +                             M(ICVVPR+5),M(ICVVPR+6))
+C     ------ TABLEAU VVP2  ------
+      M(ICVVPR+9)= MAX(M(ICVVPR+9),7)
+      CALL READRE(1,CHAR4(M(ICVVPR+7)),M(ICVVPR+8),M(ICVVPR+9),M,L)
+      IAVVP2 = M(ICVVPR+8)
+      M(IAVVP2)   = NTY
+      M(IAVVP2+1) = MIN(NTDL,NROOT)
+      M(IAVVP2+2) = NTY
+      M(IAVVP2+3) = NTDL
+      M(IAVVP2+4) = 0
+      M(IAVVP2+5) = 1
+      M(IAVVP2+6) = 0
+C     ------  TABLEAU VVP3  ------
+      M(ICVVPR+12) = MAX(M(ICVVPR+12),NBREMO*NTDL)
+      CALL READRE(NTY,CHAR4(M(ICVVPR+10)),M(ICVVPR+11),M(ICVVPR+12),M,L)
+C
+C     TABLEAUX DE TRAVAIL:HOUS,Y,V,ALFA,BETA,X0,X1,W
+C     REGROUPES EN 1 SEUL TABLEAU :LA1
+C     -----------------------------------------------
+      LL    = NTDL*NBREMO
+      LHOUS = NBREMO*( NTDL*NITER - NITER*(NITER-1)/2 )
+      LLA1  = LHOUS+6*LL+2*NBREMO*NITER
+      IALA1 = 0
+      CALL READRE(NTY,':LA1',IALA1,LLA1,M,I)
+      IAHOUS = IALA1
+      IAY    = IALA1  + LHOUS
+      IAX0   = IAY    + LL
+      IAX1   = IAX0   + LL
+      IAV    = IAX1   + LL
+      IAW    = IAV    + LL
+      IAALFA = IAW    + LL*2
+      IABETA = IAALFA + NBREMO*NITER
+C
+C     LES VECTEURS X0,X1,NECESSAIRES AU CALCUL DE Y
+C     LE TABLEAU ALFA CONTIENT LA DIAGONALE DE LA MATRICE REDUITE
+C     LE TABLEAU BETA CONTIENT LA SOUS DIAGONALE DE LA FORME REDUITE
+C
+C
+C     NROOTC : NOMBRE DE VALEURS PROPRES EFFECTIVEMENT CALCULEES
+C     ----------------------------------------------------------
+      NROOTC = MIN(NTDL,2*NROOT+4)
+      IF (NROOTC.GT.NTDLIB) NROOTC=NTDLIB
+C
+C     TRANSLATION EVENTUELLE DE A => A + TETA * B
+C     -------------------------------------------
+      EPS = 1E-07
+      IF (ABS(TETA).GT.EPS) THEN
+         DTETA = TETA
+         IF (NTY.EQ.2) THEN
+            CALL MUA2PR(NTDL,MEMEPR,1.D00,NCODSA,M(IMUA),M(IAAA),DTETA,
+     +                  NCODSB,M(IMUB),M(IAAB),M(IMUA),M(IAAA))
+         ELSE
+            CALL MUA2PD(NTDL,MEMEPR,1.D00,NCODSA,M(IMUA),M(IAAA),DTETA,
+     +                  NCODSB,M(IMUB),M(IAAB),M(IMUA),M(IAAA))
+         ENDIF
+      ENDIF
+C
+      IF (NTY.EQ.2) THEN
+C          IF(IMPRE.GE.1) SECON=DINFO('DELTA CPU')    OPTIM
+         CALL LANCZR(M,M(IAAA),M(IAAB),M(IAHOUS),M(IAY),M(IAX0),M(IAX1),
+     +               M(IAV),M(IAW),M(IAALFA),M(IABETA),M(M(ICVVPR+11)),
+     +               NTDLIB,M(IMUA),M(IMUB),LNOBL,TETA,NROOTC)
+           IF(IMPRE.GE.1)THEN
+              SECON=DINFO('DELTA CPU')
+              WRITE(IMPRIM,200)   SECON
+          ENDIF
+      ELSE
+C         IF(IMPRE.GE.1) SECON=DINFO('DELTA CPU')    OPTIM
+         CALL LANCZD(M,M(IAAA),M(IAAB),M(IAHOUS),M(IAY),M(IAX0),M(IAX1),
+     +               M(IAV),M(IAW),M(IAALFA),M(IABETA),M(M(ICVVPR+11)),
+     +               NTDLIB,M(IMUA),M(IMUB),LNOBL,TETA,NROOTC)
+           IF(IMPRE.GE.1)THEN
+              SECON=DINFO('DELTA CPU')
+              WRITE(IMPRIM,210)   SECON
+          ENDIF
+      ENDIF
+C
+C     SAUVEGARDE DE LA S.D.S VVPR
+C     ---------------------------
+      CALL SDSAUV(M,'VVPR',NFVVPR,NIVVPR,M(ICVVPR),16,NCVVPR,ICVVPR,
+     +            NMVVPR)
+      IF (NFVVPR.GT.0) CALL ESVVPR(M,NFVVPR,NMVVPR,ICVVPR)
+C
+      CALL TUER(':LA1',M)
+      IF (IMPRE.NE.0) WRITE (IMPRIM,150)
+      END

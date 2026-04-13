@@ -1,0 +1,27 @@
+      SUBROUTINE MMATNS(NFNDL1,NOEUD,NONEU,BER,B,A,NDSM,M,ND,NP1,LIG)
+C **********************************************************************
+      DIMENSION M(*),A(LIG,*),BER(NDSM,*),B(NDSM,*),NONEU(*)
+C MULTIPLIER UNE MATRICE ELEMENTAIRE NON SYMETRIQUE
+C INITIALISER LE TABLEAU NDL1
+      I=LRNDL1(1,M,ND,NP1,NFNDL1)
+C BOUCLE POUR PRENDRE EN COMPTE TOUS LES BLOCS
+      IMIN=1
+      DO 1 I=1,NOEUD
+         IMAX=IMIN+NDL(NONEU(I)+1)-NDL(NONEU(I))-1
+         NIN=NDL(NONEU(I))-IMIN+1
+         JMIN=IMIN
+         DO 2 J=1,NOEUD
+            JMAX=JMIN+NDL(NONEU(J)+1)-NDL(NONEU(J))-1
+C           I1,J1 INDICES DE LA MATRICE ELEMENTAIRE
+C           CALCULER LA SOMME AA(I,J)*B(J)
+            DO 3 I1=IMIN,IMAX
+            DO 3 J1=JMIN,JMAX
+            DO 3 N=1,NDSM
+               BER(N,NIN+I1)=BER(N,NIN+I1)+A(I1,J1)*B(N,NDL(NONEU(J))-
+     +            JMIN+J1+1)
+    3       CONTINUE
+            JMIN=JMAX+1
+    2    CONTINUE
+         IMIN=IMAX+1
+    1 CONTINUE
+      END

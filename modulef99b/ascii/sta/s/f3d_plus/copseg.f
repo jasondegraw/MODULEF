@@ -1,0 +1,24 @@
+C-----------------------------------------------------------------------
+      SUBROUTINE COPSEG(DQ1,NOM1,DQ2,NOM2)
+      INTEGER DQ1,NOM1(3)
+      INTEGER DQ2,NOM2(3)
+C
+      INTEGER IKEY1(4),IKEY2(4),I,IRES
+C
+C
+      DO 1 I=1,3
+      IKEY1(I)=NOM1(I)
+1     IKEY2(I)=NOM2(I)
+      IKEY1(4)=DQ1
+      IKEY2(4)=DQ2
+      CALL COPDA2(IKEY1,IKEY2,IRES)
+      IF(IRES.EQ.0)RETURN
+      PRINT*,'ERREUR DANS COPSEG'
+      GOTO(11,12,13),IRES
+11    PRINT*,'PAS DE PLACE LIBRE'
+      RETURN
+12    PRINT*,'NOM2 EXISTE DEJA'
+      RETURN
+13    PRINT*,'NOM1 EXISTE DEJA'
+      RETURN
+      END

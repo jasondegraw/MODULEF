@@ -1,0 +1,102 @@
+      SUBROUTINE GETUNF(UNIT,NAME,SUFFX)
+      INTEGER UNIT
+      CHARACTER NAME*(*),SUFFX*(*)
+C     TROUVE UNE UNIT DE LIBRE ET FAIT UN OPEN POUR FAIRE UN OPEN
+C     NAME DOIT AVOIR MOINS DE 64 CARACTERES
+c     GENERE UN NOM= NAME//EXTEND//SUFFX
+C     ATTENTION ON MODIFIE NAME=NAME//EXTEND//SUFFX
+C
+ 
+      LOGICAL BOOL
+      INTEGER INUM,LENGHT,MXCARA,IOS,LSUF
+      PARAMETER(MXCARA=128)
+      CHARACTER*256 CBUF,SUFFIX,EXTEND*4
+      INTEGER IINFO
+      EXTERNAL IINFO
+      INTEGER LONGG
+      EXTERNAL LONGG
+C
+      UNIT=99
+      INUM = 0
+1     CONTINUE
+      INQUIRE(UNIT=UNIT,OPENED=BOOL)
+      IF(BOOL)THEN
+        UNIT=UNIT-1
+        IF(UNIT.LE.6)THEN
+          CALL WCHARS(
+     +       'GETUNF:FATAL ERREUR PAS D''ETIQUETTE LIBRE')              #FR
+c    +       'GETUNF:FATAL ERROR, NO FREE LABEL')                       #GB
+          CALL WCHARS(NAME)
+          UNIT=0
+          RETURN
+        ENDIF
+        GOTO 1
+      ENDIF
+      SUFFIX=SUFFX
+      CBUF=NAME
+      LENGHT=LONGG(NAME)
+      LSUF=LONGG(SUFFIX)
+      IF(LSUF.EQ.0)THEN
+        LSUF=1
+        SUFFIX=' '
+      ENDIF
+
+2     CONTINUE
+      IF(INUM.EQ.0)THEN
+        EXTEND(1:)='    '
+        NAME=CBUF(1:LENGHT)//SUFFIX(1:LSUF)
+      ELSE
+        WRITE (EXTEND,'(I4.4)') INUM
+        NAME=CBUF(1:LENGHT)//EXTEND//SUFFIX(1:LSUF)
+      ENDIF
+      INQUIRE (FILE=NAME,EXIST=BOOL)
+      IF(BOOL) THEN
+        INUM=INUM+1
+        IF(INUM.GE.10000)THEN
+          CALL WCHARS(
+     +        'GETUNF:FATAL ERREUR TOUS LES FICHIERS EXISTENT')         #FR
+c    +        'GETUNF:FATAL ERROR, ALL FILES STILL EXISTE')             #GB
+          CALL WCHARS(NAME)
+          UNIT=0
+          RETURN
+        ENDIF
+        IF(MOD(INUM,100).EQ.0)THEN
+          CALL WCHARI(INUM,
+     +        ' ESSAIS DE CRATION DE NOMS DANS GETUNF')                 #FR
+c    +        ' GETUNF TRY TO CREATE NAMES')                            #GB
+        ENDIF
+        GOTO 2
+      ENDIF
+C     DERNIERE VERIFICATION CAR ON N'A PAS TROP CONFIANCE DANS INQUIRE
+C      PRINT*,'VERIFICATION POUR FICHIER "'
+C     +       ,CBUF(1:LENGHT)//EXTEND//SUFFIX(1:LSUF)
+C     $      ,'" SUR ETIQUETTE LOGIQUE:',UNIT
+      IF(INUM.EQ.0)THEN
+          CALL OUVRIR(UNIT,CBUF(1:LENGHT)//SUFFIX(1:LSUF)
+     +               ,'FORMATTED,NEW',0,IOS)
+      ELSE
+          CALL OUVRIR(UNIT,CBUF(1:LENGHT)//EXTEND//SUFFIX(1:LSUF)
+     +               ,'FORMATTED,NEW',0,IOS)
+      ENDIF
+      IF(IOS.NE.0)THEN
+        PRINT*,
+     +     '## VERIFICATION LOUPEE, INQUIRE PAS FIABLE POUR "'          #FR
+c    +     '## VERIFICATION DOWN, INQUIRE NOT GOOD FOR "'               #GB
+     +        ,CBUF(1:LENGHT)//EXTEND//SUFFIX(1:LSUF),'"'
+        PRINT*,
+     +      '      OU PAS DE DROITS EN ECRITURE ......'                 #FR
+c    +      '      OR NO WRITE RIGHTS ......'                           #GB
+        CLOSE(UNIT,STATUS='DELETE',ERR=999)
+999     CONTINUE
+        INUM=INUM+1
+        IF(INUM.GE.10)THEN
+          CALL WCHARS(
+     +         'GETUNF:FATAL ERREUR PAS DE DROITS EN ECRITURE')         #FR
+c    +         'GETUNF:FATAL ERROR NO WRITE RIGHTS')                    #GB
+          CALL WCHARS(NAME)
+          UNIT=0
+          RETURN
+        ENDIF
+        GOTO 2
+      ENDIF
+      END

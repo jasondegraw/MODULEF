@@ -1,0 +1,117 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5.1 Introduction</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5.1 Introduction">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1045 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1051 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1053 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1055 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1056 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node44.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node44.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node44.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1054 HREF="node45.html">4.2 Utilisation de  TRACXX </A>
+<B>Sup.: </B> <A NAME=tex2html1052 HREF="node43.html">4 Visualisation de courbes</A>
+<B> Préc.: </B> <A NAME=tex2html1046 HREF="node43.html">4 Visualisation de courbes</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04510000000000000000>5.1 Introduction</A></H1>
+<P>
+     Il est possible de visualiser une ou  plusieurs fonctions <b>F(X)</b>.
+En fait chaque fonction est dessinée en joignant entre eux les points de mesure  
+correspondants,  c'est-à-dire les couples <b>X,Y</b> ou <b>X,F(X)</b>. <P>
+<P>
+<P>
+<P>
+L'entrée de ces valeurs se fait 
+soit <b> via un fichier</b> (NFIC) contenant les informations suivantes: <P>
+<P>
+<UL><LI> NBRCOU, le nombre de courbes à tracer, et pour chaque courbe:
+<P>
+  <UL><LI> LE, le nombre de points de mesure de la courbe,
+<P>
+    <LI> X(I) (I=1,LE), les abscisses de la courbe (les points de mesure),
+<P>
+    <LI> Y(I) (I=1,LE), les ordonnées associées (les valeurs associées à ces points).
+<P>
+</UL></UL>
+<P>
+qui correspondant à la lecture suivante:
+<P>
+<PRE>         READ (NFIC,*) NBRCOU 
+         ...
+         DO  1 J=1,NBRCOU
+            READ (NFIC,*) LE
+            READ (NFIC,*) ( X(I),I=1,LE )
+            READ (NFIC,*) ( Y(I),I=1,LE )
+    1    CONTINUE
+         ...
+</PRE>
+<P>
+ soit via <b> l'expression analytique</b> de la fonction à représenter. <P>
+<P>
+<P>
+<P>
+   Le module permet de traiter jusqu'à 10 <i> dessins</i>.  Un dessin est un ensemble de courbes (20 au maximum).
+A chaque fois que l'on demande de lire un fichier (au départ ou via la clé 20), on définit un dessin. 
+Quand on donne au départ une courbe
+de manière analytique, celle-ci constitue le premier dessin. Un dessin étant affiché à l'écran, quand on
+définit une ou plusieurs courbes (clé 18) ou interpolées (clé 19), celles-ci s'ajoutent au dessin actuel.
+A chaque dessin est associé un nom: pour un dessin issu d'un fichier, le nom est celui de ce fichier; pour un 
+dessin défini au départ par la donnée d'une fonction, le nom est MANUELLE01. Ces noms permettront par la 
+suite de refaire le tracé correspondant. <P>
+<P>
+<P>
+<P>
+De nombreuses possibilités sont offertes qui permettent de: <P>
+<P>
+<UL><LI> définir des axes avec des légendes, 
+<LI> définir le type de graduations à inscrire sur les axes,
+<LI> donner une légende à chaque courbe,
+<LI> choisir le type de représentation des courbes (linéaire ou logarithmique),
+<LI> choisir le type de graphisme des courbes (aux traits, par des symboles, etc...) , pour toutes
+les courbes ou pour chacune,
+<LI> calculer l'interpolée d'une courbe et la dessiner (par exemple, trouver la droite
+qui passe au plus près de la courbe considérée).
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1045 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1051 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1053 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1055 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1056 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node44.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node44.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node44.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1054 HREF="node45.html">4.2 Utilisation de  TRACXX </A>
+<B>Sup.: </B> <A NAME=tex2html1052 HREF="node43.html">4 Visualisation de courbes</A>
+<B> Préc.: </B> <A NAME=tex2html1046 HREF="node43.html">4 Visualisation de courbes</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

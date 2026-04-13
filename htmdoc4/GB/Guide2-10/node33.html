@@ -1,0 +1,203 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5.4 Manipulation of files</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5.4 Manipulation of files">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html819 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html823 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html825 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html827 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html828 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node33.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node33.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node33.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html826 HREF="node34.html">Part III: Description of Data Structures </A>
+<B>Up: </B> <A NAME=tex2html824 HREF="node29.html">5 Diverse utilities</A>
+<B> Prev: </B> <A NAME=tex2html820 HREF="node32.html">5.3 Obtaining general information</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04540000000000000000>5.4 Manipulation of files</A></H1>
+<P>
+<A NAME=2564>&#160;</A>
+<A NAME=part2utfic>&#160;</A>
+<P>
+<H3><A NAME=SECTION04540100000000000000> Utility DEFDIR</A></H3>
+<A NAME=2707>&#160;</A><A NAME=UTDEFDIR>&#160;</A>
+<P>
+<blockquote> SUBROUTINE DEFDIR(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img88.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif">
+)
+<P>
+INTEGER UNIT, IPGD, ILON, M(*)
+</blockquote>
+<P>
+It is advisable to call this utility after opening all the direct access files.
+In reality, it is only <em> obligatory</em> to call this utility
+before a call to modules using 
+ <b> MEFDIR</b>
+(manipulation of direct access files with the aid of utilities
+<b> OUVDIR</b>, <b> LECDIR</b>, <b> ECRDIR</b>, <b> FERDIR</b>,
+..., is voluntarily omitted in this user guide).
+Since the implementation of the [<A HREF="node57.html#Fortran77">Fortran 77</A>] standard,
+it is possible to avoid the use of <b> MEFDIR</b> by using the
+ OPEN,  READ,  WRITE and  CLOSE commands directly.
+<P>
+<DL COMPACT><DT>UNIT
+<DD> is the unit number of the file (only its absolute value is considered).
+<DT>IPGD
+<DD> is the largest page number that the file may contain.
+<DT>ILON
+<DD> is the length of a page in words.
+<DT>M
+<DD> is the super-array (unused).
+<P>
+ </DL><H3><A NAME=SECTION04540200000000000000> Utility OUVRIR</A></H3>
+<A NAME=2723>&#160;</A><A NAME=UTOUVRIR>&#160;</A>
+<P>
+<blockquote> SUBROUTINE OUVRIR(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img89.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img90.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img91.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img92.gif">
+)
+<P>
+INTEGER UNIT, RECL, IOSTAT
+<P>
+CHARACTER*(*) FILE, SPEC
+</blockquote>
+<P>
+This utility opens a file (see also  <b> OUVRIS</b>).
+The call to this utility ensures an improved portability
+than the direct use of the OPEN command.
+<P>
+<DL COMPACT><DT>UNIT
+<DD>
+      is the file unit number.
+      In an OPEN command, this number appears after keyword  UNIT.
+<DT>FILE
+<DD>
+      is the file name.
+      In an OPEN command, this name appears after keyword  FILE,
+      except if it equals ' '. 
+<DT>SPEC
+<DD>
+      is the list of specifications.
+      In an  OPEN command, the specifications appear after keywords
+      STATUS, ACCESS,  FORM,  BLANK, where:
+<P>
+<DL COMPACT><DT>STATUS
+<DD> = OLD, NEW, SCRATCH or UNKNOWN
+<DT>ACCESS
+<DD> = SEQUENTIAL or DIRECT
+<DT>FORM
+<DD> = FORMATTED or UNFORMATTED
+<DT>BLANK
+<DD> = NULL or ZERO
+<P>
+ </DL>
+<P>
+These specifications can be given in any order, separated by commas, blanks being ignored.
+<P>
+The default values are those of the
+[<A HREF="node57.html#Fortran77">Fortran 77</A>] standard:
+<P>
+<DL COMPACT><DT>STATUS
+<DD> = UNKNOWN
+<DT>ACCESS
+<DD> = SEQUENTIAL
+<DT>FORM
+<DD> = FORMATTED if  ACCESS = SEQUENTIAL, or UNFORMATTED if  ACCESS = DIRECT
+<DT>BLANK
+<DD> =  NULL
+<P>
+ </DL>
+<P>
+<DT>RECL
+<DD> is the record length, in machine-units
+       (see <b> IINFO('RECL')</b>).
+      In an <b> OPEN</b> command, this length appears after keyword
+       <b> RECL</b>.
+<P>
+<DT>IOSTAT
+<DD> is the return code.
+      In an  OPEN command, this code appears
+      after keyword  IOSTAT.
+      If no error occured at the opening,
+      IOSTAT = 0.
+<P>
+ </DL>
+<P>
+An example of a call:
+<P>
+<blockquote> CALL OUVRIR(10, 'POBA.DIRECT', 'OLD, DIRECT', 1024, IOSTAT)
+</blockquote><H3><A NAME=SECTION04540300000000000000> Utility OUVRIS</A></H3>
+<A NAME=2742>&#160;</A><A NAME=UTOUVRIS>&#160;</A>
+<P>
+<blockquote> SUBROUTINE OUVRIS(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img89.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img90.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img91.gif">
+)
+<P>
+INTEGER UNIT, RECL
+<P>
+CHARACTER*(*) FILE, SPEC
+</blockquote>
+<P>
+This utility opens a file and stops execution in case of an error.
+It is therefore unnecessary for the programmer to do the following test:
+<blockquote> CALL OUVRIR(UNIT,FILE,SPEC,RECL,IOSTAT)
+<P>
+IF (IOSTAT.NE.0) CALL ARRET(IOSTAT)
+</blockquote><H3><A NAME=SECTION04540400000000000000> Utility TRUNIT</A></H3>
+<A NAME=2758>&#160;</A><A NAME=UTTRUNIT>&#160;</A>
+<P>
+<blockquote> SUBROUTINE TRUNIT(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img93.gif">
+)
+<P>
+INTEGER UNIT
+</blockquote>
+<P>
+This utility finds a free unit number, i.e. connected to no other file.
+It is often called before <b> OUVRIR</b>.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html819 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html823 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html825 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html827 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html828 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node33.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node33.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node33.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html826 HREF="node34.html">Part III: Description of Data Structures </A>
+<B>Up: </B> <A NAME=tex2html824 HREF="node29.html">5 Diverse utilities</A>
+<B> Prev: </B> <A NAME=tex2html820 HREF="node32.html">5.3 Obtaining general information</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

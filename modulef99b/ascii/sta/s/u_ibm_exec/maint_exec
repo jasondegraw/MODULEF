@@ -1,0 +1,3753 @@
+/*
+HELP
+Enter MEFMAINT ? FUNCTION  to get an explanation of what this exec does
+Enter MEFMAINT ? SYNTAX    to see how to invoke the exec properly
+Enter MEFMAINT ? INSTALL   to get information on installation procedure
+Enter MEFMAINT ? STEPS     to get information about installation steps
+Enter MEFMAINT ? MAINTENAN to get information on maintenance capabilities
+Enter MEFMAINT ? MAINLIST  to get information on MAINLIST file
+Enter MEFMAINT ? COMMANDS  to get a list of available internal commands
+Enter MEFMAINT ? OPTIONS   to see how to set options in MAINLIST file
+Enter MEFMAINT ? NOTES     to get a list of useful comments on the exec
+Enter MEFMAINT ? VERSION   to get the current version number
+Enter MEFMAINT ? CHANGES   to find out what has been changed recently
+Enter MEFMAINT ? AUTHOR    to get the author's name and address
+Enter MEFMAINT ? COPYRIGHT to get the fascinating copyright notice
+HELPVERSION
+************************************************************************
+*                             MEFMAINT EXEC                            *
+*                (VM/CMS Version 1.0 of 7th June 1988)                 *
+************************************************************************
+
+HELPCHANGES
+Vers  Date       Changes
+----  ----       -------
+1.0   07 June 88  original version
+HELPAUTHOR
+This exec was written by:
+
+  Geza  Seriani  ,  Userid : SERIANI   Earn/Bitnet-Node : ITSOGS
+  Enrico  Priolo ,  Userid : PRIOLO    Earn/Bitnet-Node : ITSOGS
+  at
+      Osservatorio  Geofisico  Sperimentale,  P.O.Box  2011 Opicina
+      34016  TRIESTE  (Italy)
+      Tel.: +39(40)21401
+
+  When asking about a problem, always be sure to give us the version
+  (obtainable via MEFMAINT ? VERSION) that you are using.
+
+  Comments on how to improve MEFMAINT or reports on discovered
+  bugs are always gratefully received.
+HELPCOPYRIGHT
+                     ***   C O P Y R I G H T   ****
+
+                  OSSERVATORIO GEOFISICO SPERIMENTALE
+                        Trieste - ITALY  (1988)
+
+
+  This Exec was written for and may be used free of charge in MODULEF
+  CLUB and other non-profit scientific institutions.
+  (MODULEF CLUB, created by INRIA in 1974, brings together French and
+  foreign laboratories interested in developing finite element programs
+  to solve large scientific and practical problems.)
+HELPFUNCTION
+   This EXEC allows you install and maintain the MODULEF software
+   library in the IBM VM/SP environment. It has been tested for
+   CMS release 4.0 .  During the operations you will be prompted
+   for information  and  the exec will perform according to your
+   answer without having to worry about the details.
+
+   Simply say MEFMAINT and you will be prompted for all information.
+HELPSYNTAX
+   Format : MEFMAINT  <command
+                       ?       <help>
+
+   All parameters must be supplied in the order normally prompted
+   in order to suppress the prompts (e.g. within an EXEC).
+   Opt options override the DEFAULTS for the specified commands.
+HELPNOTES
+   This exec requires REXX and hence VM Rel.3 or similar support.
+   All lines will be truncated to 80 characters.
+
+HELPINSTALL
+   To install MODULEF programs and data libraries in IBM-VM/CMS
+   environments, you must have already copied the contents of the
+   MODULEF distribution tape on your installation disk.
+   You also need to meet the following system, machine and storage
+   requirements before beginning the installation of MODULEF.
+
+   REQUIREMENTS
+   - System.   VM/SP Rel. 3.0 or any subsequent release.
+   - Machine.  A virtual machine of 8-megabyte size.
+   - Storage.  The equivalent of 200 cylinders on a 3375 disk drive.
+
+   INSTALLATION PROCEDURE
+   - Link the disk that will hold the files during the installation, and
+     access it as your A-disk.
+   - Read the original MODULEF tape ( MOVEFILE  command on CMS) and
+     create an  intermediate disk file of name  MODULEF FILE A.
+     This step is needed only when you start at the first time the
+     installation.
+   - Execute:
+                        MEFMAINT INSTALL
+
+     wich begins MODULEF installation.
+   - Respond to the prompts from the installation EXEC. As you answer
+     the prompts, the EXEC performs the installation.
+
+   For complete details on the installation process under VM/CMS, issue
+   MEFMAINT ? STEPS.
+HELPSTEPS
+   The MODULEF installation procedure in IBM-VM/CMS environment consists
+   of four sequential steps. Whenever you invoke a step, you must be
+   sure to have already performed the  preceding one.
+
+...
+   STEP 1. GENMAC: generates CMS maclibs from the original modulef file,
+                   MODULEF FILE A.
+
+      At this step the original file   MODULEF FILE A   is splitted into
+      more files, one for each library (as specified in the cards
+      '/BIBL....' ).
+      Doing it, the proper library name is created, according with the
+      following rules:
+      - a coding prefix, three characters long, specifyng the library
+        type MEF = portable libraries ,  IBM = non-portable libraries ;
+      - the name, four characters long, as it results from the proper
+        card '/BIBL....' ;
+      - one coding character specifyng the library content (or library-
+        type):
+        F = Fortran  ,  P = PL1 ,  A = Assembler ,  M = Macro ,
+        E = Exec     ,  J = JCL ,  R = Reports   ,  D = Data  ,
+        V = Various  .
+      For example a name   MEFUTILF   means a MODULEF portable library
+      containing Fortran sources whose name is UTIL.
+
+      Then a CMS-command  MACLIB  (called by the GENMAC procedure)
+      applied to the current library creates the corresponding
+      CMS-MACLIB.
+      Output of the GENMAC are:
+      - all the MACLIBs
+      - a file   MODULEF MAINLIST A   containing a list of all MACLIBs
+        and their members. More information about the file  MAINLIST
+        can be found under the helps MAINTENANCE, COMMAND, and MAINLIST.
+...
+      It must be lastly pointed that the GENMAC procedure discards from
+      the library all the INRIA control cards  './BIBLI...' and
+      'C/MEMBR....', so that MODULEF can use the library members
+      without any other manipulation.
+      An "INRIA library file" can be then reconstructed by MEFMAINT
+      through the UNMAC procedure (please refer to MAINLIST under GLOBAL
+      MACLIB commands).
+...
+   STEP 2. GENTEXT: generates CMS txtlibs from the source code maclibs.
+
+      This step is performed using the file MODULEF MAINLIST. You can
+      find more information about the named file under the MAINTENANCE,
+      COMMAND, and MAINLIST HELPs.
+
+      The GENTEXT task performs compiling and CMS-TXTLIB generation from
+      each source code library according to the current setting of the
+      file  MODULEF MAINLIST . This procedure cannot be applied to
+      MACLIB whose type is Exec, Reference, Data, Macro and Various.
+
+      More precisely, the file MODULEF MAINLIST needs to have specified:
+      - the compiler options, for each invoked compiler. The default
+        options are those at the top of MODULEF MAINLIST (global
+        definition section) under the proper key;
+      - the output TXTLIB name for each specified MACLIB. The default
+        name is, however, the same of the starting MACLIB.
+
+      Output of the GENTEXT are the TXTLIBs and an updating of MODULEF
+      MAINLIST consisting of:
+      - a refresh of the previous settings
+      - lists of the incorrectly compiled members, one list for each
+        MACLIB.
+...
+   STEP 3. PROCAT: creatse the package data base.
+                   (see INRIA R.T. n.69, step 7)
+
+      This task executes linking to the proper libraries, loading and
+      starting  of the program PROCAT, as described in the named MODULEF
+      implementation manual.
+...
+   STEP 4. POBA: generate the POBA DIRECT file
+                 (see INRIA R.T. n.69, step 8)
+
+      As described at the eighth step of the above-mentioned MODULEF
+      Installation manual, this task executes the link, the load and
+      the start of the POBAXX program generating the POBA DIRECT A file.
+
+HELPMAINTENANCE
+   You can perform a full maintenance task of the MODULEF package using
+   the MAINTENANCE procedure.
+   To perform the maintenance  you have to issue MEFMAINT MAINT; the
+   program will then execute in sequential order all the command as
+   encountered in the MAINLIST, and will update it finally.
+
+   At the same time you can use the MAINLIST as a data file to query
+   information about your MODULEF installation.
+
+   Follows a brief description of the main information you may recover
+   from and of the command and option you may issue.
+
+   For a complete explanation of the meaning of each command, please
+   refer to HELP COMMANDS.
+...
+   INFORMATION
+
+   - Actual MODULEF version
+   - MACLIBs and TXTLIBs number
+
+
+   For each library:
+
+   - MAC-library name
+   - MAC-library type
+   - number of their members
+   - names of their members
+   - name of the TXTLIB containing their relocatable objects
+     (when the MACLIB has compilable-type members)
+   - names of the members causing compilation error
+     (when the MACLIB has compilable-type members)
+...
+   COMMANDS
+
+
+     GLOBAL MACLIB COMMANDS
+
+   - Insert a new maclib into the MAINLIST
+   - Update a maclib
+   - Delete a maclib
+   - Extract all members of a maclib
+
+
+     GLOBAL TXTLIB COMMANDS
+
+   - Insert a new txtlib into the MAINLIST
+   - Delete a txtlib
+
+
+     LOCAL MACLIB COMMANDS
+
+   - Extract a module from a MAC-library
+   - Insert a new module into a MAC/TXT-library
+   - Update a member into a MAC/TXT-library
+   - Delete a member in MAC/TXT-library
+...
+   OPTIONS
+
+
+   There are global and local options. The global ones are:
+
+   - LOGFILE name specification
+   - FORTRAN compiling option
+   - GLOBAL MACRO ASSEMBLER option
+   - ASSEMBLER compiling option
+   - Saving a user-set option
+   - Choosing a user-defined name ("tag") identifying a set of libraries
+     to be linked at a MEFLGO procedure (program loading and execution).
+
+
+   The local ones are:
+
+   - FORTRAN compiling option
+   - GLOBAL MACRO ASSEMBLER option
+   - ASSEMBLER compiling option
+   - Saving user-set option
+   - Option following each command, defining whether MAC- and/or TXT-
+     library has to be used with that command.
+HELPMAINLIST
+   The MODULEF MAINLIST is a file on your MODULEF-disk containing both
+   information about your MODULEF installation and commands to work on
+   the MODULEF libraries. So by checking and setting that file you can
+   perform a full task-management.
+
+   The MODULEF MAINLIST is divided into sections:
+   - one section about general information and global settings
+   - two global sections containing information and commands dealing
+     with the set of all maclibs and txtlibs, respectively
+   - one section for each maclib
+
+   Each section contains key-records, commands, information and
+   options regarding the library referred to.
+
+...
+   GENERAL INFORMATION and GENERAL OPTION SECTION.
+
+   At the top of the MODULEF MAINLIST you can find and set the general
+   information and option section. It looks like the following one:
+
+
+
+  MODULEF  MAINTENANCE  LIST
+
+  INSTALL. :      19 Feb 1988
+
+  LOGFILE  :   MODULEF LOGFILE  A
+
+  FORTVS   :   LANGLVL(77)  OPT(2)
+  ASMGLOBAL:   CMSLIB    OSMACRO    OSMACRO1
+  ASSEMBLE :
+  TXTGLOBAL:
+  DEFAULT  -   VFORTLIB CMSLIB
+  GDDM     -   ADMGLIB  ADMNLIB  ADMPLIB
+  GRAPH    -
+  PROIMP   -  PPAL UTIL SYMO UTIF IBMUTIA IBMUTIF
+  POBA     -  PPAL POBA UTSD UTIL IBMUTIA IBMUTIF
+  PROCAT   -  PPAL SYMO UTIL IBMUTIA IBMUTIF
+  THERM    -
+  ELAS     -
+  FLUID    -
+  USERDEFS -  USERNAM1 USERNAM2 USERNAM3 USERNAM4
+...
+
+   where the key-records specify:
+   - INSTALL   =  the current installed version
+   - LOGFILE   =  the name of a MODULEF logfile (default MODULEF)
+   - FORTVS    =  the FORTRAN compiler default option
+   - ASMGLOBAL =  the ASSEMBLER compiler global definition
+   - ASSEMBLE  =  the ASSEMBLER compiler default option
+   - TXTGLOBAL =  in the underlying zone are specified user defined
+                  code names that identify under a name ("tag") a group
+                  of libraries to be linked for a program execution.
+...
+   GLOBAL LIBRARY SECTIONS
+
+   Two sections contain information and global commands about the full
+   set of MODULEF MACLIBs and TXTLIBs, respectively. The commands have
+   as arguments the library names.
+
+  ----------------------------------------------------------------------
+
+  MACLIBS  :         8
+  FORTRAN  -      MAGN      PLMA      RESB      BIB1      BIB2      MIML
+           .      MIM1      MIM2
+           .
+
+  NEWMAC   :
+  UPDATE   :
+  DELETE   :
+  UNMAC    :
+
+  ----------------------------------------------------------------------
+
+  TXTLIBS  :         8
+           .      MAGN      PLMA      RESB      BIB1      BIB2      MIML
+           .      MIM1      MIM2
+
+  TXTERR   :
+
+  NEWTXT   :
+  DELETE   :
+...
+
+   where the key-records specify INFORMATION:
+
+   - MACLIBS  = the total number of maclibs
+   - FORTRAN  = the FORTRAN member list
+   - ASSEMBLE = the ASSEMBLE member list
+   -   ...    = the   ...    member list
+
+
+   and COMMAND:
+
+   - NEWMAC   = arguments are the new files from those new maclibs are
+                to be created and inserted into the MAINLIST. These
+                files must be coded with the proper '/BIBLI...' and
+                'C/MEMB...' cards, and so each file can contain more
+                than a single library.
+   - UPDATE   = arguments are the library to be updated
+   - DELETE   = arguments are the library to be deleted
+   - UNMAC    = arguments are the libraries from wich all the members
+                must be extracted. Result of this command are:
+                - files, one for each library-member, with the proper
+                  filetype, as deduced from the last coding character
+                  of the lib-name on the disk
+                - one file, containing all the lib-memebers, coded with
+                  the proper cards './BIBLI...' and 'C/MEMB...', whose
+                  type is like the preceding ones
+
+
+   (for a complete explanation of the meaning of each command, please
+    refer to HELP COMMANDS)
+...
+   LOCAL LIBRARY SECTIONS
+
+   The library-sections are all quite like, even if not all equal,
+   depending on some particular control-card request of their lib-type.
+   A Fortran-type library section could be like the following one:
+
+======================================================================
+MACNUM   :         1
+MACLIB   :  MEF.MAGN.F
+VERSION  :  01/07/87
+MACTYPE  :  FORTRAN  SOURCES
+
+MEMCOUNT :         9
+MEMBERS  :        A1        A2        A3        A4        A5        A6
+         .    RAID2D    TABCND     NUOVO
+
+TXTLIB   :      MAGN
+FORTVS   :     LANGVL(66) XREF
+TXTERR   :     NUOVO
+
+NEWMOD   :
+UPDATE   :     NUOVO
+
+DELETE   :
+GETMOD   :
+
+======================================================================
+...
+   where the following key-records specify 'MACLIBs INFORMATION':
+
+   - MACNUM   =  sequential number of MACLIB in the MODULEF MAINLIST
+   - MACLIB   =  MACLIB name
+   - VERSION  =  current version
+   - MACTYPE  =  type of library content
+   - MEMCOUNT =  total number of members in the MACLIB
+   - MEMBERS  =  names of the members in the MACLIB
+
+   TXTLIBs INFORMATION:
+
+   - TXTLIB   =  name of the TXTLIB containing the relocatable objects
+   - FORTVS   =  local Fortran compiler option (that override the
+                 default)
+   - TXTERR   =  names of the modules with compilation error
+
+   and the following ones declar MACLIB/TXTLIB 'commands', having the
+   members as arguments:
+
+   - NEWMOD   =  insert a new module into MACLIB/TXTLIB
+   - UPDATE   =  update a module in a MACLIB/TXTLIB
+   - DELETE   =  delete a from a MACLIB/TXTLIB
+   - GETMOD   =  extract a member from a MACLIB
+
+   For a complete explanation of the meaning of each command, please
+   refer to HELP COMMANDS.
+...
+   For example in an Assembler library section the compiler local option
+   refer to the Assembler compiler; a Documentation library section does
+   not contain any compiling reference; etc.
+
+   It must be still pointed out that the default local option values are
+   the option values as specified in the global general section.
+
+   For more details about the content of the key-records please refer to
+   the COMMANDS and OPTIONS HELPs.
+
+   For more details about the MEFMAINT capabilities please refer to the
+   MAINTENANCE HELP.
+...
+   HOW TO USE THE MAINLIST
+
+   Since no record-protection has been provided on the MAINLIST file,
+   the user must use care using the MAINLIST. There are, indeed, records
+   whose contents can be changed, while other ones don't allow it.
+   As a matter of fact, the MAINLIST is used as a data file either from
+   the MEFMAINT EXEC or by other Modulef procedures, and so it must
+   reflect the exact state of the libraries on the disk.
+
+   In most cases all the "information" records CANNOT be changed.
+   In other cases, like "option", records can be set by the user, but
+   some value may have to stay unchanged. Errors could, otherwise, arise
+   at a program execution (let's think about TXTGLOBAL:  DEFAULT -  that
+   defines the default libraries to be linked at an execution).
+   Other records, on the other hand, need user-inizialization; that is
+   the case of "command" records.
+
+
+   A USEFUL GUIDE  TO  THE CORRECT DECISION WHETHER A MAINLIST-RECORD
+   COULD BE SET BY THE USER OR NOT WILL SURELY BE THE EVIDENCE OF THE
+   AIM OF THE RECORD IN THE MAINLIST.
+
+
+   Following is a list of the MAINLIST key-words grouped by
+   "caution-order":
+...
+
+   NO USER CHANGE ALLOWED:
+
+   In the GENERAL OPTIONS & INFORMATION section:
+   - INSTALL.
+
+   In the GLOBAL MACLIB section:
+   - MACLIBS
+   - FORTRAN
+   - ASSEMBLY
+   - JCL
+   - DATA
+   - DOCUMEN
+
+   In the GLOBAL TXTLIB section:
+   - TXTLIBS
+   - TXTERR
+
+   In the LOCAL MACLIB section:
+   - MACNUM
+   - MACLIB
+   - VERSION
+   - MACTYPE
+   - MEMCOUNT
+   - MEMBERS
+   - TXTERR
+...
+
+   USER CHANGEABLE WITH CAUTION:
+
+   In the GENERAL OPTIONS & INFORMATION section:
+   - LOGFILE
+   - FORTVS
+   - ASMGLOBAL
+   - ASSEMBLE
+   - TXTGLOBAL: the user may define his own global-names
+
+   In the LOCAL MACLIB section:
+   - TXTLIB
+   - FORTVS
+   - ASMGLOBAL
+   - ASSEMBLE
+...
+
+   USER-SETTINGS:
+
+   In the GLOBAL MACLIB section:
+   - NEWMAC
+   - UPDATE
+   - DELETE
+   - UNMAC
+
+   In the GLOBAL TXTLIB section:
+   - NEWTXT
+   - UPDATE
+   - DELETE
+
+   In the LOCAL MACLIB section:
+   - NEWMOD
+   - UPDATE
+   - DELETE
+   - GETMOD
+   - TXTERR
+HELPCOMMANDS
+   In the MODULEF MAINTENANCE are implemented GLOBAL and LOCAL COMMANDs.
+   They are specified in the GLOBAL and LOCAL sections, respectively.
+   If you want to act on a whole library (maclib or txtlib), you have to
+   use a global command, and similarly, if you want to act on some
+   member of some maclib you have to use a local command.
+   The GLOBAL COMMAND must have as arguments maclib  or  txtlib  names
+   while the LOCAL COMMANDS must have names of maclib  members.
+
+   To execute a command you have to specify the proper arguments
+   (maclib- or txtlib-names) after the ':' (parsing character) of the
+   proper key-record in the MODULEF MAINLIST, and to execute the
+   MEFMAINT EXEC program.
+   That program will execute sequentially the chosen commands, scanning
+   the MODULEF MAINLIST from the top to the bottom, adopting the
+   default option, as specified in the (first) GENERAL section, or, when
+   specified, the local options (overriding the defaults).
+   The MAINLIST is fully updated at the end of the MEFMAINT execution.
+   All the messages and error prompts will be found in the MODULEF
+   LOGFILE.
+...
+
+   W A R N I N G :  DO NOT ALTER THE CONTENTS OF THE INFORMATION IN THE
+                    MODULEF MAINLIST FILE; THEY HAVE NO PROTECTION|
+                    THE USER IS PERMITTED TO SET ONLY OPTION AND COMMAND
+                    RECORDS IN MAINLIST.
+...
+   Here follows a brief list of all the implemented COMMAND and then an
+   explanation on what each one can do:
+
+
+   MACLIB GLOBAL COMMANDS:
+
+   NEWMAC : create new maclib
+   UPDATE : update an existent maclib in the MAINLIST
+   DELETE : delete an existent maclib
+   UNMAC  : get all the members from a maclib
+
+
+   TXTLIB GLOBAL COMMANDS:
+
+   NEWTXT : create a new txtlib
+   DELETE : delete an existent txtlib
+
+
+   MACLIB LOCAL COMMANDS:
+
+   NEWMOD : insert a new module
+   UPDATE : update an existent member
+   DELETE : delete an existent member
+   GETMOD : extract a member
+...
+   GLOBAL MACLIB:  N E W M A C
+
+   This command creates maclibs from a file:   <fname>  MEF_FILE  A.
+   The library and members recognition inside the named file is made
+   with the same syntax of the original INRIA MODULEF file, that's with
+   the cards './BIBLI...' and 'C/MEMBR...' (see INRIA R.T. n83, step 4).
+   The file can contain more maclibs whose name is specified in the
+   './BIBLI...' card; the program will show in the updated MAINLIST the
+   maclib name decoded from the './BIBLI...' card.
+...
+   GLOBAL MACLIB:  U P D A T E
+
+   The updating procedure refreshes the MAINLIST statistic of the
+   chosen maclibs, acting as pointedout below:
+
+   - Checking the existence of the named maclib (and relative txtlib).
+     If not found the maclib is deleted from the Mainlist and the next
+     library is processed.
+
+   - The effective members of the maclib are catalogued, compiled and
+     resummarized in the MAINLIST with prompts at error detection.
+...
+   GLOBAL MACLIB:  D E L E T E
+
+   The deleting procedure deletes maclibs and their members from the
+   corresponding txtlibs. More particularly it performs the following
+   steps:
+
+   - The set maclibs are deleted either from the MAINLIST or from the
+     disk A.
+
+   - All the maclib members are deleted from the corresponding txtlib.
+...
+   GLOBAL MACLIB:  U N M A C
+
+   This procedure extracts all the maclib members from the chosen maclib.
+   The members so extracted are used in two different ways:
+
+   - they are copied onto the A disk with the same name and type
+     corresponding to the MACTYPE key-word record in its LOCAL section.
+
+   - they concur to build a file like INRIA library files, whose name
+     is  <libname> MEF_FILE A; in particular this file consists of a
+     first heading './BIBLI.....' card followed by all the extracted
+     members, that are preceded by a heading 'C/MEMB.....' card.
+
+   The UNMAC procedure is particularly suited to build a file to be sent
+   to INRIA as a contribute or update to MODULEF.
+...
+   GLOBAL TXTLIB:  N E W T X T
+
+   The NEWTXT procedure fills the txtlib with all the members coming
+   from the maclibs referring to it and never compiled yet.
+   It performs the following steps:
+
+   - If the required txtlib is already existent then it does nothing.
+
+   - All the maclibs are scanned; when a maclib that is to be converted
+     into a txtlib is encountered, all its members are compiled and, in
+     case of no errors, the relocatable objects are put into the txtlib
+...
+   GLOBAL TXTLIB:  D E L E T E
+
+   The DELETE procedure deletes the chosen txtlib.
+   It performs the following steps:
+
+   - The required txtlib is deleted either from the MAINLIST or in the
+     A disk.
+
+   - A 'no compiling done' message is prompted in all the corresponding
+     maclib local sections.
+...
+   LOCAL MACLIB:  N E W M O D
+
+   The NEWMOD procedure inserts one or more modules in a maclib.
+   The name (or names) written in the NEWMOD key-word field <fname>
+   will address the program to look for a file  <fname> MEF_FILE A
+   containing just that module that has to be added to the current
+   library.
+   The file <fname> MEF_FILE A must, then, contain just that module
+...
+   LOCAL MACLIB:  U P D A T E
+
+   The UPDATE procedure updates one or more modules in a maclib.
+   It performs the following steps:
+
+   - The program looks for the file  <name> <type> A, where <name> is
+     the one specified in the UPDATE key-word record and the <type> is
+     the library type as stated in the information MACTYPE key-word
+     record.
+     If the file is not found on disk, then the member <name> is
+     extracted from the MACLIB and named <name> <type> A.
+
+   - The file <name> <type> A is then compiled and inserted into the
+     MACLIB, substituting the old one if it does exist, and in the
+     proper txtlib, in case the compiling has no errors.
+...
+   LOCAL MACLIB:  D E L E T E
+
+   The DELETE procedure deletes one or more modules in a maclib or in
+   a txtlib.
+   It performs the following steps:
+...
+   LOCAL MACLIB:  G E T M O D
+
+   The GETMOD procedure extracts one or more modules from a maclib and
+   puts it into the A disk.
+   Its filetype is defined by the MACTYPE key-word record.
+   No 'C/MEMBR....' card is added to the top of the module; so you can
+   extract DATA, ASSEMBLER,... files and use them directly.
+
+
+HELPOPTIONS
+   GLOBAL and LOCAL OPTIONS are implemented in the MODULEF MAINLIST.
+   They are specified in the GLOBAL and LOCAL sections, respectively
+   GLOBAL OPTIONS behave as default values for commands and procedure
+   using the MAINLIST as a data file, while LOCAL OPTIONS, when
+   active, always override the GLOBAL ones. The LOCAL OPTIONS regard
+   only the procedure dealing with the members of the specified library.
+
+   An option is active when some argument has been specified by the
+   user. The MEFMAINT program execution doesn't refresh the option
+   setting.
+   The user can specify an OPTION writing the arguments after the ':'
+   parsing character and using blank as separator.
+...
+   Here follows a short list of the currently implemented OPTIONS:
+
+
+   - LOGFILE  : IT SPECIFIES A LOGFILE-NAME.
+                Default: MODULEF LOGFILE A
+
+   - FORTVS   : It specifies the FORTRAN COMPILER options.
+                It can act both locally and globally.
+                Default:  OPT(2) LANGLVL(77)
+
+   - ASSEMBLE : It specifies the ASSEMBLER COMPILER options.
+                It can act both locally and globally.
+                Default: none
+
+   - ASMGLOBAL: specifies MACRO ASSEMBLER libraries to link at each
+                ASSEMBLER compiling.
+                Default: none
+
+   - TXTGLOBAL: specifies TXTLIB GLOBAL DEFINITION to link at program
+                or procedure execution. See forward.
+
+...
+   A special type of OPTION are the GLOBAL LIBRARY definitions, where are
+   defined the libraries to be linked at an execution of the MEFMAINT
+   EXEC itself or of other programs or procedure, using the MAINLIST as
+   data file.
+   At the proper key-word the user is permitted to specify the names of
+   the libraries he wants to link. To this type of options belong
+   ASMGLOBAL and TXTGLOBAL.
+
+...
+   The ASMGLOBAL libraries are linked at each ASSEMBLER compilation and
+   the key-word has to specify the  MACRO ASSEMBLER  libraries  the
+   ASSEMBLER compiler needs.
+
+   The 'TXTGLOBAL' key-named GLOBAL OPTION allows a definition of a set
+   of CMS TXTLIBs under a name (TAG).  The  MEFMAINT and the  MEFLGO
+   procedures use the these TAGs in order to set the TXTLIBs to be linked
+   at each running. In order to do it, the user will have to perform the
+   following steps:
+   - write his own TAG in a record that follows the 'TXTGLOBAL' record,
+     between 1-10 columns
+   - a '-' parsing character
+   - after a blank separator the list of libraries names
+
+   <TAG>    - LIB1 LIB2 LIB3  ...
+
+...
+   The TXTGLOBAL part should look like the following:
+
+   TXTGLOBAL:
+   DEFAULT  -   VFORTLIB CMSLIB
+   GRAPH    -
+   PROIMP   -  PPAL UTIL SYMO UTIF IBMUTIA IBMUTIF
+   POBA     -  PPAL POBA UTSD UTIL IBMUTIA IBMUTIF
+   PROCAT   -  PPAL SYMO UTIL IBMUTIA IBMUTIF
+   THERM    -
+   ELAS     -
+   FLUID    -
+   USERDEFS -  USNAM1 USNAM2 USNAM3 USNAM4
+
+   Under the DEFAULT key-word are the default libraries; the POBA key-
+   word contains, for example, the libraries MEFMAINT uses in step 4
+   of the installation procedure.
+
+   IMPORTANT
+   The TXTGLOBAL libraries are linked at each program execution through
+   the MEFLGO procedure. The MEFLGO will always link the TXTLIBs specified
+   in the DEFAULT and GDDM TAGs:
+
+   DEFAULT  -  VFORTLIB CMSLIB
+   GDDM     -  ADMNLIB  ADMPLIB  ADMGLIB
+
+HELPEND
+*/
+/**********************************************************************/
+
+Address Command     /* Avoid invoking user EXEC and the like ... */
+
+Arg  cmd parms '(' options
+
+Call quiet "CP SET RUN ON"
+Call file_names
+Call quiet "ERASE "mef_temp
+Call quiet "ERASE "mef_tmp2
+
+Select
+    When  cmd = '?' Then  Call HELP Word(parms,1)
+    When  cmd = ''  Then  Call HELP
+    When  Abbrev('INSTALL' ,cmd,1)  Then  Call install
+    When  Abbrev('MAINT' ,cmd,1)    Then  Call maint
+    When  Abbrev('NO_CMD'  ,cmd,1)  Then  Call no_cmd
+    Otherwise  Call errors '1 101 'cmd
+    End
+Call p_exit '0 0'
+
+FILE_NAMES:
+  mef_file = 'MODULEF FILE     A'
+  mef_list = 'MODULEF MAINLIST A'
+  mef_old  = 'MEF_OLD MAINLIST A'
+  mef_temp = 'MODULEF SCRATCH  A'
+  mef_tmp2 = 'MODULEF SCRATC2  A'
+  mef_log  = 'MODULEF LOGFILE  A'
+Return
+
+/* MEFMAINT  end *//***********************************************************/
+
+/**> INSTALL
+
+     This is the procedure which install the MODULEF software package.
+     To leave it enter '..' or 'QUIT' when you are asked for parameters.
+
+*//****************************************************************************/
+INSTALL:
+"VMFCLEAR";"CONWAIT"; "DESBUF"
+message = "======  MODULEF INSTALLATION PROCEDURE  ======@@",
+          "Notice that you can leave the program any time@",
+          "entering  '..' or 'QUIT'.@",
+          "Press ENTER to continue ..."
+Call promptx message
+
+step = ask(1,,,
+          'Enter the number of the installation step you want to start.',
+          '@(1/2/3/4) ?')
+
+Select
+
+    When  step = 1  Then  Do  /*  start STEP 1 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>*/
+
+       If ^isyes('= STEP 1 = @@',
+                 'all previous installation files will be cleared, ',
+                 'may I continue') Then
+                                   Call p_exit '90 100'
+       Call file_names
+
+       If quiet("ESTATE "mef_file)^=0 Then
+               Call errors '3 'Q_err' 'mef_file
+
+       Call quiet "ERASE "mef_log
+       Call quiet "ERASE "mef_list
+
+       Call instep_header
+       Call meflist_header
+
+       /* Start maclibs creation */
+       'DESBUF'; is_start=0; macnum=0
+        fortlib.=''; fortn=0; asmblib.=''; asmbn=0
+        execlib.=''; execn=0; pl1lib.=''; pl1n=0; jcllib.=''; jcln=0
+        datalib.=''; datan=0; doclib.=''; docn=0; varlib.=''; varn=0
+        title='@@@',
+              '   +-----------------------------------------------+@',
+              '   | MEFMAINT INSTALL:  STEP 1                     |@',
+              '   +-----------------------------------------------+@@',
+              '   - "' mef_file '" DECODING and MACLIB CREATION@@'
+        patlib = './BIBLI'              /* pattern to find libraries          */
+        patmod = 'C/MEMBR'              /* pattern to find modules            */
+        Do in=1 While 1
+           line = linein(mef_file)
+           If eof Then Leave
+           test = Left(line,7)
+           If is_start Then Select
+                When test=patlib  Then  Do
+                     /* found next library    */
+                     Call close filout
+                     If quiet("MACLIB GEN "libname libname)^=0 Then
+                             Call errors '4 'Q_Err' 'libname
+                     Call new_list               /* to update MAINLIST file   */
+                     Call quiet "ERASE "filout   /* to erase the COPY file    */
+                     Call new_maclib        /* to clear and setup variables   */
+                     End
+                When test=patmod  Then Do
+                     Parse Var line 'NAME='modname','
+                     If modname = '' Then Do
+                          Call errprompt '8 '
+                          Call lineout filout,line
+                          End
+                     Else Do
+                          memcount = memcount + 1
+                          module.memcount = modname
+                          Call lineout filout,'*COPY 'modname,,'F'
+                          /* Call lineout filout,line */
+                          End
+                     End
+                Otherwise
+                     Call lineout filout,line
+                End
+           Else Do
+
+                If test^=patlib Then Iterate in
+
+                /* found the first library */
+                Call new_maclib             /* to clear and setup variables   */
+                is_start = 1
+                End
+        End in
+        Call close filout
+        If quiet("MACLIB GEN "libname libname)^=0 Then
+                 Call errors '4 'Q_Err' 'libname
+        Call new_list                       /* to update MAINLIST file        */
+        Call quiet "ERASE "filout           /* to erase the COPY file         */
+
+       Call meflist_end                     /* to terminate  MAINLIST file    */
+       Call instep_end
+       Call close mef_file
+
+       message = "= STEP 1 END =@@",
+                  "Press ENTER to continue ..."
+       Call prompt message
+       Pull .
+       End
+    When  step = 2  Then  Do  /*  start STEP 2 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>*/
+
+       message = "= STEP 2 =@@",
+                  "Press ENTER to continue ..."
+       Call promptx message
+
+       Call instep_header
+
+       If isyes('May I erase the MODULEF installation file@',
+                'in order to free disk storage space.') Then Do
+                mef_file = ask(3,"MODULEF FILE A",,   /* DEFAULT  file name   */
+                              'Enter the MODULEF installation disk fileid.@',
+                              '(fname ftype fmode) ?')
+                Call quiet "ERASE "mef_file
+                End
+       If ^isyes('Did you check file  'mef_list' - for :@@',
+                 '- txtlib names @',
+                 '- compiler options @',
+                 '- global definitions @') Then Do
+                Call p_exit '90 100'
+                End
+
+       If quiet("ESTATE "mef_list)^=0 Then
+                Call errors '3 'Q_err' 'mef_list
+       Call start_step2
+
+       Do  imac=1 To mac_num+1  /* start_loop for all maclib sections         */
+           n_err = 0; ie = 0; txterr. = ''; is_err. = 0
+           If not_macsection() Then Leave imac     /*  MAINLIST eof  reached  */
+           mac_name = keyword_val('MACLIB   :',,temp)
+           mac_type = keyword_val('MACTYPE  :',,temp)
+           If mac_type^='FORTRAN' & mac_type^='ASSEMBLER' Then Do
+                    /* go to last keyword of the section */
+                    Call keyword_val 'GETMOD   :',,temp
+                    Iterate imac     /* to get next maclib section            */
+                    End
+           /* compile only fortran and assembler maclib */
+           memcount = keyword_val('MEMCOUNT :',,temp)
+           memlist  = keyword_list('MEMBERS  :','member',temp)
+           If memlist^=memcount Then Do
+              msg1 = ' Memcount ('memcount') is not equal to the',
+                        'number ('memlist') of members in the'
+              msg2 = 'list of' mac_name '.'
+              Call lineout mef_log, msg1, msg2
+              memcount = memlist
+              End
+
+           txt_name = keyword_val('TXTLIB   :',,temp)
+
+           Select
+             When mac_type = 'FORTRAN' Then Do
+                Compiler = 'FORTVS'
+                Globals = ''
+                option = keyword_val('FORTVS   :',string,temp)
+                If option='' Then  option = fortopt
+                option = option' NOTERM NOPRINT'
+                End
+             When mac_type = 'ASSEMBLER' Then Do
+                mac_type = 'ASSEMBLE'
+                Compiler = 'ASSEMBLE'
+                asmglobal = keyword_val('ASMGLOBAL:',string,temp)
+                If asmglobal='' Then  asmglobal = asmbglob
+                Globals = 'GLOBAL MACLIB 'asmglobal
+                option = keyword_val('ASSEMBLE :',string,temp)
+                If option='' Then  option = asmbopt
+                option = option' TERMINAL NOPRINT'
+                End
+             Otherwise
+             End /* select */
+
+           message = Time() ' Start compilation of 'mac_name' MACLIB  members.'
+           Call lineout mef_log,message
+           message = Left(Compiler,8)' options: 'Strip(option)
+           Call lineout mef_log,message
+
+           Do i = 1 To memcount
+              message='@@@',
+                      '   +-----------------------------------------------+@',
+                      '   | MEFMAINT INSTALL:  STEP 2                     |@',
+                      '   +-----------------------------------------------+@@',
+                      '   - TXTLIBs CREATION',
+                     '@@@- Maclib   :' Right(mac_name,10) ,
+                        ',  'memcount' members.',
+                       '@- Txtlib   :' Right(txt_name,10) ,
+                       '@- Compiler :' Right(mac_type,10) ,
+                      '@@- Member   :' Right(member.i,10)' ('i')'
+             Call prompt message
+
+             if member.i='' Then Iterate
+
+             retc = getmod(mac_name,member.i,mac_type)
+             If retc ^= 0 Then Do
+                message = Time() ' member 'Left(member.i,8)' not extracted ',
+                          'from  'mac_name' MACLIB'
+                Call lineout mef_log,message
+                Call quiet "ERASE "member.i  mac_type "A"
+                ie = ie + 1
+                txterr.ie = member.i
+                is_err.member.i = 1
+                Iterate i
+                End
+             Call quiet Globals
+             Call quiet Compiler member.i '(' Option
+             If Q_err = 0 Then
+                  Call quiet "ERASE "member.i  mac_type "A"
+             Else Do
+                  ie = ie + 1
+                  txterr.ie = member.i
+                  is_err.member.i = 1
+                  Call quiet "ERASE "member.i " TEXT A"
+                  message = Time() ' 'Left(member.i,8)'member, ',
+                            'compilation error(s).'
+                  Call lineout mef_log,message
+                  End
+             Call quiet "ERASE "Member.i "LISTING A "
+             End i
+
+           n_err = ie
+           If n_err=0 Then
+                Call update_txt
+           else Do
+                t_err = t_err + 1
+                txtlib_err.t_err = txt_name
+                Call update_txt
+                End
+
+           message = Time() ' Creating/Updating TXTLIB: 'txt_name
+           Call prompt message
+           Call lineout mef_log,message
+           Call lineout mef_log,' '
+
+           is_error = 0
+           If is_gen.txt_name Then Do i = 1 To memcount
+                If quiet("ESTATE "txt_name" TXTLIB A")^=0 Then Do
+                        Call errprompt '3 'Q_err' 'txt_name' TXTLIB A'
+                        is_error = 1
+                        Leave i
+                        End
+                If is_err.member.i Then Iterate i
+                If quiet("TXTLIB ADD "txt_name member.i)^=0 Then Do
+                        Call errprompt '5 'Q_err txt_name member.i
+                        is_error = 1
+                        End
+                End i
+           else Do
+                n_gen = n_gen + 1
+                txtlib_gen.n_gen = txt_name
+                is_gen.txt_name = 1
+                is_add = 0
+                Do j = 1 To memcount
+                   If is_err.member.j Then Iterate j
+                   Select
+                     When is_add Then
+                        If quiet("TXTLIB ADD "txt_name member.j)^=0 Then Do
+                             Call errprompt '5 'Q_err txt_name member.j
+                             is_error = 1
+                             End
+                     Otherwise
+                        If quiet("TXTLIB GEN "txt_name member.j)^=0 Then Do
+                             Call errprompt '4 'Q_err txt_name member.j
+                             Call quiet "ERASE "txt_name" TXTLIB A"
+                             is_error = 1
+                             End
+                        Else is_add = 1
+                     End /* select */
+                   End j
+                End
+           If is_error Then Do
+                t_err = t_err + 1
+                txtlib_err.t_err = txt_name
+                End
+
+           Call quiet "ERASE * TEXT A"
+
+           End imac     /*    end_loop for maclib sections                    */
+
+       Call close mef_list
+       Call close mef_temp
+       Call update2_list
+
+       Call instep_end
+
+       message = "= STEP 2 END =@@",
+                  "Press ENTER to continue ..."
+       Call prompt message
+       Pull .
+       End
+    When  step = 3  Then  Do  /*  start STEP 3 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>*/
+
+       message = "= STEP 3 =@@",
+                  "Press ENTER to continue ..."
+       Call promptx message
+
+       Call instep_header
+       nrec_def=60
+       mef_data.name = 'PPAD'
+       mef_data.lib  = 'MEFPPADD'
+       mef_data.type = 'MEF_FILE'
+       Call Getmod   mef_data.lib, mef_data.name, mef_data.type
+       mef_data. = mef_data.name mef_data.type 'A'
+       If quiet("ESTATE "mef_data.)^=0 Then
+               Call errors '3 'Q_Err' 'mef_data.
+       Default_Lib = find_str(MEF_LIST, 'DEFAULT', 1, 1 10)
+       Procat_Lib = find_str(MEF_LIST, 'PROCAT', 1, 1 10)
+       Global_Procat = Subword(Default_Lib,3) Subword(Procat_Lib,3)
+       Say Global_Procat
+       'GLOBAL TXTLIB' Global_Procat
+       If RC^=0 then Call Errors '8' RC Global_Procat
+       nrec=ask(1,nrec_def,'Enter the number of record of the direct',
+               'access file to be created (PROCAT).')
+       'CONWAIT'; 'DESBUF'
+       Push mef_data.             /* Push in the STACK the input to   */
+       Push nrec                  /* PROCAT program.                  */
+       Call lineout  mef_log, Time() '  PROCAT program execution.'
+       'LOAD PROCAT (CLEAR START'
+       Call lineout  mef_log, Time() '  PROCAT program termination.'
+       Call quiet 'ERASE 'mef_data.
+       Call instep_end
+
+       message = "= STEP 3 END =@@",
+                  "Press ENTER to continue ..."
+       Call prompt message
+       Pull .
+       End
+
+    When  step = 4  Then  Do  /*  start STEP 4 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>*/
+       message = "= STEP 4 =@@",
+                  "Press ENTER to continue ..."
+       Call promptx message
+
+       Call instep_header
+       mef_data.name = 'POBD'
+       mef_data.lib  = 'MEFPOBDD'
+       mef_data.type = 'MEF_FILE'
+       nrec_def=300
+       Call Getmod   mef_data.lib, mef_data.name, mef_data.type
+       mef_file = mef_data.name mef_data.type 'A'
+       If quiet("ESTATE "mef_file)^=0 Then
+               Call errors '3 'Q_Err' 'mef_file
+       Default_Lib = find_str(MEF_LIST, 'DEFAULT', 1, 1 10)
+       Poba_Lib = find_str(MEF_LIST, 'POBA', 1, 1 10)
+       Global_Poba = Subword(Default_Lib,3) Subword(Poba_Lib,3)
+       'GLOBAL TXTLIB' Global_Poba
+       If RC^=0 then Call Errors '8' RC Global_Poba
+       nrec=ask(1,nrec_def,'Enter the number of record of the direct',
+               'access file to be created (POBA).')
+       'CONWAIT'; 'DESBUF'
+       Push nrec                  /* Push in the STACK the input to   */
+       Push 'POBA'                /* POBA   program.                  */
+       Push mef_data.name
+       Say; Say '  >>> HALT TYPING OPTION IN EFFECT'
+       Call lineout  mef_log, Time() '  POBA program execution.'
+       address cms 'SET CMSTYPE HT'
+       'LOAD POBAXX (CLEAR START'
+       address cms 'SET CMSTYPE RT'
+       Call lineout  mef_log, Time() '  POBA program termination.'
+       Say '  >>> RESUME TYPING OPTION IN EFFECT'
+       Call quiet 'ERASE 'mef_file
+       Call instep_end
+
+       message = "= STEP 4 END =@@",
+                  "Press ENTER to continue ..."
+       Call prompt message
+       Pull .
+       End
+    Otherwise  Call errors '2 102 'step
+    End
+Return
+
+/******************    INSTALL end    *********************************/
+
+
+/**> MAINT
+
+     This is the procedure to MAINTAIN the MODULEF software package.
+     To leave it enter '..' or 'QUIT' when you are asked for parameters.
+
+*//****************************************************************************/
+MAINT:
+"VMFCLEAR";"CONWAIT"; "DESBUF"
+message = "======  MODULEF MAINTENANCE PROCEDURE  ======@@",
+          "Notice that you can leave the program any time@",
+          "entering  '..' or 'QUIT'.@",
+          "Press ENTER to continue ..."
+Call promptx message
+
+Call lineout mef_log,' '
+Call lineout mef_log,Copies('=',80)
+Call lineout mef_log,' '
+
+Call file_names
+
+If quiet("ESTATE "mef_list)^=0 Then
+     Call errors '3 'Q_err' 'mef_list
+
+message=centre('   MAINTENANCE   ',70,'-')
+Call outmsg mef_log, message
+
+
+scr_title= '@@   +--------------------------------------------------+@',
+             '   | MEFMAINT MAINT: Manteinance procedure is running |@',
+            '   +--------------------------------------------------+@@',
+            '@   - MAINLIST Reading...@@'
+Call prompt scr_title
+Call Read_mainlist                 /* READ Mainlist                   */
+
+
+file=''; not_compiled='compil. & txtlib not done'
+is_compact.=0
+
+/*  ----------------------------------------------------------------  */
+/*  GLOBAL COMMANDS: argument are the data in the summary sections.   */
+/*  ----------------------------------------------------------------  */
+/*  MACLIB summary                                                    */
+scr_title= '@@   +--------------------------------------------------+@',
+             '   | MEFMAINT MAINT: Manteinance procedure is running |@',
+            '   +--------------------------------------------------+@@',
+            '@   - GLOBAL MACLIB SECTION@@'
+
+/*   GLOBAL MACLIB UPDATE: maclib updating.                           */
+Do iup=1 to nupdmac
+     name=updmac.iup               /*   It updates the MAINLIST in the*/
+     mac_name=maclib.name          /*   MACLIB local section and per- */
+     mac_type=mactype.name         /*   forms missing compiling adding*/
+     txt_name=mactxt.name          /*   them to its TXTLIB.           */
+     t_err=0 ;  n_err.name=0 ;  ierr=0 ;  txterr.name.=''
+     Call prompt scr_title '- UPDATE Maclib:' name
+
+     Call quiet globals
+     Call def_compil
+     If Quiet("ESTATE" mac_name "MACLIB A")^=0 Then Do
+          call errprompt '23'Q_err mac_name
+          Iterate iup
+          End
+     If Quiet("ESTATE" txt_name "TXTLIB A")^=0 Then Do
+          call errprompt '24'Q_err txt_name
+          Iterate iup
+          End
+     Call mac_map mac_name 'macmap'
+     Call txt_map txt_name
+     ie=0
+     Do i=1 to mmnum
+         member=macmap.i
+         If txtmap.member=0 Then Do
+              /* Just the library member is compiled. If a file with  */
+              /* the same name and the actual type is found out of the*/
+              /* then it is renamed to allow the member extraction.   */
+              Call getmod mac_name, member, mac_type
+              Call compile
+              If C_err=0 Then Do
+                   'TXTLIB ADD' txt_name member
+                   message= 'GLOBAL UPDATE>' member 'member, in',
+                          mac_name 'maclib, added in' txt_name 'txtlib.'
+                   Call outmsg  mef_log, message
+                   End
+              Else Do
+                   message='GLOBAL UPDATE> Error in compiling of',
+                           member 'member. No adding to' mac_name,
+                           'library.'
+                   Call outmsg  mef_log, message
+                   ierr=ierr+1        /* Update local error vector.   */
+                   txterr.name.=''
+                   n_err.name=ierr; txterr.name.ierr=member
+                   End
+              Call quiet 'ERASE' member mac_type 'A'
+              End
+     End i
+     If n_err.name>0 Then Do
+         t_err=t_err+1      /* Update global error vector.  */
+         txtlib_err.n_err=name
+         End  /* If */
+
+     is_compact.name=1
+End iup
+
+
+/*   GLOBAL MACLIB DELETE: maclib deleting.                           */
+macdel.=0                         /*  It updates the MAINLIST in the  */
+Do dmac=1 to ndelmac              /* MACLIB GLOBAL SECTION and deletes*/
+     name=delmac.dmac             /* the LOCAL section too.           */
+     mac_name=maclib.name         /* the LOCAL section too.           */
+     txt_name=mactxt.name
+     n_memb=memcount.name
+
+     Call prompt scr_title '- DELETE Maclib:' name
+     macdel.name=1
+     If Quiet("ESTATE" mac_name "MACLIB A")^=0 Then Do
+          Call errprompt '20'Q_err mac_name
+          Iterate dmac
+         End
+
+    Delete='TXTLIB DEL' txt_name   /* It deletes all the maclib mem-  */
+    Call txt_map txt_name          /* bers in the corresponding txtlib*/
+    Do idel=1 to n_memb
+         member=member.name.idel; n_txt_in=txt_in.member
+         Do in_m=1 to n_txt_in         /* Deletes more recurrences of */
+              Delete = Delete member   /* the same member in the txt  */
+              End in_m
+         End idel
+    Call quiet Delete
+
+    Call quiet "ERASE" mac_name "MACLIB A"    /* Maclib deleting. */
+    message = mac_name 'maclib deleted with all its members in',
+              txt_name 'txtlib.'
+    Call outmsg mef_log, message
+End dmac
+
+Call del_summ                                   /* Summary updating.  */
+
+
+/*   GLOBAL MACLIB UNMAC: maclib members getting.                     */
+Do iun=1 to nunmac
+     mac_name=unmac.iun
+     Call prompt scr_title '- UNMAC Maclib:' mac_name
+     Call un_mac mac_name
+     message ='GLOBAL UNMAC >' mac_name 'maclib has been "unmaced".'
+     Call outmsg mef_log, message
+End iun
+
+
+/*   GLOBAL MACLIB NEWMAC: new maclib adding.                         */
+nnewtxt_from_newmac=0 ; newtxt_from_newmac.=''
+patlib = './BIBLI'                     /* pattern to find libraries.  */
+patmod = 'C/MEMBR'                     /* pattern to find modules.    */
+Do i_new=1 to nnewmac
+     title = scr_title '- NEWMAC Maclib:' newmac.i_new '@@@'
+     new_name=newmac.i_new; new_file=new_name 'MEF_FILE A'
+
+     If quiet("ESTATE "new_file)^=0 Then Do /* Checks the existence   */
+         Call errprompt '31' Q_err new_file /* of the new_file.       */
+         Iterate i_new
+         End
+
+     Call new_mac new_file
+
+End i_new
+
+
+
+/*  TXTLIB summary                                                    */
+scr_title= '@@   +--------------------------------------------------+@',
+             '   | MEFMAINT MAINT: Manteinance procedure is running |@',
+            '   +--------------------------------------------------+@@',
+             '   - GLOBAL TXTLIB SECTION@@'
+
+
+/*   GLOBAL TXTLIB NEWTXT: txtlib adding.                             */
+indname_txt.=0 ; name=''
+Do i_new=1 to nnewtxt              /* Newtxt addressing by name.      */
+    name=newtxt.i_new
+    If quiet('ESTATE' name 'TXTLIB A')=0 Then Do   /* TXTLIB existent.*/
+         Call errprompt '42' Q_err name
+         Iterate i_new
+         End
+    indname_txt.name=1
+    End i_new
+
+Do i_mac=1 to mac_totn             /* Loop on the MACLIB sections.    */
+     name_mac=mac.i_mac ; name_txt=mactxt.name_mac
+     If indname_txt.name_txt=0 Then Iterate i_mac
+     indname_txt.name_txt=2
+     If is_comp.name_mac=1 Then Do     /* If the library is already   */
+         Call errprompt '44' Q_err,    /* compiled then do nothing.   */
+              name_txt
+         Iterate i_mac
+         End  /* If */
+
+     Call prompt scr_title '- NEWTXT TXTLIB:' name_txt,
+                          '@... from MACLIB:' name_mac
+
+     mac_name=maclib.name_mac; maclib=mac_name 'MACLIB A'
+     If quiet('ESTATE' maclib)^=0 Then Do        /* MACLIB not found  */
+          Call errprompt '41' Q_err mac_name     /* on disk A.        */
+          Iterate i_mac
+          End  /* If */
+     Call quiet globals
+     Call def_compil
+     Call mac_map mac_name 'macmap'
+     ie=0; action='GEN'
+     Do i=1 to mmnum              /* Generate TXTLIB from MACLIB or   */
+          member=macmap.i         /* add MACLIB members to TXTLIB.    */
+          Call getmod mac_name, member, mac_type
+          Call compile
+          If C_err=0 Then Do
+               'TXTLIB' action name_txt member
+               message= 'GLOBAL NEWTXT>' member 'member, in',
+                      mac_name 'maclib, added in' name_txt 'txtlib.'
+               Call outmsg  mef_log, message
+               action='ADD'
+               End
+          Else Do
+               message='GLOBAL NEWTXT> Error during the compiling of',
+                       member 'member. No adding to' mac_name,
+                       'library.'
+               Call outmsg  mef_log, message
+                                      /* Update local error vector.   */
+               n_err.name_mac=n_err.name+1; ierr=n_err.name
+               txterr.name_mac.ierr=member
+               End  /* If */
+          Call quiet 'ERASE' member mac_type 'A'
+          Call quiet 'ERASE' member 'LISTING A'
+          Call quiet 'ERASE' member 'TEXT A'
+     End i
+
+     If n_err.name_mac>0 Then Do      /* Update global error vector.  */
+          t_err=t_err+1
+          txtlib_err.t_err=name_mac
+          End  /* If */
+     If action='GEN' Then Call errprompt '43' Q_err name_txt
+     Else is_comp.mac_name=0
+End i_mac
+
+Do i=1 to nnewtxt       /* Is every specified newtxt name found for   */
+    name=newtxt.i                  /* at least one maclib?            */
+    If indname_txt.name^=2 Then Call errprompt '40' Q_err name
+    End i
+
+
+/*   GLOBAL TXTLIB DELETE: txtlib deleting.                           */
+indname_txt.=0 ; name=''
+Do i_del=1 to ndeltxt              /* Deltxt addressing by name.      */
+    name=deltxt.i_del
+    indname_txt.name=1
+End i_del
+
+Do i_mac=1 to mac_totn             /* Loop on the MACLIB sections.    */
+     name_mac=mac.i_mac ; name_txt=mactxt.name_mac
+     If indname_txt.name_txt=0 Then Iterate i_mac
+
+     Call prompt scr_title '- DELTXT TXTLIB:' name_txt,
+                          '@... from MACLIB:' name_mac
+
+     indname_txt.name_txt=2      /* Txtlib found in maclib section.   */
+     is_comp.name_mac=0
+
+     If quiet('ERASE' name_txt 'TXTLIB A')=0 Then Do
+          message='GLOBAL DELTXT> ' name_txt 'deleted.'
+          Call outmsg  mef_log, message
+          End  /* Do */
+     Else Call errprompt '50' Q_err name_txt
+End i_mac
+
+Do i_del=1 to ndeltxt             /* Deltxt has been processed?       */
+    name=deltxt.i_del
+    If indname_txt.name^=2 Then Call errprompt '51' Q_err name
+    If indname_txt.name^=2 Then Call errprompt '51' Q_err name
+End i_del
+
+iup=0                             /* Summary array updating.          */
+Do sup=1 to txt_totn
+    name=txtlib.sup
+    If indname_txt.name=2 Then Iterate sup
+    iup=iup+1
+    txtlib.iup=txtlib.sup
+End sup
+txt_totn=iup
+
+
+
+/*  ----------------------------------------------------------------  */
+/*  LOCAL COMMANDS: argument are the data of each section.            */
+/*  ----------------------------------------------------------------  */
+
+scr_title= '@@   +--------------------------------------------------+@',
+             '   | MEFMAINT MAINT: Manteinance procedure is running |@',
+            '   +--------------------------------------------------+@@',
+             '   - LOCAL MACLIB SECTIONS@@'
+
+Do imac=1 to mac_totn
+    name=mac.imac ;  mac_name=maclib.name ;  txt_name=mactxt.name
+    mac_type=mactype.name
+    n_memb=memcount.name ;  option=compoptn.name ;  globals=globals.name
+    ie=0
+
+    Call prompt scr_title '- MACLIB:' name '@'
+
+    Call quiet globals
+    Call def_compil
+
+    new_m=nnewmod.name
+    upd_m=nupdate.name
+    del_m=ndelete.name
+    get_m=ngetmod.name
+
+
+    is_new.name.=0            /*   NEWMOD: new member inserting.      */
+    If new_m>0 Then Say 'Newmod ...'
+    Do in=1 to new_m
+         member=newmod.name.in
+         file=member mac_type 'A'
+         file_copy=member 'COPY A'
+         If quiet('ESTATE' file)^=0  Then Do
+              msg='LOCAL NEWMOD>  File' file 'not found.'
+              Call outmsg  mef_log, message
+              Iterate in
+              End  /* If */
+         If quiet('ESTATE' file_copy)=0  Then Do
+              Call quiet 'COPY' file_copy member 'OLD-COPY A (REPLACE'
+              Call quiet 'ERASE' file_copy
+              End  /* If */
+         Call lineout file_copy,'*COPY' member,,'F','80'
+         Call close file_copy
+         Call quiet 'COPY' file file_copy '(APPEND'
+         If is_member_mac(mac_name, member)=1 Then Do
+              msg1 = 'LOCAL NEWMOD>  member' Left(member,8) 'already',
+                     'existent in' name 'maclib.'
+              msg2 = 'Be sure to want to replace it and then do',
+                     'an UPDATE.'
+              Call outmsg  mef_log, msg1, msg2
+              Call quiet 'ERASE' file_copy
+              Iterate in
+              End  /* If */
+         Call quiet 'MACLIB ADD' mac_name member
+         Call quiet 'ERASE' file_copy
+         msg = 'LOCAL NEWMOD>  member' Left(member,8) 'added to' name,
+               'maclib.'
+         Call outmsg  mef_log, msg
+         memcount.name=memcount.name+1 ; ind=memcount.name
+         member.name.ind=member
+
+         If is_comp.name=0 Then Do
+              msg1 = 'LOCAL NEWMOD>  ' name 'maclib has not compiled',
+                  'yet.'
+              msg1 = 'No compiling of the new members will be made.'
+              Call outmsg  mef_log, msg1, msg2
+              Iterate in
+              End  /* If */
+
+         If mac_type='FORTRAN' | mac_type='ASSEMBLER' Then Do
+              file_source= member mac_type 'A'
+              If quiet('ESTATE' file_source)=0 Then Do
+                   file_source_old= member Substr(mac_type,1,4)'-OLD A'
+                   Call quiet 'COPY' file_source file_source_old '(REP'
+                   End  /* If */
+              Call quiet 'COPY' file file_source '(REP'
+              If is_member_txt(name, member)=1 Then Do
+                   msg1 = 'LOCAL NEWMOD>  member' Left(member,8),
+                          'already  existent in' txt_name 'txtlib,'
+                   msg2 = 'but the member will be replaced in the',
+                          'txtlib.'
+                        Call outmsg  mef_log, msg1, msg2
+                        End  /* If */
+              Call compile            /* Compiling and TXTLIB adding.*/
+              If is_err.member=0 Then Do
+                   Call quiet 'TXTLIB DEL' txt_name member
+                   Call quiet 'TXTLIB ADD' txt_name member
+                   msg = 'LOCAL NEWMOD>  member' Left(member,8),
+                         'added to' txt_name 'txtlib.'
+                   Call outmsg  mef_log, msg
+                   End  /* If */
+              Call quiet 'ERASE' member 'TEXT A'
+              Call quiet 'ERASE' file_source
+              Call quiet 'ERASE' file_source_old
+         End  /* If */
+         is_compact.name=1
+    End in
+
+
+    iupdate.name.=0           /*   UPDATE: member updating            */
+    If upd_m>0 Then Say 'Updating ...'
+    Do iu=1 to upd_m
+         member=update.name.iu
+
+         If quiet('ESTATE' member mac_type 'A')^=0  Then Do
+              /*  File not found on A-disk...                         */
+              retc = getmod(mac_name,member,mac_type)
+              If retc^=0 Then Do
+                   message = 'LOCAL UPDATE> ' Left(member,8),
+                             '('Left(mac_type,8),
+                            ') not found either in the disk or in the',
+                            Left(mac_lib,8) 'library.'
+                   Call outmsg  mef_log, message
+                   Iterate iu
+                   End  /* If */
+              End  /* If */
+
+         /*  Compiling...                                             */
+         Call compile
+         If C_err=0 Then retc=update(mac_name,txt_name,member,mac_type)
+         Else retc=1
+         If retc^=0 Then Do
+              msg1 = 'LOCAL UPDATE>  member'Left(member,8),
+                     'not updated in' mac_name
+              msg2 = 'maclib  and in' txt_name 'txtlib'
+              End  /* Do */
+         Else Do
+              msg1 = 'LOCAL UPDATE>  member' left(member,8),
+                     'updated in' mac_name 'maclib and'
+              msg2 = 'in' txt_name 'txtlib'
+              End  /* Do */
+         Call outmsg  mef_log, msg1, msg2
+
+         is_compact.name=1   /*  Update array to compact library...   */
+
+    End iu
+
+
+    is_del.=0            /*   DELETE: member deleting.              */
+    If del_m>0 Then Say 'Deleting ...'
+    Do id=1 to del_m
+         member=delete.name.id
+         retc = delmod(mac_name,txt_name,member)
+         If retc ^= 0 Then Do
+              msg1='LOCAL DELETE>  member' left(member,8),
+                   'not deleted from'
+              msg2=mac_name' maclib'
+              End  /* If */
+         Else Do
+              msg1='LOCAL DELETE>  member' left(member,8),
+                   '    deleted from'
+              msg2=mac_name' maclib'
+              is_del.member=1
+              End  /* Else */
+         Call outmsg  mef_log, message
+         is_compact.name=1
+    End id
+
+    If del_m>0 Then Do                 /* Maclib arrays updating.     */
+         iup=0
+         Do sup=1 to n_memb
+             member=member.name.sup
+             If is_del.member=1 Then Iterate sup
+             iup=iup+1
+             member.name.iup=member.name.sup
+             End sup
+         memcount.name=iup
+         Do i=iup+1 to n_memb           /* Array's queue blanking.    */
+             member.name.i=''
+             End i
+         End  /* If */
+
+
+                        /*    GETMOD: member extraction               */
+    If get_m>0 Then Say 'Getting ....'
+    Do ig=1 to get_m
+         member=getmod.name.ig
+         mem_type = def_type(mac_type)
+         retc = getmod(mac_name,member,mem_type)
+         If retc ^= 0 Then,
+              message = 'LOCAL GETMOD>  member' left(member,8),
+                        'not extracted from  'mac_name' maclib'
+         Else message = 'LOCAL GETMOD>  member' left(member,8),
+                        '    extracted from  'mac_name' maclib'
+         Call outmsg  mef_log, message
+    End ig
+    getmod.name.=''
+End imac
+
+
+/*   Libraries COMPACTING ...                                         */
+scr_title= '@@   +--------------------------------------------------+@',
+             '   | MEFMAINT MAINT: Manteinance procedure is running |@',
+            '   +--------------------------------------------------+@@',
+             '   - LIBRARIES COMPACTING...@@'
+is_txt_comp.=0
+Do imac=1 to mac_totn
+    name=mac.imac ;  name_mac=maclib.name ;  name_txt=mactxt.name
+    If is_compact.name=0 Then Iterate imac
+    echo=    '   - Library:' name
+    Call prompt scr_title echo
+    Call quiet 'MACLIB COMP' name_mac
+    msg1 = 'LIB COMPACTING> ' name 'maclib has been compacted.'
+    Call outmsg mef_log, msg1
+End  /* imac */
+
+
+/*   Writing MAINLIST....                                             */
+scr_title= '@@   +--------------------------------------------------+@',
+             '   | MEFMAINT MAINT: Manteinance procedure is running |@',
+            '   +--------------------------------------------------+@@',
+             '   - MAINLIST Writing...@@'
+Call prompt scr_title
+Call Write_mainlist
+
+
+/*   END Maintenance....                                              */
+message = "= MAINTENANCE END =@@",
+          "Press ENTER to continue ..."
+Call prompt message
+Pull .
+Return
+
+
+/******************    MAINT end    ***********************************/
+
+
+/******* utilities *******/
+INSTEP_HEADER:
+  Call lineout mef_log,Copies('=',80)
+  Call lineout mef_log,' '
+  Call lineout mef_log,,
+       Time() ' MODULEF INSTALLATION     ----     STEP 'step '     'Date()
+  Call lineout mef_log,' '
+Return
+
+INSTEP_END:
+  Call lineout mef_log,' '
+  Call lineout mef_log,,
+       Time() ' MODULEF INSTALLATION     ----     STEP 'step 'END  'Date()
+  Call lineout mef_log,' '
+  Call close   mef_log
+Return
+
+MEFLIST_HEADER:
+  Call lineout mef_list,'MODULEF  MAINTENANCE  LIST',,'F',70
+  Call lineout mef_list,' '
+  Call lineout mef_list,'INSTALL. :   'Date()
+  Call lineout mef_list,' '
+  Call lineout mef_list,'LOGFILE  :   'mef_log
+  Call lineout mef_list,' '
+  Call lineout mef_list,'FORTVS   :   LANGLVL(77)  OPT(2)'
+  Call lineout mef_list,'ASMGLOBAL:   CMSLIB  OSMACRO  OSMACRO1',
+                                   '   DMSSP IBMCMSMM'
+  Call lineout mef_list,'ASSEMBLE :   '
+  Call lineout mef_list,'TXTGLOBAL:  '
+  Call lineout mef_list,'DEFAULT  -   VFORTLIB CMSLIB'
+  Call lineout mef_list,'GDDM     -   ADMNLIB  ADMPLIB  ADMGLIB  PERF'
+  Call lineout mef_list,'PROIMP   -   PPAL UTIL SYMO CMSA UTIF'
+  Call lineout mef_list,'POBA     -   PPAL POBA UTSD UTIL CMSA',
+                                   '  UTIF'
+  Call lineout mef_list,'PROCAT   -   PPAL SYMO UTIL CMSA UTIF'
+  Call lineout mef_list,'GRAPH    -  '
+  Call lineout mef_list,'THERM    -  '
+  Call lineout mef_list,'ELAS     -  '
+  Call lineout mef_list,'FLUID    -  '
+  Call lineout mef_list,'USERDEFS -  '
+  Call lineout mef_list,' '
+  Call lineout mef_temp,' ',,'F',70   /* open the temporary file  */
+Return
+
+NEW_MACLIB:
+  module.  = ''
+  memcount = 0
+  macnum = macnum + 1
+  Parse Var line ,
+        '/BIBLI'type' ' 'NAME='libname',' 'SSI=' +4 year +2 month +2 day +2
+  Curr_date=Date
+  If year='' | month='' | day='' Then   version = Date('E')
+  Else   version = day'/'month'/'year
+
+  Select                              /* this is in order to have the name    */
+    When type='DOC' Then type = 'R'   /* of the library according the rule:   */
+    When type='DIV' Then type = 'V'   /*         ppp bbbb s                   */
+    Otherwise type = Left(type,1)     /* were the suffix  s is for:           */
+    End                               /*    F fortran, A assembler, M macro   */
+                                      /*    E exec or rexx procedure          */
+                                      /*    D data, R reports/documentation   */
+                                      /*    J jcl,  P pl/1, V various         */
+  libname = Left(libname,7)
+  prefix  = Left(libname,3)
+  macname = Strip(Substr(libname,4,4))
+  maclnam = prefix'.'macname'.'type
+  libname = Strip(libname)||type
+
+  Call fill_liblist macname
+
+  Call prompt title,
+              'Creation of the library 'libname'@',
+              'Version 'version' @@Count  'macnum
+  Call lineout mef_log,,
+               Time()'  'Left(libname,10)' MACLIB creation, Version 'version
+  filout = libname' COPY A'
+  Call quiet "ERASE "filout
+Return
+
+
+
+FILL_LIBLIST:
+ Arg macname .
+
+  Select
+     When type='F' Then Do
+          fortn = fortn + 1
+          fortlib.fortn = macname
+          End
+     When type='A' Then Do
+          asmbn = asmbn + 1
+          asmblib.asmbn = macname
+          End
+     When type='M' Then Do
+          asmbn = asmbn + 1
+          asmblib.asmbn = macname
+          End
+     When type='E' Then Do
+          execn = execn + 1
+          execlib.execn = macname
+          End
+     When type='P' Then Do
+          pl1n = pl1n + 1
+          pl1lib.pl1n = macname
+          End
+     When type='J' Then Do
+          jcln = jcln + 1
+          jcllib.jcln = macname
+          End
+     When type='D' Then Do
+          datan = datan + 1
+          datalib.datan = macname
+          End
+     When type='R' Then Do
+          docn = docn + 1
+          doclib.docn = macname
+          End
+     Otherwise Do
+          varn = varn + 1
+          varlib.varn = macname
+          End
+     End
+Return
+
+
+NEW_LIST:
+  Select
+     When type='F' Then libtype = 'FORTRAN  SOURCES'
+     When type='A' Then libtype = 'ASSEMBLER  SOURCES'
+     When type='M' Then libtype = 'MACRO  SOURCES'
+     When type='E' Then libtype = 'EXEC/REXX  PROCEDURES'
+     When type='J' Then libtype = 'JCL  PROCEDURES'
+     When type='P' Then libtype = 'PL/1  SOURCES'
+     When type='D' Then libtype = 'DATA  FILES'
+     When type='R' Then libtype = 'REPORTS  FILES'
+     Otherwise  libtype = 'VARIOUS  TYPE  FILES'
+     End
+  Call lineout mef_temp,Copies('=',70)
+  Call lineout mef_temp,'MACNUM   :  'Right(macnum,8)
+  Call lineout mef_temp,'MACLIB   :  'Right(maclnam,10)
+  Call lineout mef_temp,'VERSION  :  'version
+  Call lineout mef_temp,'MACTYPE  :  'libtype
+  Call lineout mef_temp,' '
+  Call lineout mef_temp,'MEMCOUNT :  'Right(memcount,8)
+  Call write_list mef_temp,'MEMBERS  :', 'module', memcount
+  Call lineout mef_temp,' '
+  Select
+     When type='F' Then Do
+          Call lineout mef_temp,'TXTLIB   :  'Right(macname,8)
+          Call lineout mef_temp,'FORTVS   :  '
+          Call lineout mef_temp,'TXTERR   :  compil. & txtlib not done.'
+          End
+     When type='A' Then Do
+          Call lineout mef_temp,'TXTLIB   :  'Right(macname,8)
+          Call lineout mef_temp,'ASMGLOBAL:  '
+          Call lineout mef_temp,'ASSEMBLE :  '
+          Call lineout mef_temp,'TXTERR   :  compil. & txtlib not done.'
+          End
+     Otherwise
+     End
+  Call lineout mef_temp,' '
+  Call lineout mef_temp,'NEWMOD   :  '
+  Call lineout mef_temp,'UPDATE   :  '
+  Call lineout mef_temp,'DELETE   :  '
+  Call lineout mef_temp,'GETMOD   :  '
+  Call lineout mef_temp,' '
+Return
+
+MEFLIST_END:
+  /* end temporary file */
+  Call lineout mef_temp,Copies('*',70)
+  Call close   mef_temp
+  /* update MAINLIST file */
+  Call lineout mef_list,' '
+  Call lineout mef_list,Copies('-',70)
+  Call lineout mef_list,' '
+  Call lineout mef_list,'MACLIBS  :  'Right(macnum,8)
+
+ If fortn^=0 Then
+    Call write_list mef_list, 'FORTRAN  -', 'fortlib', fortn, space
+ If asmbn^=0 Then
+    Call write_list mef_list, 'ASSEMBLY -', 'asmblib', asmbn, space
+ If execn^=0 Then
+    Call write_list mef_list, 'EXEC     -', 'execlib', execn, space
+ If  pl1n^=0 Then
+    Call write_list mef_list, 'PL/1     -',  'pl1lib',  pl1n, space
+ If  jcln^=0 Then
+    Call write_list mef_list, 'JCL      -',  'jcllib',  jcln, space
+ If datan^=0 Then
+    Call write_list mef_list, 'DATA     -', 'datalib', datan, space
+ If  docn^=0 Then
+    Call write_list mef_list, 'DOCUMEN. -',  'doclib',  docn, space
+ If  varn^=0 Then
+    Call write_list mef_list, 'VARIOUS  -',  'varlib',  varn
+
+ Call lineout mef_list,' '
+ Call lineout mef_list,'NEWMAC   :  '
+ Call lineout mef_list,'UPDATE   :  '
+ Call lineout mef_list,'DELETE   :  '
+ Call lineout mef_list,'UNMAC    :  '
+ Call lineout mef_list,' '
+ Call lineout mef_list,Copies('-',70)
+ Call lineout mef_list,' '
+ Call lineout mef_list,'TXTLIBS  :  'Right('0',8)
+ Call lineout mef_list,'TXTERR   :  compil. & txtlib not done.'
+ Call lineout mef_list,' '
+ Call lineout mef_list,'NEWTXT   :  '
+ Call lineout mef_list,'UPDATE   :  '
+ Call lineout mef_list,'DELETE   :  '
+ Call lineout mef_list,' '
+ Call close   mef_list
+ Call quiet "COPYFILE "mef_list  mef_tmp2
+ If quiet("COPYFILE "mef_temp mef_list" (APPEND")^=0 Then Do
+         Call errprompt '7 'Q_err' 'mef_temp'-'mef_list
+         Call quiet "ERASE  "mef_list
+         Call quiet "RENAME "mef_tmp2 mef_list
+         Return
+         End
+
+ Call quiet "ERASE "mef_temp   /* to erase the temporary    */
+ Call quiet "ERASE "mef_tmp2   /* files                     */
+Return
+
+START_STEP2:
+ /* Read MAINLIST file to get options */
+ fortopt = ''; asmbopt = ''; asmbglob = ''
+ n_gen = 0; txtlib_gen. = ''; is_gen. = 0  /* to keep trace of gener.  txtlib */
+ t_err = 0; txtlib_err. = ''    /* to keep trace of txtlib with error         */
+ listrec_pos = 1                /* to keep trace of rec. position in MAINLIST */
+ patend = 'TXTLIBS  :'          /* pattern to find end of section             */
+ Do Forever
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    test = Left(line,10)
+    Parse Var line ':' par$val
+    Select
+        When test='FORTVS   :' Then  fortopt  = Strip(par$val)
+        When test='ASMGLOBAL:' Then  asmbglob = Strip(par$val)
+        When test='ASSEMBLE :' Then  asmbopt  = Strip(par$val)
+        When test='MACLIBS  :' Then  mac_num  = Word(line,3)
+        When test=patend       Then  Leave
+        Otherwise
+        End
+ End
+Return
+
+NOT_MACSECTION:
+ /* Read MAINLIST file to get the start of a maclib section   */
+
+ eoflist  = Copies('*',10)         /* pattern to find the end of MAINLIST     */
+ startmac = Copies('=',10)         /* to find the start of maclist section    */
+
+ Call find_str mef_list, startmac, listrec_pos
+ If n_absolute=0 Then Do          /* no more values  */
+    If find_str(mef_list, eoflist, listrec_pos)^='' Then Do
+         Call lineout mef_temp, ' ',,'F',70
+         Call lineout mef_temp,Copies('*',70)
+         Return '1'       /* return for normal MAINLIST end of file           */
+         End
+    Else Do
+         Call errors '6 'Q_err' 'mef_list
+         Return '-1'
+         End
+    End
+
+ /* found next maclist section */
+ Call lineout mef_temp, ' ',,'F',70
+ Call lineout mef_temp,Copies('=',70)
+ listrec_pos = n_absolute + 1
+Return '0'
+
+KEYWORD_VAL:
+ /* Read MAINLIST file to get values for selected keyword  */
+ /* and copy records on temporary file if is write$temp    */
+ Arg key, ., .
+ is$string = 0; write$temp = 0
+ If Arg(2,'E') Then is$string  = 1
+ If Arg(3,'E') Then write$temp = 1
+ key = Left(key,10)
+ eoflist  = Copies('*',10)         /* pattern to find the end of MAINLIST     */
+ startmac = Copies('=',10)         /* to find the start of maclist section    */
+ Do Forever
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    $test$ = Left(line,10)
+    If write$temp Then Call lineout mef_temp,line
+    Parse Var line ':' par$val
+    Select
+         When $test$=key Then Do
+                  If is$string Then
+                        keyval = Strip(par$val)
+                  Else  keyval = Word(line,3)
+                  If key='MACLIB   :' Then Do
+                     mac$lib$ = keyval
+                     Parse Var keyval p$1'.'p$2'.'p$3
+                     mac$nam$ = p$2
+                     keyval = p$1||p$2||p$3
+                     End
+                  Leave
+                  End
+         When $test$=eoflist | $test$=startmac Then Do
+                  Call lineout mef_log, 'Searching keyword: 'key
+                  Call errors '7 200  'mef_list
+                  End
+         Otherwise
+         End
+    End /* forever */
+Return keyval
+
+KEYWORD_LIST:
+ /* Read MAINLIST file to get list for selected keyword    */
+ /* and copy records on temporary file if is write$temp    */
+ /* Return the number of member in the list.               */
+ Arg key, $list$, . , .
+
+ key = Left(key,10)
+ Interpret $list$'. = ""'          /* this is to clear the list array */
+ write$temp = 0
+ If Arg(3,'E') Then write$temp = 1
+ is$single = 0
+ If Arg(4,'E') Then is$single  = 1
+ i$m = 0; found = 0
+ continue = '         .'
+ patend   = Copies(' ',10)         /* pattern to find end of member list      */
+ eoflist  = Copies('*',10)         /* pattern to mark the end of MAINLIST     */
+ startmac = Copies('=',10)         /* to mark the start of maclist section    */
+ Do search=1 To 10000
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    $test$ = Left(line,10)
+    If write$temp Then Call lineout mef_temp,line
+    Select
+         When $test$=key Then Do
+                  found = 1
+                  Do iw=1 To 6
+                     l$word = Word(line,2+iw)
+                     If l$word='' Then Leave search
+                     i$m = i$m + 1
+                     Interpret $list$'.'i$m' = l$word' /* to save the i$m-th  */
+                     End                               /* of the list         */
+                  If is$single  Then Leave
+                  End
+         When found & $test$=continue Then Do iw=1 To 6
+                  l$word = Word(line,1+iw)
+                  If l$word='' Then Leave search
+                  i$m = i$m + 1
+                  Interpret $list$'.'i$m' = l$word'    /* to save the i$m-th  */
+                  End                                  /* of the list         */
+         When found & $test$=patend  Then  Leave   /* no more members  */
+         When $test$=eoflist | $test$=startmac Then Do
+                  Call lineout mef_log, 'Searching keyword: 'key
+                  Call errors '7 200  'mef_list
+                  End
+         Otherwise Iterate
+         End
+ End search
+Return i$m
+
+NEXT_SECTION:
+ /* Read MAINLIST file in order to find the next section.  */
+ eoflist  = Copies('*',10)   /* pattern to find the end of MAINLIST   */
+ startmac = Copies('=',10)   /* to find the start of maclist section  */
+ Do Forever
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    $test$ = Left(line,10)
+    Select
+         When $test$='' Then Iterate
+         When $test$=eoflist Then Do
+                  Call lineout mef_log, 'Searching keyword: 'key
+                  Call errors '7 200  'mef_list
+                  End
+         When $test$=startmac Then Return
+         Otherwise
+         End
+    End /* forever */
+Return
+
+UPDATE_TXT:
+ /* Update MAINLIST file for txtlib errors  */
+   If n_err=0 Then Do
+        Call lineout mef_temp, 'TXTERR   :'
+        Call lineout mef_temp, ' '
+        Call lineout mef_temp, 'NEWMOD   :'
+        Call lineout mef_temp, 'UPDATE   :'
+        End
+   Else Do
+        Call write_list mef_temp, 'TXTERR   :', 'txterr', n_err
+        Call lineout    mef_temp, ' '
+        Call lineout    mef_temp, 'NEWMOD   :'
+        Call write_list mef_temp, 'UPDATE   :', 'txterr', n_err
+        Call lineout    mef_temp, ' '
+        End
+   Call lineout mef_temp, 'DELETE   :'
+   Call lineout mef_temp, 'GETMOD   :'
+Return
+
+UPDATE2_LIST:
+ /* Final update of MAINLIST file  */
+ Call find_str mef_list, 'TXTLIBS  :'
+ n_records = n_absolute - 1
+ Call close mef_list
+ Call quiet "ERASE    "mef_tmp2
+ Call quiet "RENAME   "mef_temp mef_tmp2
+ Call quiet "COPYFILE "mef_list mef_temp "(FROM 1 FOR "n_records
+ Call quiet "ERASE    "mef_old
+ Call quiet "RENAME   "mef_list mef_old
+
+ Call lineout mef_temp,'TXTLIBS  :  'Right(n_gen,8)
+
+ If n_gen^=0 Then Do
+    Call write_list mef_temp, '         .', 'txtlib_gen', n_gen
+    Call lineout    mef_temp,' '
+    End
+ If t_err=0 Then  Call lineout mef_temp, 'TXTERR   :'
+   Else Call write_list mef_temp, 'TXTERR   :', 'txtlib_err', t_err
+
+ Call lineout mef_temp, ' '
+ Call lineout mef_temp, 'NEWTXT   :'
+ Call lineout mef_temp, 'DELETE   :'
+ Call close   mef_temp
+ If quiet("COPYFILE "mef_tmp2 mef_temp "(APPEND")^=0 Then Do
+         Call errprompt '6 'Q_err' 'mef_tmp2'-'mef_temp
+         Return
+         End
+ Call quiet "RENAME "mef_temp mef_list
+ Call quiet "ERASE  "mef_temp
+ Call quiet "ERASE  "mef_tmp2
+Return
+
+MAINT_HEADER:
+ /* Read MAINLIST HEADER getting options to perform MAINTENANCE and
+    write temporary Maintlist file                                    */
+ fortopt = ''; asmbopt = ''; asmbglob = ''
+ listrec_pos = 1                /* to keep trace of rec. position in MAINLIST */
+ patend = '----------'          /* pattern to find end of section             */
+ Call lineout mef_temp,' ',,'F',70   /* open the temporary file  */
+ Do Forever
+    line = linein(mef_list)
+    Call lineout mef_temp, line
+    If eof Then  Call errors '6 'eof' 'mef_list
+    test = Left(line,10)
+    Parse Var line ':' par$val
+    Select
+        When test='FORTVS   :' Then  fortopt  = Strip(par$val)
+        When test='ASMGLOBAL:' Then  asmbglob = Strip(par$val)
+        When test='ASSEMBLE :' Then  asmbopt  = Strip(par$val)
+        When test=patend       Then  Leave
+        Otherwise
+        End
+ End
+Return
+
+MAINT_MACSUMM:
+ /* Read MAINLIST MACLIBs GLOBAL SECTION to perform MAINTENANCE;
+    write temporary Maintlist file                                    */
+ n_gen = 0; txtlib_gen. = ''; is_gen. = 0  /* to keep trace of gener.  txtlib */
+ t_err = 0; txtlib_err. = ''    /* to keep trace of txtlib with error         */
+ patend = '----------'          /* pattern to find end of section             */
+ Do Forever
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    test = Left(line,10)
+    Parse Var line ':' par$val
+    Select
+        When test=patend       Then  Leave
+        Otherwise
+        End
+ End
+Return
+
+MAINT_TXTSUMM:
+ /* Read MAINLIST TXTLIBs GLOBAL SECTION to perform MAINTENANCE;
+    write temporary Maintlist file                                    */
+ n_gen = 0; txtlib_gen. = ''; is_gen. = 0  /* to keep trace of gener.  txtlib */
+ t_err = 0; txtlib_err. = ''    /* to keep trace of txtlib with error         */
+ patend = '=========='          /* pattern to find end of section             */
+ Do Forever
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    test = Left(line,10)
+    Parse Var line ':' par$val
+    Select
+        When test=patend       Then  Leave
+        Otherwise
+        End
+ End
+Return
+
+MAINT_MACLOCAL:
+ /* Read MAINLIST MACLIST GLOBAL SECTION to perform MAINTENANCE;
+    write temporary Maintlist file                                    */
+ n_gen = 0; txtlib_gen. = ''; is_gen. = 0  /* to keep trace of gener.  txtlib */
+ t_err = 0; txtlib_err. = ''    /* to keep trace of txtlib with error         */
+ patend = '----------'          /* pattern to find end of section             */
+ Do Forever
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'Q_err' 'mef_list
+    test = Left(line,10)
+    Parse Var line ':' par$val
+    Select
+        When test=patend       Then  Leave
+        Otherwise
+        End
+ End
+Return
+
+NEW_MAC:
+/* New maclib decoding and creation.                                 */
+Arg new_file
+'DESBUF'; is_start=0; macnum=0              /* Start maclibs creation*/
+
+  Do in=1 While 1
+     line = linein(new_file)
+     If eof Then Leave
+     test = Left(line,7)
+     If is_start Then Select
+        When test=patlib  Then  Do         /* New library.           */
+           Call new_mac_subgen
+           Call new_maclib                 /* New maclib found.      */
+           End
+        When test=patmod  Then Do          /* New member.            */
+           Parse Var line 'NAME='modname','
+           If modname = '' Then Do
+                Call errprompt '8 '
+                Call lineout filout,line
+                End
+           Else Do
+                memcount = memcount + 1
+                module.memcount = modname
+                member.macname.memcount=modname
+                Call lineout filout,'*COPY 'modname,,'F'
+                /* Call lineout filout,line */
+                End
+           End
+        Otherwise
+           Call lineout filout,line
+        End
+     Else Do
+        If test^= patlib Then Iterate in
+        Call new_maclib                     /* First maclib found.    */
+        is_start = 1
+        End
+ End in
+
+ Call new_mac_subgen
+ Call close mef_file
+Return
+
+
+NEW_MAC_SUBGEN:
+/* Checking and generating maclib.                                    */
+Call close filout
+If quiet("ESTATE" libname "MACLIB A")^=0 Then
+    If quiet("MACLIB GEN "libname libname)=0 Then Do
+       name=macname               /* Update arrays.                  */
+       mac_totn=mac_totn+1 ;  mac.mac_totn=name
+       macnam.name=maclnam ;  version.name=version
+       mactype.name=type   ;  memcount.name=memcount
+       mactxt.name=name    ;  compoptn.name=''
+       n_err.name=3        ;  txterr.name.1='compil.'
+                              txterr.name.2='& txtlib '
+                              txterr.name.3='not done. '
+       Call def_compil
+       Call compile
+       nnewtxt_from_newmac = nnewtxt_from_newmac + 1
+       newtxt_from_newmac.nnewtxt_from_newmac=name
+       End
+    Else Call errprompt '33' Q_Err libname
+Else Call errprompt '32' Q_Err libname
+
+Call quiet "ERASE "filout /* to erase the COPY file*/
+Return
+
+
+UN_MAC:
+/* All maclib members getting.                                       */
+Arg name
+data=Substr(date(s)time(h),3)
+nmem=memcount.name
+mac_name=maclib.name
+mac_type=filetype.name
+type=mactype.name
+bibfile=mac_name 'MEF_FILE A'
+Call state_file bibfile
+Select                            /* Composing the ./BIBL... card.    */
+   When type='F' Then patlib='F77'
+   When type='A' Then patlib='ASM'
+   When type='M' Then patlib='MAC'
+   When type='E' Then patlib='EXE'
+   When type='J' Then patlib='JCL'
+   When type='P' Then patlib='PL1'
+   When type='D' Then patlib='DAT'
+   When type='R' Then patlib='DOC'
+   Otherwise  patlib='VAR'
+   End
+bibli_card='./BIBLI'patlib 'ADD NAME='mac_name',SSI='data
+Call lineout bibfile, bibli_card
+Call close bibfile
+Do $iun=1 to nmem
+     member=member.name.$iun
+     Call getmod mac_name, member, mac_type
+     If Q_err^=0 Then Do
+          call errprompt '22'Q_err mac_name'-' member
+          Iterate $iun
+          End  /* If */
+     memb_card='C/MEMBR'patlib 'ADD NAME='member',SSI='data
+     Call lineout bibfile,memb_card
+     Call close bibfile
+     Call quiet 'COPY' member mac_type 'A' bibfile '(APPEND'
+     End $iun
+Return
+
+
+DEL_SUMM:
+ /* Maclib vector summary updating after maclib deleting.             */
+ /* mac.    : maclib list   (1,...mac_num)                            */
+ /* mac_totn: maclib total count                                      */
+ /* macdel. : deleted maclib (1,...ndel)                              */
+ /* ndeleted: deleted maclib count                                    */
+iup=0
+Do sup=1 to mac_totn
+    name=mac.sup
+    If macdel.name=1 Then Iterate sup
+    iup=iup+1
+    mac.iup=mac.sup               /* Updates maclib total array.      */
+End sup
+mac_totn=iup
+
+fortn=0; asmbn=0; execn=0; jcln=0; pl1n=0; datan=0; docn=0; varn=0
+fortlib.=''; asmblib.=''; execlib.=''; jcllib.=''; pl1lib.=''
+datalib.=''; doclib.='' ; varlib.=''
+txtlib.=''; txt_num=0; is_txt.=0
+Do imac=1 to mac_totn             /* Rebuilds summary arrays.         */
+    name=mac.imac
+    type=mactype.name
+    Select                        /* Maclibs.                         */
+         When type='F' Then Do
+              fortn=fortn+1; fortlib.fortn=name
+              End
+         When type='A' Then Do
+              asmbn=asmbn+1; asmblib.asmbn=name
+              End
+         When type='E' Then Do
+              execn=execn+1; execlib.execn=name
+              End
+         When type='J' Then Do
+              jcln =jcln+1; jcllib.jcln  =name
+              End
+         When type='P' Then Do
+              pl1n =pl1n+1; pl1lib.pl1n  =name
+              End
+         When type='D' Then Do
+              datan=datan+1; datalib.datan=name
+              End
+         When type='R' Then Do
+              docn =docn+1; doclib.docn  =name
+              End
+         Otherwise Do
+              varn =varn+1; varlib.varn  =name
+              End
+         End
+    txtname=mactxt.name           /* Txtlibs.                         */
+    If is_txt.txtname=1 Then Iterate imac
+    txt_num=txt_num+1; txtlib.txt_num=txtname; is_txt.txtname=1
+End imac
+Return
+
+
+MAC_EXIST:
+ /* Looks for the existence of a library in the MAINLIST.             */
+ /* macname : maclib name (decoded name)                              */
+Arg macname mactype
+Do i=1 to mac_totn
+say 'nome input:' macname '   |  nome mac.:' mac.i
+say 'tipo input:' mactype '   |  tipo mac.:' mactype.macname
+    If mac.i=macname Then
+         If mactype=mactype.macname Then Return i
+    End i
+i=0
+Return i
+
+
+NEW_SUMM:
+ /* Maclib vector summary updating after maclib insert.               */
+ /* mac.    : maclib list   (1,...mac_num)                            */
+ /* mac_num : maclib count                                            */
+ /* macnew. : new maclib (1,...ndel)                                  */
+ /* nnew    : new maclib count                                        */
+Arg mac., mac_num, macnew., nnew
+Do iup=1 to nnew
+    sup=mac_num+iup
+    mac.sup=macnew.iup
+    End iup
+mac_num=mac_num+nnew
+Return
+
+DEF_COMPIL:
+/* Defining compiler option and globals of the 'name' maclib.         */
+/* The local definitions overwrite the default definition.            */
+/* It follows a list of the variable content, sharing by the main pro-*/
+/* gram too:                                                          */
+/* mac_type: library type                                             */
+/* compiler: compiler execution call                                  */
+/* option  : copiler option                                           */
+/* globals : global library definition                                */
+
+Select
+    When mactype.name='F' Then Do
+         Mac_type='FORTRAN'
+         compiler='FORTVS'
+         If compoptn.name^=''  Then option=compoptn.name
+         Else option=fortopt
+         globals=' '
+         End
+    When mactype.name='A' Then Do
+         Mac_type='ASSEMBLE'
+         compiler='ASSEMBLE'
+         If compoptn.name^=''  Then option=compoptn.name
+         Else option=asmbopt 'TERMINAL NOPRINT'
+         If globals.name^=''  Then globals=globals.name
+         Else globals=asmbglob
+         globals='GLOBAL MACLIB' globals
+         End
+    Otherwise
+    End
+Return
+
+COMPILE:
+/* Execute compiling. It performs the following actions:              */
+/* - execute compiling with options in effect                         */
+/* - update summary vectors                                           */
+/* - erase listing and text (in case of errors)                       */
+/* - prompt errors on MAINLIST                                        */
+/* ie must be initialized to 0 before the first call.                 */
+/* Remember to do globals and compiler options definition.            */
+/* Variable list:                                                     */
+/*    member: member name                                             */
+/*    name  : maclib name                                             */
+/*    mac_name: 'MEF'name'?'                                          */
+/*    Compiler.name: compiler instruction                             */
+/*    option: compiler option                                         */
+/* Returned code: C_err : =1  compiling errors detected               */
+/*                      : =0  no errors detected                      */
+
+/*  MACRO libraries and options definition...                         */
+Call def_compil
+Call quiet globals
+
+/*  Compiling...                                                      */
+If Compiler.name^='' Then   Call quiet Compiler.name member '(' option
+Else Do
+     C_err=0
+     Return
+     End  /* Else */
+
+If Q_err^=0 Then Do                 /*   Updating error-variables.    */
+     ie = ie + 1
+     n_err.name=ie
+     txterr.name.ie = member
+     is_err.member = 1
+     Call quiet "ERASE "member " TEXT A"
+     Call errprompt '81' Q_err member mac_name
+     C_err=Q_err
+     Return
+     End
+
+C_err=0
+is_err.member = 0
+Call quiet "ERASE "Member "LISTING A "
+Return C_err
+
+
+/**> STATE_FILE(fileid)
+
+     Rename a MODULEF file, if it exists, into a MEF_SAVE filetype file.
+
+     fileid       : <fname> <ftype> A
+
+*//****************************************************************************/
+STATE_FILE: Procedure
+Parse Arg fname ftype .
+Call quiet 'RENAME' fname ftype 'A' fname 'MEF_OLD A'
+Return Q_err
+
+
+/**> MAC_MAP(mac_name 'mac_map')
+
+     Fills the mac_map. array, addressed by index, with the mac_name
+     member names and returns their number in mmnum.
+
+     mac_name     : maclib name
+     'mac_map'    : stem of the map array
+
+*//****************************************************************************/
+MAC_MAP:
+Arg $mac$ $mac_map$ .
+
+Interpret $mac_map$'.=""'              /* Clearing the given array.   */
+'MAKEBUF'
+'MACLIB MAP' $mac$ '(STACK'
+Pull .
+Do $im=1 To Queued()
+    Pull $member .
+    Interpret $mac_map$'.'$im '= $member'
+    End $im
+'DROPBUF'
+mmnum=$im-1
+Return
+
+
+TXT_MAP:
+/* Loading of a vector containing the member of a txtlib              */
+/* <txt_name>: txtlib name                                            */
+/* tmnum     : member count                                           */
+/* txtmap.   : txtlib map vector (addressed by member name)           */
+/* txt_in.   : how many times the member is actually being in the txt */
+
+If quiet('ESTATE' txt_name 'TXTLIB A')^=0 Then Do
+     tmnum=0 ;  txt_in.=0
+     Return
+     End  /* If */
+
+Call quiet('TXTLIB MAP' txt_name)
+txt_map=txt_name 'MAP A';  txtmap.=0;  imap=2; txt_in.=0
+Do forever                         /*   'imap' is loop index.         */
+    line=linein(txt_map,imap)
+    If eof Then Leave
+    $mem=subword(line,1,1)
+    If datatype($mem)='NUM' Then leave
+    txtmap.$mem=1
+    txt_in.$mem=txt_in.$mem+1
+    imap=imap+1
+    End
+tmnum=imap-2
+Call quiet "ERASE" txt_name "MAP A"
+Return
+
+IS_MEMBER_MAC: Procedure
+/* Does a member exist in a maclib?                                   */
+/* <mac_name>: maclib name                                            */
+/* mmnum     : member count                                           */
+/* macmap.   : maclib map vector                                      */
+Arg mac_name, member
+"MAKEBUF"
+"MACLIB MAP "mac_name" (STACK "
+Pull .
+Do im=1 To Queued()
+    Pull $mem .
+    If $mem=member Then Do
+         "DROPBUF"
+         Return '1'
+         End /* If */
+End im
+"DROPBUF"
+Return '0'
+
+IS_MEMBER_TXT: Procedure
+/* Loading of a vector containing the member of a txtlib              */
+/* <txt_name>: txtlib name                                            */
+/* member    : member name                                            */
+Arg txt_name, member
+'TXTLIB MAP' txt_name
+txt_map=txt_name 'MAP A';  txtmap.=0;  imap=2; txt_in.=0
+Do forever                         /*   'imap' is loop index.         */
+    line=linein(txt_map,imap)
+    If eof Then Leave
+    $mem=subword(line,1,1)
+    If $mem=member Then Do
+         Return '1'
+         End  /* If */
+    imap=imap+1
+End  /* forever */
+Call quiet "ERASE" txt_name "MAP A"
+Return '0'
+
+DEF_TYPE: Procedure
+/* Recovering the file-type from the MACLIB-type code...              */
+/* type  : MACLIB-type code                                           */
+Arg type .
+Select
+   When type='F' Then filetype = 'FORTRAN'
+   When type='A' Then filetype = 'ASSEMBLE'
+   When type='M' Then filetype = 'MACRO'
+   When type='E' Then filetype = 'EXEC'
+   When type='J' Then filetype = 'JCL'
+   When type='P' Then filetype = 'PL1'
+   When type='D' Then filetype = 'DATA'
+   When type='R' Then filetype = 'REPORTS'
+   Otherwise  filetype = 'VARIOUS'
+   End
+Return filetype
+
+READ_MAINLIST:
+ /* Read MAINLIST file to get all variables and params     */
+
+ fortlib.=''; fortn=0; asmblib.=''; asmbn=0
+ execlib.=''; execn=0; pl1lib. =''; pl1n=0; jcllib.=''; jcln=0
+ datalib.=''; datan=0; doclib. =''; docn=0; varlib.=''; varn=0
+
+
+ newmac.=''; nnewmac=0 ; updmac.=''; nupdmac=0
+ delmac.=''; ndelmac=0 ;  unmac.='';  nunmac=0
+ newtxt.=''; nnewtxt=0 ; deltxt.=''; ndeltxt=0
+
+ mac.=''   ;  mac_totn=0 ; macnam.=''
+ maclib.='';  version.=''; mactype.=''; memcount.=0; member.=''
+ mactxt.=''; compiler.=''; globals.=''; filetype.=''
+ newmod.='';  nnewmod.=0 ;  update.=''; nupdate.=0
+ delete.='';  ndelete.=0 ;  getmod.=''; ngetmod.=0
+ txterr.='';  n_err.=0
+
+ txterror=''; patt_comp='compil.'; is_comp.=1
+
+ continue = '         .'
+ patend   = Copies(' ',10)         /* pattern to find end of member list      */
+ eoflist  = Copies('*',10)         /* pattern to mark the end of MAINLIST     */
+ startmac = Copies('=',10)         /* to mark the start of maclist section    */
+ startlib = Copies('-',10)         /* to mark the start of mac/txt section    */
+
+ Call file_names
+
+ /* Start reading header */
+ line = linein(mef_list)
+ If eof Then  Call errors '6 'eof' 'mef_list
+
+ installdate = keyword_val('INSTALL. :',string,)
+ logfilename = keyword_val('LOGFILE  :',string,)
+ fortopt     = keyword_val('FORTVS   :',string,)
+ asmbglob    = keyword_val('ASMGLOBAL:',string,)
+ asmbopt     = keyword_val('ASSEMBLE :',string,)
+ txtlibglob  = keyword_val('TXTGLOBAL:',string,)
+
+ Do il=1 To 100
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    $test$ = Left(line,10)
+    Select
+         When $test$=patend  Then  Leave   /* no more members  */
+         When $test$=eoflist | $test$=startmac Then Do
+                  Call errors '9 999  'mef_list
+                  End
+         Otherwise $$line.il = line
+         End
+    End
+ n$$line = il-1
+
+ mac_totn = keyword_val('MACLIBS  :',,)
+ nnewmac = keyword_list('NEWMAC   :','newmac',,single)
+ nupdmac = keyword_list('UPDATE   :','updmac',,single)
+ ndelmac = keyword_list('DELETE   :','delmac',,single)
+ nunmac  = keyword_list('UNMAC    :','unmac' ,,single)
+ nnewtxt = keyword_list('NEWTXT   :','newtxt',,single)
+ ndeltxt = keyword_list('DELETE   :','deltxt',,single)
+
+ Do imac=1 To mac_totn        /* start_loop for all maclib section            */
+    Call next_section
+    mac_n    = keyword_val('MACNUM   :',,)
+    macname  = keyword_val('MACLIB   :',,); lib = mac$nam$
+    mac.imac = lib
+    maclib.lib  = macname
+    macnam.lib  = mac$lib$
+Say 'macnam:' macnam.lib
+Say 'maclib:' maclib.lib
+    version.lib = keyword_val('VERSION  :',string,)
+
+    maclibtype  = keyword_val('MACTYPE  :',string,)
+    type        = Left(maclibtype,1)
+    Select
+       When type='F' Then filetype.lib = 'FORTRAN'
+       When type='A' Then filetype.lib = 'ASSEMBLE'
+       When type='M' Then filetype.lib = 'MACRO'
+       When type='E' Then filetype.lib = 'EXEC'
+       When type='J' Then filetype.lib = 'JCL'
+       When type='P' Then filetype.lib = 'PL1'
+       When type='D' Then filetype.lib = 'DATA'
+       When type='R' Then filetype.lib = 'REPORTS'
+       Otherwise  filetype.lib = 'VARIOUS'
+       End
+
+    mactype.lib = type
+    Call fill_liblist lib    /* Update the corresponding library list */
+
+    memcnt   = keyword_val('MEMCOUNT :',,)
+    memlist  = keyword_list('MEMBERS  :','memb',)
+       If memlist^=memcnt Then Do
+              msg1 = ' Memcount ('memcnt') is not equal to the',
+                        'number ('memlist') of members in the'
+              msg2 = 'list of' mac.imac '.'
+              Call lineout mef_log, msg1, msg2
+              memcnt  = memlist
+              End
+    memcount.lib = memcnt
+    Do im=1 To memcnt
+       member.lib.im = memb.im
+       End
+
+
+    Select
+       When mactype.lib='F' Then Do               /* fortran maclib */
+            mactxt.lib   = keyword_val('TXTLIB   :',,)
+            compiler.lib = 'FORTVS'
+            globals.lib  = ''
+            compoptn.lib = keyword_val('FORTVS   :',string,)
+            txterr       = keyword_val('TXTERR   :',,)
+            End
+       When mactype.lib='A' Then Do               /* assemble maclib */
+            mactxt.lib   = keyword_val('TXTLIB   :',,)
+            compiler.lib = 'ASSEMBLE'
+            globals.lib  = keyword_val('ASMGLOBAL:',string,)
+            compoptn.lib = keyword_val('ASSEMBLE :',string,)
+            txterr       = keyword_val('TXTERR   :',,)
+            End
+       Otherwise Do
+            mactxt.lib   = ''
+            compiler.lib = ''
+            globals.lib  = ''
+            compoptn.lib = ''
+            txterr       = ''
+            End
+       End  /*select */
+    If txterr=patt_comp Then is_comp.lib=0
+
+    memlist = keyword_list('NEWMOD   :','memb',,)
+    nnewmod.lib = memlist
+    Do im=1 To memlist
+       newmod.lib.im = memb.im
+       End
+
+    memlist = keyword_list('UPDATE   :','memb',,)
+    nupdate.lib = memlist
+    Do im=1 To memlist
+       update.lib.im = memb.im
+       End
+
+    memlist = keyword_list('DELETE   :','memb',,)
+    ndelete.lib = memlist
+    Do im=1 To memlist
+       delete.lib.im = memb.im
+       End
+
+    memlist = keyword_list('GETMOD   :','memb',,)
+    ngetmod.lib = memlist
+    Do im=1 To memlist
+       getmod.lib.im = memb.im
+       End
+
+    End imac
+
+ Call close   mef_list
+
+ l = 0                       /* start_loop to check txtlib                    */
+ txtlib.=''; txt_totn=0; is_txt.=0
+ txtlib_err.=''; t_err=0
+ Do imac=1 To mac_totn
+    lib = mac.imac
+    name = mactxt.lib
+    If name = ''   Then Iterate
+    If is_txt.name Then Iterate
+    l = l + 1
+    is_txt.name = 1
+    txtlib.l = name
+    End imac
+ txt_totn = l
+
+Return
+
+
+WRITE_MAINLIST:
+ /* Write MAINLIST file to get all variables updated        */
+
+ Call quiet "ERASE  "mef_old
+ Call quiet "RENAME "mef_list  mef_old
+
+ Call lineout mef_list,'MODULEF  MAINTENANCE  LIST',,'F',70
+ Call lineout mef_list,' '
+ Call lineout mef_list,'INSTALL. :      'installdate
+ Call lineout mef_list,' '
+ Call lineout mef_list,'LOGFILE  :   'mef_log
+ Call lineout mef_list,' '
+ Call lineout mef_list,'FORTVS   :   'fortopt
+ Call lineout mef_list,'ASMGLOBAL:   'asmbglob
+ Call lineout mef_list,'ASSEMBLE :   'asmbopt
+
+ Call lineout mef_list,'TXTGLOBAL:  '
+ Do il=1 To n$$line
+    Call lineout mef_list,$$line.il
+    End
+
+ Call lineout mef_list,' '
+ Call lineout mef_list,' '
+ Call lineout mef_list,Copies('-',70)
+ Call lineout mef_list,' '
+ Call lineout mef_list,'MACLIBS  :  'Right(mac_totn,8)
+
+ If fortn^=0 Then
+    Call write_list mef_list, 'FORTRAN  -', 'fortlib', fortn, space
+ If asmbn^=0 Then
+    Call write_list mef_list, 'ASSEMBLY -', 'asmblib', asmbn, space
+ If execn^=0 Then
+    Call write_list mef_list, 'EXEC     -', 'execlib', execn, space
+ If  pl1n^=0 Then
+    Call write_list mef_list, 'PL/1     -',  'pl1lib',  pl1n, space
+ If  jcln^=0 Then
+    Call write_list mef_list, 'JCL      -',  'jcllib',  jcln, space
+ If datan^=0 Then
+    Call write_list mef_list, 'DATA     -', 'datalib', datan, space
+ If  docn^=0 Then
+    Call write_list mef_list, 'DOCUMEN. -',  'doclib',  docn, space
+ If  varn^=0 Then
+    Call write_list mef_list, 'VARIOUS  -',  'varlib',  varn
+
+ Call lineout mef_list,' '
+ Call lineout mef_list,'NEWMAC   :  '
+ Call lineout mef_list,'UPDATE   :  '
+ Call lineout mef_list,'DELETE   :  '
+ Call lineout mef_list,'UNMAC    :  '
+ Call lineout mef_list,' '
+ Call lineout mef_list,Copies('-',70)
+ Call lineout mef_list,' '
+
+ Call lineout mef_list,'TXTLIBS  :  'Right(txt_totn,8)
+
+ If txt_totn^=0 Then Do
+    Call write_list mef_list, '         .', 'txtlib', txt_totn
+    Call lineout    mef_list,' '
+    End
+
+ If t_err=0 Then  Call lineout mef_list, 'TXTERR   :'
+      Else  Call write_list mef_list, 'TXTERR   :', 'txtlib_err', t_err
+ Call lineout mef_list, ' '
+ Call lineout mef_list, 'NEWTXT   :'
+ Call lineout mef_list, 'DELETE   :'
+ Call lineout mef_list,' '
+
+ Do imac=1 To mac_totn
+
+    lib  = mac.imac
+
+    type = mactype.lib
+    Select
+       When type='F' Then libtype = 'FORTRAN  SOURCES'
+       When type='A' Then libtype = 'ASSEMBLER  SOURCES'
+       When type='M' Then libtype = 'MACRO  SOURCES'
+       When type='E' Then libtype = 'EXEC/REXX  PROCEDURES'
+       When type='J' Then libtype = 'JCL  PROCEDURES'
+       When type='P' Then libtype = 'PL/1  SOURCES'
+       When type='D' Then libtype = 'DATA  FILES'
+       When type='R' Then libtype = 'REPORTS  FILES'
+       Otherwise  libtype = 'VARIOUS  TYPE  FILES'
+       End
+
+    Call lineout mef_list,Copies('=',70)
+    Call lineout mef_list,'MACNUM   :  'Right(imac,8)
+    Call lineout mef_list,'MACLIB   :  'Right(macnam.lib,10)
+    Call lineout mef_list,'VERSION  :  'version.lib
+    Call lineout mef_list,'MACTYPE  :  'libtype
+    Call lineout mef_list,' '
+    Call lineout mef_list,'MEMCOUNT :  'Right(memcount.lib,8)
+    Call write_list mef_list,'MEMBERS  :', 'member.'lib, memcount.lib
+    Call lineout mef_list,' '
+    Select
+       When type='F' Then Do
+          Call lineout mef_list,'TXTLIB   :  'Right(mactxt.lib,8)
+          Call lineout mef_list,'FORTVS   :  'compoptn.lib
+          End
+       When type='A' Then Do
+          Call lineout mef_list,'TXTLIB   :  'Right(mactxt.lib,8)
+          Call lineout mef_list,'ASMGLOBAL:  'globals.lib
+          Call lineout mef_list,'ASSEMBLE :  'compoptn.lib
+          End
+       Otherwise
+       End
+    If type='F' | type='A' Then Do
+       If n_err.lib=0 Then Do
+          If is_comp.lib=1 Then Call lineout mef_list, 'TXTERR   :'
+          Else Call lineout mef_list, 'TXTERR   :' not_compiled
+          Call lineout mef_list, ' '
+          Call lineout mef_list, 'NEWMOD   :'
+          Call lineout mef_list, 'UPDATE   :'
+          End
+       Else Do
+          If is_comp.lib=1 Then
+             Call write_list mef_list, 'TXTERR   :', 'txterr.'lib, n_err.lib
+          Else Call lineout mef_list, 'TXTERR   :' not_compiled
+          Call lineout    mef_list, ' '
+          Call lineout    mef_list, 'NEWMOD   :'
+          If is_comp.lib=1 Then Do
+               Call write_list mef_list, 'UPDATE   :', 'txterr.'lib, n_err.lib
+/*             Call lineout    mef_list, ' '                          */
+               End
+          Else
+               Call lineout mef_list, 'UPDATE   :'
+          End
+       End
+    Else Do
+       Call lineout mef_list,' '
+       Call lineout mef_list,'NEWMOD   :  '
+       Call lineout mef_list,'UPDATE   :  '
+       End
+
+    Call lineout mef_list,'DELETE   :  '
+    Call lineout mef_list,'GETMOD   :  '
+    Call lineout mef_list,' '
+ End imac
+
+ Call lineout mef_list,Copies('*',70)
+ Call close   mef_list
+
+Return
+/**** end utilities ******/
+
+/**> NO_CMD
+
+     Command not implemented.
+
+*//****************************************************************************/
+NO_CMD:
+"VMFCLEAR";"CONWAIT"; "DESBUF"
+message = "======  MODULEF NOCMD_1                 ======@@",
+          "Not implemented.@@",
+          "Notice that you can leave the program any time@",
+          "entering  '..' or 'QUIT'.@",
+          "Press ENTER to continue ..."
+Call promptx message
+
+/*   operations that the command performs */
+Call promptx 'Command not yet implemented.'
+
+Return
+
+
+/******************************************************************************/
+/***********************      REXX  FUNCTIONS     *****************************/
+/******************************************************************************/
+                                             /* G. Seriani  10-10-87  */
+/**> HELP(helpword)
+
+     Display a help text according to <helpword>.
+     The help text must have a first line starting with the string
+     HELP<helpword> and the last one starting with HELP<....> .
+
+*//****************************************************************************/
+HELP: Procedure; "VMFCLEAR"
+   Arg  helpword .
+   i = 0              /* Find comment beginning with HELPkeywd ... */
+   helpword = 'HELP'||helpword
+   Do Until Abbrev(left(sourceline(i),15),helpword,2)
+      i = i + 1
+      If i > 700 then Do
+         Say "Just enter MEFMAINT ? if you're ignorant ..."
+         Exit 1
+         End
+      End             /* Display until next HELPkeywd comes along */
+   Do j=i + 1 While Left(Sourceline(j),4) ^= 'HELP'
+      line = Sourceline(j)
+      If Left(line,2)='..' Then Do
+                                Say; Say '(Press ENTER to continue ....)'
+                                Pull .
+                                "VMFCLEAR"; Iterate
+                                End
+      Say line
+      End
+   Exit
+/* HELP end *//****************************************************************/
+
+/**> ISYES(question)
+
+     Return  1  if the user answered Yes to  <question>
+     Return  0  if the user answered No  to  <question>
+     Exit program if are entered '..' or 'QUIT' .
+
+*//****************************************************************************/
+ISYES: Procedure
+   Parse Arg question
+   Do Until user_answer='Y' | user_answer='N'
+      "VMFCLEAR"; Say; Say; Say;
+      Call prompt question '@ (Yes/No) ?'
+      Pull answer rest
+      If rest ^= '' Then do
+         Say '  Extraneous parameter.'
+         user_answer = ''
+         Iterate
+         end
+      Select
+         When Abbrev('YES',answer,1) Then user_answer = 'Y'
+         When Abbrev('NO',answer,1)  Then user_answer = 'N'
+         When answer='..' | answer='QUIT' Then Call p_exit '90 100'
+         Otherwise  user_answer = ''
+      End
+   End
+Return user_answer='Y'
+
+/* ISYES  end  *//*************************************************************/
+
+/**> ISYESD(question)
+
+     Return  1  if the user answered Yes to  <question>
+                is the default value for any answer.
+     Return  0  only and only if the user answered No  to  <question>
+     Exit program if are entered '..' or 'QUIT' .
+
+*//****************************************************************************/
+ISYESD: Procedure
+   Parse Arg question
+   Do Until user_answer='Y' | user_answer='N'
+      "VMFCLEAR"; Say; Say; Say;
+      Call prompt question '@ (Yes/No, Default is YES) ?'
+      If rest ^= '' Then do
+         Say '  Extraneous parameter.'
+         user_answer = ''
+         Iterate
+         end
+      Select
+         When Abbrev('YES',answer,1) Then user_answer = 'Y'
+         When Abbrev('NO',answer,1)  Then user_answer = 'N'
+         When answer='..' | answer='QUIT' Then Call p_exit '90 100'
+         Otherwise  user_answer = 'Y'
+      End
+   End
+Return user_answer='Y'
+
+/* ISYESD  end *//*************************************************************/
+
+/**> ASK(n_parms, defaults, request)
+
+     Prompt <request> to the user in order to enter the requested
+     parameters. If no parameters are entered return the defaults,
+     if supplied, or ask again to enter parameters.
+     Exit program if are entered '..' or 'QUIT' .
+
+     <n_parms>        : number of parameters to enter.
+     <defaults>       : values returned if no parameters are entered.
+     <request>        : character string to prompt at the console,
+                        multiple string are separated by '@' character.
+
+     At return:
+     ASK              : contains the asked parameters.
+
+*//****************************************************************************/
+ASK: Procedure
+   Parse Arg n_parms . , defaults, request
+   Select
+      When Arg()=0 Then
+           Return 'ASK> Error, no valid arguments.'
+      When n_parms='' | n_parms=0 Then
+           Return 'ASK> Error, 0 parameters asked.'
+      When n_parms^='' & ^Datatype(n_parms,Whole) Then
+           Return 'ASK> Error, invalid number of parameters asked.'
+      When defaults^='' & Words(defaults)^=n_parms Then
+           Return 'ASK> Error, invalid number of defaults.'
+      When Arg(3,'O') Then
+           Return 'ASK> Error, no question to ask.'
+      Otherwise
+      End
+   parms = ''
+   If defaults='' Then
+         Do Until Words(parms)=n_parms
+            Call prompt request
+            Pull parms
+            If parms='..' | parms='QUIT' Then Call p_exit '90 100'
+            End
+      Else Do
+         Call prompt request
+         Say '  defaults: 'defaults
+         Pull parms
+         If parms='..' | parms='QUIT' Then Call p_exit '90 100'
+         np = Words(parms)
+         parms = Subword(parms' 'Subword(defaults,np+1),1,n_parms)
+         End
+   Return parms
+/* ASK  end *//****************************************************************/
+
+/**> PROMPT(lines)
+
+     To prompt <lines> at the terminal.
+
+     <lines>    is the prompt character string, multiple lines are
+                separated by '@' character.
+
+*//****************************************************************************/
+PROMPT: Procedure
+   Parse Arg lines
+   rest = lines
+   "VMFCLEAR"; Say; Say; Say;
+   Do Until rest=''
+      Parse Var rest line '@' rest
+      Say '  'Strip(line)
+      End
+   Return
+
+PROMPTX:     /* as PROMPT but exit if entered '..' or 'QUIT'                 */
+   Parse Arg message
+   Call prompt message; Pull $key
+   If $key='..' | $key='QUIT' Then Call p_exit '90 100'
+   Return
+/* PROMPT  end *//*************************************************************/
+
+/**> QUIET(command)
+
+     Issue a CP/CMS  <command>  WITHOUT displaying messages or jumping
+     to ERROR if return code is non_zero.
+     Return the the return code from  <command>.
+
+*//****************************************************************************/
+QUIET:
+   Signal off error
+   rc = 0
+   "SET CMSTYPE HT"
+   ""Arg(1)             /* execute CP/CMS command get return code value in rc */
+   retcode = rc
+   "SET CMSTYPE RT"
+   Q_err = retcode
+Return retcode
+/* QUIET  end *//**************************************************************/
+
+/**> find_str(file_id, string, rec_position, zone)
+
+     Search the file <file_id> for the first occurrence of a line
+     containing <string> and return that record. The search is
+     started from <rec_position> in the file and is between the
+     columns defined by <zone>.
+
+     <file_id>      : fname ftype fmode
+     <string>       : characters string to search for.
+     <rec_position> : starting record for the search, default is 1.
+     <zone>         : n1 n2 , are the two columns to search between,
+                      default are 1 * (1 to end of record).
+
+     at return:
+     n_relative     : relative record number from <rec_position>,
+                      = 0 if <string> not found.
+     n_absolute     : absolute record number from start of file,
+                      = 0 if <string> not found.
+     find_str           : is the contents of the record with <string>,
+                      = '' if <string> not found.
+
+*//********************************************************************/
+find_str: Procedure Expose n_relative n_absolute
+   Parse Arg fname ftype fmode .  , string, recnum, zone
+
+   n_relative = 0;  n_absolute = 0; record = ''
+
+   If recnum='' Then recnum = 0
+   If zone='' Then Do
+                   "EXECIO * DISKR "fname ftype fmode recnum,
+                                   " (FIND @"string"@"
+                   retc = rc
+                   End
+              Else Do
+                   "EXECIO * DISKR "fname ftype fmode recnum,
+                                   " (LOCATE @"string"@ ZONE "zone
+                   retc = rc
+                   End
+   If retc^=0 Then Return record
+              Else Do
+                   Parse Pull n_relative n_absolute
+                   Parse Pull record
+                   End
+  Return record
+/* find_str  end *//***********************************************************/
+
+/**> LOCATE(file_id, string, rec_position, zone)
+
+     Search the file <file_id> for the first occurrence of a line
+     containing <string> and set pointer on that record, so that the
+     next read/write operation will start on the folowing record.
+     The search is started from <rec_position> in the file and is
+     between the columns defined by <zone>.
+
+     <file_id>      : fname ftype fmode
+     <string>       : characters string to search for.
+     <rec_position> : starting record for the search, default is 1.
+     <zone>         : n1 n2 , are the two columns to search between,
+                      default are 1 * (1 to end of record).
+
+     at return:
+     LOCATE         : = 1 if found record, = 0 if not found.
+
+*//********************************************************************/
+LOCATE: Procedure
+   Parse Arg fname ftype fmode .  , string, recnum, zone
+
+   If recnum='' Then recnum = 0
+   If zone='' Then Do
+                   "EXECIO * DISKR "fname ftype fmode recnum,
+                                   " (FIND @"string"@ SKIP"
+                   retc = rc
+                   End
+              Else Do
+                   "EXECIO * DISKR "fname ftype fmode recnum,
+                             " (LOCATE @"string"@ ZONE "zone" SKIP"
+                   retc = rc
+                   End
+   If retc^=0 Then Return 0
+  Return 1
+/* LOCATE  end *//*************************************************************/
+
+/**> FORMAT_WORDS(w_list, w_n, words, field)
+
+     Return a string of length <words> words, where each word is right
+     justified on a field of length <field>.
+     The total string length returned is  words*field.
+     The words are taken from the <w_list> array starting from the
+     <w_n> word.
+
+     <w_list>         : name of the array containing the words.
+     <w_n>            : array position to start from.
+     <words>          : number of the words to be returned in the string
+     <field>          : length of the field for each word.
+
+     At return:
+     FORMAT_WORDS     : contains the formatted string.
+
+*//****************************************************************************/
+FORMAT_WORDS:
+   Arg w$list$,w$n$,words$$,field$$
+/* Procedure Expose Value(w$list$'.') */
+  list$$ = ''
+  Do n$$=w$n$ to w$n$+(words$$-1)
+     list$$ = list$$||Right(Strip(Value(w$list$'.'n$$)),field$$)
+     End
+  Return list$$
+/* FORMAT_WORDS  end *//*******************************************************/
+
+/**> WRITE_LIST(file, keyvalue, list, len, space)
+
+     Write on <file> a formatted <list> containing <len> words.
+     It starts writing <keyvalue> first.
+
+     <file>           : name of the file, fname ftype fmode
+     <keyvalue>       : keyword to write first.
+     <list>           : name of the array containing the list.
+     <len>            : total number of words in the list.
+     <space>          : if exist space a line.
+
+
+*//****************************************************************************/
+WRITE_LIST:
+ Arg file$, key$val, $list$, len$, space$
+
+ Call lineout file$, Left(key$val,10)||format_words($list$,1,6,10)
+
+ Do n$m=7 To len$ By 6
+    Call lineout file$, '         .'format_words($list$,n$m,6,10)
+    End
+
+ If Arg(5,'E') Then Call lineout file$, '         .'  /* to space a line      */
+
+ Return
+/* WRITE_LIST  end *//*********************************************************/
+
+/**> LINEIN(file_id, line_position)
+
+     Return a line from <file_id> starting at <line_position>.
+
+     <file_id>        : fname ftype fmode
+     LINEIN()         : get a line from console.
+     LINEIN(file_id)  : read a line from <file_id> starting at current
+     read position determined by previous I/O, it is FIRST line for a
+     newly opened file.At return
+     eof              : =0 if no EOF, =1 if EOF, =-1 if error.
+
+*//****************************************************************************/
+LINEIN: Procedure Expose eof
+   Parse Arg fname ftype fmode .  , linenum
+   eof = 0
+   If Arg()=0 | Arg(1,'O') Then Do   /* Get line from console if no arguments */
+                                Parse Pull line
+                                If line="" Then eof = 1
+                                Return line      /* RETURN  if no arguments   */
+                            End
+   If ftype=''   Then ftype = 'FILE'             /* DEFAULT  file  type       */
+   If fmode=''   Then fmode = 'A'                /* DEFAULT  file  mode       */
+   If Arg(2,'E') & ^Datatype(linenum,Whole)
+                  Then Do
+                       Say ' Invalid line_number in  LINEIN  call'
+                       eof = -1 ; Return ""      /* RETURN on error condition */
+                  End
+   If linenum=''  Then linenum = 0               /* Default first line        */
+   "EXECIO 1 DISKR "fname ftype fmode linenum" ( VAR  LINE"
+   if rc=2  Then Do
+                 eof = 1 ; Return ""             /* RETURN  if  EOF           */
+            End
+   If rc^=0 Then Do
+                 Say 'Unexpected return code 'rc' from  EXECIO disk ',
+                     'read of file 'fname ftype fmode
+                 Say 'Check LINEIN call'
+                 eof = -1 ; Return rc            /* RETURN on error condition */
+            End
+Return line
+/* LINEIN  end *//*************************************************************/
+
+/**> LINEOUT(file_id, string, line_position, recfm, lrecl)
+
+     Write <string> to the <file_id> starting at <line_position>.
+
+     <file_id>        : fname ftype fmode
+     LINEOUT(file_id) : close the file <file_id>.
+     LINEOUT(,string) : write <string> on the console.
+     LINEOUT(file_id,string) : write <string> on the <file_id> starting
+     at current write position determined by previous I/O, it is the
+     end of the stream for a newly opened file (APPEND mode).
+     For a new file created when no old file was found at first lineout
+     the record format <recfm> must be specified if fixed.
+     For old file the record format and length of that file apply.
+     <recfm>          : The default is 'V' (variable), 'F' for fixed.
+     <lrecl>          : rec. length for fixed file, the default is 80.
+
+     At return:
+     LINEOUT          : =1 if no error, =0 if on error.
+
+*//****************************************************************************/
+LINEOUT: Procedure
+   Parse Arg fname ftype fmode . , line , linenum , recfm , lrecl
+
+   if Arg()=0    Then Return '0'
+   If Arg(1,'O') Then Do           /* Write line to the console if no file_id */
+                      Say line
+                      Return '1'
+                 End
+   If ftype=''   Then ftype = 'FILE'             /* DEFAULT  file  type       */
+   If fmode=''   Then fmode = 'A'                /* DEFAULT  file  mode       */
+   if Arg()=1    Then Do
+                      "EXECIO 0 DISKW "fname ftype fmode " ( FINIS "
+                      retc = rc
+                      Signal ENDIO
+                 End
+   If Arg(3,'E') & ^Datatype(linenum,Whole)
+                  Then Do
+                       Say ' Invalid line_number in  LINEOUT  call'
+                       Return '0'                /* RETURN on error condition */
+                  End
+   If linenum=''  Then linenum = 0               /* APPEND mode               */
+   If recfm^='F'  Then Do
+                       recfm = ""; lrecl = ""
+                  End
+                  Else Do
+                       If lrecl^='' & ^Datatype(lrecl,Whole) Then Do
+                              Say ' Invalid record_length in  LINEIN  call'
+                              Return '0'         /* RETURN on error condition */
+                           End
+                  End
+   "EXECIO 1 DISKW "fname ftype fmode linenum recfm lrecl" ( VAR LINE"
+    retc = rc
+ENDIO:
+   If retc=1 Then Do
+                 Say 'Truncated record writing file 'fname ftype fmode
+                 Say 'Check LINEOUT call'
+                 Return '0'           /* RETURN on error condition */
+            End
+   If retc^=0 Then Do
+                 Say 'Unexpected return code 'rc' from  EXECIO disk ',
+                     'write of file 'fname ftype fmode
+                 Say 'Check LINEOUT call'
+                 Return '0'           /* RETURN on error condition */
+            End
+Return '1'
+/* LINEOUT end *//*************************************************************/
+
+/**> CLOSE(file_id)
+
+     Close the file  <file_id>
+
+     <file_id>        : fname ftype fmode
+
+     At return:
+     CLOSE            : =1 if no error , =0 if on error.
+
+*//****************************************************************************/
+CLOSE: Procedure
+   Parse Arg fname ftype fmode .
+
+   if Arg()=0    Then  Return '0'
+   If ftype=''   Then ftype = 'FILE'             /* DEFAULT  file  type       */
+   If fmode=''   Then fmode = 'A'                /* DEFAULT  file  mode       */
+   retc = 1
+   "SET CMSTYPE HT"
+   "FINIS "fname ftype fmode
+   If rc^=0 Then retc = 0
+   "SET CMSTYPE RT"
+Return retc
+/* CLOSE end *//***************************************************************/
+
+
+/**> UPDATE ( Mac-name , Txt-name , Mod-name ,Mod-type)
+
+     To update a member in a MACLIB and a TXTLIB
+
+     <Mac-name>     : MACLIB in wich the member has to be updated
+     <Txt-name>     : TXTLIB in wich the member has to be updated
+     <Mod-name>     : name of the member to update
+     <Mod-type>     : type of the member to update
+
+     At return:
+     UPDATE         : =0 if no error,
+                    : =-1 no arguments,
+                    : ^=0,1 CMS error return code.
+
+*//********************************************************************/
+UPDATE: Procedure
+  Parse Arg Mac_name, Txt_name, Mod_name, Mod_type
+
+  Upper Mac_name Txt_name Mod_name Mod_type
+  Select
+     When Arg()=0  | Arg()=1 Then Do
+          Say  'UPDATE> Error, no valid arguments'
+          Return '-1'
+          End
+     Otherwise
+     End
+
+  If quiet('ESTATE' Mod_name 'COPY A')=0  Then,
+       Call quiet 'COPYFILE' Mod_name 'COPY A = OLD-COPY = (REP'
+  Call quiet 'COPYFILE' Mod_name Mod_type 'A = COPY = (REP'
+  Call quiet 'MACLIB REP' Mac_name Mod_name
+
+  Call quiet 'TXTLIB DEL' Txt_name Mod_name
+  Call quiet 'TXTLIB ADD' Txt_name Mod_name
+
+  Call quiet "ERASE" Mod_name  Mod_type "A"
+  Call quiet "ERASE" Mod_name  "COPY A"
+  Call quiet "ERASE" Mod_name  "TEXT A"
+
+  Return '0'
+/* UPDATE  end *//*************************************************************/
+
+
+/**> GETMOD ( Mac-name , Mod-name , Mod-type )
+
+     To get a member from a MACLIB
+
+     <Mac-name>     : MACLIB from wich the member has to be extracted
+     <Mod-name>     : name of the member to extract
+     <Mod-type>     : filetype to assign to the extract member
+
+     At return:
+     GETMOD         : =0 if no error,  =CMS return code if on error.
+
+*//********************************************************************/
+GETMOD: Procedure
+  Parse Arg Mac_name, Mod_name, Mod_type
+
+  Upper Mac_name Mod_name Mod_type
+  Select
+     When Arg()=0  | Arg()=1 Then Do
+          Say  'GETMOD> Error, no valid arguments'
+          Return '-1'
+          End
+     Otherwise
+     End
+
+  Call file_names
+
+  fileg=Mod_name Mod_type 'A'
+  If quiet('ESTATE' fileg)=0  Then Do
+           'RENAME' fileg Mod_name 'MEF_SAVE A'
+           message1='GETMOD> There is a file' fileg,
+                    'on the disk and out of the library.'
+           message2='        It will be renamed into ftype MEF_SAVE.',
+                    'on the disk and out of the library.'
+           Call outmsg  mef_log, message1, message2
+           End
+
+  "FILEDEF INMOVE  DISK" Mac_name " MACLIB * ( MEMBER" Mod_name
+  "FILEDEF OUTMOVE DISK" Mod_name Mod_type "A"
+  If quiet('MOVEFILE')^=0  Then Do
+                    Say; Say 'GETMOD> Error fetching module ' Mod_name
+                    Return Q_err
+                    End
+  Return '0'
+/* GETMOD  end *//*************************************************************/
+
+/**> DELMOD ( Mac-name , Txt-name , Mod-name )
+
+     To delete a member from a MACLIB and a TXTLIB
+
+     <Mac-name>     : MACLIB from wich the member has to be deleted
+     <Txt-name>     : TXTLIB from wich the member has to be deleted
+     <Mod-name>     : name of the member to delete
+
+     At return:
+     DELMOD        : =0 if no error,  =CMS return code if on error.
+
+*//********************************************************************/
+DELMOD: Procedure
+  Parse Arg Mac_name, Txt_name , Mod_name
+
+  Upper Mac_name Txt_name Mod_name
+  Select
+     When Arg()=0  | Arg()=1 Then Do
+          Say  'DELMOD> Error, no valid arguments'
+          Return '-1'
+          End
+     Otherwise
+     End
+
+  Call file_names
+
+  If quiet('MACLIB DEL' Mac_name Mod_name)^=0 Then Do
+           msg='LOCAL DELETE> Member' Mod_name 'not found in MACLIB',
+                    Mac_name
+           Call outmsg mef_log, msg
+           Return retc
+           End
+  If quiet('TXTLIB DEL' Mac_name Mod_name)^=0 Then Do
+           msg='LOCAL DELETE> Member' Mod_name 'not found in TXTLIB',
+                    Txt_name
+           Call outmsg mef_log, msg
+           Return retc
+           End
+  Return '0'
+/* DELMOD  end *//*************************************************************/
+
+/**> OUTMSG ( file text1 text2 text3 )
+
+     Print messages on a file.
+
+     file         is the file.
+     text1, text2, text3 are character strings used to make the message.
+
+*//****************************************************************************/
+OUTMSG: Procedure
+   Parse Arg file, text1, text2, text3
+   Call lineout file, Time() text1
+   If text2^='' Then Call lineout file, Copies(' ',9)text2
+   If text3^='' Then Call lineout file, Copies(' ',9)text3
+Return Retcode
+
+/* ERRPROMPT  end *//**********************************************************/
+
+/**> ERRPROMPT (number retcode text)
+
+     Print error messages but not exit program.
+
+     number       is the error number.
+     retcode      is the return code.
+     text         is a character string used to make the error message.
+
+*//****************************************************************************/
+ERRPROMPT:
+   Arg number retcode text
+   Parse var text f1 f2
+   Call file_names
+   extra1 = ''; extra2 = ''
+   Select
+     When number='1' Then
+          message = ' Invalid command  'text
+     When number='2' Then
+          message = ' Invalid installation step  'text
+     When number='3' Then
+          message = ' File not found: 'text '  return code 'retcode
+     When number='4' Then
+          message = ' Error generating txtlib: 'Word(text,1)',
+                    '  with member 'Word(text,2)'  return code 'retcode
+     When number='5' Then
+          message = ' Error adding member  'Word(text,2)',
+                    '  to txtlib  'Word(text,1)'  return code 'retcode
+     When number='6' Then Do
+          Parse Var text f1 '-' f2
+          message = ' Error appending file  'f1'  to file  'f2,
+                    '  return code 'retcode
+          extra1  = ' APPEND by your self file  'f1'  to file  'f2,
+                    '   and rename  'f2'  with name  'mef_list
+          extra2  = ' ERASE  'f1
+          End
+     When number='7' Then Do
+          Parse Var text f1 '-' f2
+          message = ' Error appending file  'f1'  to file  'f2,
+                    '  return code 'retcode
+          extra1  = ' APPEND by your self file  'f1'  to file  'f2
+          extra2  = ' ERASE  'f1
+          End
+     When number='8' Then Do
+          Parse Var text f1 '-' f2
+          message = "'C/MEMB...' card found without any specified name.",
+                    " New member will not"
+          extra1  = "be generated, and the card will not be deleted",
+                    "from the member."
+          extra2  = "Check the member" text "in order to understand",
+                    " why there was that card."
+          End
+     When number='9' Then
+          message = ' Error reading file: 'text ',  unexpected control',
+                    ' card.'
+     When number='20' Then Do
+          message = 'GLOBAL DELETE>' text 'MACLIB A file not found.'
+          extra1  = "The library can't be deleted."
+          End
+     When number='22' Then Do
+          Parse Var text f1 '-' f2
+          message = 'GLOBAL UNMAC >' f2 'member not found in library',
+                    f1 '.'
+          extra1  = "The MODULEF MAINLIST file doesn't match the ",
+                    'actual content of the' f1 'library.'
+          extra2  = 'Do a global UPDATE of the' f1 'library.'
+          End
+     When number='23' Then Do
+          message = 'GLOBAL UPDATE>' text 'MACLIB A file not found.'
+          extra1  = 'You could have done a typing error.'
+          End
+     When number='24' Then Do
+          message = 'GLOBAL UPDATE>' text 'TXTLIB A file not found.'
+          extra1  = 'The UPDATE will perform the' text ' TXTLIB ',
+                    'generation.'
+          End
+     When number='31' Then Do
+          message = 'GLOBAL NEWMAC>' text 'file not found.'
+          extra1  = 'The file that you want to insert into the MAINLIST'
+          extra2  = 'has to be:  <name> MEF_FILE A.'
+          End
+     When number='32' Then Do
+          message = 'GLOBAL NEWMAC>' text 'MACLIB already existent.'
+          extra1  = 'Change in the schede ./BIBLI the name of the'
+          extra2  = 'requested library.'
+          End
+     When number='33' Then Do
+          message = 'GLOBAL NEWMAC>  Error generating' text 'MACLIB.'
+          extra1  = 'Execution goes on.'
+          extra2  = ''
+          End
+     When number='40' Then Do
+          message = 'GLOBAL NEWTXT>  There is no MACLIB having' text,
+                    'as TXTLIB.'
+          extra1  = 'as TXTLIB.'
+          extra2  = ''
+          End
+     When number='41' Then Do
+          message = 'GLOBAL NEWTXT>  There is no file' text 'MACLIB A.'
+          extra1  = "The TXTLIB can't be created."
+          extra2  = ''
+          End
+     When number='42' Then Do
+          message = 'GLOBAL NEWTXT>  TXTLIB' text 'already existent.'
+          extra1  = "The new creation won't be done."
+          extra2  = ''
+          End
+     When number='43' Then Do
+          message = 'GLOBAL NEWTXT>  TXTLIB' text 'not generated',
+                    'because no file TEXT'
+          extra1  = 'has been created.'
+          extra2  = ''
+          End
+     When number='44' Then Do
+          message = 'GLOBAL NEWTXT>  No members of' text 'MACLIB is',
+                    'compiled and added'
+          extra1  = 'to the txtlib because the MACLIB was already',
+                    'compiled.'
+          extra2  = ''
+          End
+     When number='50' Then Do
+          message = 'GLOBAL DELTXT> ' text 'TXTLIB A not existent.'
+          extra1  = ''
+          extra2  = ''
+          End
+     When number='51' Then Do
+          message = 'GLOBAL DELTXT> ' text 'TXTLIB A may be really',
+                    'existent on disk,'
+          extra1  = 'but it has not found in any maclib section. It',
+                    'may have another origin.'
+          extra2  = ''
+          End
+     When number='80' Then Do
+          message = 'COMPILING    > No compiler instruction defined for',
+                    Left(f1,8) 'member'
+          extra1  = 'of' Left(f2,8) 'CMS-MACLIB.'
+          End
+     When number='81' Then
+          message = 'COMPILING    > Compiling error(s) in the',
+                     Left(f1,8) 'member of the' Left(f2,8) 'maclib.'
+     Otherwise
+     End
+   Call lineout mef_log,Time() message
+   extra1 = Copies(' ',11) extra1 ;  extra2 = Copies(' ',10) extra2
+   If extra1^='' Then Call lineout mef_log, extra1
+   If extra2^='' Then Call lineout mef_log, extra2
+Return Retcode
+/* ERRPROMPT  end *//**********************************************************/
+
+/**> ERRORS(number retcode text)
+
+     Print error messages and exit program.
+
+     number       is the error number.
+     retcode      is the return code.
+     text         is a character string used to make the error message.
+
+*//****************************************************************************/
+ERRORS:
+   Arg number retcode text
+   Call file_names
+   extra1 = ''; extra2 = ''
+   Select
+     When number='1' Then
+          message = ' Invalid command  'text
+     When number='2' Then
+          message = ' Invalid installation step  'text
+     When number='3' Then
+          message = ' File not found: 'text '  return code 'retcode
+     When number='4' Then
+          message = ' Error generating maclib: 'text '  return code 'retcode
+     When number='5' Then
+          message = ' Error copiing files: 'text '  (APPEND mode)   ',
+                    ' return code 'retcode
+     When number='6' Then
+          message = ' Error reading file: 'text ',  unexpected EOF  ',
+                    ' return code 'retcode
+     When number='7' Then Do
+ say key
+          message = ' Keyword not found in: 'text ',  unexpected EOF  ',
+                    ' or  start of new maclib section.'
+End
+     When number='8' Then
+          message = ' TXTLIB not found among libraries: 'text '.'
+     When number='9' Then
+          message = ' Error reading file: 'text ',  unexpected control',
+                    ' card.'
+     Otherwise
+     End
+   Call lineout mef_log,Time() message
+   If extra1^='' Then Call lineout mef_log, extra1
+   If extra2^='' Then Call lineout mef_log, extra2
+   Say message
+Call p_exit '99 'retcode
+/* ERRORS  end *//*************************************************************/
+
+/**> P_EXIT(number retcode)
+
+     To exit MEFMAINT program.
+
+     number       is the number of selected exit mode.
+     retcode      is the return code.
+
+*//****************************************************************************/
+P_EXIT:
+   Arg number retcode
+   Select
+     When number='0' Then
+          Say 'MEFMAINT> normal termination.'
+     When number='90' Then
+          Say 'MEFMAINT> terminated by user ...'
+     When number='99' Then
+          Say 'MEFMAINT> abnormal termination.'
+     Otherwise
+     End
+   "FINIS * * *"
+ Exit retcode
+/* P_EXIT  end *//*************************************************************/

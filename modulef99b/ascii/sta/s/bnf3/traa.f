@@ -1,0 +1,18 @@
+      SUBROUTINE TRAA(X,Y,J)
+      COMMON/F3DSIM/NUMER,XCM,YCM,XXF,YYF
+      K=J+1
+      GOTO (1,2,3,4),K
+    1 XCM=X
+      YCM=Y
+      RETURN
+    2 CALL LINSRN(XCM+XXF,YCM+YYF,X+XXF,Y+YYF)
+      XCM=X
+      YCM=Y
+      RETURN
+    3 XCM=XCM+X
+      YCM=YCM+Y
+      RETURN
+    4 CALL LINSRN(XCM+XXF,YCM+YYF,X+XCM+XXF,Y+YCM+YYF)
+      XCM=XCM+X
+      YCM=YCM+Y
+      END

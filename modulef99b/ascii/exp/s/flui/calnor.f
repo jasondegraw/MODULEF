@@ -1,0 +1,61 @@
+      SUBROUTINE CALNOR(GN,GNORM,S,NU,LL,ITM,IRA,NS,NM,NT)
+C                    S.P. CALNOR
+C                    -----------
+C BUT DU S.P. :
+C -------------
+C  CALCULER LA NORME DU GRADIENT GN
+C  PARAMETRES D ENTREE :
+C  --------------------
+C  GN=GRADIENT
+C  PARAMETRES DU MAILLAGE
+C  PARAMETRE DE SORTIE:
+C  -------------------
+C  GNORM
+C GNORM=NORME DU GRADIENT A L'ITERATION PRECEDENTE
+C S,NU,LL,ITM:COMME DANS ASSEST
+C (DEFINITION DU MAILLAGE)
+C PARAMETRES DE SORTIE:
+C ---------------------
+C GNORM=NORME DU GRADIENT GN
+C ZN=NOUVELLE DIRECTION DE DESCENTE
+C
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : FRANCOIS THOMASSET - LABORIA - SEPTEMBRE 1979 .
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+      DOUBLE PRECISION GNORM,AH1,AL2,VISCOS,BIDON,ALFA
+      DIMENSION GN(*),S(*),NU(6,*),LL(*),ITM(*),IRA(*),
+     +AH1(6,6),AL2(6,6),NUT(6)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/COMPAR/BIDON(2),VISCOS
+      COMMON/COMSTO/ALFA
+   18 FORMAT(' NORME**2 DU GRADIENT=',G15.6)
+      GNORM=0.D0
+      DO 1 K = 1 , 6
+      DO 1 L = 1 , 6
+    1 AL2(K,L)=0.D0
+C
+C
+C    DEBUT DE LA BOUCLE SUR LES TRIANGLES
+C
+      DO 14 JT = 1 , NT
+      CALL CALAUX(S,NU,LL,ITM,NUT,JT)
+      CALL CALMAT(AH1,AL2)
+C --------------------------------
+      DO 10 L = 1 , 6
+      J=NUT(L)
+      JEQ=IRA(J)
+      IF(JEQ.LE.0) GO TO 10
+      GNJ=GN(JEQ)
+      DO 13 K = 1 , 6
+      I=NUT(K)
+      IEQ=IRA(I)
+      IF(IEQ.LE.0) GO TO 13
+      GNI=GN(IEQ)
+      Z=ALFA*AL2(K,L)+VISCOS*AH1(K,L)
+      GNORM=GNORM+Z*GNI*GNJ
+   13 CONTINUE
+   10 CONTINUE
+   14 CONTINUE
+      WRITE (IMPRIM,18) GNORM
+      END

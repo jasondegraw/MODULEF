@@ -1,0 +1,8 @@
+      PROGRAM ELIMXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('ELIMXX')
+      CALL INITIS(M,LM,0,0)
+      CALL ELIMNW(M)
+      STOP
+      END

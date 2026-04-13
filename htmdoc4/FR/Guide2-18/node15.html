@@ -1,0 +1,495 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.1 Utilisation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.1 Utilisation">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html604 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html610 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html612 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html614 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html615 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html613 HREF="node16.html">1.2 Programmation</A>
+<B>Sup.: </B> <A NAME=tex2html611 HREF="node14.html">1 Format libre</A>
+<B> Préc.: </B> <A NAME=tex2html605 HREF="node14.html">1 Format libre</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04110000000000000000>1.1 Utilisation</A></H1>
+
+<A NAME=858>&#160;</A>
+<P>
+Dans le cas le plus simple, la forme des données est analogue
+à celle des
+``lectures dirigées par liste'' de Fortran 77<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> 
+Ce mode de lecture est obtenu en remplaçant le format
+par une étoile, comme dans :
+<P>
+<tt>       READ (UNIT, *) ...</tt>)</I></FONT> :
+il s'agit d'une liste de <em> constantes</em>
+séparées par un ou plusieurs
+blancs. Chaque constante doit être entièrement contenue dans un
+enregistrement, et se situer entre les colonnes 1 à 72 incluses.
+Le format libre Modulef offre cependant un grand nombre de
+possibilités supplémentaires :
+<P>
+  <UL><LI> insérer des <em> commentaires</em> dans les données,
+    <LI> remplacer une donnée par une
+          <em> expression</em> arithmétique,
+    <LI> utiliser des <em> variables</em>,
+    <LI> appeler des <em> commandes</em>.
+  </UL>
+<P>
+Les sections suivantes détaillent ces différentes notions.
+<P>
+<H2><A NAME=SECTION04111000000000000000>1.1.1 Les constantes</A></H2>
+<P>
+<A NAME=part2libconst>&#160;</A>
+<P>
+La forme des constantes est très voisine de celle de Fortran.
+Par suite, seuls quelques exemples sont donnés ci-dessous.
+Selon le cas, l'utilisateur doit fournir :
+<P>
+<DL COMPACT><DT>un entier :
+<DD>    <BR> 
+      <tt> 36       -123</tt>
+<P>
+<DT>un réel simple précision :
+<DD>    <BR> 
+      <tt> 12       12.      12.0     0.012E3</tt>
+<P>
+<DT>un réel double précision :
+<DD>    <BR> 
+      <tt> 12       12.      12.0     0.012D3</tt>
+<P>
+<DT>un complexe :
+<DD>    <BR> 
+Un complexe est lu comme deux réels simple précision
+consécutifs. Par exemple, le complexe <b>3.5 + 7.9 i</b> sera obtenu
+par la lecture des deux réels : <BR> 
+      <tt> 3.5      7.9</tt>
+<P>
+<DT>un logique :
+<DD>    <BR> 
+      <tt> TRUE     T        YES      Y        VRAI     OUI      O</tt><BR> 
+      <tt> FALSE    F        NO       N        FAUX     NON</tt>
+<P>
+Il est possible d'ajouter un point au début et/ou à la fin :<BR> 
+      <tt> .TRUE.   .T       FAUX.</tt>
+<P>
+<DT>une chaîne de caractères :
+<DD>    <BR> 
+L'une des formes des chaînes de caractères est celle de Fortran :
+la chaîne est délimitée par des apostrophes ;
+toute apostrophe contenue dans la chaîne est représentée
+par deux apostrophes consécutives :<BR> 
+<tt> 'EXEMPLE DE CHAINE'                      'AUJOURD''HUI'</tt>
+<P>
+L'autre forme consiste à ne pas délimiter la chaîne
+par des apostrophes, à condition que
+la chaîne ne contienne pas de caractère
+<code> </code> (blanc),
+<code>'</code>,
+<code>$</code>,
+<code>--</code> ou
+<code>//</code>,
+et ne commence pas par le caractère
+<code>!</code> ou
+<code>%</code> :<BR> 
+<tt> EXEMPLE3</tt>
+<P>
+ </DL><H2><A NAME=SECTION04112000000000000000>1.1.2 Les commentaires</A></H2>
+<P>
+Les commentaires sont ignorés par les programmes de lecture,
+mais facilitent la compréhension d'un lecteur humain.
+Dans sa forme la plus fréquente,
+un commentaire commence par deux tirets consécutifs et se termine
+par la fin de la ligne :
+<P>
+<code>3   -- NOMBRE DE LIGNES COURBES</code>
+<P>
+<code>0.5   -- RAYON DU CERCLE</code>
+<P>
+L'autre forme est plus ancienne mais reste compatible avec la
+précédente.
+Elle est moins commode, notamment pour mettre en commentaire
+une ligne qui contient déjà des commentaires.
+Sous cette forme, chaque commentaire est délimité
+à gauche par le caractère dollar (<tt> $</tt>) et
+à droite par le caractère dollar ou la fin de la ligne :
+<P>
+<tt> 1 2 3 $PREMIER COMMENTAIRE$ 4 5 6 $DEUXIEME COMMENTAIRE$ 7</tt>
+<P>
+<tt> 1 2 3 4 5 6 7 $COMMENTAIRE EN FIN DE LIGNE</tt>
+<P>
+<H2><A NAME=SECTION04113000000000000000>1.1.3 Les expressions</A></H2>
+<P>
+<A NAME=part2libexp>&#160;</A>
+<P>
+Au lieu d'une constante classique
+(section <A HREF="node15.html#part2libconst">1.1.1</A>),
+l'utilisateur peut donner une expression
+de type numérique ou caractère :
+<P>
+<UL><LI>
+Si la donnée est de type <b> numérique</b>,
+tous les opérateurs classiques sont admis
+(<tt> + - * / **</tt>).
+Les fonctions Fortran connues sont :
+<tt> ABS</tt>,
+<tt> ACOS</tt>,
+<tt> ASIN</tt>,
+<tt> ATAN</tt>,
+<tt> ATAN2</tt>,
+<tt> COS</tt>,
+<tt> EXP</tt>,
+<tt> INT</tt>,
+<tt> LOG</tt>,
+<tt> LOG10</tt>,
+<tt> MOD</tt>,
+<tt> NINT</tt>,
+<tt> SIGN</tt>,
+<tt> SIN</tt>,
+<tt> SQRT</tt>,
+<tt> TAN</tt>.
+Enfin, la constante
+<tt> PI</tt> donne une valeur approchée de <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">.
+Quels que soient les types des opérandes,
+les calculs sont évalués en double précision
+(par exemple, <tt> 1/2</tt> est évalué comme <tt> 1.D0/2.D0</tt>,
+et le résultat <tt> 0.5D0</tt> est converti dans le type de la variable
+à lire).
+<P>
+Les blancs et les ``retour-chariot'' sont interdits,
+sauf dans les expressions entre parenthèses.
+Exemple :
+<P>
+<tt> 3.85*1.42     ( 1 / 3 )     SQRT(3)/2     PI/2</tt>
+<P>
+<tt> -- LES 4 VALEURS LUES SONT : 5.46700 0.333333 0.866025 1.57080</tt>
+<P>
+<LI>
+En ce qui concerne les <b> chaînes de caractères</b>, seul
+l'opérateur de concaténation <tt> //</tt> est admis.
+Il permet notamment de répartir une chaîne sur plusieurs
+lignes. Toutefois, la longueur totale de la chaîne est limitée
+à 256 caractères. Exemple :<BR> 
+<tt> A//B</tt><BR> 
+<tt> 'LE JOUR '//</tt><BR> 
+<tt> 'ET LA NUIT'</tt><BR> 
+<tt> -- LES 2 CHAINES LUES SONT : 'AB'   'LE JOUR ET LA NUIT'</tt>
+<P>
+</UL><H2><A NAME=SECTION04114000000000000000>1.1.4 Les variables</A></H2>
+<P>
+<A NAME=part2libvar>&#160;</A>
+<P>
+Il est possible d'affecter une valeur à une variable et d'utiliser
+ensuite cette variable dans une expression.
+<P>
+La syntaxe de l'affectation est la suivante :
+<P>
+<tt> !&lt;variable&gt;=&lt;expression&gt;</tt>où :
+<P>
+<DL COMPACT><DT><tt> !  </tt>
+<DD>
+est le caractère ``point d'exclamation'',
+qui précède la plupart des commandes
+(section <A HREF="node15.html#part2libcom">1.1.5</A>),
+<P>
+<DT><tt> &lt;variable&gt;  </tt>
+<DD>
+est le nom de la variable. Il est formé de lettres,
+chiffres, soulignés (<tt> _</tt>) et points (<tt> .</tt>),
+mais ne commence pas par un chiffre.
+Il est tronqué à 12 caractères s'il excède cette longueur.
+Il ne doit pas être un nom prédéfini : nom de
+fonction (section <A HREF="node15.html#part2libexp">1.1.3</A>), de
+constante (section <A HREF="node15.html#part2libexp">1.1.3</A>), ou de
+commande (section <A HREF="node15.html#part2libcom">1.1.5</A>).
+Enfin,
+si l'ordinateur hôte permet l'emploi de majuscules et de minuscules,
+celles-ci sont différenciées.
+<P>
+<DT><tt> =  </tt>
+<DD>
+symbolise l'affectation.
+<P>
+<DT><tt> &lt;expression&gt;  </tt>
+<DD>
+est une expression
+(section <A HREF="node15.html#part2libexp">1.1.3</A>).
+<P>
+ </DL>
+<P>
+<P>
+Toutes les variables sont converties en double précision.
+<P>
+<P>
+Quelques commandes sont directement liées
+à l'emploi des variables, notamment
+<tt> !DUMP</tt>  et <tt> !&lt;variable&gt;=?</tt> 
+(section <A HREF="node15.html#part2libcom">1.1.5</A>).
+\
+Exemple :
+<P>
+<code>!R=1</code>
+<P>
+<code>!ALPHA=PI/3</code>
+<P>
+<code>R*COS(ALPHA)</code>
+<P>
+<code>-- LA VALEUR LUE EST : 0.5</code>
+<P>
+<H2><A NAME=SECTION04115000000000000000>1.1.5 Les commandes</A></H2>
+<P>
+<A NAME=part2libcom>&#160;</A>
+<P>
+Avant de taper une donnée, on peut lancer une commande.
+La plupart des commandes
+commencent par le caractère point d'exclamation (<tt> !</tt>).
+Certaines commandes plus anciennes, qui
+commencent par le caractère pour-cent (<tt> %</tt>),
+ont été conservées pour compatibilité.
+<P>
+<DL COMPACT><DT><tt> !ADRESSAGE</tt>
+<DD>
+demande une impression chaque fois qu'un tableau
+dynamique est alloué.
+<tt> !NOADRESSAGE</tt> supprime cet effet.
+<P>
+<DT><tt> !BAVARDAGE &lt;expression&gt;</tt>
+<DD>
+modifie le taux d'impression Modulef 
+(de 0 à 10) :
+plus il est élevé, plus les impressions sont nombreuses.
+<P>
+<DT><tt> !DEBUGING</tt>,
+<DD> au nom explicite,
+est cité ici uniquement pour mémoire !
+<P>
+<DT><tt> !DUMP</tt>
+<DD>
+imprime le nom et la valeur de
+chaque variable.
+<P>
+<DT><tt> !ECHO</tt>
+<DD>
+demande l'impression de chaque ligne lue.
+<tt> !NOECHO</tt> supprime cet effet.
+<P>
+<DT><tt> !ECRIRE &lt;fichier&gt;</tt>
+<DD>
+(ou <tt> !IMPRIMANTE &lt;fichier&gt;</tt>)
+redirige toutes les impressions sur un fichier.
+Si <tt> &lt;fichier&gt;</tt> est le caractère <tt> *</tt>,
+la redirection est effectuée sur l'imprimante initiale.
+Si <tt> &lt;fichier&gt;</tt> est le nom d'un fichier qui existe déjà,
+celui-ci est écrasé.
+<P>
+<DT><tt> !IDEM</tt>
+<DD>
+ne modifie pas la valeur de la variable à lire.
+Si le programme appelant a préalablement affecté une valeur par
+défaut, celle-ci est conservée.
+<P>
+<DT><tt> !IMPRIMANTE &lt;fichier&gt;</tt>
+<DD>
+: voir <tt> !ECRIRE</tt>.
+<P>
+<DT><tt> !LIRE &lt;fichier&gt;</tt>
+<DD>
+redirige les lectures sur un fichier.
+Si <tt> &lt;fichier&gt;</tt> est le caractère <tt> *</tt>,
+la redirection est effectuée sur le lecteur initial.
+Un fichier de lecture peut lui-même contenir des commandes
+<tt> !LIRE</tt>. La commande
+<tt> !RETOUR</tt> ou une fin de fichier fait revenir au fichier
+précédent.
+<P>
+<DT><tt> !NOADRESSAGE</tt>
+<DD>
+: voir <tt> !ADRESSAGE</tt>.
+<P>
+<DT><tt> !NOECHO</tt>
+<DD>
+: voir <tt> !ECHO</tt>.
+<P>
+<DT><tt> !NOSOUFFLEUR</tt>
+<DD>
+: voir <tt> !SOUFFLEUR</tt>.
+<P>
+<DT><tt> !NOTRACE</tt>
+<DD>
+: voir <tt> !TRACE</tt>.
+<P>
+<DT><tt> !RETOUR</tt>
+<DD>
+: voir <tt> !LIRE</tt>.
+<P>
+<DT><tt> !SOUFFLEUR</tt>
+<DD>
+imprime, avant chaque lecture,
+le type de la donnée demandée.
+<P>
+<tt> !NOSOUFFLEUR</tt> supprime cet effet.
+<P>
+<DT><tt> !TERMINAL &lt;expression&gt;</tt>
+<DD>
+change le type du terminal Modulef
+(peu utilisé actuellement) :
+<tt> 0</tt> batch,
+<tt> 1</tt> console alphanumérique,
+<tt> 2</tt> console graphique.
+<P>
+<DT><tt> !TRACE &lt;fichier&gt;</tt>
+<DD>
+recopie dans un fichier
+tout ce qui est tapé sur le lecteur initial.
+<tt> !NOTRACE</tt> supprime cet effet.
+<P>
+<DT><tt> !TRACEBACK</tt>
+<DD>
+imprime le nom de chaque fichier ouvert
+(par le format libre ou autre).
+<P>
+<DT><tt> !&lt;variable&gt;=&lt;expression&gt;</tt>
+<DD>
+évalue une expression et l'affecte
+à une variable
+(section <A HREF="node15.html#part2libvar">1.1.4</A>).
+<P>
+<DT><tt> !&lt;variable&gt;=?</tt>
+<DD>
+demande à l'utilisateur la valeur d'une variable.
+<P>
+<DT><tt> !!&lt;commande systeme&gt;</tt>
+<DD>
+lance une commande du système hôte.
+Si la commande contient un ou plusieurs blancs, elle doit être
+délimitée par des apostrophes.
+Par exemple,
+sous Unix, <tt> !!ls</tt> ou <tt> !!'ls -lg'</tt>
+imprime le contenu d'un directory.
+<P>
+ </DL>
+<P>
+Les anciennes commandes, qui commencent par le caractère <tt> %</tt>,
+ont été conservées pour que tous les jeux de données existants
+restent utilisables. Il suffit en fait de taper le début de ces
+commandes, jusqu'à ce qu'il y ait suffisamment de lettres pour lever
+toute ambiguïté (exemple : <tt> %R</tt>).
+La flèche ( <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+  ) indique le nom de la
+nouvelle commande équivalente, si elle existe.
+<P>
+<DL COMPACT><DT><tt> %ADRESSAGE n</tt>
+<DD>
+: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif">  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !ADRESSAGE</tt> ;
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img13.gif">  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+  <tt> !NOADRESSAGE</tt>.
+<P>
+<DT><tt> %BAVARDAGE n</tt>
+<DD>
+ <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !BAVARDAGE n</tt>.
+<P>
+<DT><tt> %ECHO n</tt>
+<DD>
+: <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img14.gif">  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !ECHO</tt> ;
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img13.gif">  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+  <tt> !NOECHO</tt>.
+<P>
+<DT><tt> %IMPRIMANTE n</tt>
+<DD>
+: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img15.gif">  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !ECRIRE &lt;fichier&gt;</tt>,
+où <tt> &lt;fichier&gt;</tt> est le nom du fichier de numéro logique <tt>
+n</tt> ;
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img16.gif">  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !ECRIRE *</tt>.
+<P>
+<DT><tt> %LECTEUR n</tt>
+<DD>
+ <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+  <tt> !LIRE &lt;fichier&gt;</tt>, où <tt> &lt;fichier&gt;</tt>
+est le nom du fichier de numéro logique <tt> n</tt>.
+Toutefois, 
+<tt> %LECTEUR</tt> est utilisable sur un fichier déjà ouvert
+(et lit alors à la suite des dernières données lues),
+alors que <tt> !LIRE</tt> ne l'est pas.
+<P>
+<DT><tt> %OUVRIR n</tt>
+<DD>
+ <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !LIRE &lt;fichier&gt;</tt>, où <tt> &lt;fichier&gt;</tt>
+est le nom du fichier de numéro logique <tt> n</tt>.
+<P>
+<DT><tt> %RETOUR</tt>
+<DD>
+ <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !RETOUR</tt>.
+<P>
+<DT><tt> %SAUVER n</tt>
+<DD>
+ <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+    <tt> !TRACE &lt;fichier&gt;</tt>, où <tt> &lt;fichier&gt;</tt>
+est le nom du fichier de numéro logique <tt> n</tt>.
+<P>
+<DT><tt> %SOUFFLEUR n</tt>
+<DD>
+: <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img14.gif">  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !SOUFFLEUR</tt> ;
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img13.gif">  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !NOSOUFFLEUR</tt>.
+<P>
+<DT><tt> %TERMINAL n</tt>
+<DD>
+ <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> !TERMINAL n</tt>.
+<P>
+<DT><tt> %?</tt>
+<DD>
+: imprime le type de la donnée demandée
+(voir aussi <tt> %SOUFFLEUR</tt>).
+<P>
+ </DL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html604 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html610 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html612 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html614 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html615 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html613 HREF="node16.html">1.2 Programmation</A>
+<B>Sup.: </B> <A NAME=tex2html611 HREF="node14.html">1 Format libre</A>
+<B> Préc.: </B> <A NAME=tex2html605 HREF="node14.html">1 Format libre</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

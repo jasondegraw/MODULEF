@@ -1,0 +1,98 @@
+      SUBROUTINE CONAX3(NBAXES)
+C ***********************************************************
+C PROGRAMMEUR : A. MARROCCO - INRIA - AVRIL 85
+      COMMON/ZAXYZ/NBAX,IP1(10),IP2(10),VAL1(10),VAL2(10),IEC(10),
+     +IREF(10),MODG(10),NGRAD(10),NSUB(10),XINT(10),NF(10),XHX(10),
+     +XHY(10),XTIR(10),XEP(10),KL(10),KLEG(10,15),IPLA(10),
+     +DIREC(10,3)
+      COMMON/ZZDEFA/IS(2,6),IZ(6),ISIG(6),IPOS(6),IAXE(6)
+      COMMON/BOITE/BO(2,3)
+      COMMON/ZLLEGZ/LKL(3),LEG(15,3)
+      COMMON/REP/IECH(3),BBXX(7)
+      DIMENSION ICO(8,3),KK(4)
+      DATA ICO/1,2,2,1,1,2,2,1,1,1,2,2,1,1,2,2,1,1,1,1,2,2,2,2/
+      DATA KK/2,1,3,1/
+C
+      NBAX=NBAXES
+      IF(NBAX.LE.0) RETURN
+      NBAX1=MIN(NBAX,6)
+      DO 2 I=1,NBAX1
+      IP1(I)=IS(1,I)
+      IP2(I)=IS(2,I)
+C
+C NUMERO D AXE
+C -------------
+      IK=IAXE(I)
+      IJ1=ICO(IP1(I),IK)
+      IJ2=ICO(IP2(I),IK)
+      VAL1(I)=BO(IJ1,IK)
+      VAL2(I)=BO(IJ2,IK)
+C
+C ECHELLE LINEAIRE OU LOG10 (EXTERIEUR)
+C ----------------------------------------
+      IEC(I)=0
+      IF(IECH(IK).EQ.1) IEC(I)=-1
+C
+C REFERENCES SUR GRADUATION (PAS DE REF SI I>4)
+C ----------------------------------------------
+       IREF(I)=1
+      IF(IPOS(I).GT.0) IREF(I)=2
+      IF(I.GT.4) IREF(I)=0
+C
+C MODE DE GRADUATION PAR SUBDIVISION D INTERVALLES
+C ---------------------------------------------------
+      MODG(I)=0
+      NGRAD(I)=4
+      NSUB(I)=10
+      XINT(I)=1.
+      NF(I)=NFORBE(VAL1(I),VAL2(I))
+      IF(IEC(I).EQ.0) GOTO 20
+C
+C ECHELLE LOG
+C ------------
+      MN=ABS(VAL2(I)-VAL1(I))
+      NGRAD(I)=1
+      IF(MN.GT.5) NGRAD(I)=2
+      IF(MN.GE.10) NGRAD(I)=3
+C
+   20 CONTINUE
+C
+C ..........
+C LES VALEURS CONCERNANT LES FACTEURS D AGRANDISSEMENT
+C DES CARACTERES ET DES TIREST ,AINSI QUE L EPAISSEUR
+C D ECRITURE SONT INITIALISES PAR KNAXIN
+C ENSUITE POSSIBILITE DE MODIFICATION DYNAMIQUE PAR EDTAX1
+C ==> MISE EN COMMENTAIRE CC (MAI 83)
+C LE TRAITEMENT DE XTIR FAISANT INTERVENIR IPOS
+C DOMT ETRE TRAITE A PART
+      XTIR(I)=ABS(XTIR(I))*IPOS(I)
+C FACTEUR D AGRANDISSEMENT DES CARCTERES ET DES TIRETS
+C -----------------------------------------------------
+C C      XHX(I)=1.
+C C      XHY(I)=1.
+C C      XTIR(I)=IPOS(I)
+C     IF(I.GT.4) XTIR(I)=XTIR(I)*FAC
+C
+C EPAISSEUR DE TRACE
+C -------------------
+C C      XEP(I)=.2
+C
+C DIRECTION DU PLAN D ECRITURE
+C -------------------------------
+      DIREC(I,1)=0.
+      DIREC(I,2)=0.
+      DIREC(I,3)=0.
+      DIREC(I,IZ(I))=ISIG(I)
+C
+C PARTIE RELATIVE A LA LEGENDE
+C -----------------------------
+      KL(I)=0
+      IF(I.GE.5) GOTO 2
+      KL(I)=LKL(IK)
+      DO 4 JK=1,15
+    4 KLEG(I,JK)=LEG(JK,IK)
+      IPLA(I)=KK(I)
+      IF(I.GE.3) KL(I)=-KL(I)
+C
+    2 CONTINUE
+      END

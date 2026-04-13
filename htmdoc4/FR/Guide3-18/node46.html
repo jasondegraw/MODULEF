@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Description rapide de la méthode</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Description rapide de la méthode">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1422 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1428 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1430 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1432 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1433 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node46.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node46.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node46.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1431 HREF="node47.html">3.2.2 Appel du module COLIB2</A>
+<B>Sup.: </B> <A NAME=tex2html1429 HREF="node45.html"> Méthode de blocs</A>
+<B> Préc.: </B> <A NAME=tex2html1423 HREF="node45.html"> Méthode de blocs</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00621000000000000000> Description rapide de la méthode</A></H2>
+<P>
+La méthode<A NAME=3755>&#160;</A> de blocs, [<A HREF="node76.html#bibgeo4">George-1989d</A>], [<A HREF="node76.html#bibgeo7">George-1990</A>],  permet de créer le maillage d'un domaine bidimensionnel ou tridimensionnel
+à partir du découpage structuré (par une méthode algébrique) d'un recouvrement grossier
+de ce domaine. Ce recouvrement consiste en un ensemble de blocs de géométrie standard (segment, triangle, 
+quadrangle, tétraèdre, pentaèdre, hexaèdre) sur les arêtes desquels sont donnés des points de 
+contrôle. <P>
+Les points de contrôle permettent d'une part, par leur position, de préciser la géométrie du domaine et 
+d'autre part définissent la finesse du découpage donc la taille des éléments du maillage final. Ils 
+doivent être en nombre égal sur 2 arêtes logiquement connectées. <P>
+<P>
+<P><A NAME=3966>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img104.gif">
+<BR><STRONG>Figure:</STRONG> <i> Domaine, blocs initiaux et domaine approché</i><A NAME=3962iDomaineblocsinitiauxetdomaineapprochi3962>&#160;</A><BR>
+<P>
+<P>
+Sur la figure <A HREF="#figbloc0">3.1</A>, on montre le domaine à considérer, son recouvrement grossier en 2 blocs et
+son approximation par les points de contrôle fournis. On remarque que le nombre de points sur les
+arêtes connectées est le même. La figure <A HREF="#figbloc1">3.2</A> montre le résultat obtenu. <P>
+<P>
+<P><A NAME=3976>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img105.gif">
+<BR><STRONG>Figure:</STRONG> <i> Domaine maillé à partir de la description fournie</i><A NAME=3972iDomainemaillpartirdeladescriptionfourniei3972>&#160;</A><BR>
+<P>
+<P>
+Les principales étapes de la méthode sont les suivantes: <P>
+<P>
+<UL><LI> Donnée des sommets grossiers: <P>
+ La donnée des sommets grossiers permet de définir les blocs du recouvrement grossier. Ce dernier
+est fourni dans R³ (pour obtenir un maillage de R² on fixe la cote <b>z</b> à la valeur 0 en
+indiquant que l'on ne veut que stocker les abscisses et les ordonnées, ceci dans le cas
+de bloc de type segment, triangle et quadrangle; sinon on obtiendra le maillage de la
+surface<A NAME=3767>&#160;</A> grossièrement décrite via ces blocs triangulaires ou quadrangulaires).<P>
+Le maillage grossier doit remplir les conditions habituelles de conformité. <P>
+La liste des sommets définissant les blocs obéit à certaines règles:
+<UL><LI> pour un segment ou un triangle: pas d'ordre imposé
+<LI> pour un quadrangle: le premier sommet étant donné, fournir les suivants en parcourant la frontière dans un
+sens donné (quelconque)
+<LI> pour un tétraèdre: pas d'ordre imposé
+<LI> pour un pentaèdre: on donne en premier un triangle (ordre quelconque) puis le second
+triangle dans le même ordre
+<LI> pour un hexaèdre: on donne une face quadrangulaire (cf. cas du quadrangle) puis la face
+opposée dans le même ordre
+</UL>
+<P>
+<LI> Donnée des points de contrôle sur les arêtes grossières: <P>
+<P>
+Les points de contrôle permettent de mieux définir la géométrie réelle du bloc. Ils indiquent également
+le nombre de subdivisions du découpage qui sera effectué. On doit suivre les règles suivantes:
+<UL><LI> pour un segment: on peut spécifier un nombre <b>n</b> quelconque de points
+<LI> pour un triangle: sur chaque arête, on doit donner le même nombre <b>n</b> de points
+<LI> pour un quadrangle: il y a 2 nombres à spécifier: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> points sur les arêtes 1 et 3 et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> points
+sur les arêtes 2 et 4 (ces 2 valeurs sont indépendantes)
+<LI> pour un tétraèdre: un seul paramètre <b>n</b> pour toutes les arêtes
+<LI> pour un pentaèdre: une valeur <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> sur les arêtes des faces triangulaires et une valeur
+indépendante <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> sur les arêtes restantes
+<LI> pour un hexaèdre: 3 paramètres indépendants <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img108.gif"> correspondants aux arêtes se faisant face
+</UL> 
+Les points de contrôle seront créés automatiquement ou donnés explicitement.
+<P>
+<LI> Maillage des arêtes: <P> 
+Les arêtes sont découpés en sous-segments joignant les points de contrôle présents (créés par le
+module ou fournis explicitement).  Une numérotation globale de ces points est effectuée.
+<P>
+<LI> Maillage des faces: <P>
+Les points des arêtes des faces sont transportés, selon le type de celle-ci,  sur le triangle ou le quadrangle unité en
+respectant leurs positions respectives; la face unité est maillée de façon canonique et ce
+maillage est projeté sur la face réelle. <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img109.gif"> étant un 
+point du maillage canonique précédent, de coordonnées <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img110.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img111.gif">, pour une face
+analogue à un triangle, on utilise la transformation:
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img112.gif"></DIV> 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img113.gif"></DIV>
+où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img91.gif"> désigne le sommet <b>i</b> de la face réelle et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img114.gif"> une paramétrisation du côté <b>i</b> de cette
+ même face.<P>
+<P>
+Dans le cas d'une face analogue à un quadrangle on utilise la transformation:
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img115.gif"></DIV>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img116.gif"></DIV>
+avec les mêmes notations.
+<P>
+<LI> Découpage des blocs: <P>
+Les points obtenus à ce stade (points grossiers, points de contrôle des arêtes et points des faces) permettent
+d'appliquer la même méthode aux blocs. Pour chaque bloc, l'ensemble de ses points est projeté sur 
+le bloc unité de géométrie correspondante, ce dernier est maillé de façon canonique et ce maillage est
+projeté sur le bloc réel. Le numéro des sommets crées est construit à partir d'un pointeur global qui
+associe au triplet <b>i,j,k</b> repérant la position du point dans le bloc une valeur dépendant du bloc traité.
+<P>
+<LI> Maillage final: <P>
+Le maillage final est obtenu comme la réunion des maillages des différents blocs (le recollement est automatique 
+car les interfaces (points, arêtes et faces communs à 2 blocs) ont été maillées auparavant dans
+une numérotation globale).
+</UL>
+<P>
+Les attributs physiques des items créés sont les suivants: <P>
+<P>
+<UL><LI>  Référence des points: les points sont soit des points grossiers, soit des points de contrôle sur les
+arêtes grossières, soit des points de faces grossières, soit encore des points internes aux blocs. Par suite, leurs
+numéros de référence sont  ceux des points grossiers, ceux des arêtes grossières, ceux des faces
+grossières ou 0.
+<LI>  Référence des arêtes: les arêtes sont soit portées par une arête grossière soit des arêtes
+d'une face grossière soit enfin des arêtes internes aux blocs. Par suite, leurs numéros 
+ de référence sont ceux des arêtes grossières, ceux des faces grossières ou 0.
+<LI>  Référence des faces: les faces sont soit portées par une face grossière soit des faces
+internes aux blocs. Par suite, leurs numéros  de référence sont ceux des faces grossières ou 0.
+<LI> Numéro de sous-domaines des éléments:  le numéro de sous-domaine du bloc dont est
+issu l'élément est affecté à celui-ci.
+</UL>
+<P>
+<P>
+<P>
+<b> Remarques</b> : <P>
+<P>
+<P>
+<P>
+<UL><LI>  Dés lors que les blocs sont de volume positif, les sous-éléments sont correctement orientés (le
+programme assure cette orientation correcte au départ).  
+<LI> Un maillage créé est faux si, généralement, la géométrie du bloc initial, est trop
+compliquée ou si les points de contrôle des arêtes sont mal positionnés.
+<LI>  La numérotation des points n'est en aucun cas optimale (cf. méthode de renumérotation).
+</UL>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1422 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1428 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1430 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1432 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1433 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node46.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node46.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node46.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1431 HREF="node47.html">3.2.2 Appel du module COLIB2</A>
+<B>Sup.: </B> <A NAME=tex2html1429 HREF="node45.html"> Méthode de blocs</A>
+<B> Préc.: </B> <A NAME=tex2html1423 HREF="node45.html"> Méthode de blocs</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

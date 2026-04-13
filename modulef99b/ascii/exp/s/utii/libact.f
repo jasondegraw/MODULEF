@@ -1,0 +1,869 @@
+      INTEGER FUNCTION LIBACT(IACT)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     FORMAT LIBRE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : F. HECHT - INRIA - AVRIL 86
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      SAVE
+      INTEGER IACT
+C //////////////////////////////////////////////////////////////////////
+C     DEBUT DES COMMON  DU FORMAT LIBRE
+C ----------------------------------------
+C
+      DOUBLE PRECISION RVAL,RSS
+      INTEGER PTBUF,IVAL,TYPVAL,SIZDEN,CARLUE
+C
+      INTEGER MXETIQ
+      PARAMETER (MXETIQ=20)
+      LOGICAL ECHO,SOUFFL
+      INTEGER PTETIQ,NUETIQ(MXETIQ),TRACE,LGNETI(MXETIQ),PPILE,KKMODE
+C
+C     MXID=NOMBRE MAXI D'ID
+C     MXVAL=TAILLE DE LA PILE D'EVALUATION DES EXPRESSIONS
+C     MXOPER = TAILLE DE LA PILE DES OPERATEURS
+C     ID=NOMS DES IDENTIFICATEURS (12 CARAC)
+C     VALID= VALEUR DE L'IDENTIFICATEUR
+C           C'EST LE NOMBRE D'ELEMENTS DE L'ID
+C
+      INTEGER MXVAL,MXID,MXOPER
+      PARAMETER(MXID=200,MXVAL=100,MXOPER=50)
+      DOUBLE PRECISION VALID(MXID)
+      INTEGER NBID
+      CHARACTER ID(MXID)*12
+C
+C
+      CHARACTER IDENT*256
+      CHARACTER IBUF(256)*1,BUF*256,CSTRNG*256
+C
+       DOUBLE PRECISION RESULT
+       INTEGER TYPEAT,LSTRNG
+       LOGICAL STRING,ERRLEC,IDEM,ERRSMT
+      INTEGER INISCN
+      COMMON /LIB001/ RESULT,VALID,RVAL
+     +               ,TYPEAT,LSTRNG
+     +               ,STRING,ERRLEC,ERRSMT,IDEM
+     +               ,INISCN,NBID
+     +               ,PTBUF,TYPVAL,IVAL,SIZDEN,CARLUE
+     +               ,ECHO,TRACE,PTETIQ,NUETIQ,LGNETI,SOUFFL,PPILE
+     +               ,KKMODE
+      COMMON /LIB002/ ID, IBUF,BUF,IDENT,CSTRNG
+C     FIN DES COMMON  DU FORMAT LIBRE
+C ----------------------------------------
+C //////////////////////////////////////////////////////////////////////
+C CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C
+C CCCCC  POUR RECUPERER LES IDENTIFICATEURS EN CARACTERES  CCCC
+      CHARACTER CIDEN2*32,CIDEN1*32
+C CCCCC  POUR RECUPERER LES NOM DE FICHIER EN CARACTERES  CCCC
+C
+      INTEGER ADRID,ADRVAR
+      INTEGER VIDE,ENTIER,REEL
+      PARAMETER(ENTIER=0,REEL=1,VIDE=-1)
+C
+C      PILE D'EVALUATION DES VALEURS
+      DOUBLE PRECISION RSTK(MXVAL)
+      INTEGER PTSTK
+C
+C
+C      PILE DES OPERATEURS
+      INTEGER OPER(MXOPER),PTOPER
+C
+C     COMPTE DES PARAMETRES D'UNE FONCTION
+      INTEGER CPARAM(MXOPER)
+C
+      INTEGER OP
+C
+C      VALEUR DES OPERATEURS
+      INTEGER PLUS1,MOINS1,PLUS2,MOINS2,MUL2,DIV2,EXP2
+      PARAMETER(
+     +  PLUS1=1,
+     +  MOINS1=2,
+     +  PLUS2=11 ,
+     +  MOINS2=12 ,
+     +  MUL2=13 ,
+     +  DIV2=14 ,
+     +  EXP2=15
+     + )
+      LOGICAL APPEND,DEBUG
+      INTEGER TIOERR,IEX,I,IRES,IS,NFIM
+      DOUBLE PRECISION EX
+      CHARACTER*27 CERROR(0:4)
+C     COMMON MODULEF
+C -------------------------
+      INTEGER  IM,LM,NOMTAB,NNN,PADTRA(1020)
+      COMMON /TRAVAI/ IM,LM,NOMTAB,NNN,PADTRA
+      INTEGER PADTR1(29),IMPRE,IMPLEC,LECSUI,MOITOI
+      COMMON /TRAVA1/ PADTR1,IMPRE,IMPLEC,LECSUI,MOITOI
+      INTEGER LECTEU,IMPRIM,INTERA,NFNEWS,NFSAUV,PADUNI(27)
+      COMMON /UNITES/ LECTEU,IMPRIM,INTERA,NFNEWS,NFSAUV,PADUNI
+      EXTERNAL IINFO,DINFO
+      INTEGER IINFO
+      DOUBLE PRECISION DINFO
+C ------------------------------
+C
+      DATA CERROR /
+     + ' UNE CHAINE DE CARACTERES ',
+     + ' UN ENTIER ',
+     + ' UN REEL SIMPLE PRECISION ',
+     + ' UN LOGIQUE ',
+     + ' UN REEL DOUBLE PRECISION '/
+C
+C
+      IF(IACT.GT.9000)GOTO 9000
+      LIBACT=0
+      IF(IACT.EQ.0)RETURN
+      IF(IACT.EQ.-2)THEN
+          KKMODE = 0
+          INISCN = 0
+          NBID=0
+          PTETIQ=1
+          NUETIQ(PTETIQ)=IINFO('LECTEUR INITIAL')
+          LGNETI(PTETIQ)=0
+          TRACE=0
+          ECHO=.FALSE.
+          SOUFFL=.FALSE.
+          DEBUG =.FALSE.
+          RETURN
+      ELSEIF(IACT.EQ.-1)THEN
+        APPEND = .FALSE.
+        PTSTK=0
+        PTOPER=0
+        RETURN
+      ENDIF
+C
+C     LIBACTS CALCUL DES EXPRESSIONS
+      IF(DEBUG)
+     +    WRITE (*,1000) IACT
+C
+C ----------------------------------------------------------------------
+      GOTO(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21
+     +   ,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39
+     +   ,40,41,42,43,44,45,46),IACT
+C ----------------------------------------------------------------------
+C
+      GOTO 100
+    1 CONTINUE
+C     + UNAIR
+      PTOPER=PTOPER+1
+      OPER(PTOPER)=PLUS1
+      GOTO 10000
+C
+    2 CONTINUE
+C     - UNAIR
+      PTOPER=PTOPER+1
+      OPER(PTOPER)=MOINS1
+      GOTO 10000
+C
+    3 CONTINUE
+      GOTO 10000
+C
+    4 CONTINUE
+      GOTO 10000
+C
+    5 CONTINUE
+      GOTO 10000
+C
+    6 CONTINUE
+C     + BIN
+      PTOPER=PTOPER+1
+      OPER(PTOPER)=PLUS2
+      GOTO 10000
+C
+    7 CONTINUE
+C     - BIN
+      PTOPER=PTOPER+1
+      OPER(PTOPER)=MOINS2
+      GOTO 10000
+C
+    8 CONTINUE
+C     *
+      PTOPER=PTOPER+1
+      OPER(PTOPER)=MUL2
+      GOTO 10000
+C
+    9  CONTINUE
+C     /
+      PTOPER=PTOPER+1
+      OPER(PTOPER)=DIV2
+      GOTO 10000
+C
+   10 CONTINUE
+C     **
+      PTOPER=PTOPER+1
+      OPER(PTOPER)=EXP2
+      GOTO 10000
+C
+   11 CONTINUE
+C     @ADDPARAM
+      CPARAM(PTOPER)=CPARAM(PTOPER)+1
+      GOTO 10000
+C
+   12 CONTINUE
+      GOTO 10000
+C
+   13 CONTINUE
+C     @QNUOPERATEUR
+      OP=OPER(PTOPER)
+C
+      IF(OP.LE.10)THEN
+C       UNAIR
+        GOTO (1388,1302),OP
+ 1302   CONTINUE
+C       - UNAIR
+        RSTK(PTSTK)=-RSTK(PTSTK)
+        GOTO 1388
+      ELSE
+C       BINAIR
+        GOTO (1311,1312,1313,1314,1315),OP-10
+ 1311   CONTINUE
+C       +
+        RSTK(PTSTK-1)=RSTK(PTSTK-1)+RSTK(PTSTK)
+        GOTO 1388
+ 1312   CONTINUE
+C       -
+        RSTK(PTSTK-1)=RSTK(PTSTK-1)-RSTK(PTSTK)
+        GOTO 1388
+ 1313   CONTINUE
+C       *
+        RSTK(PTSTK-1)=RSTK(PTSTK-1)*RSTK(PTSTK)
+        GOTO 1388
+ 1314   CONTINUE
+C       /
+        RSTK(PTSTK-1)=RSTK(PTSTK-1)/RSTK(PTSTK)
+        GOTO 1388
+ 1315   CONTINUE
+C       **
+        EX=RSTK(PTSTK)
+        IF(AINT(EX)-EX.EQ.0.)THEN
+C         PUISSANCE ENTIERE
+          IEX=EX
+         RSTK(PTSTK-1)=RSTK(PTSTK-1)**IEX
+        ELSE
+C         PUISSANCE DOUBLE PRECISION
+          RSTK(PTSTK-1)=RSTK(PTSTK-1)**EX
+        ENDIF
+        GOTO 1388
+      ENDIF
+ 1388 CONTINUE
+C
+      IF(OP.GT.10)THEN
+C       OPERATEURS BINAIRES
+        PTSTK=PTSTK-1
+      ENDIF
+      PTOPER=PTOPER-1
+      GOTO 10000
+C
+   14 CONTINUE
+C      WRITE (IMPRIM,1005)
+      CALL LIBDCL(IDENT,ADRVAR,IRES)
+      IF(IRES.EQ.1)THEN
+C       VARIABLE NON DECLAREE
+        WRITE(IMPRIM,8991) IDENT(:12)
+        NBID=NBID-1
+        PTSTK=PTSTK+1
+        RSTK(PTSTK)=1
+        ERRSMT = .TRUE.
+      ELSE
+        PTSTK=PTSTK+1
+        RSTK(PTSTK)=VALID(ADRVAR)
+      ENDIF
+      GOTO 10000
+C
+   15 CONTINUE
+C      WRITE (IMPRIM,1010)
+      PTSTK=PTSTK+1
+      IF(TYPVAL.EQ.ENTIER)THEN
+        RSTK(PTSTK)=IVAL
+      ELSE
+        RSTK(PTSTK)=RVAL
+      ENDIF
+      GOTO 10000
+C
+   16 CONTINUE
+C      WRITE (IMPRIM,1015) OPER(PTOPER)
+      OP=OPER(PTOPER)
+      PTOPER=PTOPER-1
+C
+      IF(OP.GT.500.AND.OP.LT.550)THEN
+C       FONCTIONS SCALAIRES
+        IS=0
+        GOTO(1601,1602,1603,1604,1605,1606,1607,1608,1609
+     +      ,1610,1611,1612,1613,1614,1615,1616),OP-500
+ 1601   CONTINUE
+          RSTK(PTSTK)=SIN(RSTK(PTSTK))
+          GOTO 16000
+ 1602   CONTINUE
+          RSTK(PTSTK)=COS(RSTK(PTSTK))
+          GOTO 16000
+ 1603   CONTINUE
+          RSTK(PTSTK)=TAN(RSTK(PTSTK))
+          GOTO 16000
+ 1604   CONTINUE
+          RSTK(PTSTK)=ATAN(RSTK(PTSTK))
+          GOTO 16000
+ 1605   CONTINUE
+          IF(ABS(RSTK(PTSTK))+ABS(RSTK(PTSTK-1)) .LT.1.D-30) THEN
+            RSTK(PTSTK-1)=0.
+          ELSE
+            RSTK(PTSTK-1)=ATAN2(RSTK(PTSTK-1),RSTK(PTSTK))
+          ENDIF
+          IS=1
+          GOTO 16000
+ 1606   CONTINUE
+          RSTK(PTSTK)=EXP(RSTK(PTSTK))
+          GOTO 16000
+ 1607   CONTINUE
+          IF(RSTK(PTSTK).LE.0.) THEN
+            WRITE (IMPRIM,1020) RSTK(PTSTK)
+            ERRSMT =.TRUE.
+          ENDIF
+          RSTK(PTSTK)=LOG(MAX(RSTK(PTSTK),DINFO('PETIT')))
+          GOTO 16000
+ 1608   CONTINUE
+          IF(RSTK(PTSTK).LE.0.) THEN
+            WRITE (IMPRIM,1025) RSTK(PTSTK)
+            ERRSMT =.TRUE.
+          ENDIF
+          RSTK(PTSTK)=LOG10(MAX(RSTK(PTSTK),DINFO('PETIT')))
+          GOTO 16000
+ 1609   CONTINUE
+          IF(RSTK(PTSTK).LT.0.) THEN
+            WRITE (IMPRIM,1030) RSTK(PTSTK)
+            ERRSMT =.TRUE.
+          ENDIF
+          RSTK(PTSTK)=SQRT(ABS(RSTK(PTSTK)))
+          GOTO 16000
+ 1610   CONTINUE
+          RSTK(PTSTK-1)=MOD(RSTK(PTSTK-1),RSTK(PTSTK))
+          IS=1
+          GOTO 16000
+ 1611   CONTINUE
+          RSTK(PTSTK)=ABS(RSTK(PTSTK))
+          GOTO 16000
+ 1612   CONTINUE
+          RSTK(PTSTK)=SIGN(1.D0,RSTK(PTSTK))
+          GOTO 16000
+ 1613   CONTINUE
+          RSTK(PTSTK)=INT(RSTK(PTSTK))
+          GOTO 16000
+ 1614   CONTINUE
+          RSTK(PTSTK)=NINT(RSTK(PTSTK))
+          GOTO 16000
+ 1615   CONTINUE
+          RSTK(PTSTK)=ASIN(RSTK(PTSTK))
+          GOTO 16000
+ 1616   CONTINUE
+          RSTK(PTSTK)=ACOS(RSTK(PTSTK))
+          GOTO 16000
+        ELSE
+           WRITE (IMPRIM, 1035)
+        ENDIF
+C
+16000 CONTINUE
+C     POUR AVOIR LE BON NOMBRE D'ARGUMENTS DANS IS
+      PTSTK=PTSTK+1
+      IS=IS+1
+C
+16099 CONTINUE
+C
+      IF(IS.NE.CPARAM(PTOPER+1)) THEN
+      WRITE (IMPRIM,1040) IS
+        WRITE (IMPRIM,1045) CPARAM(PTOPER+1)
+        ERRSMT=.TRUE.
+      ENDIF
+      PTSTK=PTSTK-CPARAM(PTOPER+1)
+      GOTO 10000
+C
+   17 CONTINUE
+C     @IDFONCTION
+      PTOPER=PTOPER+1
+      OPER(PTOPER)=TYPVAL
+      CPARAM(PTOPER)=0
+      GOTO 10000
+C
+   18 CONTINUE
+C     @VALEUR
+      PTSTK=PTSTK+1
+      IF(TYPVAL.EQ.990) THEN
+       RSTK(PTSTK)=3.141592653589793238462643D0
+      ELSEIF(TYPVAL.LE.993.AND.TYPVAL.GE.991) THEN
+       RSTK(PTSTK)=TYPVAL-991
+      ELSE
+       WRITE (IMPRIM,1050)
+      END IF
+      GOTO 10000
+C
+   19 CONTINUE
+C     @DUMP
+      WRITE (IMPRIM,1055)
+      WRITE (IMPRIM,1060) (ID(I),VALID(I),I=1,NBID)
+      GOTO 10000
+C
+   20 CONTINUE
+C      @DUMPEX
+C      ON MET LE RESULTAT DANS UN COMMON
+      RESULT=RSTK(PTSTK)
+      PTSTK=PTSTK-1
+      GOTO 10000
+C
+   21 CONTINUE
+C     @DUMP       DUMP VALEUR D'UN IDENTIFICATEUR
+      IF(IRES.EQ.1)THEN
+C       VARIABLE NON DECLAREE
+        WRITE(IMPRIM,8991) ID(NBID)
+        NBID=NBID-1
+      ELSE
+        WRITE(IMPRIM,1065) ID(ADRID),VALID(ADRID)
+      ENDIF
+      GOTO 10000
+C
+   22 CONTINUE
+C      WRITE (IMPRIM,1070)
+      CALL LIBDCL(IDENT,ADRID,IRES)
+      GOTO 10000
+C
+   23 CONTINUE
+C     @AFFECTATION A ID
+      VALID(ADRID)=RSTK(PTSTK)
+      PTSTK=PTSTK-1
+C     ON DUMP LA VALEUR DE LA VARIABLE AFFECTEE
+C     WRITE (IMPRIM, '(1X,A12,'' = '',G12.5)') (ID(ADRID)), VALID(ADRID)
+      GOTO 10000
+   24 CONTINUE
+C       RETOUR
+        IF(PTETIQ.LE.1) THEN
+          WRITE (IMPRIM, 1075)
+          STOP 'FUNCTION LIBACT: EOF SUR SDT INPUT'
+        ENDIF
+        IF(NUETIQ(1).NE.NUETIQ(PTETIQ)) CLOSE(NUETIQ(PTETIQ))
+        PTETIQ=PTETIQ-1
+        PTBUF=CARLUE
+        LECTEU=NUETIQ(PTETIQ)
+      GOTO 10000
+   25 CONTINUE
+C       TRACE
+        IF(TRACE.NE.0) THEN
+          WRITE (IMPRIM, 1080)
+        ELSE
+        CALL TRUNIT(TRACE)
+         CALL OUVRIR(TRACE,CSTRNG,' ',0,IOERR)
+         IF(IOERR.NE.0) THEN
+          WRITE (IMPRIM, 1085)
+          WRITE (IMPRIM, 1090) IOERR,IDENT
+          TRACE=0
+          WRITE (IMPRIM, 1095)
+         ENDIF
+        ENDIF
+      LSTRNG = 0
+      GOTO 10000
+   26 CONTINUE
+C       FINTRACE
+        IF(TRACE.NE.0) CLOSE(TRACE)
+        TRACE=0
+      GOTO 10000
+   27 CONTINUE
+C       LIRE
+        PTETIQ=PTETIQ+1
+        IF(PTETIQ.GT.MXETIQ) THEN
+         WRITE (IMPRIM,2000) MXETIQ
+         WRITE (IMPRIM,2005)
+         GOTO 99000
+        ENDIF
+        LGNETI(PTETIQ)=0
+        IF( CSTRNG(1:LSTRNG).EQ.'*') THEN
+          NUETIQ(PTETIQ)=NUETIQ(1)
+        ELSE
+          CALL TRUNIT(NUETIQ(PTETIQ))
+          CALL OUVRIR(NUETIQ(PTETIQ),CSTRNG,'OLD',0,IOERR)
+          IF(IOERR.NE.0) THEN
+            WRITE (IMPRIM, 2010) IOERR,CSTRNG
+            PTETIQ=PTETIQ-1
+            IF(PTETIQ.GT.1) THEN
+              WRITE (IMPRIM,2005)
+              GOTO 99000
+            ELSE
+              WRITE (IMPRIM,2015)
+              LSTRNG = 0
+              GOTO 10000
+            ENDIF
+          ENDIF
+        ENDIF
+        LECTEU=NUETIQ(PTETIQ)
+        PTBUF=CARLUE
+        LSTRNG = 0
+      GOTO 10000
+   28 CONTINUE
+C      ECHO DES LIGNES LUES
+       ECHO=.TRUE.
+      GOTO 10000
+   29 CONTINUE
+C     PAS ECHO DES LIGNES LUES
+       ECHO=.FALSE.
+      GOTO 10000
+   30 CONTINUE
+C     PRINT DU TYPE DE LA VARIABLE A LIRE
+      WRITE (IMPRIM, 2020) CERROR(TYPEAT)
+      GOTO 10000
+   31 CONTINUE
+C     IDEM
+      IDEM = .TRUE.
+      PPILE = 1
+      GOTO 10000
+   32 CONTINUE
+C      ENTRER D'UN LOGIQUE
+C
+      I=INDEX(IDENT,'.')
+      IF(I.NE.0) IDENT(I:I)=' '
+      IF(      IDENT.EQ.'N'
+     +    .OR. IDENT.EQ.'F'
+     +    .OR. IDENT.EQ.'NO'
+     +    .OR. IDENT.EQ.'NON'
+     +    .OR. IDENT.EQ.'FAUX'
+     +    .OR. IDENT.EQ.'FALSE'
+     +    .OR. IDENT.EQ.'N'
+     +    .OR. IDENT.EQ.'F'
+     +    .OR. IDENT.EQ.'NO'
+     +    .OR. IDENT.EQ.'NON'
+     +    .OR. IDENT.EQ.'FAUX'
+     +    .OR. IDENT.EQ.'FALSE') THEN
+        RESULT=0.
+      ELSEIF(  IDENT.EQ.'O'
+     +    .OR. IDENT.EQ.'Y'
+     +    .OR. IDENT.EQ.'T'
+     +    .OR. IDENT.EQ.'YES'
+     +    .OR. IDENT.EQ.'OUI'
+     +    .OR. IDENT.EQ.'VRAI'
+     +    .OR. IDENT.EQ.'TRUE'
+     +    .OR. IDENT.EQ.'O'
+     +    .OR. IDENT.EQ.'Y'
+     +    .OR. IDENT.EQ.'T'
+     +    .OR. IDENT.EQ.'YES'
+     +    .OR. IDENT.EQ.'OUI'
+     +    .OR. IDENT.EQ.'VRAI'
+     +    .OR. IDENT.EQ.'TRUE') THEN
+         RESULT=1.
+      ELSE
+         ERRSMT=.TRUE.
+         WRITE (IMPRIM, 2025) IDENT(1:SIZDEN)
+      ENDIF
+      GOTO 10000
+   33 CONTINUE
+C       SOUFFLEUR
+        SOUFFL=.TRUE.
+      GOTO 10000
+   34 CONTINUE
+C      FIN DE  SOUFFLEUR
+        SOUFFL=.FALSE.
+      GOTO 10000
+   35 CONTINUE
+C     ADRESSAGE
+        NNN = 3
+        GOTO 10000
+   36 CONTINUE
+C     BAVARDAGE
+      IF(ERRSMT) THEN
+        WRITE (IMPRIM,2030)
+      ELSE
+        RSS  = MAX(RSTK(PTSTK),-10.D0)
+        IMPRE = MIN(RSS,10.D0)
+      ENDIF
+      ERRSMT = .FALSE.
+      PTSTK=PTSTK-1
+      GOTO 10000
+   37 CONTINUE
+C     NOADRESSAGE
+        NNN = 0
+        GOTO 10000
+   38 CONTINUE
+C     TERMINAL
+      IF(ERRSMT) THEN
+        WRITE (IMPRIM,2035)
+      ELSE
+        RSS  = MAX(RSTK(PTSTK),0.D0)
+        INTERA =MIN(RSS,3.D0)
+      ENDIF
+      PTSTK=PTSTK-1
+      ERRSMT = .FALSE.
+      GOTO 10000
+   39 CONTINUE
+C     TRACEBACK DES FICHIER OUVERT
+      CALL LIBTBK(IMPRIM)
+      GOTO 10000
+   40 CONTINUE
+      PTSTK=PTSTK+1
+ 4010 CONTINUE
+C     INPUT VALEUR ID
+      PRINT *,' ENTREZ LA VALEUR DE ',ID(ADRID),' SUR LECTEUR INITIAL'
+      READ(NUETIQ(1),*,ERR=4010) RSTK(PTSTK)
+      GOTO 10000
+   41 CONTINUE
+C     CONCATENATER
+      IF(LSTRNG.LT.256) THEN
+       CSTRNG(LSTRNG+1:)=IDENT(1:SIZDEN)
+       LSTRNG=MIN(256,LSTRNG+SIZDEN)
+      ENDIF
+      GOTO 10000
+   42 CONTINUE
+C     LIBCOM
+      IF(ERRSMT) THEN
+        WRITE (IMPRIM,2035)
+      ELSE
+        IF(PTSTK.GE.1) THEN
+        RSS =  MAX(RSTK(PTSTK),-9999.D0)
+          WRITE(CSTRNG(11:),'(1X,I5,10X)')
+     +        INT(MIN(RSS,9999.D0))
+           PTSTK=PTSTK-1
+        ENDIF
+           CALL LIBCOM (CSTRNG(1:20))
+      ENDIF
+      ERRSMT = .FALSE.
+      LSTRNG=0
+C      WRITE (IMPRIM,2040)
+C      WRITE (IMPRIM,2045)
+      GOTO 10000
+   43 CONTINUE
+C     REDIRECTION DES SORTIES ON AJOUTE AU FICHIER
+      IF(CSTRNG(1:LSTRNG).EQ.'*') THEN
+       NFIM = IINFO('IMPRIMANTE INITIALE')
+      ELSE
+        CALL TRUNIT(NFIM)
+        CALL OUVRIR(NFIM,CSTRNG,' ',0,IOERR)
+        IF(IOERR.NE.0) THEN
+          WRITE (IMPRIM, 2050) IOERR,CSTRNG
+          WRITE (IMPRIM, 2055)
+          GOTO 10000
+        ENDIF
+        IF(APPEND) THEN
+          PRINT *,' ON AJOUTE OU FICHIER '
+ 4410     CONTINUE
+          READ (NFIM,FMT='(1X)',END=4420)
+          GOTO 4410
+ 4420     BACKSPACE (NFIM)
+        ENDIF
+      ENDIF
+      IF(IMPRIM.NE.IINFO('IMPRIMANTE INITIALE')) CLOSE(IMPRIM)
+      IMPRIM = NFIM
+      LSTRNG = 0
+      GOTO 10000
+   44 CONTINUE
+      APPEND =.NOT.APPEND
+      GOTO 10000
+   45 CONTINUE
+      DEBUG =.NOT.DEBUG
+      GOTO 10000
+   46 CONTINUE
+      CALL EXEC(CSTRNG(1:LSTRNG))
+      LSTRNG=0
+      GOTO 10000
+10000 CONTINUE
+      LIBACT=0
+      RETURN
+C
+  100 CONTINUE
+C            PREDICATS UTILISATEUR
+C --------------------------------------------
+       IF(IACT.EQ.100)THEN
+C        PREDICAT_CHOIX
+         IF(STRING)THEN
+            LIBACT=0
+         ELSE
+            LIBACT=1
+         ENDIF
+         RETURN
+       ELSE IF(IACT.EQ.101) THEN
+C       PREDICAT  NO_ERR_LECTURE
+         IF(ERRLEC) THEN
+            LIBACT=1
+         ELSE
+            LIBACT=0
+         END IF
+         RETURN
+       ELSE IF(IACT.EQ.102) THEN
+C       PREDICAT  LOGIQUE
+         IF(TYPEAT.EQ.3) THEN
+            LIBACT=0
+         ELSE
+            LIBACT=1
+         END IF
+         RETURN
+       ENDIF
+       WRITE (IMPRIM,2060) IACT
+       STOP 'FATAL ERROR LIBCAT ACTION INCONNUE'
+C
+ 9000 CONTINUE
+C     ERREURS
+      ERRLEC=.TRUE.
+      IF(PTBUF.LE.CARLUE) THEN
+       WRITE(IMPRIM,'(1X,130A)') (IBUF(I),I=1,CARLUE)
+       WRITE(IMPRIM,'(1X,130A)') (' ',I=1,PTBUF-1),'!'
+       WRITE(IMPRIM,2065) TYPVAL
+      ELSE
+       WRITE(IMPRIM,2070)
+      ENDIF
+      PTBUF=257
+      PPILE = 1
+      I=IACT-9000
+      GOTO(9001,9002,9003,9004,9005,9006,9007,9008,9009,9010,9011,9012
+     +    ),I
+      WRITE (IMPRIM, 2075) IACT
+      GOTO 9998
+ 9001 CONTINUE
+        WRITE (IMPRIM,2080)
+        GOTO 9998
+ 9002 CONTINUE
+        WRITE (IMPRIM,2085)
+        GOTO 9998
+ 9003 CONTINUE
+        WRITE (IMPRIM,2090)
+        GOTO 9998
+ 9004 CONTINUE
+        WRITE (IMPRIM,2095)
+        GOTO 9998
+ 9005 CONTINUE
+        WRITE (IMPRIM,3000)
+        GOTO 9998
+ 9006 CONTINUE
+        WRITE (IMPRIM,3005)
+        GOTO 9998
+ 9007 CONTINUE
+        WRITE (IMPRIM,3010)
+        GOTO 9998
+ 9008 CONTINUE
+        WRITE (IMPRIM,3015)
+        GOTO 9998
+ 9009 CONTINUE
+        WRITE (IMPRIM,3020)
+        GOTO 9998
+ 9010 CONTINUE
+        WRITE (IMPRIM,3025)
+        GOTO 9998
+ 9011 CONTINUE
+        WRITE (IMPRIM,3030)
+        GOTO 9998
+ 9012 CONTINUE
+        WRITE (IMPRIM,3035)
+ 9998 CONTINUE
+      LIBACT=1
+      IF(NUETIQ(PTETIQ).EQ.NUETIQ(1))  RETURN
+99000 CONTINUE
+      WRITE (IMPRIM,3040)
+      CALL LIBTBK(IMPRIM)
+      STOP 'FUNCTION LIBACT FATAL ERROR'
+C
+C     INCLUDE FICHIER FORMAT
+C----------------------------------------
+C
+C1000 FORMAT('NUMBER OF LIBACT TO PERFORM', I12)                        #GB
+C1005 FORMAT('@GETVALIDENT VALUE OF THE VARIABLE')                      #GB
+C1010 FORMAT('@CONSTANT' )                                              #GB
+C1015 FORMAT('@QNUFUNCTION', I12)                                       #GB
+C1020 FORMAT('LOG PARAMETER =< 0 ',G20.10)                              #GB
+C1025 FORMAT('LOG10 PARAMETER =< 0 ',G20.10)                            #GB
+C1030 FORMAT('SQRT  PARAMETER < 0 ', G20.10)                            #GB
+C1035 FORMAT(' TYPE OF FUNCTION UNKNOWN ')                              #GB
+C1040 FORMAT('ERROR: WRONG NUMBER OF PARAMETERS '                       #GB
+C    +               ,', NUMBER EXPECTED ',I12 )                        #GB
+C1045 FORMAT('   NUMBER RECEIVED',I12)                                  #GB
+C1050 FORMAT(' ERROR: KEYWORD NOT IMPLEMENTED ?')                       #GB
+C1055 FORMAT(' --- VALUE OF LOCAL VARIABLES -------')                   #GB
+C1060 FORMAT(1X,A12,' = ',G20.10 )                                      #GB
+C1065 FORMAT(1X,A12,' = ',G20.10 )                                      #GB
+C1070 FORMAT('@DECLARE IDENT FOR ASSIGNMENT')                           #GB
+C1075 FORMAT('FATAL ERROR LIBACT : RETURN FILE ON STD INPUT')           #GB
+C1080 FORMAT('WARNING TRACING ALREADY' )                                #GB
+C1085 FORMAT('WARNING LIBACT TRACE ' )                                  #GB
+C1090 FORMAT('ERROR ',I12,' IN OPENING FILE ',A)                        #GB
+C1095 FORMAT('NO TRACE' )                                               #GB
+C2000 FORMAT('THE STACK OF LABELS IS FULL '                             #GB
+C    +       ,', THERE ARE MORE THAN ',I12,' OVERLAPPING '  )           #GB
+C2005 FORMAT(' FATAL ERROR LIBACT !READ' )                              #GB
+C2010 FORMAT('ERROR ',I12,' IN OPENING FILE',A)                         #GB
+C2015 FORMAT(' DOING NOTHING ' )                                        #GB
+C2020 FORMAT(' READING ', A)                                            #GB
+C2025 FORMAT(' LOGIC INVALID :', A)                                     #GB
+C2030 FORMAT('  WARNING: DO NOT MODIFY '                                #GB
+C    +     ,' THE PRINT PARAMETER '   )                                 #GB
+C2035 FORMAT('  WARNING: DO NOT MODIFY THE TERMINAL')                   #GB
+C2040 FORMAT( 'ATTENTION : THE COMMANDS % ARE OBSOLETE' )               #GB
+C2045 FORMAT( 'RATHER UTILISE THE COMMANDS ! IN FREE FORMAT ' )         #GB
+C2050 FORMAT('ERROR LIBACT TO WRITE ',I12                               #GB
+C    +        ,' TO THE OPEN FILE ',A)                                  #GB
+C2055 FORMAT('DO NOT EDIT THE OUTPUT ' )                                #GB
+C2060 FORMAT(' ERROR ACTION UNKNOWN', I12 )                             #GB
+C2065 FORMAT(' SYNTAX ERROR TYPE =',I12 )                               #GB
+C2070 FORMAT(' THE SYNTAX ERROR IS ON THE CHARACTER RETURN')            #GB
+C2075 FORMAT(' UNKNOWN ERROR ', I12)                                    #GB
+C2080 FORMAT('ERROR: KEYWORDS'  )                                       #GB
+C2085 FORMAT('ERROR DANS LES INSTRUCTIONS' )                            #GB
+C2090 FORMAT('ERROR DE PARENTHESAGE')                                   #GB
+C2095 FORMAT('ERROR: ''='' SIGN MISSING ' )                             #GB
+C3000 FORMAT('ERROR: EXPRESSION AFTER + OU - MISSING' )                 #GB
+C3005 FORMAT('ERROR: EXPRESSION APRES * OU / MISSING' )                 #GB
+C3010 FORMAT('ERROR: EXPRESSION APRES ** OU | MISSING' )                #GB
+C3015 FORMAT('ERROR: MISSING '')'' OR AN OPERATOR' )                    #GB
+C3020 FORMAT('ERROR: EXPRESSION AFTER THE COMMA' )                      #GB
+C3025 FORMAT('ERROR: IDENTIFYER MISSING ')                              #GB
+C3030 FORMAT('ERROR: WAITING FOR AN IDENTIFYER OR A STRING')            #GB
+C3035 FORMAT('ERROR: EXPRESSION AFTER THE COMMAND % MISSING' )          #GB
+C3040 FORMAT( ' FATAL ERROR LIBACT')                                    #GB
+C                                                                       #GB
+C8991 FORMAT(1X,'ATTENTION: ',A12,' NOT PROCESSED')                     #GB
+C
+ 1000 FORMAT('NUMERO DE L''LIBACT A EFFECTUER:', I12)                   #F
+ 1005 FORMAT('@GETVALIDENT VALEUR DE LA VARIABLE')                      #F
+ 1010 FORMAT('@CONSTANTE' )                                             #F
+ 1015 FORMAT('@QNUFONCTION', I12)                                       #F
+ 1020 FORMAT('LOG PARAMETRE =< 0 ',G20.10)                              #F
+ 1025 FORMAT('LOG10 PARAMETRE =< 0 ',G20.10)                            #F
+ 1030 FORMAT('SQRT  PARAMETRE < 0 ', G20.10)                            #F
+ 1035 FORMAT(' TYPE DE FONCTION INCONNUE ')                             #F
+ 1040 FORMAT('ERREUR:NOMBRE DE PARAMETRES ERRONE'                       #F
+     +               ,', ON EN ATTENDAIT ',I12 )                        #F
+ 1045 FORMAT('   ON EN A RECU',I12)                                     #F
+ 1050 FORMAT(' ERREUR VALEUR DE CE MOT CLE NON INPLEMENTEE ?')          #F
+ 1055 FORMAT(' --- VALEUR DES VARIABLES LOCALES -------')               #F
+ 1060 FORMAT(1X,A12,' = ',G20.10 )                                      #F
+ 1065 FORMAT(1X,A12,' = ',G20.10 )                                      #F
+ 1070 FORMAT('@DECLARE IDENT POUR AFFECTATION')                         #F
+ 1075 FORMAT('FATAL ERROR LIBACT : RETOUR DE FICHIER SUR STD INPUT')    #F
+ 1080 FORMAT('WARNING ON TRACE DEJA' )                                  #F
+ 1085 FORMAT('WARNING LIBACT TRACE ' )                                  #F
+ 1090 FORMAT('ERREUR ',I12,' DANS L''OPEN DU FICHIER ',I12)             #F
+ 1095 FORMAT('PAS DE TRACE' )                                           #F
+ 2000 FORMAT('LA PILE DES ETIQUETTES EST PLEINE '                       #F
+     +       ,',IL Y A PLUS DE ',I12,' IMBRICATIONS '  )                #F
+ 2005 FORMAT(' FATAL ERROR LIBACT !LIRE' )                              #F
+ 2010 FORMAT('ERREUR ',I12,' DANS L''OPEN DU FICHIER ',A)               #F
+ 2015 FORMAT(' ON NE FAIT RIEN ' )                                      #F
+ 2020 FORMAT(' ON LIT ', A)                                             #F
+ 2025 FORMAT(' LOGIQUE INVALIDE :', A)                                  #F
+ 2030 FORMAT('  WARNING: ON NE MODIFIE PAS '                            #F
+     +     ,' LE PARAMETRE D''IMPRESSION '   )                          #F
+ 2035 FORMAT('  WARNING: ON NE MODIFIE PAS LE TERMINAL')                #F
+ 2040 FORMAT( 'ATTENTION : LES COMMANDES % SONT OBSOLETES' )            #F
+ 2045 FORMAT( 'UTILISEZ PLUTOT LES COMMANDES ! DU FORMAT LIBRE ' )      #F
+ 2050 FORMAT('ERREUR LIBACT ECRIRE ',I12                                #F
+     +        ,' DANS L''OPEN DU FICHIER ',A)                           #F
+ 2055 FORMAT('ON NE REDIRIGE PAS LES SORTIES ' )                        #F
+ 2060 FORMAT(' ERREUR ACTION INCONNUE', I12 )                           #F
+ 2065 FORMAT(' POSITION DE L''ERREUR SYNTAXIQUE TYPE =',I12 )           #F
+ 2070 FORMAT('L''ERREUR SYNTAXIQUE EST SUR LE CARACTERE RETURN')        #F
+ 2075 FORMAT(' ERREUR INCONNUE ', I12)                                  #F
+ 2080 FORMAT( 'ERREUR:DE MOTS CLES'  )                                  #F
+ 2085 FORMAT('ERREUR DANS LES INSTRUCTIONS' )                           #F
+ 2090 FORMAT('ERREUR DE PARENTHESAGE')                                  #F
+ 2095 FORMAT('ERREUR: MANQUE UN SIGNE ''=''' )                          #F
+ 3000 FORMAT('ERREUR: MANQUE UNE EXPRESSION APRES + OU - ' )            #F
+ 3005 FORMAT('ERREUR: MANQUE UNE EXPRESSION APRES * OU / ' )            #F
+ 3010 FORMAT('ERREUR: MANQUE UNE EXPRESSION APRES ** OU | ' )           #F
+ 3015 FORMAT('ERREUR: MANQUE '')'' OU UN OPERATEUR' )                   #F
+ 3020 FORMAT('ERREUR: MANQUE UNE EXPRESSION APRES LA VIRGULE' )         #F
+ 3025 FORMAT('ERREUR: MANQUE IDENTIFICATEUR ')                          #F
+ 3030 FORMAT('ERREUR: ON ATTEND UN IDENTIFICATEUR OU UNE CHAINE')       #F
+ 3035 FORMAT('ERREUR: IL MANQUE UN EXPRESSION APRES LA COMMANDE %' )    #F
+ 3040 FORMAT( ' FATAL ERROR LIBACT')                                    #F
+                                                                        #F
+ 8991 FORMAT(1X,'ATTENTION: ',A12,'  N''A PAS ETE AFFECTE')             #F
+C
+      END

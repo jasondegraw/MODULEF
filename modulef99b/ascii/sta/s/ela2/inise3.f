@@ -1,0 +1,45 @@
+      SUBROUTINE INISE3(T11,T12,T21,T22,T31,T32,SE3)
+C   CALCUL DES VALEURS DES FCTS DE BASE SUR LES CONTRAINTES
+C   AUX POINTS D'INTEGRATION NUMERIQUE
+C   MULTIPLIES PAR LES POIDS CORRESPONDANTS
+C
+      DOUBLE PRECISION T11,T12,T21,T22,T31,T32,X,Y,TT1,TT2,SE3
+      DIMENSION SE3(9,2,*)
+      TT1=T11
+      TT2=T12
+      X=1./6.
+      Y=2./3.
+      DO 1 I=1,3
+      K1=3*(I-1)+1
+      K2=K1+1
+      K3=K1+2
+      SE3(K1,1,1)=X
+      SE3(K1,1,2)=Y
+      SE3(K1,1,3)=X
+      SE3(K1,2,1)=0
+      SE3(K1,2,2)=0
+      SE3(K1,2,3)=0
+      SE3(K2,1,1)=0
+      SE3(K2,1,2)=0
+      SE3(K2,1,3)=0
+      SE3(K2,2,1)=X
+      SE3(K2,2,2)=Y
+      SE3(K2,2,3)=X
+      SE3(K3,1,1)=-6*T12*X
+      SE3(K3,1,2)=0
+      SE3(K3,1,3)=-SE3(K3,1,1)
+      SE3(K3,2,1)=6*T11*X
+      SE3(K3,2,2)=0
+      SE3(K3,2,3)=-SE3(K3,2,1)
+      IF(I.NE.1) GOTO2
+      T11=T21
+      T12=T22
+      GOTO1
+    2 IF(I.NE.2) GOTO3
+      T11=T31
+      T12=T32
+      GOTO1
+    3 T11=TT1
+      T12=TT2
+    1 CONTINUE
+      END

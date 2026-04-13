@@ -1,0 +1,136 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2.4 Le module COLIBR</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2.4 Le module COLIBR">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1458 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1464 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1466 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1468 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1469 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node49.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node49.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node49.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1467 HREF="node50.html"> Le préprocesseur COLIXX</A>
+<B>Sup.: </B> <A NAME=tex2html1465 HREF="node45.html"> Méthode de blocs</A>
+<B> Préc.: </B> <A NAME=tex2html1459 HREF="node48.html"> Appel des modules dérivés</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00624000000000000000>3.2.4 Le module COLIBR</A></H2>
+<P>
+Ce module est semblable au module général <b> COLIB2</b> mais les données sont fournies par 'cartes'. <P>
+<P>
+<P>
+<P>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI 
+</UL>
+<P>
+<P>
+<P>
+appel du module <P>
+<P>
+<P>
+<P>
+CALL COLIBR (M,NFNOPO,NINOPO) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPO : le numéro de support de la S.D.S. NOPO et son niveau 
+</UL>
+<P>
+<P>
+<P>
+et avec comme 'cartes' données: <P>
+<P>
+<UL><LI> une carte contenant 6 valeurs entières: 
+ <UL><LI> NBS : le nombre de sommets du maillage grossier
+ <LI> NA :  le nombre d'arêtes du maillage grossier
+ <LI> NBGRO : le nombre de blocs (ou éléments) du maillage grossier
+ <LI> IMPRE : le taux d'impression 
+ <LI> NBFR : le nombre de faces à décrire en vue de leur affecter un numéro de référence non nul
+ <LI> NDIMS : la dimension de l'espace de sortie, si NDIMS = 2, la cote Z est ignorée (sans contrôle), ceci 
+ permet de créer des segments, triangles ou quadrangles dans l'espace R² 
+ </UL>
+<LI> NBS cartes contenant la description des sommets grossiers:
+ <UL><LI> I : le numéro du sommet grossier
+ <LI> NOREF : sa référence 
+ <LI> XYZ(3,I) : ses 3 coordonnées 
+ </UL> 
+<LI> NA cartes contenant la description des arêtes grossières:
+ <UL><LI> I : le numéro de l'arête grossière
+ <LI> NS1 :  le numéro du sommet origine de l'arête 
+ <LI> NS2 :  le numéro de son extrémité
+ <LI> IDEC :  le code de découpage de l'arête: 0 pour une arête droite découpée 
+ automatiquement en segments de même longueur; 1 si on donne les points intermédiaires (cf. XYZINT)
+ <LI> NPC :  le nombre de points de contrôle à créer sur l'arête (extrémités exclues)
+ <LI> NOREF :  la référence de l'arête
+  <UL><LI> XYZINT(3,.) : les coordonnées des points de contrôle des arêtes donnés effectivement si
+  IDEC = 1, on donne ces valeurs de la façon suivante:
+  XYZINT(J,K) est la coordonnée J du point K de l'arête avec K=1,NPC
+  </UL></UL>
+<LI> NBFR cartes contenant la description des faces grossières:
+ <UL><LI> NOREF : la référence de la face décrite
+ <LI> NCGE : son code géométrique (3: triangle, 4: quadrangle)
+ <LI> LISTE(1:NCGE) : la liste de ses sommets
+ </UL> 
+<LI> les NBGRO cartes contenant la description des blocs grossiers:
+ <UL><LI> I : le numéro de l'élément ou bloc grossier
+ <LI> NCGE : le type géométrique du bloc (2: segment, 3: triangle, 4: quadrangle, 5: tétraèdre,
+ 6: pentaèdre, 7: hexaèdre)
+ <LI> LISTE(1,.) : la liste de ses sommets 
+ <LI> NCGED : le type géométrique des éléments finis issus du découpage du bloc (cf. remarque)
+ <LI> NDSDE : le numéro de sous-domaine du bloc (donc celui de tous les sous-éléments créés)
+ </UL></UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> :   <P>
+<P>
+<UL><LI>  dans la présente version on a NCGED = NCGE
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1458 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1464 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1466 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1468 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1469 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node49.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node49.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node49.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1467 HREF="node50.html"> Le préprocesseur COLIXX</A>
+<B>Sup.: </B> <A NAME=tex2html1465 HREF="node45.html"> Méthode de blocs</A>
+<B> Préc.: </B> <A NAME=tex2html1459 HREF="node48.html"> Appel des modules dérivés</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

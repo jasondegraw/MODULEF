@@ -1,0 +1,110 @@
+      include 'type_but.ins'
+      include 'lgparam.ins'
+c=============================================================
+      integer maxite
+      parameter(maxite=512) ! nombre maxi de boutons  
+      integer maxcol
+      parameter(maxcol=128) ! nombre maxi de couleurs differentes 
+      character*1 rc ! retour chariot
+      parameter (rc='\\n')
+      real proptx ! proportion  reserve au texte et a la valeur dans le bouton curseur
+      parameter(proptx=0.2)      !   appear = 0 1 2 3 4  
+      real propty ! proportion  reserve au texte et a la valeur dans le bouton curseur
+      parameter(propty=0.2)      !   appear = 0 1 2 3 4  
+      real rh ! longueur relative des graduations dans un curseur (0 1 2) 
+      parameter (rh =0.6)
+      integer nbsg  ! nombre de sous graduations dans un curseur 
+      parameter(nbsg =5)
+      real hautmk,basmk    ! haut et bas en relatif/fenetre de la marque d'edition de texte
+      parameter( hautmk=0.7 , basmk=0.2)
+      real chfrmk   ! chanfrein de la marque d'edition de texte
+      parameter (chfrmk=0.2)
+      real intrlg ! interligne en relatif/ hauteur des caracteres 
+      parameter( intrlg=1.3)
+      real szlift  ! largeur minimum de l'ascenceur en cm. 
+      real rlift   ! largeur ascenceur en relatif/bouton 
+      real dxlift  ! petit decalage en x de l'ascenceur en cm.
+      parameter (dxlift=0.05)
+      parameter(szlift=0.9,rlift=0.1)
+      real decalx   ! decalage en x des textes en cm.
+      parameter (decalx=0.2)
+      real sztxmx  ! taille maxi des textes en cm. 
+      parameter (sztxmx=0.65)
+
+      common/boutons/xycm,siztxt,nbline,butcol,typbut,tcbut,lcode
+     +            ,desbut,onoff,affic,icode,litem,xynorm
+     +            ,minmax,nbgrad,valgra,pttxt,reflx,memtxt,bastxt,pretxt
+     +            ,nbcoul,appear,angles,rayon,centre,lgstat,nbmous
+     +            ,existc,rvb,peditl,shift
+c            extremas =  (xmin,xmax,ymin,ymax)
+      real    xycm(4,maxite)       ! extremas d'un bouton en cm. 
+      real    xynorm(4,maxite)     ! extremas d'un bouton en coordonnees normalisees 
+      real    siztxt(maxite)       ! taille des caracteres en cm. 
+      integer nbline(maxite)       ! nombre de ligne de l'item du bouton ou nombre de lignes vues pour un outxt 
+      integer butcol(maxite)       ! index dans la table de description des couleurs du bouton (tcbut)
+      integer typbut(maxite)       ! type du bouton ou 0 si detruit ou inexistant
+      integer tcbut(4,maxcol)      ! table de description des couleurs du bouton ( 4 numero de couleur)
+c           tcbut(1)=fond eteint, tcbut(2)=text eteint+cadre, tcbut(3)=fond allume, tcbut(4)=text allume+cadre
+      real rvb(3,4,maxcol)         ! rvb des couleurs de tcbut 
+c          rvb(*,1)=fond eteint, rvb(*,2)=text eteint+cadre, rvb(*,3)=fond allume, rvb(*,4)=text allume+cadre
+      integer nbcoul            ! nombre de couleurs definies dans tcbut 
+      integer icode(maxite)  ! code entier du bouton
+      integer lcode(maxite)  ! nombre de caracteres du code du bouton
+      integer litem(maxite)  ! nombre de caracteres de l'item du bouton
+      integer pttxt(maxite)  ! pointe sur les lignes de texte memorisees 
+      integer memtxt(maxite) ! nombre de lignes de texte de memorise au maximum
+      integer peditl(maxite) ! pointe sur la ligne courante editable (intxt) 
+      integer bastxt(maxite) ! pointe sur la ligne du bas 
+      integer pretxt(maxite) ! pointe sur la ligne qui precede la premiere ligne vue
+      integer shift(maxite)  ! decalage de la ligne (pad_right/pad_left) >=0     
+      real    minmax(2,maxite) ! min et max pour un bouton d'entre/sortie de valeurs(cursin,cursout)
+      integer nbgrad(maxite) ! nombre de graduations pour curseur
+      real    valgra(maxite) ! valeur du curseur
+      real    angles(2,maxite) ! angles(1)= angle/Ox du debut du cadran 
+                               ! angles(2)= angle du cadran( les angles sont >= 0 
+      real rayon(maxite)       ! rayon du cadran 
+      real centre(2,maxite)    ! centre du cadran
+c                   etats des boutons
+      integer reflx(maxite)  ! numero du reflex associe au bouton (0=pas de reflexe) 
+      logical desbut(maxite) ! etat de designation du bouton 
+c       si (desbut) then onoff | -onoff
+c                   else affic | -affic
+      logical onoff(maxite)  ! etat allume/eteint du bouton 
+      logical affic(maxite)  ! etat affichage du bouton
+      integer appear(maxite) ! type du "look" du bouton 
+      integer lgstat         ! status pour la calculette lgqunu 
+      integer nbmous         ! nombre de boutons de la souris
+      logical existc         ! true si il y a une souris attachee au device 
+
+      common/boutonc/code,item,mouse
+      character*64 code(maxite)    ! code caractere du bouton
+      character*128 item(maxite)   ! texte de l'item associe au bouton
+      character*1 mouse(16)        ! codes des boutons de la souris 
+                
+
+
+      integer maxtxt
+      parameter(maxtxt=1024) !nombre maxi de lignes de texte memorisees par le system
+      integer mxpast
+      parameter(mxpast=64) ! nombre de lignes maxi du past-buffer
+
+      common/txlig/nligtx,lligtx,llnum,nbpast,ptpast,nbligt,pppast
+     +            ,nuligg
+      integer nligtx         ! pointeur sur lignes de texte memorisees
+      integer nbligt         ! nombre  de lignes utilisees 
+      integer lligtx(maxtxt) ! nombre de caractere de chaque lignes de texte memorisees
+      integer llnum(maxtxt)  ! memorise le numero de ligne absolu 
+      integer nbpast          ! nombre de lignes utiles du past buffer 
+      integer ptpast          ! pointe sur 1ere ligne utile du past buffer <=mxpast 
+      integer pppast          ! pointe sur la ligne traitee du past buffer  
+      integer nuligg          ! numero de la ligne cliquee
+
+      common/ctxlig/ligtxt
+      character*255 ligtxt(maxtxt) !lignes de texte memorisees par le system 
+c---------------------------------------------------------------------------------------
+      common/scren/nbbut,ecran,mxbut
+      integer nbbut   ! nombre de boutons
+      integer mxbut  ! nombre maxi de boutons 
+      real ecran(4)   ! taille de l'ecran en c.m.
+
+

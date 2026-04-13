@@ -1,0 +1,7 @@
+      PROGRAM NOPGXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('NOPGXX')
+      CALL INITIS(M,LM,0,0)
+      CALL NOPGEW(M)
+      END

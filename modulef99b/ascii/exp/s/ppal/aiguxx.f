@@ -1,0 +1,10 @@
+       PROGRAM AIGUXX
+C
+       PARAMETER (LM = 2000000)
+       COMMON M(LM)
+C
+      CALL ESPION('AIGUXX')
+       CALL INITIS(M,LM,0,0)
+       CALL AIGUNW(M)
+C
+       END

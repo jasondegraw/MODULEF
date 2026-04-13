@@ -1,0 +1,144 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.5 Double precision real problems</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.5 Double precision real problems">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html723 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html727 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html729 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html731 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html732 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node25.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node25.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node25.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html730 HREF="node26.html">4 Data Structures</A>
+<B>Up: </B> <A NAME=tex2html728 HREF="node20.html">3 Dynamic arrays</A>
+<B> Prev: </B> <A NAME=tex2html724 HREF="node24.html">3.4 Programming with dynamic arrays</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04350000000000000000>3.5 Double precision real problems</A></H1>
+<P>
+<A NAME=1687>&#160;</A>
+<A NAME=part2dyndouble>&#160;</A>
+<P>
+<P>
+<P>
+The  <em> addresses</em> and the <em> lengths</em> of  arrays are given in 
+ <em> words</em>,
+which poses a few problems with real double precision.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04351000000000000000>3.5.1 Addresses</A></H2>
+<P>
+<P>
+<P>
+Suppose that, using the usual notation (appendix <A HREF="node54.html#notations">A</A>),
+M,      
+XM, and  DM represent the same super-array of type
+ INTEGER,  REAL, and  DOUBLE PRECISION.
+<P>
+After allocating a dynamic array in double precision, utility
+<b> READRE</b> always returns an odd  index  IATAB.
+<P>
+The first element of this array is referenced by
+ M(IATAB), XM(IATAB), or DM((IATAB+1)/2).
+<P>
+Element, I, of this array is referenced by
+M(IATAB-1+I), XM(IATAB-1+I), or DM((IATAB-1)/2+I).
+<P>
+This last form is rather heavy.
+Recall that a more elegant solution consists of passing
+ M(IATAB)
+as a parameter (section <A HREF="node24.html#part2dynut">3.4</A>).
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04352000000000000000>3.5.2 Lengths</A></H2>
+<P>
+<P>
+The programmer must consider allocating an array of length
+ LTAB = NBELEM*NBREMO, where
+ NBELEM is the number of elements in the array
+(which appears in the Fortran declarations) and
+ NBREMO is the number of words occupied by a real double precision scalar
+(in general 2).
+<P>
+Furthermore, certain compilers allow us to inhibit  type
+DOUBLE PRECISION by replacing it automatically by type REAL
+(especially on &quot;super-computers&quot; with 64 bit words).
+<P>
+The instruction:
+<blockquote> CALL READRE(5, TAB, IATAB, LTAB, M, ICODE)
+</blockquote>
+<P>
+must then be replaced by:
+<blockquote> CALL READRE(2, TAB, IATAB, LTAB/2, M, ICODE)
+</blockquote>
+<P>
+The following sequence avoids the modifications:
+<blockquote> NTYTAB = IINFO('REEL2')
+<P>
+CALL TYPMOT(NTYTAB, NBREMO)
+<P>
+CALL READRE(NTYTAB, TAB, IATAB, NBELEM<b>*</b>NBREMO, M, ICODE)
+</blockquote>
+<P>
+where:
+<P>
+<DL COMPACT><DT>IINFO('REEL2')
+<DD>
+returns the type actually used:
+5 (DOUBLE PRECISION) on a classical machine,
+2 ( REAL) on a &quot;super-computer&quot;,
+<P>
+<DT>TYPMOT
+<DD>
+returns NBREMO, number of words occupied by a scalar of given type
+  NTYTAB, and
+<P>
+<DT>NBELEM
+<DD>
+is the number of elements in the array.
+<P>
+ </DL>
+<P>
+This sequence is longer than the simple instruction seen previously, but more readable and portable!
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html723 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html727 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html729 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html731 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html732 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node25.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node25.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node25.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html730 HREF="node26.html">4 Data Structures</A>
+<B>Up: </B> <A NAME=tex2html728 HREF="node20.html">3 Dynamic arrays</A>
+<B> Prev: </B> <A NAME=tex2html724 HREF="node24.html">3.4 Programming with dynamic arrays</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

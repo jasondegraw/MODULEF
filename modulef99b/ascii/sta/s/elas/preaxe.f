@@ -1,0 +1,91 @@
+      SUBROUTINE PREAXE(M,NOP5,COOR,NE,NOE,NTYCOO,NDIM,
+     +    NCOPNP,IAPIZ,IANECN,IANELE,NPIZ,NECN,NELE,LTATRA)
+C   ********************************************************************
+C               SP. PREAXE
+C  ******************************************************************
+C
+C  BUT:  ADRESSER ET CONSTRUIR LES TABLEAUX DE
+C  ---   TRAVAIL : X , PIZ , NELE , NECN
+C
+C  PARAMETRES D'ENTREE
+C  -------------------
+C  M         SUPER TABLEAU DE TRAVAIL
+C  NOP5      SIXIEME TABLEAU DE LA S.D.E. NOPO
+C  COOR      TABLEAU COO4 DE LA S.D.E. COOR
+C  NE        NOMBRE TOTAL D'ELEMENTS
+C  NOE       NOMBRE DE NOEUDS
+C  NTYCOO    NUMERO DE CODE DU TYPE DES COORDONNEES
+C  NDIM      DIMENSION DE L'ESPACE  ( NDIM=3 )
+C  NCOPNP    CODE  1  SI NOEUDS ET POINTS COINCIDENT
+C                     PARTOUT
+C                  0  SINON
+C
+C  PARAMETRES DE SORTIE
+C  --------------------
+C  IAPIZ     ADRESSE DANS M DU TABLEAU DE TRAVAIL
+C            PIZ (CF. SP PLANEL)
+C  IANECN    ADRESSE DANS M DU TABLEAU DE TRAVAIL
+C            NECN (CF. SP CONECN)
+C  IANELE    ADRESSE DANS M DU TABLEAU DE TRAVAIL
+C            NELE (CF. SP TAVOI1)
+C  NPIZ      NOM DU TABLEAU PIZ
+C  NECN      NOM DU TABLEAU NECN
+C  NELE      NOM DU TABLEAU NELE
+C  LTATRA   NBRE.MOTS DES TABLEAUX DE TRAVAIL
+C
+C  .............................................................
+C   PROGRAMMEUR  LUCIA DELLA CROCE   - IST.AN.NUM. -  PAVIA
+C                                        MAI 1981
+C  ...........................................................
+C
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),NOP5(*),COOR(*)
+C
+C     ADRESSAGE DU TABLEAU X
+C     ----------------------
+C
+      CALL TYPMOT (NTYCOO,NBREMO)
+      LX=NDIM*3*NBREMO
+      NX=ICHAR4(':  X')
+      IAX=0
+      CALL READRE(NTYCOO,CHAR4(NX),IAX,LX,M,NN)
+C
+C      ADRESSAGE DU TABLEAU PIZ
+C     ------------------------
+C
+      NTYP=5
+      LPIZ=3*NE*2
+      NPIZ=ICHAR4(':PIZ')
+      IAPIZ=0
+      CALL READRE(NTYP,CHAR4(NPIZ),IAPIZ,LPIZ,M,NN)
+C
+C      CONSTRUCTION DU TABLEAU PIZ QUI CONTIENT POUR CHAQUE
+C      ELEMENT LES COEFFICIENTS DE L'EQUATION NORMALISEE
+C      DU PLAN AU QUEL IL APPARTIENT
+C
+      CALL PLANEL(NOP5,NCOPNP,NDIM,NE,COOR,M(IAX),M(IAPIZ))
+C
+C       ADRESSAGE ET CONSTRUCTION DU TABLEAU NELE
+C       -----------------------------------------
+C       NELE(1)=0   NELE(I+1) - NELE(I) = NOMBRE D'ELEMENTS QUI
+C                   CONTIENNENT LE NOEUD I
+C
+       NELE=ICHAR4(':ELE')
+       IANELE=0
+       NTYN=1
+       LNELE=NOE+1
+       CALL READRE(NTYN,CHAR4(NELE),IANELE,LNELE,M,NN)
+       CALL TAVOI1(NE,NOE,NCOPNP,NOP5,M(IANELE),LNECN,1)
+C
+C      ADRESSAGE ET CONSTRUCTION DU TABLEAU NECN
+C      ------------------------------------------
+C      SI K=NELE(I) -> NECN(K+L) = NUMERO DU L-IEME
+C                         ELEMENT CONTENANT LE NOEUD I
+C
+      NECN=ICHAR4(':ECN')
+      IANECN=0
+      NTYPN=1
+      CALL READRE(NTYPN,CHAR4(NECN),IANECN,LNECN,M,NN)
+      CALL CONECN (NOP5,M(IANELE),LNECN,M(IANECN),NE,NCOPNP)
+      LTATRA=LX+LPIZ+LNELE+LNECN
+      END

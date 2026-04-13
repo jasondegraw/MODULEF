@@ -1,0 +1,242 @@
+                 {  | }  /*   GRAMMAIRE DESIGNATION AVEC CALCULETTE INTEGREE  */
+#<DESIGNATION> = *(<SENTENCE>|[PAS_COMPRIS]#); 
+<SENTENCE>= *( <MENUS>
+                 | <INTERSECTION>              /*   RENVOIE UN POINT IMMEDIAT */
+                 |  EGAL [VALEUR;NIVEAU_SUP]
+                 | $COORD (<COORD> [NIVEAU_SUP] | [RIEN_DESIGNE])#
+                 | <CALCULETTE>EGAL [VALEUR;NIVEAU_SUP] /* FIN UTILISATION CALCULETTE 
+                     ON RECUPERE LA VALEUR ET ON CREE LE TYPE NU ET ON LES REMONTE */
+                 | [NIVEAU_SUP]#               /*FORCE UN APPEL AU SCANNER */
+                 );
+<GET>  =   $COORD (<COORD> | [RIEN_DESIGNE])
+              | <MENUS> *<MENUS> $COORD  (<COORD> | [RIEN_DESIGNE]);
+
+<MENUS>=           D_DROITE       [SET_TYPE_ET_CONTRAINTE]
+                 | D_CERCLE       [SET_TYPE_ET_CONTRAINTE]
+                 | D_ARC          [SET_TYPE_ET_CONTRAINTE] 
+                 | D_SEGMENT      [SET_TYPE_ET_CONTRAINTE] 
+                 | D_SPLINE       [SET_TYPE_ET_CONTRAINTE] 
+                 | QLCONQ         [SET_TYPE_ET_CONTRAINTE] 
+                 | D_POINT        [SET_TYPE_ET_CONTRAINTE] 
+                 | SOMMET         [SET_TYPE_ET_CONTRAINTE]
+                 | ARETE          [SET_TYPE_ET_CONTRAINTE]
+                 | TRIANGLE       [SET_TYPE_ET_CONTRAINTE]
+                 | SOUS_DOM       [SET_TYPE_ET_CONTRAINTE]
+                 | PT_TABLETTE    [SET_TYPE_ET_CONTRAINTE] 
+                 | EXTREMITE      [SET_TYPE_ET_CONTRAINTE] 
+                 | CENTRE         [SET_TYPE_ET_CONTRAINTE] 
+                 | MILIEU         [SET_TYPE_ET_CONTRAINTE] 
+                 | LE_PLUS_PROCHE [SET_TYPE_ET_CONTRAINTE] 
+
+                 | CONSTRUCTION   [NIVEAU_SUP;NEW_MENU_DESIGNE]
+                 | APPLICATION_2  [NIVEAU_SUP;NEW_MENU_DESIGNE]
+                 | APPLICATION_3  [NIVEAU_SUP;NEW_MENU_DESIGNE]
+
+                 | FILEXY    [SET_TYPE_ET_CONTRAINTE;LIRE_FILE]
+                 | PT_XY     [SET_TYPE_ET_CONTRAINTE]
+                       *( <CALCULETTE>EGAL [LIRE_X] <CALCULETTE>EGAL [LIRE_Y;NIVEAU_SUP] )
+                 ;
+
+<INTERSECTION>=  INTERSECTION  [INIT_INTERSECTION]
+      *<MENUS>   ( $COORD<COORD>[PUSH]# *<MENUS>   ($COORD<COORD>[PUSH;INTERSECTION;UNMARK_INT;NIVEAU_SUP]#
+                                                   | [UNMARK_INT;PAS_COMPRIS] )
+                 | [UNMARK_INT;PAS_COMPRIS] ) ;
+
+<CALCULETTE> = :DEBUT <EXPRESSION>;
+<EXPRESSION> = <TERM>
+       *( PLUS <TERM>[PLUS2] |  MOINS <TERM>[MOINS2] );
+<TERM> = <FACTOR>
+       *( ASTER<FACTOR> [MUL2] | SLASH <FACTOR>[DIV2] );
+<FACTOR> = <PREMIER> | PLUS <FACTOR>  | MOINS <FACTOR>[MOINS1] ;
+<PREMIER> = <PPREM> *( EXPO <PPREM> [EXPONENTIEL2] );
+<PPREM> = <NOMBRE> [CONSTANTE] 
+        | RAYON    <GET> (<C>|<A>)       [RAYON;CONSTANTE]#
+        | LONGUEUR <GET> (<S>|<A>|<SPL> )[LONGUEUR;CONSTANTE]#
+        | ANGLE    <GET> (  <A> [ANGLE_ARC]
+                         | (<D>[PUSH_ADR] 
+                           |<S>[PUSH_ADR])#
+                              <GET> ( <D>[ANGLE_DROITE] 
+                                    | <S>[ANGLE_DROITE])
+                         )[CONSTANTE]#
+        | DISTANCE<GET> ( (<P> [PUSH_ADR] | <PI>[PUSH_COORD])#
+                             <GET>(( <P> | <D> | <C> | <A>|<PI>) [DTP1XX] | COORD[DTCOORD])
+                          | <D> [PUSH_ADR]# <GET> <D> [DTC1C2]
+                          | <C> [PUSH_ADR]# <GET> <C> [DTC1C2]
+                        ) [CONSTANTE]#
+        | PI  [VALEUR1]
+        | YES [VALEUR1]
+        | NO  [VALEUR1]
+        | AC  /DEBUT/
+        | <FONCTION> 
+        | PO <EXPRESSION> PF ;
+<FONCTION> = <IDFONCTION>  <ARGUMENTS> [QNUFONCTION] ;
+<ARGUMENTS> =  PO <ACTUALISTE> PF  ;
+<ACTUALISTE> = <EXPRESSION> [ADDPARAM] *( VIRG <EXPRESSION> [ADDPARAM] )  ;
+<IDFONCTION > = SIN    [IDFONCTION]
+              | COS    [IDFONCTION]
+              | TAN    [IDFONCTION]
+              | ATAN   [IDFONCTION] 
+              | ATAN2  [IDFONCTION] 
+              | EXP    [IDFONCTION]
+              | LOG    [IDFONCTION]
+              | LOG10  [IDFONCTION]
+              | SQRT   [IDFONCTION]
+              | MOD    [IDFONCTION]
+              | ABS    [IDFONCTION]
+              | SIGN   [IDFONCTION]
+              | INT    [IDFONCTION]
+              | NINT   [IDFONCTION]
+              | MIN    [IDFONCTION]
+              | MAX    [IDFONCTION]
+                                      ;
+/*
+<NOMBRE> =<CHIFFRE>[DEBUT_NOMBRE;PUSH_CHIFFRE]# *(<CHIFFRE>[PUSH_CHIFFRE]# )
+          (PT_DECI [PT_DECI] | " ) *(<CHIFFRE>[PUSH_CHIFFRE]# ) ;
+*/
+<NOMBRE>= ( <CHIFFRE>[DEBUT_NOMBRE;PUSH_CHIFFRE]# *(<CHIFFRE>[PUSH_CHIFFRE]#) (PT_DECI [PT_DECI] | ") *(<CHIFFRE>[PUSH_CHIFFRE]#)
+          | PT_DECI [DEBUT_NOMBRE;PT_DECI] <CHIFFRE>[PUSH_CHIFFRE]# *(<CHIFFRE>[PUSH_CHIFFRE]#)
+          )
+           ( EE [EXPOSANT]  (PLUS | MOINS[MOINS_EXP] | ") <CHIFFRE>[PUSH_CHIFFRE]# (<CHIFFRE>[PUSH_CHIFFRE]# | ") | ")  ;
+
+<CHIFFRE>= :L1 ($ZERO | $UN | $DEUX | $TROIS | $QUATRE 
+              | $CINQ | $SIX | $SEPT | $HUIT | $NEUF 
+              | CLEAR [CLEAR]/L1/
+               );
+/*  */
+COORD          =300;
+D_POINT        =301;
+D_DROITE       =302;
+D_CERCLE       =303;
+D_ARC          =304;
+D_SEGMENT      =305;
+EGAL           =306; /* FIN DE LA CALCULETTE (numerique)*/
+QLCONQ         =307;
+SOMMET         =308;
+TRIANGLE       =309;
+ARETE          =310;
+SOUS_DOM       =311;
+D_SPLINE       =312;
+
+PT_TABLETTE    =313;
+FILEXY         =314;  /*  <  ENTREE D'UN FICHIER DE POINTS X,Y  */
+PT_XY          =315;
+
+LE_PLUS_PROCHE =351;
+EXTREMITE      =352;
+CENTRE         =353;
+MILIEU         =354; 
+INTERSECTION   =355;
+
+CONSTRUCTION   = 511;
+APPLICATION_2  = 513;
+APPLICATION_3  = 514;
+
+                 
+ZERO           =9000;
+UN             =9001;
+DEUX           =9002;
+TROIS          =9003;
+QUATRE         =9004;
+CINQ           =9005;
+SIX            =9006;
+SEPT           =9007;
+HUIT           =9008;
+NEUF           =9009;
+EE             =9010;
+PLUS           =9012;
+MOINS          =9013;
+ASTER          =9014;
+SLASH          =9015;
+PT_DECI        =9016;
+CLEAR          =9017;
+EXPO           =9018;
+PO             =9019;
+PF             =9020;
+VIRG           =9021;
+AC             =9025;  /*  RAZ   */
+
+RAYON          = 9100;
+ANGLE          = 9101;
+LONGUEUR       = 9102;
+DISTANCE       = 9103;
+
+
+/*                       */
+SIN  =9501  ;
+COS  =9502  ;
+TAN  =9503  ;
+ATAN =9504  ;
+ATAN2=9505  ;
+EXP  =9506  ;
+LOG  =9507  ;
+LOG10=9508  ;
+SQRT =9509  ;
+MOD  =9510  ;
+ABS  =9511  ;
+SIGN =9512  ;
+INT  =9513  ;
+NINT =9514  ;
+MIN  =9515  ;
+MAX  =9516  ;
+/*       MOTS CLES AYANT UNE VALEUR */
+PI   =9990;           /* 3.141592653 */
+YES  =9991;           /* 0   ( OUI) */
+NO   =9992;           /* -1    (NON)  */
+
+
+[SET_TYPE_ET_CONTRAINTE]        =1 ;
+[PAS_COMPRIS]                   =2 ;
+[PUSH]                          =3 ;
+[INIT_INTERSECTION]             =4 ;
+<COORD>                         =5 ;  /* PREDICAT UTILISATEUR */
+[VALEUR]                        =6 ;
+[INTERSECTION]                  =7 ; 
+[NEW_MENU_DESIGNE]              =8;
+[UNMARK_INT]                    =9 ;
+[LIRE_X]                        =10;
+[LIRE_Y]                        =11;
+[RIEN_DESIGNE]                  =12;
+[LIRE_FILE]                     =13;  /* ENTREE DE POINTS PAR FICHIER  */
+
+  /* PREDICAT UTILISATEUR */
+<PI>    = 300;
+<P>     = 301;
+<D>     = 302;
+<C>     = 303;
+<A>     = 304;
+<S>     = 305;                                          
+<SPL>   = 312;
+
+[NIVEAU_SUP]=999;
+
+                         /* ACTIONS CALCULETTE  */
+                                    
+[DEBUT_NOMBRE] =   1001;
+[PUSH_CHIFFRE] =   1002;
+[PT_DECI]      =   1003;  
+[CLEAR]        =   1004;
+[MAUVAISE_SORTIE]= 1005; 
+[RAZ]            = 1006;
+[EXPOSANT]       = 1007; /* EXPOSANT D'UN NOMBRE  */
+[PLUS2]          = 1008;
+[MOINS2]         = 1009;
+[MUL2]           = 1010;
+[DIV2]           = 1011;
+[MOINS_EXP]      = 1012;
+[MOINS1]         = 1013;
+[EXPONENTIEL2]   = 1014;
+[CONSTANTE]      = 1015;
+[VALEUR1]        = 1016;
+[QNUFONCTION]    = 1017;
+[ADDPARAM]       = 1018;
+[IDFONCTION]     = 1019;
+[RAYON]          = 1020;
+[LONGUEUR]       = 1021;
+[ANGLE_ARC]      = 1022;
+[DTP1XX]         = 1023;
+[DTC1C2]         = 1024;
+[PUSH_ADR]       = 1025;
+[ANGLE_DROITE]   = 1026;
+[PUSH_COORD]     = 1027;
+[DTCOORD]        = 1028;
+.         

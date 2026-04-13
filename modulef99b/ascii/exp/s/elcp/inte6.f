@@ -1,0 +1,30 @@
+      SUBROUTINE INTE6(COORBA,POIDS,I)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT   : SCHEMA D INTEGRATION EXACT POUR LES POLYNOMES DE DEGRE 4
+C  ---
+C  PARAMETRES D ENTREE  :
+C  -------------------
+C   I      : NUMERO DU NOEUD D INTEGRATION
+C  PARAMETRES DE SORTIE  :
+C  --------------------
+C   COORBA : TABLEAU COORBA(3) DES COORDONNEES BARYCENTRIQUES DU I-EME
+C            POINT D INTEGRATION NUMERIQUE
+C   POIDS  : POIDS DU I-EME POINT D INTEGRATION
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR  : S. FAYOLLE       INRIA  1986
+C .....................................................................
+      DOUBLE PRECISION COORBA(*),POIDS,AL1(6),AL2(6),AMAS(2)
+      DATA AL1/ 0.816847572980459D0  , 0.091576213509771D0  ,
+     +          0.091576213509771D0  , 0.108103018168070D0  ,
+     +          0.445948490915965D0  , 0.445948490915965D0  /
+      DATA AL2/ 0.091576213509771D0  , 0.091576213509771D0  ,
+     +          0.816847572980459D0  , 0.445948490915965D0  ,
+     +          0.445948490915965D0  , 0.108103018168070D0  /
+      DATA AMAS/ 0.109951743655322D0  , 0.223381589678011D0  /
+C
+      COORBA(1) = AL1(I)
+      COORBA(2) = AL2(I)
+      COORBA(3) = 1.D0 - AL1(I) - AL2(I)
+      I1 = (I-1)/3 + 1
+      POIDS = AMAS(I1)
+      END

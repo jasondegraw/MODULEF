@@ -1,0 +1,173 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>7.9 Inclassables</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="7.9 Inclassables">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1723 HREF="node97.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1727 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1729 HREF="node99.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1731 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1732 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node98.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node98.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node98.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1730 HREF="node99.html">8 Adaptation d'un nouveau terminal</A>
+<B>Sup.: </B> <A NAME=tex2html1728 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1724 HREF="node97.html"> Aides à l'implémentation</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05790000000000000000>7.9 Inclassables</A></H1>
+<P>
+<PRE>      REAL FUNCTION RANDOM(I)
+      INTEGER I
+</PRE>
+<P>
+ Générateur de<A NAME=3202>&#160;</A> nombres aléatoires<A NAME=3203>&#160;</A>      <P>
+<P>
+ En entrée:
+      I <b>&lt;</b> 0 initialisation du générateur (on conseille abs(I)= &quot;grand&quot; nombre premier)     <P>
+<P>
+ Puis pour 
+       I <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif"> 0 , on obtient un nombre REAL compris entre 0 et 1.      <P>
+<P>
+<PRE>      REAL FUNCTION ATANG(Y, X)
+      REAL X, Y
+</PRE>
+<P>
+ C'est la<A NAME=3204>&#160;</A> fonction ARC-TANGENTE à deux arguments mais elle ne trappe pas
+si X et Y valent 0., dans ce cas ATANG(0.,0.) = 0.     <P>
+<P>
+ Le résultat est un nombre compris entre 0. et 2*PI.     <P>
+<P>
+ <P>
+<P>
+ Y correspond à MODULE * SIN(ALPHA)         <P>
+ <P>
+<P>
+ X correspond à MODULE * COS(ALPHA)         <P>
+ <P>
+<P>
+<PRE> 
+      SUBROUTINE CXHULL(X, Y, CRITER, REFPTS, NBPTS, HULL, NBHULL)
+      REAL X(NBPTS), Y(NBPTS)
+      REAL CRITER(2, NBPTS)
+      INTEGER NBPTS, REFPTS(NBPTS), HULL(NBPTS), NBHULL
+</PRE>
+<P>
+Calcule l'enveloppe convexe d'un nuage de<A NAME=3205>&#160;</A> points.     <P>
+<P>
+ En entrée:  
+       NBPTS, X(NBPTS), Y(NBPTS) qui définissent le nuage de points et      <P>
+<P>
+<P>
+       CRITER(2, NBPTS) et REFPTS(NBPTS) les tableaux de travail pour le tri.       <P>
+<P>
+<P>
+ En sortie:  
+       HULL(NBHULL)  l'enveloppe convexe de NBHULL points et     <P>
+<P>
+<P>
+        HULL: références sur X, Y définissants l'enveloppe convexe.     <P>
+<P>
+<P>
+              Les points de l'enveloppe sont donnés en tournant dans le sens positif.     <P>
+<P>
+<P>
+<PRE>      REAL FUNCTION CPXLIN(X,Y,N,HULL,NBHULL)
+      INTEGER N,NBHULL,HULL(NBHULL)
+      REAL X(N),Y(N)
+</PRE>
+<P>
+ Calcule la &quot;complexité&quot; du<A NAME=3206>&#160;</A> polygone X,Y.     <P>
+<P>
+<P>
+   CPXLIN= 2*longueur de la ligne/périmètre de l'enveloppe convexe.     <P>
+<P>
+<P>
+ Entrée:    
+     X, Y  ligne de N points et       <P>
+<P>
+<P>
+     HULL enveloppe convexe de NBHULL points.     <P>
+<P>
+<P>
+ Sortie:         
+     CPXLIN= 2*longueur de la ligne périmètre de l'enveloppe convexe.      <P>
+<P>
+<P>
+<PRE>      SUBROUTINE NNUEES(X, Y, Z, N, BX, BY, BZ, NBBARY, CHAINE)
+      INTEGER N, NBBARY, CHAINE(N)
+      REAL X(N), Y(N), Z(N), BX(NBBARY), BY(NBBARY), BZ(NBBARY)
+</PRE>
+<P>
+Algorithme des<A NAME=3207>&#160;</A> nuées dynamiques<A NAME=3208>&#160;</A>.     <P>
+<P>
+<P>
+ En entrée : N Points X, Y, Z 
+            et NBBARY barycentres initiaux BX, BY, BZ.       <P>
+<P>
+<P>
+ En sortie : les NBBARY barycentres trouvés  BX, BY, BZ et       <P>
+<P>
+<P>
+            CHAINE(I) qui pointe sur le barycentre auquel le point X(I), Y(I), Z(I) appartient.      <P>
+<P>
+<P>
+<PRE>      SUBROUTINE BBLOCS(X, Y, Z, N, BX, BY, BZ, NBBARY, CHAINE)
+      INTEGER N, NBBARY, CHAINE(N)
+      REAL X(N), Y(N), Z(N), BX(NBBARY), BY(NBBARY), BZ(NBBARY)
+</PRE>
+<P>
+<P>
+ En entrée : N points X, Y, Z et NBBARY le nombre de<A NAME=3209>&#160;</A> barycentres désirés.     <P>
+<P>
+<P>
+ En sortie : les NBBARY barycentres trouvés  BX, BY, BZ et      <P>
+<P>
+<P>
+            CHAINE(I) qui pointe sur le barycentre auquel le point X(I), Y(I), Z(I) appartient.      <P>
+<P>
+<P>
+<PRE>      INTEGER FUNCTION ISIGNE(I)
+      INTEGER I
+</PRE>
+<P>
+ Renvoie 1 si I <b>&gt;</b> 0,    0 si I = 0 ou    -1 si  I <b>&lt;</b> 0          <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1723 HREF="node97.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1727 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1729 HREF="node99.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1731 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1732 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node98.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node98.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node98.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1730 HREF="node99.html">8 Adaptation d'un nouveau terminal</A>
+<B>Sup.: </B> <A NAME=tex2html1728 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1724 HREF="node97.html"> Aides à l'implémentation</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

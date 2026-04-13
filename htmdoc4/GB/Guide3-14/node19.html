@@ -1,0 +1,305 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.5.1 General remarks</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.5.1 General remarks">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1081 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1087 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1089 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1091 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1092 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1090 HREF="node20.html">1.5.2 The global menus</A>
+<B>Up: </B> <A NAME=tex2html1088 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1082 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00351000000000000000>1.5.1 General remarks</A></H2>
+<P>
+
+The program is divided into three main,
+mutually exclusive, applications<A NAME=1058>&#160;</A>:   <P>
+<OL><LI> the <b> CONSTRUCTION</b> application: used for editing and creating
+the geometry  (contours);
+<P>
+<LI> the  <b> PREP_MESH</b> application: used for editing and defining the
+mesh for the contours, the references of the lines, points and subdomains;
+<P>
+<LI> the <b> EDIT_MESH</b> application: used for editing and creating a
+ triangular or quadrangular mesh.
+</OL>
+<P>
+In each of the applications, we can also have access to the following menus:
+<UL><LI>  <i> GENERAL</i> used among other things for moving from one 
+application to another, for saving or restoring a database, for making hard
+and soft screen copies, for re-executing a run or for quitting Emc<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img1.gif">...
+<P>
+<LI>  <i> GRAPHIC SCREEN MANAGEMENT</i> used for handling database 
+display,
+<P>
+<LI>  <i> CALCULATOR</i> used for entering numerical data, which can be the
+result of an expression, whenever necessary, or to display certain values such
+as the radius of a circle or an arc of a circle, the length of an arc or of a
+segment...
+<P>
+<LI>  <i> SELECT</i> used for defining the type of element that we wish to
+select, for example, coordinate, point, line, circle, arc, segment, spline...
+This menu is application dependent since the ITEMs to be selected vary
+according to the application. 
+</UL>
+<P>
+Each main application has a specific menu of its own. All applications are
+driven by LL1 grammars. <P>
+<P><A NAME=2842>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img17.gif">
+<BR><STRONG>Figure 1.9:</STRONG> Depiction of the screen<A NAME=figecran>&#160;</A><BR>
+<P>
+
+<P>
+The screen (figure <A HREF="node19.html#figecran">1.9</A>) is divided into 9 zones: 5 are menus
+<A NAME=1089>&#160;</A> ((1), (2), (4), (7), (6)), 3
+are display zones ((8), (9), (5)) , the center zone
+is for graphics.
+<P>
+ The  <b> GENERAL</b>, <b> CALCULATOR</b>, <b> SCREEN MANAGEMENT</b> menus
+are fixed and application independent. The <b> APPLICATION</b> and
+<b> SELECT</b> menus obviously depend on the current application.
+<P>
+The program is interactive, all entries are made with the mouse and 
+keyboard. The mouse is used to select menu ITEMS, as well as graphic
+elements. Graphic elements can only be selected after the desired type of
+element has been  chosen in the <b> SELECT</b> menu. The keyboard is used to
+enter text, for example file names, as well as <i> short cuts</i> (ITEMS of
+certain menus have keyboard equivalents).
+<P>
+
+<H3><A NAME=SECTION00351100000000000000> The  CONSTRUCTION application</A></H3>
+<P>
+
+This application is used to define the geometric 
+contours<A NAME=1100>&#160;</A> of the domain with the help of
+points, segments, arcs of circles and splines. Additionally, two other
+construction entities are useful in certain cases: straight lines and circles.
+These last two entities are only used in the <b> CONSTRUCTION</b> application.
+<P>
+All these entities, except splines, can be constructed by using elementary
+geometry theorems. When there are multiple solutions,  ambiguities are
+removed by using the following heuristic method: the selected points are
+close to the points of tangency of the elements (point, line, circle, arc,
+segment).
+<P>
+A spline is a <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img18.gif">-curve passing through a series of points. It is closed if
+the first and last points coincide.
+<P>
+All these entities can be duplicated by using the following affine
+transformations: symmetry, rotation, homothety, translation.
+<P>
+Moreover, it is possible to:  <P>
+<UL><LI> round off angles,
+<LI> divide segments, arcs, splines with points, segments,
+arcs, splines,
+<LI>  destruct entities using the  <b> GENERAL</b> menu.
+</UL>
+
+<H3><A NAME=SECTION00351200000000000000> The  PREP_MESH application</A></H3>
+<P>
+
+<P>
+At this point the connex components of the boundaries of the 
+subdomains<A NAME=1107>&#160;</A> of <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img19.gif"> are known.
+We will call these connex components simply components.
+<P>
+This application is used to define the discretization of the entities defining
+the boundaries of the domain and subdomains (boundary of materials). It is
+also used to define the reference numbers of the subdomains, lines and
+points, with the aim of entering various physical data, for example, several
+boundary conditions, several materials.
+<P>
+This application is also used to create a data file so as to interface with the
+MODULEF mesh generator APNOXX, by defining the subdomains as a list
+of components where the first component is the exterior component---the
+other components being the components of the holes---plus internal lines
+and internal points to be enforced.
+<P>
+
+<H3><A NAME=SECTION00351300000000000000> The EDIT_MESH application</A></H3>
+<P>
+
+<P>
+When moving to this application, it is possible to modify the default 
+value<A NAME=1109>&#160;</A> of certain parameters of the mesh
+generator. The program constructs a triangular or grid quadrangular
+mesh of the subdomains defined in the previous step, or of all subdomains if
+none has been defined.
+<P>
+At the point, we can edit the mesh by:
+<P>
+<UL><LI>  adding internal vertices to subdomains <P>
+<LI>  suppressing vertices or subdomains<P>
+<LI>  swapping internal edges of a quadrilateral<P>
+<LI>  moving vertices   <P>
+<LI>  regularizing the mesh or making it <i> Delaunay</i><P> 
+<LI>  quadrangulating the mesh <P> 
+<LI>  transforming  subdomains with
+symmetries, rotations, homotheties,  translations  <P>
+<LI>  modifying the references of vertices, edges and subdomains (regions)
+<P> 
+<LI>  saving or restoring a mesh under different formats:
+MESH,<A NAME=1112>&#160;</A> the Emc<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img1.gif"> internal structure; 
+the MODULEF NOPO<A NAME=1113>&#160;</A> structure;
+a simplified structure and so on  <P> 
+<LI>  cracking lines of the mesh: the points situated on each side of the
+lines are duplicated<P>
+<LI>  renumbering so as to decrease the size of the profile of the <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif"> or
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img21.gif"> finite element matrices. <P>
+</UL>
+
+<P>
+<H3><A NAME=SECTION00351400000000000000> A very simple detailed example</A></H3>
+<P>
+For a change, we are going to mesh a unit circle instead of a square. First, we
+must construct the circle, i.e. a <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img22.gif"> arc, then define the discretization
+of the arc and finally construct the mesh. These three phases correspond
+respectively to the three applications CONSTRUCTION, PREP_MESH and
+EDIT_MESH. Here is the list of steps to be taken.
+<P>
+<P>
+<OL><LI> Run emc2, then enter the machine-dependent number of the  graphic
+peripheral device. After initialization we are implicitly in the construction
+application and the selection mode is mouse point (MOUSE P). To
+construct the arc:
+<P>
+<OL><LI>   click the  <tt> ARC</tt> item on top of the construction menu,
+<LI>   click the  <tt> CENTER</tt> item of the same menu to define the
+center, 
+<LI>   click the  <tt> XY POINT</tt> item of the select menu,
+<P><A NAME=2849>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img23.gif">
+<BR><STRONG>Figure 1.10:</STRONG> The unit circle<A NAME=Theunitcircle>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2856>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img24.gif">
+<BR><STRONG>Figure 1.11:</STRONG> The discretized unit circle<A NAME=Thediscretizedunitcircle>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2863>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img25.gif">
+<BR><STRONG>Figure 1.12:</STRONG> The meshed unit circle<A NAME=Themeshedunitcircle>&#160;</A><BR>
+<P>
+<P>
+<LI>   enter  <tt> 0=0=</tt> on the keyboard. This sets the center at point 
+(0,0),
+<LI>   click the  <tt> RADIUS</tt> item on top of the select menu,
+<LI>   enter 1= on the keyboard, which sets the radius to 1 (the radius
+state variable is set to 1 and displayed on the bottom of the screen).
+</OL> 
+a <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img22.gif"> arc of circle centered at (0,0) with a radius of 1
+is displayed. <i> Note: although the angle state variable is equal to 0, the
+angle of the arc is actually <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img22.gif">
+( <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img26.gif">)</i>.
+<LI> The circle is small, around 2cm, because the implicit scale is equal to
+1. To see it full screen (figure <A HREF="#figcirclecons">1.10</A>), click <tt> SHOW_ALL</tt>
+in the screen management menu (top right).
+<P>
+<LI> Now we have constructed the circle and we switch to the PREP_MESH
+application by clicking on the corresponding item of the general menu.
+<P>
+To define the number of points in the arc:
+<OL><LI> click on <tt> NB_INTERVAL</tt>
+<LI> enter the number of intervals <tt> 10=</tt>
+<LI> select the arc by clicking in the <tt> ARC</tt> item of the select menu
+(bottom)
+<LI> click near the arc in the graphic window.
+</OL>
+The points generated appear on the screen (figure <A HREF="#figcircleprep">1.11</A>). We
+construct the mesh by moving to the  EDIT_MESH application. For this, we
+click the <tt> EDIT_MESH</tt> item in the general menu, then type <tt>(CR)</tt>
+  four
+times to use the default options in response to the four questions posed by
+the program. The meshed circle appears on the screen  (figure
+<A HREF="#figcirclemesh">1.12</A>). The mesh can be saved with the <tt> SAVE</tt> item
+of the general menu, by entering:
+<OL><LI> the type of mesh to be saved, for example by typing <tt> am_fmt<tt>(CR)</tt>
+ </tt>
+<LI> the name of the prefix of the mesh by typing <tt>
+circle&lt;return&gt;</tt> 
+</OL>
+thus a file entitled <i> circle.am_fmt </i> containing the mesh is generated.
+<P>
+</OL>
+<P>
+
+<H3><A NAME=SECTION00351500000000000000> A less trivial example</A></H3>
+<P>
+
+Construction of a mesh between 8 circles tangent to the 3 dotted circles
+(cf. figure <A HREF="#figgeom">1.13</A>). The arcs are divided in the neighborhood of the
+points of ``near tangency&quot; for future mesh refinement. The different
+stages are shown in figures <A HREF="#figgeom">1.13</A>,<A HREF="#figcont">1.14</A> and <A HREF="#figmail">1.15</A>
+and enlargements of the mesh in figures <A HREF="#figzoomi">1.16</A> and <A HREF="#figzoomii">1.17</A>. 
+Figure <A HREF="#figzoomii">1.17</A> shows a very strong zoom (around 360 times) around
+a point of near tangency.
+<P>
+<P><A NAME=2872>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img27.gif">
+<BR><STRONG>Figure 1.13:</STRONG> The geometry of the domain<A NAME=Thegeometryofthedomain>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2879>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img28.gif">
+<BR><STRONG>Figure 1.14:</STRONG> The discretization of contours<A NAME=Thediscretizationofcontours>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2886>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img29.gif">
+<BR><STRONG>Figure 1.15:</STRONG> Display of the whole mesh<A NAME=Displayofthewholemesh>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2893>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img30.gif">
+<BR><STRONG>Figure 1.16:</STRONG> A first zoom<A NAME=Afirstzoom>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2900>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img31.gif">
+<BR><STRONG>Figure 1.17:</STRONG> Zoom around one of the points of near tangency<A NAME=Zoomaroundoneofthepointsofneartangency>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1081 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1087 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1089 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1091 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1092 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1090 HREF="node20.html">1.5.2 The global menus</A>
+<B>Up: </B> <A NAME=tex2html1088 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1082 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

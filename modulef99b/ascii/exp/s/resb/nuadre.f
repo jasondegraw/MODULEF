@@ -1,0 +1,30 @@
+      SUBROUTINE NUADRE (NFA,IPAGE,N,NOPAGE,IAPAGE,IA,M,NPMC)
+C **********************************************************************
+C                            NUADRE
+C **********************************************************************
+C BUT : RECHERCHE DE LA PAGE DE NUMERO IPAGE PARMI LES N PAGES EN
+C   MEMOIRE CENTRALE SINON LECTURE DANS CELLE DE PLUS PETIT NO
+C NFA   : NO DU FICHIER EN ACCES DIRECT
+C NOPAGE : NOS  DES N PAGES EN M.C.
+C IAPAGE : ADRESSES DANS M DU DEBUT  DES  N PAGES
+C IA    : ADRESSE DANS M DE LA PAGE
+C PROGRAMMEUR : P. VAN INGELANDT   LILLE I   91 92 22
+      INTEGER NOPAGE(*),IAPAGE(*)
+      DIMENSION M(*)
+      DO 1 I=1,N
+        NPMC=I
+        IF (NOPAGE(I).EQ.IPAGE) GOTO 2
+    1 CONTINUE
+C
+C RECHERCHE DE LA PAGE DE + FAIBLE NO EM M.C.
+      K=100000
+      DO 3 I=1,N
+        IF(NOPAGE(I).GE.K) GOTO 3
+        K=NOPAGE(I)
+        NPMC=I
+    3 CONTINUE
+        IA=IAPAGE(NPMC)
+      CALL LECDIR(NFA,IPAGE,M(IA))
+      NOPAGE(NPMC)=IPAGE
+    2 IA=IAPAGE(NPMC)
+      END

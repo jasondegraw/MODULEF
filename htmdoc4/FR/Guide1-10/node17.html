@@ -1,0 +1,2301 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.1 Exemple d'introduction</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.1 Exemple d'introduction">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html406 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html412 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html414 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html416 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node17.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node17.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node17.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html415 HREF="node18.html"> Test 1: Problème thermique</A>
+<B>Sup.: </B> <A NAME=tex2html413 HREF="node16.html">4 Tests conversationnels</A>
+<B> Préc.: </B> <A NAME=tex2html407 HREF="node16.html">4 Tests conversationnels</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04210000000000000000>4.1 Exemple d'introduction</A></H1>
+  <A NAME=seccon_int>&#160;</A>
+<P>
+<P>
+<P>
+Cette section montre la façon de résoudre un problème en utilisant les programmes 
+conversationnels de MODULEF.
+<P>
+On considère le problème aux limites suivant:
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img128.gif"></DIV>
+où le  domaine, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">, et les  frontières,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img129.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img130.gif">, sont montrées sur la 
+figure <A HREF="node17.html#figex1">4.1</A>
+<P>
+<P><A NAME=1501>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img131.gif">
+<BR><STRONG>Figure 4.1:</STRONG> <i> Exemple d'introduction</i><A NAME=figex1>&#160;</A><BR>
+<P>
+<P>
+La solution exacte de ce  problème est:
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img132.gif"></DIV>
+<P>
+Nous résolvons ce  problème en utilisant des éléments droits et courbes de degré 2 
+(éléments <b> TRIA 2P2D</b> et <b> TRIA 2P2C</b> de la bibliothèque <b> THER</b>).
+<P>
+En suivant les étapes vues en section <A HREF="node15.html#secint_op">3.1.3</A>, nous allons créer tous les fichiers de données
+nécessaires de manière interactive, exécuter les  modules correspondants à ces étapes puis
+regarder la précision de la solution calculée en la comparant avec la solution exacte et, enfin,
+dessiner les isovaleurs de la solution.
+<P>
+<DL COMPACT><P>
+<P>
+<DT>Etape 1:
+<DD> <b> Maillage du domaine </b> <BR>
+<P>
+Le préprocesseur <b> APNOXX</b> est utilisé pour construire le fichier de données et
+activer le mailleur 2D, <b> APNOPO</b>. Un appel de <b> APNOXX</b> produit un menu principal avec trois
+options:
+<P>
+<OL><LI> Création d'un fichier de données,
+<LI> Exécution du  module en utilisant un fichier de données existant, et
+<LI> FIN pour sortir de la session.
+</OL>
+<P>
+Un fichier  de données formaté est créé interactivement en sélectionnant l'option
+ &quot;CREATION du menu principal, i.e., en tapant la lettre &quot;C&quot; sur son clavier.
+<P>
+<b> Rappel:</b> Tapez en MAJUSCULES!
+<P>
+Apparaissent alors diverses questions et impressions, auxquels vous devez répondre en tapant le
+mot-clé approprié, la valeur demandée, etc.  On définit, via <b> IMPRE</b>, le taux
+des impressions qui apparaîtront à l'écran lors de l'exécution du module (par exemple pour
+aider à une recherche d'erreur), cette valeur varie de 0 à 10, 0 indique que l'on ne veut pas
+d'impression lors de l'exécution, 10 indique que l'on veut le maximum d'impressions lors de cette
+exécution. En répondant &quot;O&quot; (OUI) à l'option &quot; DES DETAILS &quot;, on obtiendra quelques conseils. 
+Les réponses fournies seront indiquées entre parenthèses dans ce qui suit.
+<P>
+ Le processus complet, création des fichiers, exécution et résultats, est joint pour
+chaque étape afin de vous familiariser avec le monde MODULEF (vocabulaire, modules, abréviations, etc.).
+<P>
+Voici l'exemple complet relatif au problème considéré:
+<P>
+<UL><LI> En premier, on vous demande de donner un titre, sur au plus 72 caractères entre apostrophes
+      (ex: 'TEST EXAMPLE').
+<P>
+<LI> On demande le nom du  fichier de données (ex: <b> NOPO.DATA</b>).
+<P>
+<LI> La ligne courbe <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img130.gif"> est définie par une fonction interprétée, i.e., répondre
+      &quot; O &quot; à la question
+<P>
+      <DIV ALIGN=center>&quot; --  UTILISER LES FONCTIONS INTERPRETEES (OUI-NON-?) ?&quot;
+      </DIV>
+<P>
+      Des conseils sont donnés si on tape  &quot; ? &quot;.
+<P>
+      <P>
+<P>
+      Les premières valeurs à fournir sont:
+<P>
+      <DL COMPACT><DT>IMPRE
+<DD> le taux d'impression (à l'exécution), (0 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img133.gif"> <b> IMPRE</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img133.gif"> 10), et
+      <DT>NFONC
+<DD> le nombre de courbes à définir (ex: 1).
+<P>
+ </DL>
+<P>
+      Une courbe est définie par un nombre (entre 1 et 99) qui sera associé à chaque équation de courbes. 
+      Ce numéro servira quand le numéro de référence d'une ligne ou d'une arête 
+      (pour les mots-clés <b> LIGN</b> et <b> RETR</b>, respectivement) sera rencontré. Ici,
+      la courbe est identifiée par le numéro de référence 2, tandis que la ligne droite
+      l'est par le numéro 1.
+<P>
+      <P>
+<P>
+      Chaque courbe doit être définie comme suit:
+<P>
+      <DL COMPACT><DT>le numéro de la courbe
+<DD> (ex: 2), et
+      <DT>l'équation de la courbe
+<DD>  sans espaces blancs en finissant par &quot;;&quot; <BR> 
+         (ex: X**2+Y**2-0.25;).
+<P>
+ </DL> 
+      <P>
+<P>
+<LI> Ceci fait, les informations à fournir maintenant consistent à spécifier les mots-clés
+      nécessaires à la construction du maillage. La liste des mots-clés possibles est
+      obtenue en répondant &quot; ? &quot; (ou MENU) à la question   &quot; -- MOT CLEF ? &quot;.
+<P>
+<LI> Le mot clé <b> POIN</b> permet de fournir les points caractéristiques:  <BR> 
+<TABLE COLS=2>
+<COL ALIGN=RIGHT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>
+<TABLE COLS=1>
+<COL ALIGN=JUSTIFY WIDTH="6cm">
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="170">
+On donne d'abord:
+      <DL COMPACT><DT>IMPRE:
+<DD> le taux d'impression, et
+      <DT>NPOINT:
+<DD> le  nombre de points caractérisant le maillage (ex: 6).
+ </DL>
+Chaque point est défini par:  
+      <DL COMPACT><DT>NOREF:
+<DD> sa référence (ex: 1),
+      <DT>X:
+<DD> son abscisse, et
+      <DT>Y:
+<DD> son ordonnée.
+ </DL></TD></TR>
+</TABLE>
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img134.gif"><P>
+
+</TD></TR>
+</TABLE>
+</TD></TR>
+</TABLE>
+<P>
+      <P>
+<P>
+<LI> Le mot-clé <b> LIGN</b> permet de fournir les lignes caractéristiques:
+<P>
+      Comme ci-dessus, on a d'abord:
+<P>
+      <DL COMPACT><DT>IMPRE:
+<DD> le taux d'impression, et
+      <DT>NDLM:
+<DD> le nombre de lignes caractérisant le maillage (ex: 6).  <BR>
+<P>
+ </DL>
+<P>
+      Chaque ligne est définie en donnant:
+<P>
+      <DL COMPACT><DT>NOELIG:
+<DD> le nombre de points intermédiaires à créer.
+      <DT>NEXTR1:
+<DD> le numéro du point extrémité 1,
+      <DT>NEXTR2:
+<DD> le numéro du point extrémité 2, <BR> 
+       (<b> Note:</b> Une ligne doit être décrite dans le sens trigonométrique si on veut 
+       utiliser une courbe, ici, par exemple, <b> NEXTR1</b> = 6 et <b> NEXTR2</b> = 5. pour la ligne 5)  <BR>
+<P>
+      <DT>NOREFL:
+<DD> le numéro de référence de la ligne <BR> 
+                     (ex: <b> NOREFL</b> = 1 pour les lignes 1, 2, 3, 4 et 6, et <b> NOREFL</b> = 2 pour la
+                       ligne 5),  <BR> 
+      <DT>NFFRON:
+<DD>     <BR> 
+         si <b> NFFRON</b> <b>&gt;</b> 0 la ligne est décrite par une fonction interprétée ou par la 
+                     fonction <b> FFRONT</b> <BR> 
+                    (ex: <b> NFFRON</b> = 10 pour la ligne 5), ou <BR>
+<P>
+         si <b> NFFRON</b> = 0 la ligne est la ligne droite joignant <b> NEXTR1</b> à <b> NEXTR2</b> <BR> 
+                     (ex: <b> NFFRON</b> = 0 pour les lignes 1, 2, 3, 4, et 6), ou <BR>
+<P>
+         si <b> NFFRON</b> = -1 les points intermédiaires sont donnés à la main, ou <BR> 
+         si <b> NFFRON</b> = -2 , la ligne est la  portion du cercle centré à l'origine 
+                      et passant par les points <b> NEXTR1</b> et <b> NEXTR2</b>, ou<BR> 
+         si <b> NFFRON</b> = -3 , la ligne est la  portion du cercle centré au point de numéro
+                      donné et passant par les points <b> NEXTR1</b> et <b> NEXTR2</b>.<BR>
+<P>
+      <DT>RAISON:
+<DD> la raison de la progression géométrique utilisée pour construire les points 
+                     intermédiaires sur la ligne  (ex: 1, i.e., points équidistants)
+<P>
+ </DL>
+<P>
+      <P>
+<P>
+      <b> Note:</b> En tapant &quot; O &quot;  à la question &quot; DES DETAILS &quot;, on a  ces indications à l'écran.
+<P>
+      <P>
+<P>
+<LI> Le mailleur <b> QUAC</b> est utilisé:
+<P>
+      <b> POIN</b> et <b> LIGN</b> ont dû être appelés avant. <BR>
+<P>
+      <P>
+<P>
+Les 4 côtés du quadrangle sont définis par: <BR> 
+<TABLE COLS=2>
+<COL ALIGN=RIGHT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>
+<TABLE COLS=1>
+<COL ALIGN=JUSTIFY WIDTH="4cm">
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">
+      <DL COMPACT><DT>côté 1:
+<DD> ligne 1
+      <DT>côté 2:
+<DD> ligne 2
+      <DT>côté 3:
+<DD> ligne 3
+      <DT>côté 4:
+<DD> lignes 4, 5 et 6.
+ </DL></TD></TR>
+</TABLE>
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img135.gif"><P>
+
+</TD></TR>
+</TABLE>
+</TD></TR>
+</TABLE>
+<P>
+      <b> Note:</b> Le nombre de points doit être égal sur les côtés opposés.
+<P>
+       On donne ensuite:
+<P>
+       <DL COMPACT><DT>IMPRE:
+<DD> le taux d'impression,
+       <DT>NIVEAU:
+<DD> le niveau (un entier entre 0 et 35) 
+                     de la S.D. de sortie <b> NOPO</b> contenant le maillage (NOeuds et POints)
+                      (ex: 1),
+       <DT>NUDSD:
+<DD> le numéro de sous-domaine de ce (sous-)maillage (ex: 1),
+       <DT>NBRELI:
+<DD> le nombre de lignes du contour de ce sous-domaine (ex: 6), et
+       <DT>NS1L:
+<DD> le sens dans lequel la première ligne du contour sera parcourue (ex: 1): <BR> 
+                     <b> NS1L</b> = 1 : de <b> NEXTR1</b> à <b> NEXTR2</b>, (i.e. dans le sens de définition de 
+                     la ligne) et <BR> 
+                     <b> NS1L</b> = -1 : sinon. <BR>
+<P>
+ </DL>
+<P>
+        La liste des lignes formant le contour  est donnée comme suit:
+<P>
+        <DL COMPACT><DT>NOLI(I):
+<DD> le numéro de la  ligne  I du contour, celui-ci est donné dans le sens
+          trigonométrique  <BR> 
+          (ex: 1, 2, 3, 4, 5, 6).
+<P>
+ </DL>
+<P>
+        Enfin, on indique:
+<P>
+        <DL COMPACT><DT>IMAX:
+<DD> le nombre de points du premier côté du domaine. Cette valeur permet de retrouver les
+                     4 côtés du quadrangle. (ex: 5), et
+        <DT>NQUAD:
+<DD>  (ex: -1) <BR> 
+                      = 1: maillage en quadrangles, <BR> 
+                      = 0: maillage en triangles, <BR> 
+                      = -1: triangles avec traitement spécial des coins,    <BR> 
+                      = -2: idem, avec une découpe régulière, etc.
+<P>
+ </DL>
+<P>
+       <P>
+<P>
+<LI> Le mot-clé <b> ADPO</b> crée les noeuds non sommets.
+<P>
+      Il ne peut être activé qu'après les précédents.
+<P>
+      On donne:
+<P>
+      <DL COMPACT><DT>IMPRE:
+<DD> le taux d'impression,
+      <DT>NIVO1:
+<DD> le niveau de la S.D. de départ <b> NOPO</b>  (ex: 1),
+      <DT>NIVO2:
+<DD> le niveau de la S.D. de sortie <b> NOPO</b> (ex: 2),
+      <DT>NI:
+<DD> le nombre de noeuds par arêtes, hors extrémités (ex: 1),  
+      <DT>ISET:
+<DD> le nombre de noeuds internes à chaque triangle (ex: 0),
+      <DT>ISEQ:
+<DD> celui des noeuds internes à chaque quadrangle (ex: 0), et
+      <DT>NOESOM:
+<DD> (ex: 1) <BR> 
+                     = 1: si les sommets sont des noeuds, <BR> 
+                     = 0: sinon.
+<P>
+ </DL>
+<P>
+      <P>
+<LI> Le mot-clé <b> RENC</b> permet de renuméroter les noeuds.
+<P>
+      Il vient à la fin du processus, juste avant <b> SAUV</b> et <b> FIN</b>.
+<P>
+      On donne:
+<P>
+      <DL COMPACT><DT>IMPRE:
+<DD> le taux d'impression,                     
+      <DT>NIVO1:
+<DD> le niveau de la S.D. <b> NOPO</b> initiale (ex: 2, la sortie de <b> ADPO</b>),
+      <DT>NIVO2:
+<DD> le niveau de la S.D. <b> NOPO</b> résultat (ex: 1).
+<P>
+ </DL>
+<P>
+      <P>
+<LI> Le mot-clé <b> SAUV</b> permet de sauver la S.D. <b> NOPO</b>, le maillage, sur un fichier séquentiel.
+<P>
+      On peut l'activer à tout moment  pour sauver tout ou partie du maillage.
+<P>
+      On doit fournir:
+<P>
+      <DL COMPACT><DT>IMPRE:
+<DD> le taux d'impression,
+      <DT>NINOPO:
+<DD> le niveau de la S.D.  <b> NOPO</b> à sauver (ex: 1),
+      <DT>NTNOPO:
+<DD> le nombre de tableaux à associer, en général  0 (ex: 0), et
+      <DT>NOM_NOPO:
+<DD> le nom du fichier qui contiendra la S.D. <b> NOPO</b> (ex: <b> TEST.NOPO</b>).
+<P>
+ </DL>
+<P>
+<LI> Le mot-clé  <b> FIN</b> finit l'exécution.
+</UL>
+<P>
+Quand le fichier de données a été créé,  on est prêt pour construire le maillage tel qu'il est
+décrit dans ce fichier. Il suffit de choisir l'option EXECUTION du menu principal.
+<P>
+Les données sont alors:
+<P>
+<UL><LI> Le nom du fichier de données (ex: <b> NOPO.DATA</b>).
+<P>
+</UL>
+<P>
+En fonction du paramètre <b> IMPRE</b> choisi, plus ou moins d'impressions
+vont apparaître à l'écran. Une fois l'exécution terminée, on retourne dans le menu
+principal dont on sort en tapant &quot; FIN &quot;.
+<P>
+On donne maintenant l'image de ce qui apparaît à l'écran pour ce processus:
+<P>
+<P>
+<P>
+<PRE>B$ apnoxx
+ ***************
+ APPEL DE APNOPO : ( MAILLAGE 2D ) 
+ ***************
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+ C
+ -- TITRE DU TRAVAIL ( 20 CARACTERES AU PLUS ) ? 
+'TEST EXAMPLE'
+*******************************************************************************
+ CREATION CONVERSATIONNELLE DES DONNEES DE APNOPO
+*******************************************************************************
+ **  ECRIRE EN MAJUSCULES S.V.P. 
+ --  NOM DU FICHIER DE COMMANDES A CREER (A) ?
+NOPO.DATA
+ --  HELP                    (OUI-NON) ?
+N
+ --  UTILISER LES FONCTIONS INTERPRETEES (OUI-NON-?) ?
+O
+ --  DES DETAILS             (OUI-NON) ?
+N
+ -- IMPRE NFONC ?
+ 1 1
+ LES      1 COURBES SONT NUMEROTEES DE 1 A      1 (OUI-NON) ?
+N
+ **  DONNER L'EXPRESSION F(X,Y) ( = 0. )  EN FINISSANT PAR ;
+ **  LONGUEUR MAXI A64 ( 64 ESPACES ) 
+ **  EXEMPLE :' X**2 + Y**2 - 4;'
+          OU :   X*X+Y*Y-4;
+ NUMERO DE LA COURBE      1 ?
+2
+ -- COURBE  1 DE NUMERO      2 :
+X**2+Y**2-0.25;
+ --  MOT CLEF ? 
+POIN
+ --  DES DETAILS             (OUI-NON) ?
+N
+ --  IMPRE NPOINT ?
+1 6
+ --  POINT NUMERO     1 : NOREF X Y ? 
+1 0 -1
+ --  POINT NUMERO     2 : NOREF X Y ? 
+1 1 -1
+ --  POINT NUMERO     3 : NOREF X Y ? 
+1 1 1
+ --  POINT NUMERO     4 : NOREF X Y ? 
+1 0 1
+ --  POINT NUMERO     5 : NOREF X Y ? 
+1 0 0.5
+ --  POINT NUMERO     6 : NOREF X Y ? 
+1 0 -0.5
+ -- RESTER DANS CE MOT-CLE    (OUI-NON) ?
+N
+ --  MOT CLEF ? 
+ LIGN
+ --  DES DETAILS             (OUI-NON) ?
+N
+ --  IMPRE NDLM ? 
+1 6
+ -- LIGNE NUMERO      1 : NOELIG NEXTR1 NEXTR2 NOREFL NFFRON RAISON ?
+5 1 2 1 0 1
+ -- LIGNE NUMERO      2 : NOELIG NEXTR1 NEXTR2 NOREFL NFFRON RAISON ?
+10 2 3 1 0 1
+ -- LIGNE NUMERO      3 : NOELIG NEXTR1 NEXTR2 NOREFL NFFRON RAISON ?
+5 3 4 1 0 1
+ -- LIGNE NUMERO      4 : NOELIG NEXTR1 NEXTR2 NOREFL NFFRON RAISON ?
+3 4 5 1 0 1
+ -- LIGNE NUMERO      5 : NOELIG NEXTR1 NEXTR2 NOREFL NFFRON RAISON ?
+6 6 5 2 10 1
+ ** LA FONCTION D'INDICE      2 DECRIRA LA LIGNE      5
+ -- LIGNE NUMERO      6 : NOELIG NEXTR1 NEXTR2 NOREFL NFFRON RAISON ?
+3 6 1 1 0 1
+ --  RESTER DANS CE MOT-CLE   (OUI-NON) ?
+N
+ --  MOT CLEF ? 
+QUAC
+ --  DES DETAILS             (OUI-NON) ?
+N
+ --  IMPRE NIVEAU NUDSD NBRELI NS1L ?
+1 1 1 6 1
+ --  NOLO(  1) ?
+1
+ --  NOLO(  2) ?
+2
+ --  NOLO(  3) ?
+3
+ --  NOLO(  4) ?
+4
+ --  NOLO(  5) ?
+5
+ --  NOLO(  6) ?
+6
+ --  IMAX NQUAD ?
+5 -1
+ --  ANNULER                  (OUI-NON) ?
+N
+ --  MOT CLEF ? 
+ADPO
+ --  DES DETAILS             (OUI-NON) ?
+N
+ --  IMPRE NIVEA1 NIVEA2 N1 ISET ISEQ NOESOM ?
+1 1 2 1 0 0 1
+ --  ANNULER                  (OUI-NON) ?
+N
+ --  MOT CLEF ? 
+RENC
+ --  DES DETAILS             (OUI-NON) ?
+N
+ --  IMPRE NIVEA1 NIVEA2 ?
+1 2 1
+ --  ANNULER                  (OUI-NON) ?
+N
+ --  MOT CLEF ? 
+SAUV
+ --  DES DETAILS             (OUI-NON) ?
+N
+ --  IMPRE NINOPO NOM_NOPO NTNOPO ?
+ 1 1 TEST.NOPO 0
+ --  ANNULER                  (OUI-NON) ?
+N
+ --  MOT CLEF ? 
+FIN
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+E
+ -- NOM DU FICHIER DE COMMANDES ? 
+NOPO.DATA
+
+ ------------------------------------------------------------------------------
+ COURBES                                                             
+ ------------------------------------------------------------------------------
+ ** TRAITEMENT DU MOT CLE COUR
+ ------------------------------
+
+ ++ OPEN(11,FILE='',SPEC='SCRATCH,UNFORMATTED',RECL=0)
+
+ ------------------------------------------------------------------------------
+ POIN                                                                
+ ------------------------------------------------------------------------------
+ ** TRAITEMENT DU MOT CLE POIN
+ ------------------------------
+
+
+ ------------------------------------------------------------------------------
+ LIGN                                                                
+ ------------------------------------------------------------------------------
+ ** TRAITEMENT DU MOT CLE LIGN
+ ------------------------------
+
+
+ ------------------------------------------------------------------------------
+ QUAC                                                                
+ ------------------------------------------------------------------------------
+ ** TRAITEMENT DU MOT CLE QUAC
+ ------------------------------
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE QUACOO : TEST EXAMPLE                                                                    
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE QUACOO 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+
+ ------------------------------------------------------------------------------
+ ADPO                                                                
+ ------------------------------------------------------------------------------
+ ** TRAITEMENT DU MOT CLE ADPO
+ ------------------------------
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ADPNOP : TEST EXAMPLE                                                                    
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE ADPNOP 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+
+ ------------------------------------------------------------------------------
+ RENC                                                                
+ ------------------------------------------------------------------------------
+ ** TRAITEMENT DU MOT CLE RENC
+ ------------------------------
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE GIBBS : TEST EXAMPLE                                                                    
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE RENUM1 : TEST EXAMPLE                                                                    
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ RENUMEROTATION DES NOEUDS
+ -------------------------
+
+ NOMBRE DE NOEUDS :       171
+
+ ------------------------------------------------------------------
+ I CARACTERISTIQUES I AVANT RENUMEROTATION I APRES RENUMEROTATION I
+ ------------------------------------------------------------------
+ I LARGEUR DE BANDE I              133     I               30     I
+ ------------------------------------------------------------------
+ I PROFIL TOTAL     I            11718     I             1998     I
+ I PROFIL MOYEN     I               68.526 I               11.684 I
+ ------------------------------------------------------------------
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE RENUM1 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE GIBBS 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ ------------------------------------------------------------------------------
+ SAUV                                                                
+ ------------------------------------------------------------------------------
+ ** TRAITEMENT DU MOT CLE SAUV
+ ------------------------------
+
+ ++ OPEN(12,FILE='test.nopo',SPEC='UNFORMATTED',RECL=0)
+
+ ------------------------------------------------------------------------------
+ FIN                                                                 
+ ------------------------------------------------------------------------------
+ ** TRAITEMENT DU MOT CLE FIN 
+ ------------------------------
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE APNOPO  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+FIN
+</PRE>
+<P>
+<P>
+<P>
+Le  fichier de données construit a la forme suivante:
+<P>
+<P>
+<P>
+<PRE>'TEST EXAMPLE                                                        '
+ COURBES
+     1                                 $ IMPRE
+ COURBE02(X,Y)=
+       X**2+Y**2-0.25;                                                 
+FIN
+'POIN                                                                '
+     1     6                            $ IMPRE NPOINT  $
+$   NOP   NOREF(NOP)     X(NOP).            Y(NOP).  $
+     1       1         0.000000E+00     -.100000E+01
+     2       1         0.100000E+01     -.100000E+01
+     3       1         0.100000E+01     0.100000E+01
+     4       1         0.000000E+00     0.100000E+01
+     5       1         0.000000E+00     0.500000E+00
+     6       1         0.000000E+00     -.500000E+00
+'LIGN                                                                '
+     1     6                            $ IMPRE  NDLM   $
+$   NOLIG NOELIG NEXTR1 NEXTR2 NOREFL NFFRON       RAISON $
+       1      5      1      2      1      0     0.100000E+01
+       2     10      2      3      1      0     0.100000E+01
+       3      5      3      4      1      0     0.100000E+01
+       4      3      4      5      1      0     0.100000E+01
+       5      6      6      5      2     10     0.100000E+01
+       6      3      6      1      1      0     0.100000E+01
+'QUAC                                                                '
+     1     1     1     6     1          $ IMPRE NIVEAU NUDSD NBRELI NS1L
+ $ LISTE DES LIGNES DU CONTOUR :
+     1     2     3     4     5     6
+     5    -1                            $ IMAX NQUAD
+'ADPO                                                                '
+     1     1     2     1     0          $ IMPRE NIVEA1 NIVEA2 N1 ISET
+     0     1                            $ ISEQ NOESOM
+'RENC                                                                '
+     1     2     1                      $ IMPRE NIVEA1 NIVEA2 
+'SAUV                                                                '
+     1     1     0                      $ IMPRE NINOPO NTNOPO
+ TEST.NOPO                              
+ $ NOM FICHIER                          
+'FIN                                                                 '
+</PRE>
+<P>
+<P>
+<P>
+Le  maillage résultat est stocké dans une structure de données, dont vous avez défini le nom 
+dans le fichier de données,  il peut être affiché en utilisant le préprocesseur <b> TRNOXX</b>, 
+en indiquant ce nom:
+<P>
+<TABLE COLS=3>
+<COL ALIGN=LEFT><COL ALIGN=CENTER><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur: </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRNOXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Taper le nom du fichier contenant la structure: </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TEST.NOPO</b> </TD></TR>
+</TABLE>
+<P>
+La figure <A HREF="node17.html#figex2">4.2</A> montre ce maillage.
+<P>
+<P><A NAME=1693>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img136.gif">
+<BR><STRONG>Figure:</STRONG> <i> Le maillage (dessin dû à <b> TRNOXX</b>)</i><A NAME=figex2>&#160;</A><BR>
+<P>
+<P>
+On peut maintenant, disposant du maillage, la S.D. <b> NOPO</b>, passer à l'étape suivante.
+<P>
+<P>
+<P>
+<DT>Etape 2:
+<DD> <b> Choix des éléments finis</b> <BR>
+<P>
+A partir de la S.D. <b> NOPO</b>, maintenant disponible, on va définir l'interpolation.  
+L'exemple traité est un problème de type thermique. On va donc choisir le (les)
+élément(s) fini(s) dans la bibliothèque <b> THER</b>MIQUE. 
+Etant en dimension 2, nous décidons d'utiliser les triangles  (TRIA) droits et courbes
+dont les polynômes de base sont de degré 2 (P2 Lagrange), de noms <b> TRIA 2P2D</b> 
+et <b> TRIA 2P2C</b> dans le code MODULEF.
+<P>
+Le préprocesseur <b> COMAXX</b> permet de réaliser cette opération. Comme pour
+l'étape 1, un fichier de données est construit en prenant l'option
+CREATION du menu principal, et en répondant aux différentes questions.
+<P>
+Ces données sont décrites en détails ci-dessous:
+<P>
+<UL><LI> Taper le nom du fichier de données (ex: <b> COMA.DATA</b>).
+<P>
+<LI> Donner la  dimension de l'espace (ex: 2).
+<P>
+<LI> L'utilisation d'éléments finis courbes nécessite de donner la(les) courbe(s) utile(s) aux
+      projections.
+<P>
+     La donnée des courbes se fait de la même façon qu'à l'étape 1.
+<P>
+<LI> On doit préciser ce qui suit:
+<P>
+      <UL><LI> le nombre de sous-domaines:   (ex: 1),
+      <LI> le nombre de numéros de référence: (ex: 2),
+      <LI> le nombre de lignes courbes: (ex: 1), et
+      <LI> le numéro des lignes courbes: la référence définit chaque ligne courbe, cf. étape  1 (ex: 2).
+      </UL>
+<P>
+<LI> Les éléments finis utilisés sont spécifiés par:
+<P>
+      <UL><LI> La bibliothèque les contenant  (ex: <b> THER</b>).
+<P>
+             La liste des  bibliothèques disponibles peut être obtenue en tapant &quot; ? &quot; comme réponse 
+             à la question &quot; NOM DE LA BIBLIOTHEQUE ? &quot;.
+      <LI>  Le nom des éléments choisis pour chaque type <BR> 
+            (ex: <b> TRIA 2P2D</b> et <b> TRIA 2P2C</b>) <BR>
+<P>
+             Taper &quot; ? &quot; en cas de doute.
+     </UL>
+<P>
+<LI> Les noms des fichiers utiles sont à donner:
+<P>
+     <UL><LI> le nom du fichier contenant la S.D. <b> NOPO</b> de départ, le maillage construit à l'étape
+      1 (ex: <b> TEST.NOPO</b>), 
+      <LI> le nom du fichier qui contiendra la S.D. <b> MAIL</b> de sortie  contenant les
+            informations relatives à l'interpolation (ex: <b> TEST.MAIL</b>), et 
+      <LI> le nom du fichier qui contiendra la S.D.S. <b> COOR</b> contenant les coordonnées des
+            points (ex: <b> TEST.COOR</b>). 
+     </UL>
+<P>
+<LI> Il n'y a pas de tableaux à associer dans cet exemple (ex: N).
+<P>
+</UL>
+<P>
+Le fichier de données étant construit, on exécute le module en
+prenant l'option EXECUTION du menu principal.
+<P>
+Les valeurs à fournir sont alors:
+<P>
+<UL><LI> Le nom du fichier de données (ex: <b> COMA.DATA</b>).
+<P>
+<LI> Le taux d'impression ( 0 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img133.gif"> <b> IMPRE</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img133.gif"> 10) (ex: 5).
+<P>
+</UL>
+<P>
+Suit le listing de la session:
+<P>
+<P>
+<P>
+<PRE>B$ comaxx
+ ***************
+ APPEL DE COMACO : ( INTERPOLATION ) 
+ ***************
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+C
+*******************************************************************************
+ CREATION CONVERSATIONNELLE DES DONNEES DE COMACO
+*******************************************************************************
+
+ -- NOM DU FICHIER DE COMMANDES A CREER ?
+COMA.DATA
+ -- DIMENSION DE L' ESPACE ?
+2
+ -- UTILISER LES FONCTIONS INTERPRETEES (OUI-NON-?) ?
+O
+ PARAMETRE D' IMPRESSION       (I)  IMPRE
+ NOMBRE DE COURBES A DEFINIR   (I)  NFONC
+ -- IMPRE NFONC ?
+1 1 
+ LES      1 COURBES SONT NUMEROTEES DE 1 A      1 (OUI-NON) ?
+N
+ **  DONNER L'EXPRESSION F(X,Y) ( = 0. )  EN FINISSANT PAR ;
+ **  LONGUEUR MAXI A64 ( 64 ESPACES ) 
+ **  EXEMPLE :' X**2 + Y**2 - 4;'
+          OU :   X*X+Y*Y-4;
+ NUMERO DE LA COURBE      1 ?
+2
+ -- COURBE  1 DE NUMERO      2 :
+X**2+Y**2-0.25;
+ -- NOMBRE DE SOUS-DOMAINES ?
+1
+ -- NOMBRE DE NUMEROS DE REFERENCE ?
+2
+ -- NOMBRE DE LIGNES COURBES ?
+1
+ -- NUMERO DE LA LIGNE COURBE :   1 ?
+2
+ ** APPEL DE LA BIBLIOTHEQUE D ELEMENTS ( IDTECA=0 ) **
+ -- NOM DE LA BIBLIOTHEQUE ( NOM EN A4 OU ? ) ?
+THER
+ -- NOMBRE DE TYPES D ELEMENTS DROITS DU SOUS-DOMAINE :  1 ?
+1
+ -- NOM DE L' ELEMENT ( EN A4,1X,A4 OU ? ) DROIT ?
+TRIA 2P2D
+ -- NOMBRE DE TYPES D ELEMENTS COURBES DU SOUS-DOMAINE :  1 ?
+1
+ -- NOM DE L' ELEMENT ( EN A4,1X,A4 OU ? ) COURBE ?
+TRIA 2P2C
+ -- NOM DU FICHIER DE LA S.D.E. NOPO ?
+TEST.NOPO
+ -- NOM DU FICHIER DE LA S.D.S. MAIL ?
+TEST.MAIL
+ -- NOM DU FICHIER DE LA S.D.S. COOR ?
+TEST.COOR
+ -- Y A T'IL DES TABLEAUX A ASSOCIER  (OUI-NON) ?
+N
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+COMA.DATA
+ -- PARAMETRE D'IMPRESSION DES S.D. ? 
+1
+ ++ OPEN(11,FILE='test.nopo',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='test.mail',SPEC='UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='test.coor',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COMACO :                                                                                 
+ FIN DU MODULE COMACO  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+
+ TABLEAU  M A I 2 
+ ----------------
+
+ DIMENSION DE L'ESPACE                     (NDIM) :      2
+ NOMBRE D'INCONNUES DE LA FORMULATION VARIATIONNELLE (NINCFV) :      1
+ NOMBRE DE TYPES D'ELEMENTS              (NTYELM) :      2
+ NOMBRE DE NUMEROS DE REFERENCES            (NNR) :      2
+ NOMBRE DE TYPES DE NOEUDS               (NTYNOE) :      1
+ NOMBRE DE TYPES DE POINTS               (NTYPOI) :      1
+ NOMBRE DE MOTS DU TABLEAU MAI3           (LMAI3) :     36
+ LES POINTS NE SONT DEFINIS QUE PAR LEURS COORDONNEES
+ NOEUDS ET POINTS NE COINCIDENT PAS PARTOUT (NCO) :      0
+ NOMBRE MAXIMUM DE MOTS POUR UN ELEMENT  (NMMAEL) :     28
+ NOMBRE DE MOTS DU TABLEAU MAIL           (LMAIL) :   1421
+ OPTION DE STOCKAGE                       (NOPFI) :      0
+
+ TABLEAU C O O 2 
+ ---------------
+ TYPE DU TABLEAU COO4                 (NTYT) :     2
+ NOMBRE DE SES INDICES               (NINDI) :     2
+ DIMENSION DU DOMAINE                 (NDIM) :     2
+ VALEUR MAXIMALE DU DEUXIEME INDICE     (M2) :    65
+ CODE DE LA SEGMENTATION             (NCODS) :     1
+ NOMBRE DE BLOCS                     (NBLOC) :     1
+ TYPE DES AXES DES COORDONNEES      (NTACOO) :     1
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+F
+</PRE>
+<P>
+<P>
+<P>
+Le fichier de données étant:
+<P>
+<P>
+<P>
+<PRE>     1                                 $ Y A T IL DES FONCTIONS INTERPRETEES
+     1                                 $ IMPRE
+ COURBE02(X,Y)=
+       X**2+Y**2-0.25;                                                 
+FIN
+     2     1     0                     $ NDIM   NDSD   NBSDC 
+     2     1                           $ NNR    NBLC 
+     2
+ THER                                  $ NOM DE LA BIBLIOTHEQUE
+     1                                 $ NTYED DU SD      1
+ TRIA 2P2D                             $ LE NOM DES ELEMENTS DROITS
+     1                                 $ NTYEC DU SD      1
+ TRIA 2P2C                             $ LE NOM DES ELEMENTS COURBES
+ TEST.NOPO                             $ NOM DU FICHIER                  
+      0                                $     ET NIVEAU DE LA SD NOPO
+ TEST.MAIL                             $ NOM DU FICHIER                  
+      0                                $     ET NIVEAU DE LA SD MAIL
+ TEST.COOR                             $ NOM DU FICHIER                  
+      0                                $     ET NIVEAU DE LA SD COOR
+     0     0                           $ NTMAIL  NTCOOR
+</PRE>
+<P>
+<P>
+<P>
+<DT>Etape 3:
+<DD> <b> Données physiques et création des tableaux élémentaires</b> <BR>
+<P>
+Le maillage étant construit et l'interpolation étant définie, on peut passer au calcul des
+tableaux élémentaires. Il est donc nécessaire de fournir les données physiques du problème. 
+Comme déjà vu à la section <A HREF="node15.html#secint_fea">3.1.2</A>, cet exemple est un cas particulier 
+du problème thermique classique qui revient à fixer 
+correctement les paramètres demandés. C'est-à-dire que, si:
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img137.gif">
+<DD> = 1,
+<DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img138.gif">
+<DD> = <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif">, la <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img140.gif"> matrice unité,
+<DT><b>g</b>
+<DD> = 0 ,
+<DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img141.gif">
+<DD> = <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img142.gif">, et
+<DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img143.gif">
+<DD> = 0,
+<P>
+ </DL>
+on obtient exactement le résultat cherché (voir [<A HREF="node65.html#mod_7"><A NAME=tex2html46 HREF="../Guide7/welcome.html">Guide Modulef - 7</A></A>]).
+<P>
+La description des données est faite via le préprocesseur <b> FOMIXX</b>. On choisit de définir la fonction
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img141.gif"> par la subroutine <b> FORCEV</b> (imprimée ci-dessous) et le reste des données <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img144.gif"> 
+ par le tableau <b> /CAR</b>.
+<P>
+Les données à taper sont décrites ci-dessous:
+<P>
+<UL><LI> Le nom du fichier de données à créer (ex: <b> FOMI.DATA</b>).
+<P>
+<LI> En tapant &quot; O &quot; à la question &quot; DES DETAILS &quot;, on obtiendra quelques conseils.
+<P>
+<LI> Les noms des fichiers qui contiendront les structures de données avec le
+niveau de ces dernières et le nombre de tableaux à associer, soit:
+<P>
+      <UL><LI> la S.D.S. <b> FORC</b> décrivant le efforts (ex: <b> TEST.FORC</b> 1 0), et
+      <LI> la S.D.S. <b> MILI</b> décrivant les matériaux (ex: <b> TEST.MILI</b> 1 1).
+      </UL>
+<P>
+<LI> En premier, on décrit la manière dont les données nécessaires au calcul des seconds membres
+      seront effectivement fournies (pour le calcul de   <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img141.gif">). <BR>
+<P>
+      Le nombre de cas de charge, ou seconds membres, est donné par:
+<P>
+      <DL COMPACT><DT>NDSM:
+<DD>  (ex: 1)
+<P>
+ </DL>
+<P>
+<LI> Processus par lot (i.e., par références ou numéros de sous-domaine) (ex: O).
+<P>
+<LI> Ensuite, on précise:
+<P>
+      <DL COMPACT><DT>NDIM:
+<DD> la dimension (ex: 2),
+      <DT>NDSD:
+<DD> le nombre de sous-domaines (ex: 1), et
+      <DT>NBFR:
+<DD> le nombre de références utilisées  (ex: 0).
+<P>
+ </DL>
+<P>
+<LI> Il y a une donnée surfacique appliquée au sous-domaine (ex: O) et rien de plus
+     (ex: N). <BR>
+<P>
+<LI> On donne la description des efforts surfaciques:
+<P>
+      <DL COMPACT><DT>NOPT:
+<DD> (ex: 1) <BR> 
+        <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img145.gif"> pour un matériau isotrope, et  <BR> 
+        <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img146.gif"> sinon.
+      <DT>ITRAIT:
+<DD>  (ex: 2) 
+         Les données seront fournies par: <BR> 
+         1: tableau,  <BR> 
+         2: subroutine <b> FORCEV</b>, ou  <BR> 
+         3: subroutine utilisateur.
+<P>
+ </DL>
+<P>
+<LI> Des informations sur la subroutine <b> FORCEV</b> doivent alors être précisées:
+<P>
+      <DL COMPACT><DT>LOPT:
+<DD>  option dans la subroutine pour ce cas de charge (ex: 1), et
+      <DT>IADR:
+<DD>  adresse dans le tableau de la subroutine qui contiendra la(les) valeur(s) (ex: 1).
+<P>
+ </DL>
+<P>
+<LI> Maintenant, on recommence le même type de descriptions pour le
+calcul des matrices (la donnée  de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img137.gif"> et <b>[k]</b> pour calculer la
+matrice de masse et celle de rigidité).
+<P>
+<LI> Il y a un tableau associé (cf. ci-dessus) à la S.D. <b> MILI</b>, pour chaque tel tableau, 
+on doit fournir:
+<P>
+      <DL COMPACT><DT>NOMTAB:
+<DD> son nom (ex: /CAR),
+      <DT>NTYTAB:
+<DD> son type (ex: 2), <BR> 
+          1: entier, <BR> 
+          2: simple précision,   <BR> 
+          5: double précision,   <BR> 
+          3: logique, et <BR> 
+          4: caractère, <BR> 
+          pour un problème thermique, on a en général le type 2, et
+          pour un problème d'élasticité on utilise la double précision soit le type 5 et
+       <DT>NBVAR:
+<DD> le nombre de ses variables (ex: 4).
+<P>
+ </DL>
+<P>
+<LI> Les valeurs à stocker dans le tableau doivent être fournies:
+<P>
+      Dans notre exemple, pour les calculs (équations (<A HREF="node15.html#eqclass">3.7</A>) et (<A HREF="node15.html#eqsimp">3.8</A>)), on 
+      a besoin de:
+<P>
+      <DL COMPACT><DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img147.gif">:
+<DD> poser <b>[k] = I</b> et <b>g = 0</b>,
+       <DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img148.gif">:
+<DD> poser <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif">.
+<P>
+ </DL>
+<P>
+      Si des données sont inutiles pour le problème posé, par
+      exemple <b>g</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img143.gif"> sont nuls, on peut ne pas les fournir.
+<P>
+      Ici, donc, on tape simplement:
+<P>
+      <DL COMPACT><DT>/CAR(1):
+<DD> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img137.gif"> (ex: 1),
+      <DT>/CAR(2):
+<DD> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img149.gif"> (ex: 1),
+      <DT>/CAR(3):
+<DD> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img150.gif"> (ex: 0), et 
+      <DT>/CAR(4):
+<DD> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img151.gif"> (ex: 1).
+<P>
+ </DL>
+<P>
+      Un commentaire, écrit entre apostrophes, doit être entré  pour finir de décrire le tableau 
+      <DIV ALIGN=center>(ex: ' RO ET K (MATRICE UNITE) ').
+      </DIV>
+<P>
+      En cas d'erreur, on peut recommencer la saisie du tableau en cours de traitement.
+<P>
+<LI> Comme ci-dessus, le processus sera global (par références ou numéros de sous-domaine) (ex: O),
+<P>
+<LI> on demande alors:
+<P>
+      <DL COMPACT><DT>NDIM:
+<DD> la dimension (ex: 2),
+      <DT>NDSD:
+<DD> le nombre de sous-domaines (ex: 1), et
+      <DT>NBFR:
+<DD> le nombre de références utiles (ex: 0).
+<P>
+ </DL>
+<P>
+<LI> La description des surfaces est faite par:
+<P>
+      <DL COMPACT><DT>NOPT:
+<DD> (ex: 1, comme ci-dessus) <BR> 
+        <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img145.gif"> cas isotrope, et <BR> 
+        <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img146.gif"> sinon.
+      <DT>ITRAIT:
+<DD>  (ex: 1, au lieu de  2 plus haut)
+         Les données seront fournies par: <BR> 
+         1: tableau,  <BR> 
+         2: subroutine <b> MILIEU</b>, ou  <BR> 
+         3: subroutine utilisateur.
+<P>
+ </DL>
+<P>
+<LI> On spécifie alors le tableau correspondant:
+<P>
+     <DL COMPACT><DT>NTABL:
+<DD>  son nom (ex: /CAR), et
+     <DT>IADR:
+<DD>  l'adresse dans ce tableau de la première information à considérer (ex: 1).
+<P>
+ </DL></UL>
+<P>
+Le fichier de données est maintenant créé, on se retrouve dans le menu principal, 
+on peut alors choisir de créer un autre fichier de données  par l'option (C), exécuter le module via
+l'option (E) ou terminer la session par l'option (FIN).
+Supposons que l'on choisisse de taper &quot; E &quot; pour exécuter <b> FOMIXX</b>, les données sont alors:
+<P>
+<UL><LI> Le nom du fichier de données (ex: <b> FOMI.DATA</b>).
+<P>
+<LI> Le taux d'impression ( <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif"> <b> IMPRE</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img153.gif">) (ex: 5).
+<P>
+</UL>
+<P>
+Suit le listing de la session:
+<P>
+<P>
+<P>
+<PRE>B$ fomixx
+ *************************
+ APPEL DE COFORC ET COMILI : ( DONNEES ) 
+ *************************
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+C
+ ****************************************
+ CREATION DES DONNEES DE COFORC ET COMILI
+ ****************************************
+
+ --  NOM DU FICHIER A CREER (A) ? 
+FOMI.DATA
+ --  DES DETAILS (OUI-NON) ?
+  N
+ -- NOMFIC (FORC)  NIFORC NTFORC ?
+ TEST.FORC 1 0
+ -- NOMFIC (MILI)  NIMILI NTMILI ?
+TEST.MILI 1 1
+
+ ** ON VA DECRIRE LA MANIERE DONT SERONT FOURNIES LES DONNEES
+    NECESSAIRES AU CALCUL DU (DES) SECOND(S) MEMBRE(S)
+
+ -- NDSM ?
+1
+ -- TRAITEMENT PAR LOT  ( NUMEROS DE SD OU REFERENCE ) (OUI-NON) ?
+O
+ -- NDIM NDSD NBFR ?
+ 2 1 0
+ DONNEES SURFACIQUES  S-D :      1 (OUI-NON) ?
+O
+ AUTRES INFORMATIONS  (OUI-NON) ?
+ N
+ -- NOPT ITRAIT ( SURFACE  REFERENCE :      1 ) ?
+1 2
+ -- LOPT IADR ?
+ 1 1
+
+ ** DESCRIPTION DES DONNEES POUR LA(LES) MATRICE(S) 
+
+ NOMBRE DE TABLEAUX ASSOCIES A LA S.D. MILI :      1
+ POUR CHAQUE TABLEAU DECRIT :
+   SON NOM                  (A)  NOMTAB 
+   SON TYPE ( 1 A 6 )       (I)  NTYTAB 
+   **  ENTIER 1 , SP  2 , DP  5 , LOGIQUE  3 , CHARACTER 4...
+   **  EN THERMIQUE  : SIMPLE PRECISION =&gt; TYPE 2
+   **  EN ELASTICITE : DOUBLE PRECISION =&gt; TYPE 5
+   SON NOMBRE DE VARIABLES  (I)  NBVAR 
+ **  TABLEAU      1  ASSOCIE A LA S.D. MILI
+ --  NOMTAB  NTYTAB   NBVAR  ? 
+ /CAR 2   4
+ **  LES VARIABLES DU TABLEAU /CAR
+  --  /CAR(     1) = ? 
+1
+  --  /CAR(     2) = ? 
+1
+  --  /CAR(     3) = ? 
+0
+  --  /CAR(     4) = ? 
+1
+ **  COMMENTAIRES SUR LE TABLEAU /CAR
+        (60 CARACTERES MAXI ENTRE ')
+'RO ET K (MATRICE UNITE)'
+ --  REDONNER LES CARACTERISTIQUES DE CE TABLEAU :/CAR (OUI-NON) ?
+N
+ -- TRAITEMENT PAR LOT  ( NUMEROS DE SD OU REFERENCE ) (OUI-NON) ?
+OUI
+ -- NDIM NDSD NBFR ?
+2 1 0
+ DONNEES SURFACIQUES  S-D :      1 (OUI-NON) ?
+ O
+ AUTRES INFORMATIONS  (OUI-NON) ?
+N
+ -- NOPT ITRAIT ( SURFACE  REFERENCE :      1 ) ?
+1 1
+ -- NTABL IADR ?
+/CAR 1
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?
+FOMI.DATA
+ -- PARAMETRE D'IMPRESSION DES SD ?
+1
+ ++ OPEN(11,FILE='test.forc',SPEC='UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='test.mili',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COFORC :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE COFORC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COMILI :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE COMILI  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+
+ TABLEAU  F O R 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSE IGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          1      |          0      |
+               |  LIGNES    |          0      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  M I L 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSEIGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          1      |          0      |
+               |  LIGNES    |          0      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+FIN
+</PRE>
+<P>
+<P>
+<P>
+Le fichier de données construit par le préprocesseur <b> FOMIXX</b> est le suivant:
+<P>
+<P>
+<P>
+<PRE>'                                                                    '
+ TEST.FORC                             $ NOM DU FICHIER DE LA S.D FORC   
+     1     0                           $ SON NIVEAU ET NB DE SES TAB. ASSOCIES 
+ TEST.MILI                             $ NOM DU FICHIER DE LA S.D MILI   
+     1     1                           $ SON NIVEAU ET NB DE SES TAB. ASSOCIES 
+ $  DONNEES RELATIVES A LA S.D. FORC  $
+     1                                  $ NDSM 
+     0     1     0     0     0     0     0     0
+     1     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     1     1                            $ LOPT IADR 
+ $  DONNEES RELATIVES A LA S.D. MILI  $
+  /CAR       2       4                  $ NOM TYPE NBREMOT
+  0.100000E+01                          $ /CAR(  1)
+  0.100000E+01                          $ /CAR(  2)
+  0.000000E+00                          $ /CAR(  3)
+  0.100000E+01                          $ /CAR(  4)
+  ' RO ET K (MATRICE UNITE)                                       '  $ CONTENU
+     0     1     0     0     0     0     0     0
+     1     0     1     1                $ NOSD NFRO NOPT ITRAIT 
+/CAR     1                              $ NTABL IADR
+</PRE>
+<P>
+<P>
+<P>
+La subroutine <b> FORCEV</b> correspondant à l'exemple est la suivante:
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE FORCEV(M,LOPT,X,NDIM,NPO,TAR,LTAR,LVECT,IADR,I1,
+     &amp;                 NARE,IA)
+C.....................................................................
+C     AIM:
+C     INPUT THE HEAT QUANTITIES IN ORDER TO CALCULATE THE
+C     ELEMENT RHS VECTORS FOR A THERMAL PROBLEM.
+C.....................................................................
+C     INPUT PARAMETERS:
+C     M         SUPER ARRAY
+C     LOPT      COFORC PARAMETER
+C     X         ELEMENT COORDINATE TABLE 
+C     NDIM      DIMENSION
+C     NPO       NUMBER OF POINTS FOR THE ELEMENT
+C     LTAR      NUMBER OF WORDS OF THE ARRAY TAR FOR EVERY ELEMENT
+C     LVECT     NUMBER OF SAME COLOR ELEMENTS
+C     IADR      COFORC PARAMETER
+C     I1        0 USUALLY (SEE DOC 14)
+C     NARE      FACE NUMBER (3D), EDGE NUMBER (2D)
+C     IA        ADRESS -1 IN MAIL OF THE 1ST WORD OF THE CURRENT ELEMENT
+C
+C     OUTPUT PARAMETERS:
+C     TAR       ARRAY TAR(LTAR,LVECT)
+C......................................................................
+C
+      INTEGER M(*), NDIM,NPO,LTAR,LVECT,IADR,I1,NARE,IA,LOPT
+      REAL X(NPO,NDIM),TAR(*)
+C
+      INTEGER IP(3)
+      DATA IP/2,3,1/
+C
+      IF (NPO .EQ. 3) THEN
+C
+C     THE ELEMENT IS STRAIGHT
+C
+      DO 1 I = 1, 3
+        XM = 0.5*(X(I,1)+X(IP(I),1))
+        YM = 0.5*(X(I,2)+X(IP(I),2))
+        TAR(I) = 6*XM*YM*(3-2*(XM**2)-2*(YM**2)+(XM**2)*(YM**2))
+  1   CONTINUE
+      ELSE IF (NPO.EQ. 6) THEN
+C
+C     THE ELEMENT IS CURVED
+C
+      DO 2 I = 1, 6
+        TAR(I) = 6*X(I,1)*X(I,2)*(3-2*X(I,1)**2-2*X(I,2)**2
+     +           +X(I,1)**2*X(I,2)**2)
+  2   CONTINUE
+      ELSE
+C
+C     ERROR MESSAGE
+C
+      IMPRIM = IINFO('I')
+      WRITE(IMPRIM,1000) 'ERROR FORCE'
+      STOP
+      END IF
+ 1000 FORMAT(1X,A)
+      END
+</PRE>
+<P>
+<P>
+<P>
+<b> Commentaire:</b> Les deux types d'éléments finis n'ont pas nécessairement le même
+nombre de données. Il est possible de distinguer un élément droit et un élément courbe par
+le nombre de leurs points (3 dans le premier cas et 6 pour l'élément courbe).
+<P>
+Les tableaux élémentaires sont créés par le préprocesseur <b> THELXX</b>. 
+On construit d'abord un fichier de données en prenant l'option CREATION du
+menu principal et en fournissant les valeurs demandées.
+<P>
+C'est-à-dire:
+<P>
+<UL><LI> Le nom du fichier de données à créer (ex: <b> TAE.DATA</b>).
+<P>
+<LI> Les noms des fichiers contenant les S.D. utiles (entrée et sortie):
+<P>
+      <UL><LI> la S.D.E. <b> MAIL</b> contenant le maillage et
+            l'interpolation  <BR>[4] (ex: <b> TEST.MAIL</b>),
+      <LI> la S.D.E. <b> COOR</b> contenant les coordonnées des
+            points <BR>[4] (ex: <b> TEST.COOR</b>), et
+      <LI> la S.D.S. <b> TAE</b> qui contiendra les tableaux élémentaires: masse, rigidité, seconds
+      membres et flux  (ex: <b> TEST.TAE</b>).
+      </UL>
+<P>
+<LI> Il n'y a pas de tableaux à associer (ex: N).
+<P>
+<LI> On n'utilise pas le fichier <b> POBA</b> (ex: N).
+<P>
+<LI> On utilise la S.D. <b> MILI</b> (ex: &quot; O&quot; ) et on donne:
+<P>
+     <UL><LI> le nom du fichier contenant cette S.D. <b> MILI</b> décrivant les données relatives au
+            calcul des matrices  (ex: <b> TEST.MILI</b>),  et
+     </UL>
+<LI> On utilise la  S.D. <b> FORC</b> (ex: &quot; O&quot; ) et on donne:
+<P>
+     <UL><LI> le nom du fichier contenant cette S.D. <b> FORC</b> décrivant les données relatives au
+            calcul des seconds membres  (ex: <b> TEST.FORC</b>),  et
+     </UL>
+<P>
+<LI> on spécifie le type du problème:
+<P>
+      <DL COMPACT><DT>NPROV:
+<DD> (ex: 1) <BR> 
+        1: thermique,  <BR> 
+        2: élastique, <BR> 
+        3: lignes de courant, et <BR> 
+
+<P>
+ </DL>
+<P>
+<LI>  Les matrices de masse (non diagonale), de rigidité et le second membre sont à calculer,
+       le flux n'est pas calculé dans notre exemple (ex: &quot; O &quot;, &quot; N &quot;, &quot; O &quot;, &quot; O &quot; et &quot; N &quot;).
+<P>
+       Il y a une combinaison linéaire à faire entre la masse et la rigidité (ex : &quot; O &quot; et  1). 
+       Ses coefficients sont stockés dans un tableau, /LIN dans notre exemple, qui contient
+       les  valeurs  (6, 1) (revoir la formulation variationnelle du 
+ problème).
+<P>
+<LI> Le nom du tableau des couleurs et le nombre maximal d'éléments par
+couleur (ex: VIDE 1)
+<P>
+</UL>
+<P>
+Maintenant que le fichier de données est prêt, on peut choisir l'option <BR>[4] EXECUTION du
+menu principal. Cependant, avant de pouvoir lancer l'exécution de <b> THELXX</b>, la subroutine 
+<b> FORCEV</b> doit être compilée et liée au  préprocesseur <b> THELXX</b>.
+<P>
+Les données pour l'exécution sont:
+<P>
+<UL><LI> Le nom du fichier de données (ex: <b> TAE.DATA</b>).
+<P>
+<LI> Le taux d'impression ( <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif"> <b> IMPRE</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img153.gif">)  (ex: 5).
+<P>
+</UL>
+<P>
+La session est reproduite ci-dessous:
+<P>
+<P>
+<P>
+<PRE>B$   thelxx
+ ***************
+ APPEL DE THELAS (NEW): ( CALCULS ELEMENTAIRES )
+ ***************
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+C
+*******************************************************************************
+ CREATION CONVERSATIONNELLE DES DONNEES DE THELAS
+*******************************************************************************
+
+ -- NOM DU FICHIER A CREER ?
+TAE.DATA
+ -- NOM DU FICHIER DE LA S.D.E. MAIL ?
+TEST.MAIL
+ -- NOM DU FICHIER DE LA S.D.E. COOR ?
+TEST.COOR
+ -- NOM DU FICHIER DE LA S.D.S. TAE  ?
+TEST.TAE
+ -- Y A T'IL DES TABLEAUX A ASSOCIER (OUI-NON) ?
+N
+ -- UTILISEZ-VOUS LE FICHIER POBA (OUI-NON) ?
+    ( POLYNOMES DE BASE ... EN ACCES DIRECT )
+N
+ -- UTILISEZ-VOUS LA S.D. MILI (OUI-NON) ?
+OUI
+ -- NOM DU FICHIER DE LA S.D.E. MILI ?
+TEST.MILI
+ -- UTILISEZ-VOUS LA S.D. FORC (OUI-NON) ?
+O
+ -- NOM DU FICHIER DE LA S.D.E. FORC ?
+TEST.FORC
+ -- PROVENANCE DU PROBLEME                  (NPROV) ?
+        1 : THERMIQUE , 2 : ELASTICITE , 3 : LIGNES DE COURANT
+1
+ -- CALCUL DE LA MATRICE DE MASSE (OUI-NON) ?
+O
+ -- ELLE PEUT ETRE DIAGONALE (OUI-NON) ?
+N
+ -- CALCUL DE LA MATRICE DE RAIDEUR (OUI-NON) ?
+O
+ -- CALCUL DU OU DES SECONDS MEMBRES (OUI-NON) ?
+O
+ -- CALCUL DU FLUX (OUI-NON) ?
+N
+ -- Y A T'IL DES COMBINAISONS LINEAIRES MASSE-RAIDEUR (OUI-NON) ?
+O
+ -- NOMBRE DE COMBINAISONS LINEAIRES MASSE-RAIDEUR ?
+1
+ -- NOM (4 CARACTERES ) DU TABLEAU DE CES VALEURS ?
+/LIN
+ -- COEFFICIENTS DE LA COMBINAISON NUMERO :     1 ?
+6 1
+ -- NOM DU TABLEAU DES COULEURS (NOMCOU) OU VIDE 
+     ET LONG MAX DES VECTEURS (LVECT)
+VIDE 1
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+E
+ !! VOUS UTILISEZ LA NOUVELLE VERSION DE THELAS
+ VOTRE FICHIER DE DONNEES DOIT SE TERMINER PAR :
+ VIDE        1                         $ NOMCOU LVECT
+ -- NOM DU FICHIER CONTENANT LES DONNEES  ? 
+TAE.DATA
+ -- PARAMETRE D'IMPRESSION DE LA SD ?
+1
+ ++ OPEN(11,FILE='test.mail',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='test.coor',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='test.tae',SPEC='UNFORMATTED',RECL=0)
+ ++ OPEN(14,FILE='test.mili',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(15,FILE='test.forc',SPEC='OLD,UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE THENEW :     
+
+ ** WARNING READRE : TABLEAU TRAV DE LONGUEUR NULLE SON ADRESSE EST MISE A 1
+
+
+ TABLEAU  T A E 2 
+ ----------------
+
+ NOMBRE D'ELEMENTS                                 (NE) :    72
+ NOMBRE DE NOEUDS                                 (NOE) :   171
+ NOMBRE DE TABLEAUX ASSOCIES A CHAQUE ELEMENT   (NTACE) :     2
+ NOMBRE MAXIMUM DE NOEUDS D'UN ELEMENT         (NNOMAX) :     6
+ NOMBRE CONSTANT DE D.L. PAR NOEUD ( 0 SI NON )    (ND) :     1
+ NOMBRE MAXIMUM DE D.L. PAR NOEUD              (NDLMAX) :     1
+ NOMBRE DE TYPE D'ELEMENTS                     (NTYELM) :     2
+ SOMME DU NOMBRE DE NOEUDS DES TYPES D'ELEMENTS (LNOET) :    12
+
+ PROBLEME : 1 THERMIQUE, 2 ELASTIQUE, 3 AUTRE   (NPROV) :     1
+ LES OPTIONS CHOISIES                          (NOPTNT) :  0
+
+
+ NUMERO DU TABLEAU ASSOCIE QUI REPRESENTE :
+ LA MASSE                                 :     0
+ LA RAIDEUR                               :     0
+ LA PREMIERE COMBINAISON LINEAIRE         :     1
+ LA DERNIERE                              :     1
+ LE(S) SECOND(S) MEMBRE(S)                :     2
+ LES CONTRAINTES OU LE FLUX               :     0
+
+ FIN DU MODULE THENEW 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+FIN
+</PRE>
+<P>
+<P>
+<P>
+Le  fichier de données est le suivant:
+<P>
+<P>
+<P>
+<PRE> TEST.MAIL                             $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD MAIL
+ TEST.COOR                             $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD COOR
+ TEST.TAE                              $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD TAE 
+     0                                 $ NTTAE
+     0                                 $ 1 SI POBA EST UTILISEE , 0 SINON
+     1                                 $ 1 SI MILI EST UTILISEE , 0 SINON
+ TEST.MILI                             $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD MILI
+     1                                 $ 1 SI FORC EST UTILISEE , 0 SINON
+ TEST.FORC                             $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD FORC
+     1                                 $ NPROV
+     1     1     1     0               $ IOPT(*) 
+ /LIN     1                            $ NOM DU TABLEAU DES CL ET NOMBRE DE CL
+   0.6000000E+01   0.1000000E+01       $ COEFFICIENTS DES CL
+ VIDE        1                         $ NOMCOU LVECT
+</PRE>
+<P>
+<P>
+<P>
+<DT>Etape 4:
+<DD> <b> Résolution du système linéaire</b> <BR>
+<P>
+Le traitement des conditions aux limites imposées est le rôle du préprocesseur <b> COBDXX</b>. 
+Le fichier de données est créé en prenant l'option CREATION du menu principal.
+<P>
+Les données sont décrites ci-dessous:
+<P>
+<UL><LI> Le nom du fichier de données (ex: <b> BDCL.DATA</b>).
+<P>
+<LI> Les noms des fichiers utiles, des:
+<P>
+      <UL><LI> S.D. <b> MAIL</b> (ex: <b> TEST.MAIL</b>) contenant le maillage et l'interpolation, et
+      <LI> S.D. <b> BDCL</b> (ex: <b> TEST.BDCL</b>) qui contiendra la description des conditions aux
+      limites (liste des degrés bloqués et valeurs de blocage).
+      </UL>
+<P>
+<LI> Il n'y a pas de tableaux à associer (ex: N).
+<P>
+<LI> La forme des blocages (ex: 2):   <BR> 
+       1: constants, ou  <BR> 
+       2: valeurs données par une fonction, et   <BR>
+<P>
+      le type de ces valeurs (ex: 2) <BR> 
+       2: simple précision, ou <BR> 
+       5: double précision.
+<P>
+<LI> La S.D.  <b> MAIL</b> est lue pour aider à la spécification des blocages (ex: OUI).
+<P>
+<LI> Les conditions de blocage sont décrites par numéros de référence (ex: O): <BR> 
+      L'inconnu variationnelle, la température (ex: O), est imposée sur toute la frontière.
+<P>
+<LI> On utilise une fonction  pour calculer la valeur des blocages (ex: O).
+<P>
+<LI> On donne le nom du fichier contenant la S.D. <b> COOR</b> stockant les coordonnées des points
+      (ex: <b> TEST.COOR</b>).
+<P>
+<LI> Les coordonnées des points non sommets sont nécessaires (ex: O).
+<P>
+<LI> Pour chaque frontière, on entre l'expression <b> VALCLR(X,Y,Z)</b>, décrivant la condition
+      de blocage en finissant par &quot; ; &quot;.
+<P>
+      Ici, on a donc:
+      <UL><LI> sur la frontière <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img129.gif">: <b>u = 0</b> (ex: 0;), et
+      <LI> sur la frontière <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img130.gif">: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img154.gif"> <BR> 
+               (ex: (X-X*X*X)*(Y-Y*Y*Y*Y);).
+      </UL>
+<P>
+<LI> Le nombre de degrés de liberté par noeud est constant (ex: O).
+<P>
+<LI> Il n'y a pas de conditions aux limites en relations linéaires (ex: 0 (zéro)).
+<P>
+</UL>
+<P>
+On peut maintenant exécuter (E) <b> COBDXX</b>, ensuite, on sort de la session en tapant &quot;FIN &quot;.
+<P>
+Les données pour cette exécution sont:
+<P>
+<UL><LI> Le nom du fichier de données (ex: <b> BDCL.DATA</b>).
+<P>
+<LI> Le taux d'impression ( <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif"> <b> IMPRE</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img153.gif">) (ex: 5).
+<P>
+</UL>
+<P>
+On montre la session obtenue par appel de ce préprocesseur <b> COBDXX</b>:
+<P>
+<P>
+<P>
+<PRE>B$  cobdxx
+ ***************
+ APPEL DE COBDC1 : ( CONDITIONS LIMITES )
+ ***************
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+C
+*******************************************************************************
+ CREATION CONVERSATIONNELLE DES DONNEES DE COBDC1
+*******************************************************************************
+
+ -- NOM DU FICHIER A CREER ?
+BDCL.DATA
+ -- NOM DU FICHIER  DE LA S.D.E. MAIL ?
+TEST.MAIL
+ -- NOM DU FICHIER  DE LA S.D.S. BDCL ?
+TEST.BDCL
+ -- IL Y A DES TABLEAUX A ASSOCIER  (OUI-NON) ?
+N
+ -- LES VALEURS DE BLOCAGES SONT :
+    1 ==&gt; CONSTANTES , 2 ==&gt; DONNEES PAR FONCTION ?
+2
+ -- TYPE DES VALEURS A BLOQUER : 2 (SIMPLE) 5 (DOUBLE PRECISION) ?
+2
+ -- VOULEZ-VOUS RESTAURER LA S.D.E. MAIL POUR VOUS GUIDER (OUI-NON) ?
+OUI
+ -- BLOQUER DES D.L. SUR LA REFERENCE      1 (OUI-NON) ?
+O
+ -- BLOQUER L'INCONNUE VARIATIONNELLE : TEMPERATURE      (OUI-NON) ? 
+O
+ ** BLOCAGE DE SON MNEMONIQUE : VN  
+ -- BLOQUER DES D.L. SUR LA REFERENCE      2 (OUI-NON) ?
+O
+ -- BLOQUER L'INCONNUE VARIATIONNELLE : TEMPERATURE      (OUI-NON) ? 
+O
+ ** BLOCAGE DE SON MNEMONIQUE : VN  
+ -- UTILISEZ-VOUS LES FONCTIONS INTERPRETEES (OUI-NON) ?
+O
+ -- NOM DU FICHIER  DE LA S.D.E. COOR ?
+TEST.COOR
+ -- UTILISEZ VOUS LES COORDONNEES DE POINTS NON SOMMETS (OUI-NON) ?
+O
+    ** DONNER L'EXPRESSION VALCLR(X,Y,Z)  EN FINISSANT PAR ;
+     POUR LA FRONTIERE      1 POUR SON INCONNUE      1 POUR SON MNEMONIQUE VN  
+    ** EXEMPLE :' X**2 + Y -1;'
+        OU :   X**2+Y-1;
+0.;
+    ** DONNER L'EXPRESSION VALCLR(X,Y,Z)  EN FINISSANT PAR ;
+     POUR LA FRONTIERE      2 POUR SON INCONNUE      1 POUR SON MNEMONIQUE VN  
+(X-X*X*X)*(Y-Y*Y*Y);
+ -- LE NOMBRE DE DL PAR NOEUD EST CONSTANT (OUI-NON) ?
+O
+ -- CONDITIONS EN RELATION LINEAIRE :
+    0  PAS DE CONDITIONS 
+    1  ENTREE A LA MAIN ( &lt; 20 )
+   -1  ENTREE PAR S.P. SPCLRL 
+0
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+BDCL.DATA
+ -- PARAMETRE D'IMPRESSION DE LA SD ? 
+1
+ ++ OPEN(11,FILE='test.mail',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='test.bdcl',SPEC='UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='test.coor',SPEC='OLD,UNFORMATTED',RECL=0)
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CORNOE : 
+ FIN DU MODULE CORNOE 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COBDC1 :                                                                                 
+ FIN DU MODULE COBDC1 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+
+ TABLEAU  B D C 2 
+ ----------------
+ TYPE DES VALEURS DE BLOCAGE               (NTYB) :      2
+ NOMBRE DE CARTES DECRIVANT LES BLOCAGES  (NCART) :     52
+ NOMBRE DE RELATIONS LINEAIRES DE BLOCAGE (NCLRL) :      0
+ NUMERO D'OPTION DE STOCKAGE             (NOPTFI) :      0
+ NOMBRE DE MOTS DU TABLEAU BDC3          (NMMAT3) :    156
+ NOMBRE DE MOTS DU TABLEAU BDC4          (NMMAT4) :     52
+ NOMBRE DE MOTS DU TABLEAU BDC5          (NMMAT5) :      0
+ NOMBRE DE MOTS DU TABLEAU BDC6          (NMMAT6) :      0
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+FIN
+</PRE>
+<P>
+<P>
+<P>
+Le fichier de données produit est le suivant:
+<P>
+<P>
+<P>
+<PRE> TEST.MAIL                             $ NOM DU FICHIER                  
+    35                                 $     ET NIVEAU DE LA SD MAIL
+ TEST.BDCL                             $ NOM DU FICHIER                  
+    35                                 $     ET NIVEAU DE LA SD BDCL
+     0                                 $ NTBDCL
+     2     2     2                     $ ICONST  NBFR  NTYP
+     1     1  VN                       $ REF   INC.VARIATIONNELLE  MNEMO 
+     2     1  VN                       $ REF   INC.VARIATIONNELLE  MNEMO 
+     1                                 $ 1 SI FONCTIONS INTERPRETEES
+ TEST.COOR                             $ NOM DU FICHIER                  
+    35                                 $     ET NIVEAU DE LA SD COOR
+     1                                 $ 1 SI SD COOR DES NOEUDS 
+     2              $ NOMBRE DE FONCTIONS 
+ VALCLR01(X,Y,Z)=
+       0.;                                                             
+ VALCLR02(X,Y,Z)=
+       (X-X*X*X)*(Y-Y*Y*Y);                                            
+FIN
+     0                              $ 1 SI SD NDL1
+     0                              $ 1 SI CL EN RL A LA MAIN ; 
+                                    $ -1 SI CL EN RL PAR SP
+</PRE>
+<P>
+<P>
+<P>
+Les conditions aux limites étant connues, la solution est calculée en utilisant le préprocesseur 
+<b> CHOLXX</b>. On construit d'abord un fichier de données en prenant l'option
+CREATION du menu principal.
+<P>
+Les données demandées sont les suivantes:
+<P>
+<UL><LI> Le nom du fichier de données (ex: <b> B.DATA</b>).
+<P>
+<LI> Le nom du fichier contenant la S.D.E. <b> MAIL</b> stockant le maillage et l'interpolation 
+      (ex: <b> TEST.MAIL</b>).
+<P>
+<LI> Ensuite, on tape:
+<P>
+      <DL COMPACT><DT>NDSM:
+<DD> le nombre de cas de charge ou seconds membres (ex: 1), et
+      <DT>NTYP:
+<DD> le type des valeurs du problème (ex: 2).
+<P>
+ </DL>
+<LI> Le nombre de degrés de liberté par noeud est constant (ex: O) et
+<P>
+      <DL COMPACT><DT>ND:
+<DD> est le nombre de degrés de liberté par noeud (ex: 1).
+<P>
+ </DL>
+<P>
+<LI> Le nom du fichier contenant la S.D.E. <b> TAE</b> des tableaux élémentaires 
+      (ex: <b> TEST.TAE</b>).
+<P>
+<LI> Le fait qu'il y a des conditions de blocage (décrite dans la S.D.E. <b> BDCL</b>) (ex: O), et
+<P>
+      le nom du fichier contenant cette S.D. <b> BDCL</b> (ex: <b> TEST.BDCL</b>).  <BR>
+<P>
+      Il n'y a pas de relations linéaires (ex: N).
+<P>
+<LI> Le nom du fichier qui contiendra la S.D.S. <b> B</b> stockant la solution <BR> 
+      (ex: <b> TEST.B</b>), et enfin
+<P>
+<LI> le taux d'impression, <b> IMPREB</b>,  de cette solution lors de l'exécution (ex: 6).
+<P>
+</UL>
+<P>
+On active <b> CHOLXX</b> en prenant l'option  EXECUTION du menu principal.
+<P>
+Les données utiles sont alors:
+<P>
+<UL><LI> Le nom du fichier de données (ex: <b> B.DATA</b>).
+<P>
+<LI> Le taux d'impression ( <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif"> <b> IMPRE</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img153.gif">)  (ex: 5).
+<P>
+</UL>
+<P>
+On montre ci-dessous la session obtenue en exécutant le
+préprocesseur <BR>[4] <b> CHOLXX</b>:
+<P>
+<P>
+<P>
+<PRE>B$ cholxx
+ ******************************************
+ APPEL DE LA RESOLUTION METHODE DE CHOLESKY 
+ ******************************************
+
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+C
+*******************************************************************************
+ CREATION CONVERSATIONNELLE DES DONNEES DE L'ENCHAINEMENT CHOLESKY (SEQUENTIEL)
+*******************************************************************************
+
+ -- NOM DU FICHIER DE DONNEES A CREER ?
+B.DATA
+ -- NOM DU FICHIER DE LA S.D.E. MAIL ?
+TEST.MAIL
+ -- NOMBRE DE CAS DE CHARGE      (NDSM) ?
+    TYPE DES VALEURS DU PROBLEME (NTYP) ?
+1 2
+ -- LE NOMBRE DE DL PAR NOEUD EST IL CONSTANT (OUI-NON) ?
+O
+ -- NOMBRE DE DL PAR NOEUD ?
+1
+ -- NOM DU FICHIER DE LA S.D.E. TAE  ?
+TEST.TAE
+ -- Y A T'IL DES CONDITIONS AUX LIMITES FORCEES (OUI-NON) ?
+O
+ -- NOM DU FICHIER DE LA S.D.E. BDCL ?
+TEST.BDCL
+ -- Y A T'IL DES RELATIONS LINEAIRES (OUI-NON) ?
+N
+ -- NOM DU FICHIER DE LA S.D.S. B    ?
+TEST.B
+ -- PARAMETRE D'IMPRESSION DE LA SOLUTION ?
+6
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+B.DATA
+ -- PARAMETRE D'IMPRESSION POUR L'EXECUTION ? 
+1
+ ++ OPEN(11,FILE='test.mail',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='test.tae',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='test.bdcl',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(14,FILE='test.b',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPAC :                                                                                 
+ NOMBRE DE MOTS DE LA MATRICE       (LMUA5) :     1998
+ DIFFERENCE MAX ENTRE 2 NOEUDS D'UN ELEMENT (LBDP) :       30
+ DIFFERENCE MAX ENTRE 2 D.L. D'UN ELEMENT (LBDPDL) :       30
+ NOMBRE MAX DE NOEUDS D'UN ELEMENT (NNOMAX) :        6
+ NOMBRE DE SECONDS MEMBRES           (NDSM) :        1
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. NDL1 (MCNDL1) :        0
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. MUA   (MCMUA) :     2216
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. B       (MCB) :      216
+
+ FIN DU MODULE PREPAC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASSMUA :     
+ FIN DU MODULE ASSMUA 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASEMBV :     
+ FIN DU MODULE ASEMBV 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE CLIMPC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CHOLPC :                                                                                 
+ FIN DU MODULE CHOLPC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE DRCHPC :                                                                                 
+ FIN DU MODULE DRCHPC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 04/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT        :      1     2
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      2
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2     1   171
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    171
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      1
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :    171
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2         171
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      1
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.395995E-01
+ |      2 |   1 |        2  |    0.000000    
+ |      3 |   1 |        3  |    0.633240E-01
+ |      4 |   1 |        4  |    0.000000    
+ |      5 |   1 |        5  |    0.000000    
+ |      6 |   1 |        6  |    0.000000    
+ |      7 |   1 |        7  |    0.000000    
+ |      8 |   1 |        8  |    0.000000    
+ |      9 |   1 |        9  |    0.733094E-01
+ |     10 |   1 |       10  |    0.739653E-01
+
+ -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+    -                      -                                      -
+
+FIN
+</PRE>
+<P>
+<P>
+<P>
+Le fichier de données construit est le suivant:
+<P>
+<P>
+<P>
+<PRE> TEST.MAIL                             $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD MAIL
+     1     2     1                     $ NDSM  NTYP  ND
+ TEST.TAE                              $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD TAE 
+     1                                 $ 1 SI BDCL EST UTILISE , 0 SINON
+ TEST.BDCL                             $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD BDCL
+     0                                 $ 1 SI CL. EN RL. EXISTE 
+ TEST.B                                $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD B   
+     6                                 $ IMPREB
+</PRE>
+<P>
+<P>
+<P>
+<DT>Etape 5:
+<DD> Post-traitement <BR>
+<P>
+Si la solution exacte du problème est connue, on peut utiliser le post-processeur <b> NORMXX</b>
+pour déterminer la précision de la solution numérique en calculant des normes d'erreurs.
+<P>
+Les données de ce processeur sont les suivantes:
+<P>
+<UL><LI> Dire la norme choisie, en donnant le code suivant (ex: 1):
+<P>
+      <UL><LI> 0 ou F: rien,
+      <LI> 1: norme  sur la S.D. <b> B</b>,
+      <LI> 2: norme sur la S.D. <b> TAE</b> (contraintes), ou
+      <LI> 3: norme de l'énergie.
+      </UL>
+<P>
+<LI> Les noms des fichiers contenant les structures  de données utiles:
+<P>
+      <UL><LI> la S.D.E. <b> MAIL</b> contenant le maillage et
+            l'interpolation  <BR>[4](ex: <b> TEST.MAIL</b>), 
+      <LI> la S.D.E. <b> COOR</b> contenant les coordonnées des
+            points <BR>[4] (ex: <b> TEST.COOR</b>),
+      <LI> la S.D.E. <b> B</b> contenant la solution (ex: <b> TEST.B</b>).
+      </UL>
+<P>
+<LI> Dire si on désire sauver les résultats  (ex: N).
+<P>
+<LI> Donner le taux d'impression des sorties (ex: 6).
+<P>
+<LI> La  solution exacte est donnée en utilisant une fonction interprétée (ex: O), on
+      donne le nom du fichier contenant cette fonction  (ex: SOLUTION), et on dit s'il existe déjà (ex: N).
+<P>
+       On décrit alors les informations suivantes:
+       <UL><LI> le nombre de degrés de liberté (ex: 1),
+       <LI>  le type de la solution (ex: 2): <BR> 
+          2: simple précision, ou <BR> 
+          5: double précision, et 
+       <LI> l'expression, SOLEX(X,Y,Z), en finissant par &quot; ; &quot;   <BR> 
+          (ex: (X-X*X*X)*(Y-Y*Y*Y);).
+       </UL>
+<P>
+<LI> On indique si on veut effectuer les impressions sur l'écran (ex: O). <BR>
+<P>
+<LI> Une fois les résultats imprimés sur l'écran, on se retrouve dans le menu principal, dont on
+      sort en tapant &quot; 0 &quot; (zéro) ou &quot; F &quot;.
+<P>
+</UL>
+<P>
+La session apparaissant à l'écran est montrée ci-dessous:
+<P>
+<P>
+<P>
+<PRE>B$ normxx
+ **************
+ APPEL DE NORME : ( TEST AVEC SOLUTION EXACTE )
+ **************
+
+ -- FINIR                            : 0 ?
+ -- NORME RELATIVE A UNE S.D.E  B    : 1 ?
+ --  &quot;      &quot;      A UNE S.D.E  TAE  : 2 ?
+ --                   (CONTRAINTES)       
+ -- NORME ENERGIE                    : 3 ?
+1
+ -- NOM DU FICHIER DE LA S.D.E. MAIL ? 
+TEST.MAIL
+ -- NOM DU FICHIER DE LA S.D.E. COOR ? 
+TEST.COOR
+ -- NOM DU FICHIER DE LA S.D.E. B (SOLUTION) ? 
+    %% LA SDB DOIT ETRE EN ACCES SEQUENTIEL
+TEST.B
+ -- VOULEZ VOUS STOKER L'ERREUR (OUI - NON) ? 
+N
+ -- PARAMETRE D'IMPRESSION ? 
+6
+ -- VOULEZ-VOUS UTILISER LES FONCTIONS INTERPRETEES (OUI-NON) ?
+O
+ -- NOM DU FICHIER DESCRIPTIF DES FONCTIONS INTERPRETEES
+SOLUTION
+ ++ OPEN(37,FILE='solution',SPEC='',RECL=0)
+ -- CE FICHIER EXISTE DEJA (OUI-NON) ? 
+N
+ -- NOMBRE DE DEGRE DE LIBERTE A DECRIRE ?
+ 1
+ -- TYPE DE LA SOLUTION ( 2 EN SIMPLE PRECISION , 5 EN DOUBLE ) ?
+2
+ ** DONNER L'EXPRESSION  SOLEX(X,Y,Z)  EN FINISSANT PAR ;
+    POUR LE DEGRE DE LIBERTE  :      1
+ ** EXEMPLE :' X**2 + Y -1;'
+        OU :   X**2+Y-1;
+(X-X**3.)*(Y-Y**3.);
+ -- SORTIE SUR ECRAN (OUI-NON) ? 
+OUI
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE  NORME :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ -------------------------------------------------------------------------
+| NOEUD | DL | DL GLOBAL | MNEMO |  SOL EXACTE    | SOL CALCULEE  |  %   |
+ -------------------------------------------------------------------------
+|     1 |  1 |      1    | VN    |    0.39400E-01    0.39599E-01  | 101. |
+|     2 |  1 |      2    | VN    |    0.00000E+00    0.00000E+00  | 100. |
+|     3 |  1 |      3    | VN    |    0.63040E-01    0.63324E-01  | 100. |
+|     4 |  1 |      4    | VN    |    0.00000E+00    0.00000E+00  | 100. |
+|     5 |  1 |      5    | VN    |    0.00000E+00    0.00000E+00  | 100. |
+|     6 |  1 |      6    | VN    |    0.00000E+00    0.00000E+00  | 100. |
+|     7 |  1 |      7    | VN    |    0.00000E+00    0.00000E+00  | 100. |
+|     8 |  1 |      8    | VN    |    0.00000E+00    0.00000E+00  | 100. |
+|     9 |  1 |      9    | VN    |    0.73171E-01    0.73309E-01  | 100. |
+.
+.
+.
+
+|   171 |  1 |    171    | VN    |    0.00000E+00    0.00000E+00  | 100. |
+ ------------------------------------------------------------------------- 
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. MAIL DE NIVEAU  0
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 04/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : MAIL
+ NIVEAU ET NUMERO D'ETAT         :      0     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  M A I 2 
+ ----------------
+
+ DIMENSION DE L'ESPACE                     (NDIM) :      2
+ NOMBRE D'INCONNUES DE LA FORMULATION VARIATIONNELLE (NINCFV) :      1
+ NOMBRE DE TYPES D'ELEMENTS              (NTYELM) :      2
+ NOMBRE DE NUMEROS DE REFERENCES            (NNR) :      2
+ NOMBRE DE TYPES DE NOEUDS               (NTYNOE) :      1
+ NOMBRE DE TYPES DE POINTS               (NTYPOI) :      1
+ NOMBRE DE MOTS DU TABLEAU MAI3           (LMAI3) :     36
+ LES POINTS NE SONT DEFINIS QUE PAR LEURS COORDONNEES
+ NOEUDS ET POINTS NE COINCIDENT PAS PARTOUT (NCO) :      0
+ NOMBRE MAXIMUM DE MOTS POUR UN ELEMENT  (NMMAEL) :     28
+ NOMBRE DE MOTS DU TABLEAU MAIL           (LMAIL) :   1421
+ OPTION DE STOCKAGE                       (NOPFI) :      0
+
+ TABLEAU  M A I 3 
+ ----------------
+
+ NOMBRE D'ELEMENTS                           (NE) :     72
+ NOMBRE DE NOEUDS                           (NOE) :    171
+ NOMBRE DE POINTS                            (NP) :     65
+ NOMBRE DE SOUS-DOMAINES                   (NDSD) :      1
+
+
+                     *** TABLEAU DES TYPES D'ELEMENTS ***
+
+--------------------------------------------------------------------------------
+|  S-D |      NOEUD      |    SEGMENT      |     TRIANGLE    |    QUADRANGLE   |     
+--------------------------------------------------------------------------------
+|      |  DROIT   COURBE |  DROIT   COURBE |  DROIT   COURBE |  DROIT   COURBE |
+--------------------------------------------------------------------------------
+|  1   |        |        |        |        |TRIA2P2D|TRIA2P2C|        |        |
+--------------------------------------------------------------------------------
+
+
+
+--------------------------------------------------------------------------------
+|  S-D |    TETRAEDRE    |    PENTAEDRE    |    HEXAEDRE     |   SUPER-ELEMENT |         
+--------------------------------------------------------------------------------
+|      |  DROIT   COURBE |  DROIT   COURBE |  DROIT   COURBE |  DROIT   COURBE |
+--------------------------------------------------------------------------------
+|  1   |        |        |        |        |        |        |        |        |
+--------------------------------------------------------------------------------
+
+
+
+
+ TABLEAUX  M A I 5   A   M A I 8 
+ -------------------------------
+   DESCRIPTION DES TYPES DE NOEUDS
+
+ NOMBRE D'INCONNUES VARIATIONNELLES DE CHAQUE TYPE DE NOEUD
+ ----------------------------------------------------------
+
+  TYPE  1 :   1
+
+ TYPE DE NOEUD     1 : 
+ --------------------
+          TEMPERATURE      (INCONNUE :  1) : VN  
+
+ TABLEAUX  M A I B   A   M A I K 
+ -------------------------------
+   DESCRIPTION DES TYPES D'ELEMENTS
+
+ TYPE D'ELEMENT    1     : 
+  -------------------
+  NOM DE L'ELEMENT            : THERTRIA2P2D
+  CODE DE L'ELEMENT           : 100002
+  L'ELEMENT EST UN            : TRIANGLE    
+  NOMBRE DE NOEUDS            :      6
+  NOMBRE DE POINTS            :      3
+  NOMBRE DE TABLEAUX ASSOCIES :      1
+ -------------------------------------------------------------------------------
+ | NOEUD | TYPE  |    COORDONNEES SUR L'ELEMENT UNITE                          |
+ -------------------------------------------------------------------------------
+ |     1 |     1 |   0.0000000      0.0000000    
+ |     2 |     1 |    1.000000      0.0000000    
+ |     3 |     1 |   0.0000000       1.000000    
+ |     4 |     1 |   0.5000000      0.0000000    
+ |     5 |     1 |   0.5000000      0.5000000    
+ |     6 |     1 |   0.0000000      0.5000000    
+ -------------------------------------------------------------------------------
+ -------------------------------------------------------------------------------
+ | POINT | TYPE  |    COORDONNEES SUR L'ELEMENT UNITE                          |
+ -------------------------------------------------------------------------------
+ |     1 |     1 |   0.0000000      0.0000000    
+ |     2 |     1 |    1.000000      0.0000000    
+ |     3 |     1 |   0.0000000       1.000000    
+ -------------------------------------------------------------------------------
+  TABLEAU      1 ( TYPE ENTIER   ) :   1  INDICE(S) DE VALEUR MAXI :     7
+ TYPE D'ELEMENT    2     : 
+  -------------------
+  NOM DE L'ELEMENT            : THERTRIA2P2C
+  CODE DE L'ELEMENT           : 100003
+  L'ELEMENT EST UN            : TRIANGLE    
+  NOMBRE DE NOEUDS            :      6
+  NOMBRE DE POINTS            :      6
+  NOMBRE DE TABLEAUX ASSOCIES :      1
+ -------------------------------------------------------------------------------
+ | NOEUD | TYPE  |    COORDONNEES SUR L'ELEMENT UNITE                          |
+ -------------------------------------------------------------------------------
+ |     1 |     1 |   0.0000000      0.0000000    
+ |     2 |     1 |    1.000000      0.0000000    
+ |     3 |     1 |   0.0000000       1.000000    
+ |     4 |     1 |   0.5000000      0.0000000    
+ |     5 |     1 |   0.5000000      0.5000000    
+ |     6 |     1 |   0.0000000      0.5000000    
+ -------------------------------------------------------------------------------
+ -------------------------------------------------------------------------------
+ | POINT | TYPE  |    COORDONNEES SUR L'ELEMENT UNITE                          |
+ -------------------------------------------------------------------------------
+ |     1 |     1 |   0.0000000      0.0000000    
+ |     2 |     1 |    1.000000      0.0000000    
+ |     3 |     1 |   0.0000000       1.000000    
+ |     4 |     1 |   0.5000000      0.0000000    
+ |     5 |     1 |   0.5000000      0.5000000    
+ |     6 |     1 |   0.0000000      0.5000000    
+ -------------------------------------------------------------------------------
+  TABLEAU      1 ( TYPE ENTIER   ) :   1  INDICE(S) DE VALEUR MAXI :     7
+
+
+ DL   ERREUR        ERREUR        NORME         ERREUR        ERREUR    AU NOEUD
+      ABSOLUE L2    RELATIVE L2   L2 SOLUTION   RELATIVE L1   MAXIMUM 
+
+  1   0.39979E-02   0.41671E-02   0.95940E+00   0.46747E-02   0.21464E+00    67
+
+                                         X =   0.934672      Y =  -0.921138E-03
+ -- FINIR                            : 0 ?
+ -- NORME RELATIVE A UNE S.D.E  B    : 1 ?
+ --  &quot;      &quot;      A UNE S.D.E  TAE  : 2 ?
+ --                   (CONTRAINTES)       
+ -- NORME ENERGIE                    : 3 ?
+0
+</PRE>
+<P>
+<P>
+<P>
+Les résultats sont dessinés en utilisant le préprocesseur <b> TRMCXX</b>. La figure <A HREF="node17.html#figex3">4.3</A> 
+est obtenue en appelant <b> TRMCXX</b> et en donnant les noms des fichiers des S.D. <b> MAIL</b> et <b> COOR</b>. 
+Les isovaleurs sont dessinées par le même préprocesseur, en prenant l'option adéquate du 
+menu et en donnant le nom du fichier contenant  la S.D. <b> B</b>. Le résultat est visible sur la 
+figure <A HREF="node17.html#figex4">4.4</A>.
+<P>
+<b> Commentaire:</b> Noter la différence entre les dessins obtenus via <b> TRNOXX</b>  et via
+<b> TRMCXX</b>, ce dernier utilisant le fait que l'interpolation est connue.
+<P>
+<P><A NAME=2044>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img155.gif">
+<BR><STRONG>Figure:</STRONG> <i> Maillage (dessin dû à <b> TRMCXX</b>)</i><A NAME=figex3>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2054>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img156.gif">
+<BR><STRONG>Figure:</STRONG> <i> Isovaleurs (dessin dû à <b> TRMCXX</b>)</i><A NAME=figex4>&#160;</A><BR>
+<P> 
+ </DL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html406 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html412 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html414 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html416 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node17.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node17.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node17.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html415 HREF="node18.html"> Test 1: Problème thermique</A>
+<B>Sup.: </B> <A NAME=tex2html413 HREF="node16.html">4 Tests conversationnels</A>
+<B> Préc.: </B> <A NAME=tex2html407 HREF="node16.html">4 Tests conversationnels</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

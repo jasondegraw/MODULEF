@@ -1,0 +1,7 @@
+      SUBROUTINE SPAXPY(N,SA,SX,SY,INDEX)
+      INTEGER N,INDEX(1:N),I
+      REAL SA,SX(1:N),SY(*)
+      DO 10 I=1,N
+        SY(INDEX(I))=SA*SX(I)+SY(INDEX(I))
+10    CONTINUE
+      END

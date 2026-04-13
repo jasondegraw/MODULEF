@@ -1,0 +1,784 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Résolution par une méthode directe</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Résolution par une méthode directe">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html408 HREF="node6.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html414 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html416 HREF="node8.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html418 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html419 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node7.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node7.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node7.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html417 HREF="node8.html"> Résolution par une méthode itérative</A>
+<B>Sup.: </B> <A NAME=tex2html415 HREF="node5.html"> Résolution des systèmes linéaires</A>
+<B> Préc.: </B> <A NAME=tex2html409 HREF="node6.html">1.1 Introduction</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03120000000000000000> Résolution par une méthode directe</A></H1>
+<P>
+
+<P>
+<H2><A NAME=SECTION03121000000000000000>1.2.1 Introduction</A></H2>
+<P>
+Les méthodes présentées dans ce chapitre sont les trois méthodes
+classiques de résolution d'un système linéaire par factorisation<A NAME=402>&#160;</A> de la
+matrice. On distingue donc successivement :
+<UL><LI> la méthode de <b> Cholesky</b><A NAME=405>&#160;</A>, utilisable lorsque la matrice <b>A</b> du système
+linéaire à résoudre est <b> symétrique définie
+positive<A NAME=406>&#160;</A> <A NAME=407>&#160;</A></b> : <b>A=L</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img1.gif">, avec
+<b>L</b> matrice triangulaire inférieure.
+<LI> la méthode de <b> Crout</b><A NAME=409>&#160;</A>, utilisable lorsque la matrice  est <b> symétrique<A NAME=410>&#160;</A></b> :
+  <b>A=L D</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img1.gif">, avec <b>L</b> matrice triangulaire inférieure à
+diagonale unité, et <b>D</b> matrice diagonale.
+<LI> la méthode de <b> Gauss</b><A NAME=412>&#160;</A>, utilisable pour toute matrice  <b> non singulière<A NAME=413>&#160;</A></b> :
+  <b>A=L U</b>, avec <b>L</b> matrice triangulaire inférieure à diagonale
+unité, et <b>U</b> matrice triangulaire supérieure.
+</UL>
+<P> Plusieurs versions de ces trois méthodes sont implémentées dans le code Modulef,
+  suivant  la place mémoire nécessaire au
+stockage de la matrice <b>A</b>.
+<P>
+Dans un premier temps, nous supposons que la matrice <b>A</b> peut être
+stockée intégralement en mémoire centrale, et nous  décrivons
+précisément le stockage de la matrice et celui du second membre.
+<P>
+<H2><A NAME=SECTION03122000000000000000> La structure de données MUA</A></H2>
+<A NAME=416>&#160;</A>
+<P>
+Pour plus de détails consulter le  [<A HREF="node44.html#guide2"><A NAME=tex2html218 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>].
+<P>
+<H3><A NAME=SECTION03122100000000000000> Contenu</A></H3>
+<P>
+Cette SD est l'organisation permettant de stocker, pour chaque ligne, les
+coefficients compris entre la première colonne de coefficient a priori non nul et la diagonale  d'une matrice 
+creuse de type &quot;éléments finis&quot;. Ce type de stockage est dit <i> profil</i>
+ou <i> skyline</i>. <P>
+<P>
+<P>
+La SD <b> MUA</b> est composée de six tableaux dont l'organisation
+est prédéfinie. <P> 
+<P>
+Tableau <b> MUA0</b> : Informations générales. <P> 
+<P>
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> MUA</b> (type, niveau, ...) et indique la présence
+ ou non du tableau <b> MUA1</b>.
+<P>
+<P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'MUA'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau MUA1).
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> MUA1</b> : Descripteur des éventuels  tableaux supplémentaires. <P> 
+<P>
+Ce tableau est analogue au tableau <b> B1</b> de la SD <b> B</b> (voir 
+cette SD). <P>
+<P>
+<P>
+<P>
+Tableau <b> MUA2</b> : Description générale de la matrice. <P> 
+<P>
+Ce tableau de type entier contient 12 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NTYP</tt>
+<DD>
+<P>
+
+le type des coefficients de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NBLOC</tt>
+<DD>
+<P>
+
+le nombre de blocs ou pages de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NTCOL</tt>
+<DD>
+<P>
+
+le nombre de colonnes  du plus grand bloc,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> NMOPB</tt>
+<DD>
+<P>
+
+le nombre de mots nécessaires en m.c. pour stocker le plus grand bloc,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NMATA</tt>
+<DD>
+<P>
+
+le nombre de matrices sur le fichier,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NCODSA</tt>
+<DD>
+<P>
+
+le type de stockage de la matrice,
+<UL><LI> 1 : matrice symétrique, seule la partie triangulaire
+inférieure est stockée, ligne par ligne, <BR> 
+<LI> 0 : matrice diagonale, <BR> 
+<LI> -1 : matrice non symétrique, rangée ligne par ligne, le
+coefficient diagonal étant rangé en dernier,
+</UL> 
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> LBDP</tt>
+<DD>
+<P>
+
+la plus grande différence + 1 entre les numéros de 2 noeuds d'un même élément
+si NCODSA est non nul, 1 si NCODSA=0, c'est à dire la largeur de la demi-bande en terme de noeuds.
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> LBDPDL</tt>
+<DD>
+<P>
+
+la plus grande différence + 1 entre les numéros des degrés de liberté de 2 noeuds d'un même
+ élément si NCODSA est non nul, 1 si NCODSA=0, c'est à dire et la demi-largeur de bande en terme de degrés de liberté.
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 9 <tt> ND</tt>
+<DD>
+<P>
+
+le nombre de degrés de liberté par noeud s'il est constant, 0 sinon,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 10 <tt> NOE</tt>
+<DD>
+<P>
+
+le nombre de noeuds,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 11 <tt> NTDL</tt>
+<DD>
+<P>
+
+l'ordre de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 12 <tt> MUA5AR</tt>
+<DD>
+<P>
+
+l'assemblage est réalisé si 1, n'a pas déjà été fait si 0.
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> MUA3</b> : Pointeur sur le dernier degré de chaque  bloc. <P>
+<P>
+Ce tableau est de type entier, de longueur NBLOC+1, il contient :  <P>
+<P>
+<P>
+<UL><LI> MUA3(1) = 0,
+<LI> MUA3(i+1) = le numéro du dernier degré de liberté  du bloc i de la matrice,
+</UL>
+<P>
+<P>
+Tableau <b> MUA4</b><A NAME=495>&#160;</A> : Pointeur<A NAME=496>&#160;</A> sur le coefficient diagonal de chaque ligne. <P>
+<P> 
+Ce tableau est de type entier et de longueur NTDL+1 ou 2 selon NCODSA, il contient : <P> 
+<P>
+<P>
+<UL><LI> NCODSA = 0
+<UL><LI> MUA4(1) = 0
+<LI> MUA4(2) = NTDL,
+</UL>
+<LI> NCODSA <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> 0
+<UL><LI> MUA4(1) = 0
+<LI> MUA4(i+1) = l'adresse du  coefficient diagonal i.
+</UL></UL>
+<P>
+<P>
+Tableau <b> MUA5</b><A NAME=504>&#160;</A> : Les coefficients de la matrice. <P> 
+<P>
+De type NTYP, ce tableau contient les coefficients de la matrice : <P> 
+<P>
+<P>
+<UL><LI> MUA5(k) = valeur du <b>k</b>-ème coefficient de la matrice (si elle n'est pas paginée),
+<LI> ou MUA5(k-MUA3(i)) le <b>k</b>-ème coefficient du bloc i (si elle est paginée).
+</UL>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION03122200000000000000> Exemple 1 : Matrice symétrique</A></H3>
+<P>
+On considère la matrice d'ordre 12 suivante (les valeurs sont les rangs dans le stockage et non les coefficients
+de la matrice) formée de 3 pages : <P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img3.gif"></DIV> <P>
+<P>
+Le tableau <b> MUA5</b> de longueur MUA4(13) est subdivisé en 3 pages, ligne 1 à 5, 6 à 10 et
+11 à 12. Chaque page a au plus 20 mots. Alors, on a : <P>
+<P>
+<UL><LI> NCODSA = 1 
+<LI> le tableau <b> MUA3</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img4.gif"></DIV> <P> 
+<LI> le tableau <b> MUA4</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img5.gif"></DIV> <P> 
+</UL>
+<P>
+
+<P>
+<H3><A NAME=SECTION03122300000000000000> Exemple 2 : Matrice non symétrique</A></H3>
+<P>
+On considère la matrice d'ordre 12 suivante (les valeurs sont les rangs dans le stockage et non les coefficients
+de la matrice) composée de 3 pages : <P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"></DIV> <P>
+<P>
+Ici, chaque page a au plus 13 mots. Alors, on a : <P>
+<P>
+<UL><LI> NCODSA = -1 
+<LI> le tableau <b> MUA3</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif"></DIV> <P> 
+<LI> le tableau <b> MUA4</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"></DIV> <P> 
+</UL>
+<P>
+
+<P>
+Dans le cas symétrique, on stocke la partie triangulaire inférieure
+ de la matrice <b>A</b> dans un
+tableau monodimensionnel MUA5<A NAME=590>&#160;</A>,
+de la façon suivante : pour chaque variable <b>i</b>, on stocke  tous les
+coefficients <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> de la ligne, avec <b> mc(i)</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> <b>j</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> <b>i</b>,  (où <b>mc(i)</b> est
+le plus petit  indice de colonne tel que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img11.gif"> 0). Ces coefficients (nuls ou non) 
+sont rangés par indice de colonne croissant. Les lignes sont ensuite
+rangées par ordre de variable croissant dans  le tableau MUA5.
+Pour gérer la correspondance entre   MUA5  et <b>A</b>, un pointeur  MUA4<A NAME=593>&#160;</A>  est
+nécessaire, qui donne pour  chaque ligne <b>i</b> l'adresse dans  MUA5  du
+coefficient diagonal <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif">. L'adresse  <b>ia</b> dans  MUA5  d'un coefficient
+quelconque <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> est alors calculée par la formule 
+<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Avec la convention MUA4(1)=0)</I></FONT>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img13.gif"></DIV> <P> Ce
+mode de stockage appelé <b> stockage profil</b> ou <b> skyline</b>,
+ est particulièrement commode puisqu'il est aussi
+utilisable pour la matrice <b>L</b>. En effet les matrices <b>A</b> et <b>L</b> ont le même profil, et
+dans la pratique on les stocke souvent dans le même tableau.
+<P>
+Dans le cas non symétrique<A NAME=601>&#160;</A>, on utilise la même forme de stockage, en
+ ajoutant les colonnes de la façon suivante : 
+ pour chaque variable <b>i</b>, on stocke  tous les
+coefficients <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> de la <b> ligne</b>, avec <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img14.gif">,  (où <b>mc(i)</b> est
+le plus petit  indice de colonne tel que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img15.gif">). Ces coefficients (nuls ou non) 
+sont rangés par indice de colonne croissant; puis 
+on stocke  tous les
+coefficients <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img16.gif"> de la <b> colonne</b>, avec <b> mc(i)</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> <b>j</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> <b>i</b>,
+ en finissant par le coefficient diagonal.
+ Ces informations sont ensuite
+rangées par ordre de variable croissant dans  le tableau MUA5.
+Pour gérer la correspondance entre   MUA5  et <b>A</b>, un pointeur  MUA4  est
+nécessaire, qui donne pour  chaque variable <b>i</b> l'adresse dans  MUA5  du
+coefficient diagonal <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif">. L'adresse  <b>ia</b> dans  MUA5  d'un coefficient
+quelconque <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> est alors calculée par la formule 
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img17.gif"><P><H2><A NAME=SECTION03123000000000000000> La structure de données B</A></H2>
+<A NAME=618>&#160;</A>
+Pour plus de détails consulter  le [<A HREF="node44.html#guide2"><A NAME=tex2html218 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>].
+<P>
+<H3><A NAME=SECTION03123100000000000000> Contenu</A></H3>
+<P>
+Cette SD est l'organisation choisie pour stocker un tableau de coefficients ayant la
+structure d'un vecteur (second membre d'un système, solution, etc.). <P>
+<P>
+En pratique, le tableau, noté B, est de la forme B(NDSM,NTDL) où
+NDSM désigne par exemple le nombre de cas de charge ou de seconds membres et NTDL le nombre de degrés de
+liberté. <P>
+<P>
+<P>
+<P>
+La SD <b> B</b> est
+ composée de cinq tableaux dont l'organisation est prédéfinie. <P> 
+<P>
+Tableau <b> B0</b> : Informations générales. <P>
+<P> 
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> B</b> (type, niveau, ...) et indique la présence ou non du
+ tableau <b> B1</b>.<P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'B   '</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau B1).
+<P>
+ </DL>
+<P>
+<P> 
+Tableau <b> B1</b> : Descripteur des éventuels  tableaux supplémentaires. <P> 
+<P>
+Ce tableau de type entier existe si NTACM (cf. <i> B0</i>) est non nul. Il contient, pour
+chaque tableau à décrire, 22 variables. En règle générale, il n'y a pas de tableaux associés sauf
+pour certaines applications où l'on a besoin de conserver dans la SD des valeurs
+ n'entrant pas dans le cadre de sa définition standard. <P> 
+<P>
+Si le tableau <i> B1</i> existe, il contient séquentiellement : <P> 
+<P>
+<P>
+Boucle i de 1 à NTACM
+<UL><LI> nom du tableau  sur 4 caractères,
+<LI> adresse dans le super-tableau M du tableau,
+<LI> nombre de mots de ce tableau,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...) 
+<LI> commentaire sur le contenu du tableau sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.
+<P>
+ <P>
+<P>
+Tableau <b> B2</b> : Description générale du tableau de coefficients. <P> 
+<P>
+Ce tableau de type entier contient 11 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NTYP</tt>
+<DD>
+<P>
+
+le type du tableau <b> B4</b>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NIND</tt>
+<DD>
+<P>
+
+le nombre de ses indices (fixé à 2),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> M1</tt>
+<DD>
+<P>
+
+la valeur maximale de son premier indice (par exemple NDSM <A NAME=912>&#160;</A>, le nombre de cas de charge),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> M2</tt>
+<DD>
+<P>
+
+la valeur maximale de son second indice (par exemple NTDL si <b> B4</b> n'a qu'une page),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NCOD</tt>
+<DD>
+<P>
+
+le code de découpage en blocs du tableau <b> B4</b> avec : <BR> 
+<UL><LI> NCOD = 1 si tous les blocs ont la même taille (excepté le
+dernier), 
+<LI> NCOD = 0 sinon,
+</UL> 
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NBLOC</tt>
+<DD>
+<P>
+
+le nombre de blocs,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> NOE</tt>
+<DD>
+<P>
+
+le nombre de noeuds,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> NBBLOC</tt>
+<DD>
+<P>
+
+le nombre de tableaux <b> B4</b> lorsque la SD est sur fichier,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 9 <tt> ND</tt>
+<DD>
+<P>
+
+le nombre de degrés de liberté par noeud s'il est constant, 0 sinon,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 10 <tt> NTDL</tt>
+<DD>
+<P>
+
+le nombre de degrés de liberté ou la valeur maximale du second indice du tableau <b> B4</b> 
+lorsque les NBLOC blocs sont considérés,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 11 <tt> NCODSB</tt>
+<DD>
+<P>
+
+le code de stockage du tableau <b> B4</b> avec : <BR> 
+<UL><LI> NCODSB = -1 pour un stockage par degrés de liberté.
+<LI> NCODSB = -2 pour un stockage par noeuds.
+</UL> 
+ </DL>
+<P>
+<P> 
+Tableau <b> B3</b> : Pointeur sur les blocs. <P> 
+<P>
+<P>
+Ce tableau de type entier contient NBLOC+1 variables indiquant la segmentation du tableau <b> B4</b>. <P>
+<P>
+<P>
+<P>
+<UL><LI> <b>B3(1) = 0 </b>
+<LI> <b>B3(i+1) = </b> numéro du dernier noeud du bloc <b>i</b>  si NCODSB = -2 <BR> 
+      <b>B3(i+1) = </b> numéro du dernier degré de liberté du bloc <b>i</b>  si NCODSB = -1
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> B4</b><A NAME=821>&#160;</A> : Les coefficients du(des) tableau(x). <P> 
+<P>
+De type NTYP ce tableau contient les NDSM*M2 valeurs de chaque page. <P>
+<P>
+<P>
+<DL COMPACT><DT>
+<DD> <b>B4(1,l+1)</b> à <b>B4(NDSM,l+1)</b> puis
+<DT>
+<DD> <b>B4(1,l+2)</b> à <b>B4(NDSM,l+2)</b> puis 
+<DT>
+<DD> ....
+<DT>
+<DD> <b>B4(1,</b>l<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img18.gif"><b>)</b> à <b>B4(NDSM,</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img19.gif"><b>)</b>.
+<P>
+ </DL> 
+pour <b> l = NDL(B3(i)+1)</b> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img19.gif"> <b>= NDL(B3(i+1)+1)</b> où NDL est le nombre de degrés de liberté par
+noeuds.
+<P>
+<P>
+<P>
+
+<P>
+Cet ensemble de 5 tableaux (B0, B1, B2, B3 et B4) gérés par
+quelques sous-programmes, contient les NDSM seconds membres (ou les solutions)
+d'un système linéaire  <b>A x = b</b>. Les coefficients du tableau
+B4(NDSM,NTDL)  représentent les NTDL <A NAME=828>&#160;</A> composantes des NDSM<A NAME=829>&#160;</A> seconds
+membres du système linéaire à résoudre. 
+Après résolution, les solutions du système linéaire sont aussi rangés
+dans un tableau B4 (le même, ou celui d'une structure B
+distincte).
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html408 HREF="node6.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html414 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html416 HREF="node8.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html418 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html419 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node7.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node7.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node7.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html417 HREF="node8.html"> Résolution par une méthode itérative</A>
+<B>Sup.: </B> <A NAME=tex2html415 HREF="node5.html"> Résolution des systèmes linéaires</A>
+<B> Préc.: </B> <A NAME=tex2html409 HREF="node6.html">1.1 Introduction</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

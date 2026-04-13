@@ -1,0 +1,63 @@
+#!/bin/sh 
+# P. Pate, INRIA, fevrier 1991
+# elm : ld avec des options supplementaires
+ficbib=''
+opt_ext=n   # normal (n) ou relogeable (r)
+cible=''
+bibli='avec'
+tmp=/tmp/elm.$$
+
+
+# Lecture des parametres de la commande
+>$tmp
+while [ ! -z "$1" ]
+do
+   case $1 in
+      -f) shift ; ficbib=$1 ;;
+      -o) shift ; cible=$1 ;;
+      -r) opt_ext='r' ;;
+      -g) optg='-g' ;;
+      -p) optp='-p' ;;
+      -v) optv='-v' ;;
+     *.a) echo "$1" >>$tmp ;;
+   -only) bibli='' ;;
+       *) echo `chaine a $1`.o >>$tmp ;;
+   esac
+   shift
+done
+
+if [ -z "$cible" ]
+then
+   cible=`<$tmp sed 1q`
+   cible=`chaine b $cible`
+fi
+
+if [ -z "$bibli" ]
+then :
+else ficbib=$MV
+fi 
+
+cible=`argument 1 $cible`   # au cas ou cible=*
+echo elm : creation de $cible
+rm -f $cible
+
+# Edition de lien
+case $opt_ext in
+   n) if [ -z "$ficbib" ]
+      then $LINK `cat $tmp` $STDLIB ${DEST}${cible}
+      elif [ -f $ficbib ]
+      then $LINK `cat $tmp $ficbib` $STDLIB ${DEST}${cible}
+      else
+           $LINK `cat $tmp` `<$MR/$MM/$ficbib/etc/liblist sed "/^ *$/d
+           s!^!$MR/$MM/$ficbib/lib/lib!
+           s/$/.a/"` $STDLIB ${DEST}$cible
+      fi ;;
+   r) LINKR `cat $tmp` `<$MR/$MM/$ficbib/etc/liblist grep -v '^zzzz_modele' | 
+           sed "/^ *$/d
+           s!^!$MR/$MM/$ficbib/lib/lib!
+           s/$/.a/"` $STDLIB ${DEST}${cible}
+      ;;
+   
+esac
+cat $tmp
+rm $tmp

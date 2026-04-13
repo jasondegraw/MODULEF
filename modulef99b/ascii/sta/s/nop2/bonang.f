@@ -1,0 +1,107 @@
+      LOGICAL FUNCTION BONANG(NO1,X1,Y1,NO2,X2,Y2,RAYSEG,X0,Y0,
+     +                        DMX,NX,DMY,NY,
+     +                        SMAXT,SCLES,SINFO,SFILSG,SFILSD,SRACIN,
+     +                        SMAXL,SEG1,SEG2,SSUIV,
+     +                        NPMAX,COOR,COSTH,SINTH)
+
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : RETOURNE : .TRUE. SI LE SEGMENT (NO1,NO2) FORME UN ANGLE
+C ---                SUFFISANT AVEC SON (OU SES) VOISIN(S) DU FRONT
+C                    (EXTREMITE NO1 COMMUNE);
+C                  .FALSE. SINON.
+C
+C IN :
+C --
+C NO1,X1,Y1 : NUMERO ET COORDONNEES DE L'ORIGINE DU SEGMENT A TESTER.
+C NO2,X2,Y2 : NUMERO ET COORDONNEES DE L'EXTREMITE DU SEGMENT A TESTER.
+C RAYSEG : RAYON DE RECHERCHE DES SEGMENTS VOISINS.
+C X0,Y0  : COORDONNEES DU COIN INFERIEUR GAUCHE DU MAILLAGE VIRTUEL.
+C DM     : PAS DU MAILLAGE VIRTUEL.
+C NX,NY  : NOMBRE DE CASES EN ABSCISSE ET ORDONNEE DU MAILLAGE VIRTUEL.
+C SMAXT  : TAILLE MAXIMALE DE L'ARBRE DES SEGMENTS DU FRONT.
+C SCLES  : TABLEAU DES CLES DE L'ARBRE DES SEGMENTS DU FRONT.
+C SINFO  : TABLEAU DES TETES DE CHAINAGES DES LISTES DES SEGMENTS.
+C SFILSG : TABLEAU DU CHAINAGE DES FILS GAUCHES / DES PLACES VIDES.
+C SFILSD : TABLEAU DU CHAINAGE DES FILS DROITS.
+C SRACIN : POINTEUR SUR LA RACINE DE L'ARBRE DES SEGMENTS DU FRONT.
+C SMAXL  : TAILLE MAXIMALE DU TABLEAU SSUIV.
+C SEG1   : TABLEAU DES NUMEROS DES ORIGINES DES SEGMENTS DU FRONT.
+C SEG2   : TABLEAU DES NUMEROS DES EXTREMITES DES SEGMENTS DU FRONT.
+C SSUIV  : TABLEAU DU CHAINAGE DES LISTES / DES PLACES VIDES. 
+C NPMAX  : NOMBRE DE POINTS MAXIMAL DU MAILLAGE FINAL.
+C COOR   : TABLEAU DES COORDONNEES DES SOMMETS DU MAILLAGE.
+C COSTH,SINTH : COSINUS ET SINUS DE L'ANGLE MINIMAL ENTRE DEUX SEGMENTS.
+C
+C APPELLE RCHCLE, COSANG, SINANG.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : E. SEVENO - INRIA 1992
+C ......................................................................
+
+      INTEGER NO1,NO2,NX,NY
+      INTEGER SMAXT,SRACIN
+      INTEGER SCLES(SMAXT),SINFO(SMAXT),SFILSG(SMAXT),SFILSD(SMAXT)
+      INTEGER SMAXL,SEG1(SMAXL),SEG2(SMAXL),SSUIV(SMAXL)
+      INTEGER NPMAX
+      REAL X1,Y1,X2,Y2,RAYSEG,X0,Y0,DMX,DMY,COOR(2,NPMAX),COSTH,SINTH
+
+      INTEGER I,I0,I1,J,J0,J1,C,P,PERE,PT,NO3,NO4
+      REAL XV,YV
+      LOGICAL TEST
+      REAL COSANG,SINANG
+
+      I0=MAX( INT((X1-RAYSEG-X0)/DMX), 0)
+      I1=MIN( INT((X1+RAYSEG-X0)/DMX), NX-1)
+      J0=MAX( INT((Y1-RAYSEG-Y0)/DMY), 0)
+      J1=MIN( INT((Y1+RAYSEG-Y0)/DMY), NY-1)
+      BONANG = .TRUE.
+      I = I0
+10    CONTINUE
+        IF (I .LE. I1) THEN
+          J = J0
+20        CONTINUE
+            IF (J .LE. J1) THEN
+              C = I + J*NX
+C------------ RECHERCHE DE LA CLE C DANS L'ARBRE DES SEGMENTS DU FRONT -
+              CALL RCHCLE(C,SMAXT,SCLES,SFILSG,SFILSD,SRACIN,P,PERE)
+C------------ SI C EXISTE, PARCOURS DE LA LISTE DES SEGMENTS ASSOCIEE --
+              IF (P .NE. 0) THEN
+                PT = SINFO(P)
+30              CONTINUE
+                  IF (PT .NE. 0) THEN
+C------------------ NUMEROS DES EXTREMITES DU SEGMENT ------------------
+                    NO3 = SEG1(PT)
+                    NO4 = SEG2(PT)
+C------------------ SI LE SEGMENT EST A TESTER -------------------------
+                    TEST = ((NO1.EQ.NO4) .AND. (NO2.NE.NO3)) .OR.
+     +                     ((NO1.EQ.NO3) .AND. (NO2.NE.NO4))
+                    IF (TEST) THEN
+C-------------------- COORDONNEES DE L'EXTREMITE NON COMMUNE -----------
+                      IF (NO1 .EQ. NO4) THEN
+                        XV = COOR(1,NO3)
+                        YV = COOR(2,NO3)
+                      ELSE
+                        XV = COOR(1,NO4)
+                        YV = COOR(2,NO4)
+                      ENDIF
+C-------------------- SI L'ANGLE FORME EST TROP PETIT, ON SORT ---------
+                      IF ((ABS(SINANG(X1,Y1,X2,Y2,XV,YV)).LT.SINTH)
+     +                   .AND.(COSANG(X1,Y1,X2,Y2,XV,YV).GT.COSTH)) THEN
+                        BONANG = .FALSE.
+                        RETURN
+                      ENDIF
+                    ENDIF
+C------------------ ON PASSE AU SEGMENT SUIVANT DANS LA MEME LISTE
+                    PT = SSUIV(PT)
+                    GOTO 30
+                  ENDIF
+              ENDIF
+C------------ ON PASSE A LA CASE SUIVANTE (AUTRE CLE) SUR LA MEME LIGNE
+              J = J + 1
+              GOTO 20
+            ENDIF
+C-------- ON PASSE A LA LIGNE SUIVANTE ---------------------------------
+          I = I + 1
+          GOTO 10
+        ENDIF
+      END
+

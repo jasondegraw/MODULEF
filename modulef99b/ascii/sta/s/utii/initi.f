@@ -1,0 +1,26 @@
+      SUBROUTINE INITI(M,LMM,IMPR,NNNN)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :   
+C -----
+C INITIALISER UN ENCHAINEMENT MODULEF. 2 UTILITAIRES SONT DISPONIBLES :
+C - INITI  : INITIALISATION AVEC LECTURE DU TITRE
+C - INITIS :       ''       SANS        ''
+C
+C PARAMETRES D'ENTREE :
+C ---------------------
+C M      : SUPER TABLEAU DE TRAVAIL
+C LMM    : NBRE DE MOTS DU SUPER TABLEAU DECLARE DANS PROGRAMME APPELANT
+C IMPR   : PARAMETRE D'IMPRESSION
+C NNNN   : PARAMETRE D'IMPRESSION DE L'ADRESSAGE DANS M DES TABLEAUX
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A. PERRONNET LAN189 ET IRIA PARIS, NOVEMBRE 1979
+C     ADAPTATION FORTRAN 77 PAR P. LAUG, INRIA,    JUIN     1983
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      INTEGER M(LMM)
+      CHARACTER*72 CTITRE
+C
+      CALL INITIS(M,LMM,IMPR,NNNN)
+      WRITE (IINFO('I'),*) 'TITRE DU TRAVAIL ?'
+      CALL LIBMAJ(CTITRE)
+      CALL TITRE (CTITRE)
+      END

@@ -1,0 +1,338 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5 Graphisme</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5 Graphisme">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1545 HREF="node83.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1551 HREF="node62.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1553 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1555 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1556 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node84.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node84.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node84.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1554 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B>Sup.: </B> <A NAME=tex2html1552 HREF="node62.html">Partie III: Fortran3D</A>
+<B> Préc.: </B> <A NAME=tex2html1546 HREF="node83.html">4.6 Textes</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05500000000000000000>5 Graphisme</A></H1>
+<P>
+<P>
+<BR><HR><P>
+<P>
+      Les sous-programmes suivants permettent de définir le graphisme<A NAME=3001>&#160;</A> et l'aspect des 
+segments de droites et des textes, leur effet est rémanent jusqu'au prochain appel. <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE DRAW3(I)
+      INTEGER I
+</PRE>
+<P>
+ Définit le<A NAME=3002>&#160;</A> graphisme des traits:
+<DL COMPACT><DT>.
+<DD> I = -1 :  trait éteint
+  <DT>.
+<DD> I =  0  :  trait continu
+  <DT>.
+<DD> I <b>&gt;</b> 0  : interprétation dépendant du terminal (pointillé, tireté, mixte ...)
+<P>
+ </DL>
+<P>
+<PRE>      SUBROUTINE THICK(EPAIS)
+      REAL EPAIS
+</PRE>
+<P>
+ Définit l'épaisseur du<A NAME=3005>&#160;</A> trait en mm.   <P>
+<P>
+<PRE>       SUBROUTINE LIGH3(INTENS, CLIGNO, COULEU)
+       INTEGER INTENS, CLIGNO, COULEU
+</PRE>
+<P>
+ INTENS  définit le<A NAME=3006>&#160;</A> niveau de brillance<A NAME=3007>&#160;</A> des traits.    <P>
+<P>
+<P>
+ CLIGNO  définit le clignotement<A NAME=3008>&#160;</A> des traits.  <P>
+<P>
+ COULEU  définit le numéro de couleur<A NAME=3009>&#160;</A> des traits
+         (indice dans la table de couleurs du terminal: 0...NBCOLO-1 )  <P>
+<P>
+L'interprétation de ces paramètres est dépendante du terminal utilisé.
+<P>
+<PRE>      SUBROUTINE DRW3TX(TAILLE, SENS, POLICE)
+      REAL TAILLE, SENS                    
+      INTEGER POLICE
+</PRE>
+<P>
+ Définit la<A NAME=3010>&#160;</A> taille et l'orientation des textes aussi bien en 2D (TXT2D)
+qu'en 3D (TXT3D): <P>
+<P>
+ TAILLE indique la hauteur en centimètres des caractères.  <P>
+<P>
+ SENS est l'orientation du texte exprimée en fraction de PI/2 à partir de l'horizontale. <P>
+<P>
+ POLICE indique le jeu de caractères utilisé. <P>
+<P>
+Ces paramètres dépendent du terminal utilisé. <P>
+<P>
+<PRE>      SUBROUTINE CTRTXT(ALPHA, BETA)
+      REAL ALPHA, BETA
+</PRE>
+<P>
+ Définit le<A NAME=3011>&#160;</A> cadrage d'un texte.
+ Le texte est supposé être dans une boîte (0., 0.) (1., 1.). <P>
+<P>
+ ALPHA et BETA indiquent la position du centrage desiré dans cette boîte. Ils varient 
+entre 0. et 1.<P>
+<P>
+<PRE>      SUBROUTINE LIMITS(I)
+      INTEGER I
+</PRE>
+<P>
+ Matérialise sur<A NAME=3012>&#160;</A> l'écran la fenêtre avec des lignes de type I (Voir DRAW3).      <P>
+<P>
+<PRE>      SUBROUTINE HACHUR(CONTOU,N,ANGLE,DISTAN,TYPE,EPAIS,INTENS,CLIGNO,
+                        COULEU,NMOTIF,ACTION)
+      INTEGER NMOTIF,TYPE(NMOTIF),INTENS(NMOTIF),CLIGNO(NMOTIF),
+              COULEU(NMOTIF)
+      REAL CONTOU(4, N), ANGLE, DISTAN(NMOTIF), EPAIS(NMOTIF)
+      EXTERNAL ACTION
+</PRE>
+<P>
+ Trace des hachures<A NAME=3013>&#160;</A>, faisant un<A NAME=3014>&#160;</A> angle ANGLE par rapport à l'horizontale, dans le contour 
+défini par CONTOU. <P>
+ CONTOU(4, N) définit le contour par un ensemble de N segments de droite (X1, Y1)(X2, Y2)
+(en centimètres) avec:  <P>
+<PRE>     CONTOU(1, I) = X1
+     CONTOU(2, I) = Y1
+     CONTOU(3, I) = X2
+     CONTOU(4, I) = Y2
+</PRE>
+<P>
+ Les segments peuvent ne pas être contigus et ainsi, définir des contours avec des trous. 
+ La définition du motif des hachures se fait par 2 types de paramètres:  <P>
+<P>
+<UL><LI>  DISTAN(NMOTIF)  Distance entre les hachures d'un motif.
+<LI>  TYPE(NMOTIF), EPAIS(NMOTIF), INTENS(NMOTIF), CLIGNO(NMOTIF) et COULEU(NMOTIF) définissent
+la texture des hachures du motif, c'est-à-dire, le type, l'épaisseur, l'intensité, le 
+clignotement et la couleur. 
+</UL>
+<P>
+ On trace la I-ème texture à une distance DISTAN(I-1) ceci modulo NMOTIF. C'est-à-dire:   <P>
+<P>
+<P>
+<P>
+ Boucle : &quot; On trace avec la texture 1, on se déplace de la distance DISTAN(1)   <P>
+            On trace la texture 2, on se déplace de DISTAN(2)  <P>
+            Etc... <P>
+            On trace la texture NMOTIF on se déplace de DISTAN(NMOTIF) <P>
+            Et on recommence .... fin Boucle &quot;  <P>
+<P>
+<P>
+<P>
+<b> Couleur</b> <P>
+<P>
+<P>
+<P>
+  Nous  allons voir maintenant comment construire une couleur<A NAME=3018>&#160;</A> sur un terminal le 
+permettant.  <P>
+ Dans les sous-programmes précédents, les couleurs étaient désignées par 
+un nombre entier.
+0 correspond à la couleur du fond. Pour un terminal disposant de N couleurs, les nombres
+compris entre 1 et N-1 correspondront aux différentes couleurs de la table de couleurs
+du terminal. <P>
+ Cette table de couleurs est, en général, initialisée après le choix du terminal de 
+sortie. Il est cependant possible de modifier celle-ci ou de forcer une couleur à 
+devenir la couleur courante.  <P>
+<P>
+<P>
+<P>
+ Il n'est pas inutile de rappeler certaines notions sur les couleurs.
+<P>
+ Sur un terminal couleur à tube cathodique les différentes couleurs s'obtiennent par la 
+combinaison de trois couleurs de base: ROUGE, VERT, BLEU  (RVB).
+<P>
+<PRE>    ROUGE  +  VERT   =  JAUNE 
+    ROUGE  +  BLEU   =  MAGENTA
+    VERT   +  BLEU   =  CYAN
+    ROUGE  +  VERT   +  BLEU  =  BLANC
+</PRE>
+<P>
+  Les couleurs intermédiaires s'obtiennent en  mettant un facteur multiplicatif compris entre 
+ 0. et 1. pour chacune des couleurs de base. <P>
+<P>
+ X, Y et Z étant 3 nombres compris entre 0. et 1.,  on peut donc obtenir toutes les couleurs possibles 
+ en les faisant varier dans l'équation suivante:
+<P>
+ <b>  COULEUR = (X * ROUGE) + (Y * VERT) + (Z * BLEU)    </b>
+<P>
+ On dit que les couleurs sont additives, car elles 
+ s'obtiennent par addition des couleurs de base.
+<P>
+<P><A NAME=3287>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img116.gif">
+<BR><STRONG>Figure:</STRONG> <i> Système de coordonnées RVB</i><A NAME=3283iSystmedecoordonnesRVBi3283>&#160;</A><BR>
+<P>
+<P>
+ Ceci n'est plus vrai pour un terminal couleur de type imprimante. Les couleurs de 
+base seront les suivantes:  MAGENTA, JAUNE, CYAN.  
+ Les couleurs ne sont plus additives mais soustractives :
+<P>
+<PRE>    MAGENTA  +  JAUNE  =  ROUGE
+    MAGENTA  +  CYAN   =  BLEU
+    JAUNE    +  CYAN   =  VERT
+    MAGENTA  +  JAUNE  +  CYAN  =  NOIR
+</PRE>
+<P>
+ La aussi par combinaison linéaire de ces trois couleurs de base on peut obtenir toutes
+les couleurs.  <P>
+<P>
+<P>
+<P>
+ FORTRAN 3D fonctionne avec le système RVB.    <P>
+<P>
+<P>
+<P>
+ Dans certaines applications, il peut être souhaitable de travailler en coordonnées
+cylindriques. On passe alors au système de coordonnées 'HSV' (Hue : teinte,
+ Saturation et Value : valeur).  <P>
+<P>
+<UL><LI> H (Teinte) varie de 0 à 1 et décrit les différentes teintes :
+<P>
+<UL><LI> 0    ROUGE
+ <LI> 1/6  JAUNE 
+ <LI> 2/6  VERT
+ <LI> 3/6  CYAN
+ <LI> 4/6  BLEU
+ <LI> 5/6  MAGENTA
+ <LI> 1    ROUGE 
+</UL>
+<P>
+<LI>  S (Saturation) varie de 0 a 1 et détermine le niveau 
+   de saturation de la couleur :
+<UL><LI>   proche de 0, on tend vers le gris (ou le blanc)
+   <LI>   proche de 1, on tend vers une couleur pure.
+</UL>
+<P>
+<LI>  V (Intensitée) varie de 0 a 1 et détermine la brillance :
+<UL><LI> 0 le noir
+   <LI> 1 le blanc.
+</UL></UL>
+<P>
+<P><A NAME=3297>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img117.gif">
+<BR><STRONG>Figure:</STRONG> <i> Deux représentations possibles du système de coordonnées HSV</i><A NAME=3293iDeuxreprsentationspossiblesdusystmedecoordonnesHSVi3293>&#160;</A><BR>
+<P>
+<P>
+<PRE>      SUBROUTINE HSVRGB(H, S, V, R, G, B)
+      REAL H, S, V, R, G, B
+</PRE>
+<P>
+ Convertit en<A NAME=3033>&#160;</A> RVB (R, G, B) une couleur décrite en HSV (H, S, V). <P>
+<P>
+<PRE>      SUBROUTINE RGBHSV(R, G, B, H, S, V)
+      REAL H, S, V, R, G, B
+</PRE>
+<P>
+ Convertit en<A NAME=3034>&#160;</A> HSV (H, S, V) une couleur décrite en RVB (R, G, B).
+<P>
+<PRE>      SUBROUTINE SETCOL(R, V, B)
+      REAL R, V, B
+</PRE>
+<P>
+ Les<A NAME=3035>&#160;</A> variables R, V et B sont comprises entre 0. et 1., elles
+ jouent le même role que X, Y, Z  ci-dessus (figure <A HREF="#figRVB">5.1</A>).
+ Ce sous-programme force R, V, B à être la couleur courante.  <P>
+<P>
+<PRE>      SUBROUTINE SETTBC(R, V, B, I1, I2, IRET)
+      INTEGER I1, I2, IRET
+      REAL R(I2-I1+1), V(I2-I1+1), B(I2-I1+1)
+</PRE>
+<P>
+ Force dans la<A NAME=3037>&#160;</A> table de couleurs<A NAME=3038>&#160;</A> R, V, B entre les indices I1 et I2 inclus
+ (les trois tableaux contiennent des nombres compris entre 0 et 1).
+ Si la table de couleurs est modifiable IRET = 0, sinon IRET <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif"> 0.
+ L'indice 0 correspond à la couleur du fond.   <P>
+<P>
+ <P>
+<P>
+ <b> Steréoscopie</b> <P>
+<P>
+<P>
+<P>
+ Comme nous y avions fait allusion dans la présentation, FORTRAN 3D offre la possibilité 
+sur certains terminaux disposant d'un nombre suffisant de couleurs d'obtenir un couple 
+steréoscopique d'images pour une vision en relief des objets tridimensionnels. 
+ La table de couleurs de ces terminaux doit être entièrement modifiable
+ (sur une station APOLLO ceci nécessite une utilisation en mode 'borrow').
+ L'utilisation de cette fonction est très simple : il suffit de l'appeler juste après la
+déclaration du terminal (DEFDEV). Dans la suite, le dessin de l'objet se fait tout à 
+fait normalement sans autre modification. 
+ Pour pouvoir distinguer le relief, il faut bien entendu porter une paire de lunettes 
+avec des verres rouges et vert. Le verre rouge se place à gauche. 
+ Si l'image stéréoscopique est réalisée par une imprimante couleur il faudra alors la 
+regarder avec des verres rouge et cyan (bleu + vert), le verre rouge étant toujours
+à gauche.  <P>
+<P>
+<P>
+<P>
+<PRE>      INTEGER FUNCTION STEREO(FLAG, ECART)
+      LOGICAL FLAG
+      REAL ECART
+</PRE>
+<P>
+ Produit un<A NAME=3040>&#160;</A> couple steréoscopique<A NAME=3041>&#160;</A> rouge-vert sur un terminal graphique couleur
+ou rouge-cyan sur une imprimante. <P>
+<P>
+<P> 
+   si  FLAG est .TRUE., on fait la steréo   <P>
+<P> 
+  si FLAG est .FALSE., on supprime la steréo  <P>
+<P>
+<P>
+      ECART l'écart pupillaire des yeux de l'observateur exprimé dans le système d'unités
+de l'objet (espace utilisateur). Il peut être calculé en fonction des 
+dimensions de l'objet et de sa distance à l'observateur. De son importance
+dépend l'effet de relief. S'il est trop grand, il peut arriver que le
+cerveau ne puisse pas reconstituer l'image (on obligerait l'utilisateur à loucher trop). 
+ Au retour si STEREO <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif"> 0 c'est que la stéréoscopie n'est pas possible sur le terminal
+utilisé. Sinon le mode steréo est affecté.  <P>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1545 HREF="node83.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1551 HREF="node62.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1553 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1555 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1556 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node84.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node84.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node84.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1554 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B>Sup.: </B> <A NAME=tex2html1552 HREF="node62.html">Partie III: Fortran3D</A>
+<B> Préc.: </B> <A NAME=tex2html1546 HREF="node83.html">4.6 Textes</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,7 @@
+      PROGRAM NUMMXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('NUMMXX')
+      CALL INITIS(M,LM,0,0)
+      CALL NUMMIW(M)
+      END

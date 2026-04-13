@@ -1,0 +1,550 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5.4 Complete description of the module</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5.4 Complete description of the module">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1087 HREF="node51.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1091 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1093 HREF="node53.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1095 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node52.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node52.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node52.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1094 HREF="node53.html">6 Diverse visualizations</A>
+<B>Up: </B> <A NAME=tex2html1092 HREF="node48.html">5 Visualization of surfaces</A>
+<B> Prev: </B> <A NAME=tex2html1088 HREF="node51.html">5.3 Utilization of  VIS3XX </A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04640000000000000000>5.4 Complete description of the module</A></H1>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04641000000000000000>5.4.1 The different input data possible</A></H2>
+<P>
+<P>
+<P>
+<DL COMPACT><DT>Utilization with finite element results:
+<DD>  
+<P>
+The admissible data structures for a  mesh  consisting of triangles are
+the <b> AM</b><FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> The name of the author, A. Marrocco.)</I></FONT> or <b> NOPO</b> data structures.
+<P>
+The <b> AM</b> data structure is composed of 2 records (binary):
+ <UL><LI>  N, NT, ...
+   <LI>  NU(3,NT), C(2,N), JND(NT), ...     <BR>
+<P>
+             where N is the number of nodes in the mesh and NT is the number of triangles. NU is the array
+             containing the vertex numbers and C is the array containing the nodal coordinates. JND is an array
+             containing the sub-domain number of each element.
+<P>
+</UL>
+<P>
+The  <b> NOPO</b>  data structure must be 2D and composed of P1 triangles only.
+<P>
+<P>
+<P>
+Several possibilities are offered as far as the results of the computation defined on the mesh are concerned:
+<P>
+<UL><LI> the file  (binary) contains a set of records, each record corresponds to the nodal values of 
+a solution (vector of length N);
+<P>
+       <LI> the file (binary) is composed of a set of records, each record containing the vectors
+             U(N), V(N), C(2,N) and X.
+<P>
+             (U and V may represent a solution vector,
+               C is the array containing the nodal coordinates and
+               X is a real scalar)
+<P>
+       <LI>  the file contains a  <b> B</b> structure (corresponding to the <b> NOPO</b> structure). 
+</UL>
+<P>
+<P>
+<P>
+<DT>Utilization, visualization of array T(NX,NY):
+<DD>  
+<P>
+The (binary) file is composed of a set of records, each of length 
+NX*NY and corresponds to array T(NX,NY).
+<P>
+The program will inquire what the record number is. 
+ NX and NY must be the same for the different records and must also be compatible with those
+ defined (further on) with command MAILLE-XY.
+<P>
+<P>
+<P>
+<DT>Utilization of an  external function:
+<DD>  Already seen.
+<P>
+<P>
+<P>
+<DT>Function F typed on the keyboard:
+<DD> The interpreted functions (function parser) are used here.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04642000000000000000>5.4.2 Main commands</A></H2>
+<P>
+<P>
+<P>
+The main commands correspond to  BORNES-XY, MAILLE-XY and GRAD-ECH-XYZ.
+<P>
+<DL COMPACT><DT>BORNES-XY
+<DD>  
+<P>
+This command is used to define a rectangular window in the
+  (X,Y) plane, which serves as the  domain in which  function
+ <b>F(X,Y)</b> is defined.
+<P>
+The input parameters are:  XMIN, XMAX, YMIN and YMAX, the window extremities.
+<P>
+The initial values are, respectively,   0, 1 , 0 and 1.
+<P>
+For the case where the module is used to interpret the finite element results, we choose
+the domain bounds as  XMIN, XMAX, YMIN and YMAX.
+<P>
+<P>
+<DT>MAILLE-XY
+<DD>  
+<P>
+To define a grid in the window defined by  XMIN, XMAX, YMIN and YMAX.
+<P>
+The input parameters are:
+<UL><LI>     NX, number of points in the x-direction, and
+      NY, number of points in the y-direction.
+</UL>
+The initial values are NX = NY = 40.
+<P>
+<P>
+<P>
+<DT>GRAD-ECH-XYZ
+<DD>  
+<P>
+To choose the representation scale, linear or logarithmic, in the z-direction only.
+The initial choice corresponds to a linear scale.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04643000000000000000>5.4.3 General display characteristics</A></H2>
+<P>
+<P>
+<P>
+Initially, there is an automatic scaling of the three-dimensional object to be represented (this can be
+prevented!).
+<P>
+The commands available at this level are:  OBS, DIM, MODE, AXES, LEGEND  and (return).
+<P>
+The &quot;return&quot; key is used to exit from the current subroutine  and execute the plot.
+<P>
+The signification of the above  commands is now given:
+<P>
+<DL COMPACT><DT>OBS
+<DD>  
+<P>
+ Positioning of the observer in spherical coordinates and observation angle.
+The input parameters are:
+<P>
+<UL><LI>          <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img2.gif"> the angle with respect with  the OX axis  (in degrees)
+     <LI>          <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img106.gif">  the angle with respect to the XOY plane (in degrees)   (elevation)
+     <LI>          <b>vis</b> the half angle of observation (in degrees)   (value <b>&lt;</b> 90). <BR>
+<P>
+The initial values of the parameters are: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img108.gif"> and    <b> vis  2</b>.
+</UL>
+<P>
+The observer always views the center of the box defined by
+ XMIN, XMAX, YMIN, YMAX, ZMIN and ZMAX and his/her distance is calculated automatically such that
+the entire object is in view.
+<P>
+<P>
+<P>
+<DT>DIM
+<DD>  
+<P>
+To define or modify the size (in cm.) of the plot.
+<P>
+The input parameters are:  X1, X2, Y1 and Y2.
+<P>
+The initial values depend on the terminal used and correspond to the maximum size usable.
+<P>
+<P>
+<P>
+<DT>MODE
+<DD>  
+<P>
+The surface display mode. There are several possibilities:
+<P>
+<UL><LI> MODE = 1 or 2:   <BR> 
+        The domain for the function definition is: <BR> 
+               X in the interval  [ XMIN, XMAX ] and  <BR> 
+               Y in the interval  [ YMIN, YMAX ]. <BR>
+<P>
+        In the present case, this is also the domain displayed. <BR>
+<P>
+        For MODE = 1 the surface is represented using lines. <BR> 
+        For MODE = 2 the surface is represented using a grid.
+<P>
+  <LI>  MODE = 3 or 4:  <BR> 
+         The domain for the functional definition is: <BR> 
+               X in the interval  [ XMIN, XMAX ] and  <BR> 
+               Y in the interval  [ YMIN, YMAX ]. <BR>
+<P>
+         In the present case, the displayed domain can be different to the definition domain 
+               as supplementary constraints can be imposed by the relations:
+<P>
+                <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img109.gif"></DIV>
+<P>
+               The user has the choice of parameters CX, CY, B0, B1, TX and TY, respectively 
+                initialized to the  values: 0, 0, 0,  1, 1  and 1.      <BR>
+<P>
+        For MODE = 3 the surface is represented using lines. <BR> 
+        For MODE = 4 the surface is represented using a grid.
+<P>
+  <LI>  MODE = 5  or 6:    <BR> 
+         The domain for the functional definition is: <BR> 
+               X in the interval  [ XMIN, XMAX ] and  <BR> 
+               Y in the interval  [ YMIN, YMAX ]. <BR>
+<P>
+         In the present case, the displayed domain can be different to the definition domain 
+               as supplementary constraints can be imposed by the relations:
+<P>
+                 <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img110.gif"></DIV>
+<P>
+               The user has the choice of parameters C
+               CX, CY, B0, B1, TX, TY, AX and AY, respectively 
+                initialized to the  values: 0, 0, 0, 1, 1, 1, 1  and 1.      <BR>
+<P>
+        For MODE = 5 the surface is represented using lines. <BR> 
+        For MODE = 6 the surface is represented using a grid.
+<P>
+   <LI>  MODE = 7 or 8: <BR> 
+         The domain for the functional definition is: <BR> 
+               X in the interval  [ XMIN, XMAX ] and  <BR> 
+               Y in the interval  [ YMIN, YMAX ]. <BR>
+<P>
+         In the present case, the displayed domain can be different to the definition domain 
+               as supplementary constraints can be imposed by the relations:
+<P>
+                  <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img111.gif"></DIV>
+<P>
+         Linear constraints defining half-planes. The user can have up to 10 relations of this type. <BR>
+<P>
+               The initial values are 2 linear relations and the parameter values given below:
+<P>
+               <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img112.gif"></DIV>
+               <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img113.gif"></DIV>
+<P>
+         For MODE = 5 the surface is represented using lines. <BR> 
+         For MODE = 6 the surface is represented using a grid.
+<P>
+</UL>
+<P>
+<P>
+<P>
+<DT>AXES
+<DD>  
+<P>
+This part corresponds to the axes. Plots of graded and referenced axes.  <BR>
+<P>
+Output in space (3D)  is obtained by transformation  of a reference axis described on the 
+ (0,0),(1,0) segment of the XOY plane. The different parameters
+defining the axis are modified dynamically via a menu indicating the different options  
+available.
+<P>
+Thus, when using  keyword (or command) AXES, the following will appear on the screen:
+<P>
+<PRE>|-------------------------------------------------------------------|
+| ACTUELLEMENT on trace  N axes                                     |
+|  aspect , mod_const , leg_axes , nb_axes , edit_contr , (return)  |
+|-------------------------------------------------------------------|
+</PRE>
+<P>
+ N  indicates the number of axes that we want to plot
+    (this value is initialized to  0, (no plot)).
+<P>
+ The line underneath indicates the different commands available. Only the first character of the command --- 
+UPPERCASE (or lowercase depending on the implementation) --- is taken into account as response;
+this character can be replaced by the position number of the command: 1 for ASPECT, 2 for MOD_CONST, etc.
+<P>
+<P>
+<P>
+<DT>LEGEND
+<DD>  
+<P>
+A legend (5 lines maximum) can be defined on the plot using this command.
+The user can also if necessary specify the placement, the character size and the thickness of the plotlines.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04644000000000000000>5.4.4 Axes</A></H2>
+<P>
+<P>
+<P>
+This section once again considers the definition of the axes  and gives the 
+different commands mentioned above in detail.
+<P>
+<P>
+<P>
+<DL COMPACT><DT>ASPECT
+<DD>  
+<P>
+Different manners of generating the  &quot;reference-box&quot; (parallelopiped),
+containing the object to be visualized,   are  possible.
+<P>
+<P><A NAME=2789>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img114.gif">
+<BR><STRONG>Figure 5.1:</STRONG> <i> Reference-box 1, 2 and 3</i><A NAME=2785iReferencebox12and3i2785>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2799>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img115.gif">
+<BR><STRONG>Figure 5.2:</STRONG> <i> Reference-box 4, 5, 6 and 7</i><A NAME=2795iReferencebox456and7i2795>&#160;</A><BR>
+<P>
+<P>
+The different reference-boxes are shown in figures <A HREF="#figbr123">5.1</A>  and <A HREF="#figbr4567">5.2</A> for 
+cases 1 to 7. Reference-box number 0 is the one where we visualize nothing, whereas a reference-box
+with a negative number corresponds to a complete parallelopiped.
+<P>
+<P>
+<P>
+Note that  reference-box 2 is the default value.
+<P>
+<P>
+<P>
+The user then inputs the color of the reference-box lines (and graduations), i.e. the
+    density of the red  R  (0,1), the 
+    density of the green V  (0,1) and the
+    density of the blue  B  (0,1). 
+It is possible to perform modifications.
+<P>
+<DL COMPACT><DT>Remark:
+<DD> The data,  R, V, B, will be output to program VIS3D, although it does not actually utilizes it.
+<P>
+ </DL>
+<P>
+<DT>MOD-CONST
+<DD>  
+<P>
+Definition and construction mode for axes (graduations):
+<P>
+<UL><LI> MOD-CONST = 1 (default value): <BR> 
+        Automatic choice for axes to be plotted (number 0, 3, 4, 5 or 6)
+        in such a way that the graduations are placed on the outside of the box
+        as a function of the position of the observer
+        (actually, the observer is placed in the half-space <b>Z&gt;0</b>).
+<P>
+  <LI> MOD-CONST =  -1: <BR> 
+        The positioning choice for the axes is not redone as a function of the observer
+         (the graduations and references are considered as an integral part
+        of the former object 
+        (using this mode can consequently result inverse printing, among other things).
+<P>
+  <LI>  MOD-CONST =  2  (manual -- not recommended):  <BR> 
+         ALL the parameters defining the axes need to be input.
+         Thus, for each axis, the user must first input:
+<P>
+<P>
+<P>
+<DL COMPACT><DT>A: the following 15 parameters:
+<DD>  
+<P>
+     <OL><LI> the number of the starting point (1, 2, 3, ..., 8). The numbering of the points
+                        is the same as that used in figure <A HREF="#fignumpoi">5.3</A>;
+<P>
+       <P><A NAME=2809>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img116.gif">
+<BR><STRONG>Figure 5.3:</STRONG> <i> Numbers of the points in the cube</i><A NAME=2805iNumbersofthepointsinthecubei2805>&#160;</A><BR>
+<P>
+<P>
+     <LI>   the number of the final point    (1, 2, 3, ..., 8);
+<P>
+        <LI>  the value of the starting point;
+<P>
+        <LI>  the value of the final point;
+<P>
+        The values of the extremities are the values to be assigned, for example
+         for axis 1-2: XMIN, XMAX
+         (If we decide to plot axis 1-7, diagonal, the corresponding  values  must be entered)
+<P>
+        <LI>  the type of  graduation scale (<b>&lt;0</b> log, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img117.gif"> linear);
+<P>
+                        By default,  the graduation scale is linear. If the log scale is chosen, the
+        object must be defined and described using the same scale. There is thus a risk of encountering
+        compatibity problems.
+<P>
+        <LI>   reference indicator on the axis (integer value IGRAD);
+<P>
+           <DL COMPACT><DT>
+<DD>    0: no values printed at graduations
+            <DT>
+<DD>   <b> &gt; 0 </b>: printing parallel to the axis direction   <BR> 
+                    = 1:  beneath the axis  (reference axis) <BR> 
+                    <b> &gt; 1 </b>: above
+            <DT>
+<DD>   <b> &lt; 0 </b>: printing perpendicular to the axis direction <BR> 
+                     = -1: below <BR> 
+                    <b> &lt; -1 </b>:  above.
+<P>
+ </DL>
+<P>
+        <LI>  generation mode for graduations;
+<P>
+           <DL COMPACT><DT>
+<DD>   0 ( <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> 1 or 2):  subdivision into NGRAD referenced intervals,
+                           each interval  being subdivided into  NSUB
+                           sub-intervals.
+             <DT>
+<DD>  1: grading using the elementary interval
+                           XINT with references at all the NGRAD intervals.
+                           XINT is input in objet units, i.e. in relation to
+                           the  [0,1] interval.
+             <DT>
+<DD>  2: graduation mode analogous to 1, but this time
+                           XINT is given in subject units, i.e.
+                           in terms of the values on the axis (XMIN, XMAX, ...).
+<P>
+ </DL>
+<P>
+        <LI> print format of the values (NF integer);
+<P>
+           <DL COMPACT><DT>
+<DD> NF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img22.gif">  0:  FORTRAN format F with  NF digits after the decimal point
+             <DT>
+<DD> NF = -1:      FORTRAN format  I
+             <DT>
+<DD> NF <b> &lt; </b> -1:  FORTRAN format E to <b>|</b>NF<b>|</b> significant digits.
+<P>
+ </DL>
+<P>
+        <LI>  line thickness (graduations,  numbers, references);
+<P>
+         Thick plot lines possible (value input in mm.).
+<P>
+        <LI>  enlargement factor in X of the characters;
+<P>
+        <LI>   enlargement factor in Y of the characters;
+<P>
+        <LI>  enlargement factor of the dashes (graduations);
+<P>
+         The default size of the characters with respect to the  reference axis is 
+          <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> units and the size of the dashes is 0.05.
+<P>
+         Parameters 10, 11 and 12 are used to  modify the relative value:  <BR> 
+         Value <b>&gt;</b> 1: enlargement, or <BR> 
+         Value <b>&lt;</b> 1: reduction.
+<P>
+        <LI>  number of referenced intervals (NGRAD);
+<P>
+        <LI>  number of sub-intervals   (NSUB);
+<P>
+        <LI>  length of elementary interval  (XINT); 
+     </OL>
+<P>
+              (13, 14 and 15  are linked to the generation mode of the  graduations in 7).
+<P>
+     <P>
+<P>
+<DT>B:
+<DD>  
+<P>
+       The user must then input the legend corresponding to the axis, specify if he/she
+        would like to frame the legend, as well as specify its position
+        (8 positions are possible, see figure <A HREF="#figposleg">5.4</A>).
+<P>
+<P><A NAME=2819>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img120.gif">
+<BR><STRONG>Figure 5.4:</STRONG> <i> Positioning of legends on the axes</i><A NAME=2815iPositioningoflegendsontheaxesi2815>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<DL COMPACT><DT>Note:
+<DD> There is an incompatibility risk with regard to  the printing of the values and the positioning of the
+              legends, for  example when: <BR> 
+              IGRAD = -1   and IPL = 1 or 2; <BR> 
+              IGRAD <b>&lt;</b> -1 and IPL = 3 or 4;  <BR> 
+              IGRAD = 1  and IPL = 7; <BR> 
+              IGRAD <b>&gt;</b> 1  and IPL = 5 ...).
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<DT>C:
+<DD>  
+<P>
+        Finally, the user need to specify the vector which, with the axis, defines
+       the printing plane of the graduations, values and legends of the axes.
+<P>
+   <DL COMPACT><DT>LEG-AXES
+<DD>: 
+       To define or modify the references (legends)
+        on the  3 principal axes (in X, in Y, in Z, the 3 first ones).
+        The text is typed on he keyboard.
+<P>
+    <DT>NB-AXES
+<DD>:
+        To choose or modify the number of axes actually plotted
+        (in automatic mode, the number of axes is 0, 3, 4, 5 or 6)
+<P>
+    <DT>EDIT-CONTR
+<DD>: 
+        To control and modify the parameters defining the axes locally.
+        Only the  graduation scale of the axis cannot be modified because it is in
+        principle linked to the description of the object that we wish to represent.
+        The parameters occuring here are the same as those described when 
+        the axes construction mode is 2.
+<P>
+    <DT>return
+<DD>:
+       To exit from the module and continue the processing.
+<P>
+ </DL> 
+ </DL></UL> 
+ </DL>
+<P>
+Two examples are shown below:
+<P>
+<P><A NAME=2831>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img121.gif">
+<BR><STRONG>Figure 5.5:</STRONG> <i> Example <b> VIS3XX</b>: manual definition</i><A NAME=2829iExample2825bVIS3XXb2825manualdefinitioni2829>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2844>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img122.gif">
+<BR><STRONG>Figure 5.6:</STRONG> <i> Example <b> VIS3XX</b>: NOPO and B</i><A NAME=2842iExample2838bVIS3XXb2838NOPOandBi2842>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1087 HREF="node51.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1091 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1093 HREF="node53.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1095 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node52.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node52.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node52.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1094 HREF="node53.html">6 Diverse visualizations</A>
+<B>Up: </B> <A NAME=tex2html1092 HREF="node48.html">5 Visualization of surfaces</A>
+<B> Prev: </B> <A NAME=tex2html1088 HREF="node51.html">5.3 Utilization of  VIS3XX </A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

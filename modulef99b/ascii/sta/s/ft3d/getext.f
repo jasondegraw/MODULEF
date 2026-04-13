@@ -1,0 +1,36 @@
+      SUBROUTINE GETEXT(OUTEXT,X,Y,NBCMAX,INTEXT,NBCIN)
+      CHARACTER*(*) OUTEXT,INTEXT
+C     X,Y DANS LE MASQUE D'ENTREE (MASQUI)
+      REAL X,Y
+      INTEGER NBCMAX,NBCIN
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++F3IN+
+C  BUT : RETOURNE UNE CHAINE
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      include 'data_f3d.ins'
+      CHARACTER *255 CARAC
+      REAL BIDON(2),BIDON1(2),A,B,C,D
+      INTEGER NBCOUT
+C
+      NBCOUT=MIN(LEN(OUTEXT),255-NBCIN)
+      A=(ONTOI(1)-ONTOI(2))/(WITHNI(1)-WITHNI(2))
+      B=ONTOI(1)-WITHNI(1)*A
+      C=(ONTOI(3)-ONTOI(4))/(WITHNI(3)-WITHNI(4))
+      D=ONTOI(3)-WITHNI(3)*C
+      BIDON(1)=A*X+B
+      BIDON(2)=C*Y+D
+      IF(NBCIN.GT.0)THEN  
+C       IL Y A UN TEXTE INITIALE EDITABLE EN PLUS DU NON EDITABLE
+        CARAC=OUTEXT(1:NBCOUT) // INTEXT(1:NBCIN)
+      ELSE
+C       PAS DE TEXTE INITIAL, IL N'Y A QU'UN TEXTE NON EDITABLE 
+        CARAC=OUTEXT(1:NBCOUT)
+      ENDIF
+      CALL ITRCTG(5,BIDON(1),BIDON(2),BIDON1,
+     +           NBCOUT,MIN(NBCMAX,255),NBCIN,CARAC)
+      IF(NBCIN.GT.0)THEN
+        INTEXT=CARAC(NBCOUT+1:NBCOUT+NBCIN)
+      ENDIF
+      X=(BIDON1(1)-B)/A
+      Y=(BIDON1(2)-D)/C
+      END

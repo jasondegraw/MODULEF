@@ -1,0 +1,7 @@
+      PROGRAM TOUTXX
+      PARAMETER (LM =5000000)
+      COMMON M(LM)
+      CALL ESPION('TOUTXX')
+      CALL INITIS(M,LM,0,0)
+      CALL TOUTW(M,M,LM)
+      END

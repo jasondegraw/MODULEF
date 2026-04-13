@@ -1,0 +1,128 @@
+      SUBROUTINE MHDTOP(C,NU,IREF,NS,NT,Y,NIS,NIE,IS,IE,M,IMP)
+C ----------------------------------------------------------------------
+C
+C     SOUS-PROGRAMME MHDTOP
+C
+C ----------------------------------------------------------------------
+C
+C     BUT:
+C     ---
+C     LOCALISATION DES POINTS ELLIPTIQUES ET DES POINT-SELLE
+C     D'UN FLUX QUELCONQUE
+C
+C     ARGUMENTS D'ENTREE:
+C     ------------------
+C     TOPOLOGIE PAR (C,NU,IREF,NS,NT)
+C     IREF(I):NUMERO DE REFERENCE DU SOMMET EGAL A 0 A L'INTERIEUR DU
+C     DOMAINE,DIFFERENT DE 0 SUR LA FRONTIERE
+C     FLUX Y
+C     TABLEAU DE TRAVAIL M(NS)
+C     IMP (T/F) IMPRESSION OU NON
+C
+C     ARGUMENTS DE SORTIE:
+C     -------------------
+C     NIS=NOMBRE DE POINT-SELLE
+C     NIE=NOMBRE DE POINTS ELLIPTIQUES
+C     IS(K),K=1,NIS NUMERO DE REFERENCE DES POINT-SELLE
+C     IE(K),K=1,NIE NUMERO DE REFERENCE DES POINTS ELLIPTIQUES
+C
+C     REMARQUES:
+C     ---------
+C     NE SONT PAS PRIS EN COMPTE:
+C     LES POINTS CRITIQUES CORRESPONDANT A DES PLATEAUX
+C
+C ----------------------------------------------------------------------
+C     PROGRAMMEUR: MICHEL SERMANGE,INRIA,JANVIER 82
+C ----------------------------------------------------------------------
+C
+      LOGICAL IMP
+      DIMENSION C(*),NU(*),IREF(*),Y(*),IS(*),IE(*),M(*)
+      DIMENSION IP(3,3),U(3)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      DATA IP/0,3,2,3,0,1,2,1,0/
+   20 FORMAT(' NOMBRE DE POINTS ELLIPTIQUES=',I6)
+   21 FORMAT(' POINT',I6,5X,'X1=',E11.3,5X,'X2=',E11.3,5X,'FLUX=',E11.3)
+   22 FORMAT(' NOMBRE DE POINT-SELLE =',I6)
+   23 FORMAT(1X,130('-')/' ETUDE TOPOLOGIQUE DU FLUX')
+C
+C     CALCUL DE
+C     M(I)=2*( NOMBRE D'EQUIPOTENTIELLES PASSANT PAR LE SOMMET I)
+C     UNE EQUIPOTENTIELLE PASSANT SUR LE BORD DE DEUX TRIANGLES EST
+C     COMPTEE POUR 1 SUR CHACUN D'ENTRE EUX
+      DO 1 I=1,NS
+    1 M(I)=0
+C     BOUCLE SUR LES TRIANGLES
+      JT3=-3
+      DO 10 JT=1,NT
+      JT3=JT3+3
+C     U(K),K=1,3:VALEUR DE Y AUX NOEUDS DU TRIANGLE JT
+C     U1=MIN U(K),U3=MAX U(K),U2=VALEUR INTERMEDIAIRE
+      U1=1.E30
+      U3=-1.E30
+      DO 3 K=1,3
+      I=NU(K+JT3)
+      U(K)=Y(I)
+      IF(U(K).GE.U1) GO TO 2
+      K1=K
+      U1=U(K)
+    2 IF(U(K).LT.U3) GO TO 3
+      K3=K
+      U3=U(K)
+    3 CONTINUE
+      K2=IP(K1,K3)
+      I2=NU(K2+JT3)
+      U2=U(K2)
+C     CAS U1<U2<U3
+      IF(U3-U1.LT.1.E-30) GO TO 10
+      IF(U2-U1.LT.1.E-30) GO TO 4
+      IF(U3-U2.LT.1.E-30) GO TO 5
+      M(I2)=M(I2)+2
+      GO TO 10
+C     CAS D'EGALITE
+    4 I1=NU(K1+JT3)
+      M(I1)=M(I1)+1
+      M(I2)=M(I2)+1
+      GO TO 10
+    5 I3=NU(K3+JT3)
+      M(I2)=M(I2)+1
+      M(I3)=M(I3)+1
+   10 CONTINUE
+C
+C     SI M(I)=0 POINT ELLIPTIQUE
+C     SI M(I)>4 POINT-SELLE
+C     SI M(I)>2 ET IREF(I).NE.0 POINT-SELLE
+      KS=0
+      KE=0
+      DO 12 I=1,NS
+      IF(M(I).EQ.0) GO TO 11
+      IF(M(I).GT.4) GO TO 16
+      IF(IREF(I).NE.0.AND.M(I).GT.2) GO TO 16
+      GO TO 12
+   16 KS=KS+1
+      IS(KS)=I
+      GO TO 12
+   11 KE=KE+1
+      IE(KE)=I
+   12 CONTINUE
+      NIE=KE
+      NIS=KS
+      IF(.NOT.IMP) RETURN
+      WRITE (IMPRIM,23)
+      WRITE (IMPRIM,20) NIE
+      IF(NIE.EQ.0) GO TO 14
+      DO 13 K=1,NIE
+      I=IE(K)
+      X1=C(2*I-1)
+      X2=C(2*I)
+      WRITE (IMPRIM,21) K,X1,X2,Y(I)
+   13 CONTINUE
+   14 CONTINUE
+      WRITE (IMPRIM,22) NIS
+      IF(NIS.EQ.0) RETURN
+      DO 15 K=1,NIS
+      I=IS(K)
+      X1=C(2*I-1)
+      X2=C(2*I)
+      WRITE (IMPRIM,21) K,X1,X2,Y(I)
+   15 CONTINUE
+      END

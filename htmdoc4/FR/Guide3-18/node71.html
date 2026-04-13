@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5.2.1 Analyse descendante</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5.2.1 Analyse descendante">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1730 HREF="node70.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1736 HREF="node70.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1738 HREF="node72.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1740 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1741 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node71.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node71.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node71.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1739 HREF="node72.html">5.2.2 Construction ascendante</A>
+<B>Sup.: </B> <A NAME=tex2html1737 HREF="node70.html">5.2 Un exemple en dimension 2</A>
+<B> Préc.: </B> <A NAME=tex2html1731 HREF="node70.html">5.2 Un exemple en dimension 2</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00821000000000000000>5.2.1 Analyse descendante</A></H2>
+<P>
+<P><A NAME=5386>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img186.gif">
+<BR><STRONG>Figure:</STRONG> <i> Le domaine à considérer</i><A NAME=figfour1>&#160;</A><BR>
+<P>
+<P>
+Le domaine à traiter est celui de la figure <A HREF="node71.html#figfour1">5.1</A>. L'analyse de la géométrie
+et la présence de plusieurs matériaux nous amènent à définir quatre parties primales:
+<P>
+<DL COMPACT><DT>i
+<DD> le <b> bouclier</b> (partie 4.4 du dessin) : sa forme quadrilatérale nous pousse à
+utiliser le mailleur <b> QUACOO</b>, i.e. la méthode algébrique produisant des éléments
+de nature quadrangulaire construits à partir de la donnée du contour de la partie considérée; 
+donnée formée de 4 côtés (du point de vue topologique);
+<DT>ii
+<DD> la <b> zone d'air</b> (partie 4.3 du dessin) : il s'agit d'un quadrilatère percé
+par un carré; ceci implique que la frontière de cette partie possède 2 composantes, par suite,
+nous utiliserons le mailleur <b> TRIHER</b>, i.e. la méthode de Voronoï produisant des éléments
+de nature triangulaire construits à partir de la donnée du contour de cette partie; 
+donnée formée par l'union des lignes la constituant;
+<DT>iii
+<DD> le <b> demi conducteur</b> (partie 4.2 du dessin) : vu sa forme,
+nous utiliserons, une nouvelle fois, le mailleur <b> TRIHER</b> (méthode de Voronoï) qui
+utilise comme données le contour de la partie (i.e l'union des lignes la constituant);
+<DT>iv
+<DD> le <b> demi circuit de refroidissement</b> (partie 4.1 du dessin) : vu sa forme,
+nous utiliserons encore le mailleur <b> TRIHER</b>.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Le <b> recollement</b> des maillages de 4.1 et de 4.2 (module <b> RECOLC</b>) permettra d'obtenir
+le maillage du demi carré correspondant. Par <b> symétrie</b> (module <b> MODNOP</b>), nous obtiendrons
+le maillage  de la partie symétrique de ce demi carré; par <b> recollement</b> avec le maillage
+précédent (module <b> RECOLC</b>), le maillage complet du circuit de refroidissement et de son 
+conducteur sera construit. <P>
+Il reste à recoller (module <b> RECOLC</b>) ce maillage avec celui de la zone d'air puis à
+recoller ce résultat avec le maillage du bouclier; enfin le résultat final sera écrit sur
+fichier (module <b> SAUVER</b>). <P>
+<P>
+<P>
+<P>
+La liste des modules nécessaires est donc la suivante:
+<UL><LI> pour la création de maillages: QUACOO et TRIHER;
+<LI> pour la transformation de maillages:  MODNOP et RECOLC;
+<LI> pour la sauvegarde sur fichier:  SAUVER.
+</UL>
+<P>
+<P>
+<P>
+En termes de mots-clés du module APNOPO, ceci donne:
+<P>
+<UL><LI> pour la création de maillages: <b> QUAC</b> et <b> TRIH</b>;
+<LI> pour la transformation de maillages:  <b> SYMD</b> et <b> RECO</b>;
+<LI> pour la sauvegarde sur fichier:  <b> SAUV</b>.
+</UL>
+<P>
+<P>
+<P>
+En termes de données, on a successivement:
+<UL><LI> pour la création de maillages:
+<P>
+<UL><LI> l'appel de <b> QUACOO</b>, mot-clé <b> QUAC</b>, nécessite la donnée d'une discrétisation du
+<b> contour</b> de la partie traitée. Ce contour doit comprendre  4 côtés, parmi ceux-ci, 2 côtés 
+l'un en face de l'autre doivent être décrits par le même nombre de sous-segments. Un côté
+quelconque est formé de une ou plusieurs lignes caractéristiques. Ces dernières sont définies à
+partir de leurs 2 extrémités et de quelques paramètres décrivant la façon dont elles seront
+discrétisées.
+<LI> l'appel de <b> TRIHER</b>, mot-clé <b> TRIH</b>, nécessite de même la donnée d'une discrétisation
+ du <b> contour</b> de la partie traitée. Un contour est formé de une ou plusieurs lignes caractéristiques
+décrites comme ci-dessus. Dans le cas ou le contour comprend 2 parties, on donnera d'abord la partie
+externe (dans le sens <i> trigonométrique</i>) puis la partie interne (dans le sens <i> rétrograde</i>).
+</UL>
+<P>
+<LI> pour la transformation de maillages: 
+<UL><LI> l'appel de <b> MODNOP</b>, mot-clé <b> SYMD</b>, nécessite de donner l'<i> équation de la droite</i> de 
+symétrie.
+<LI> l'appel de <b> RECOLC</b>, mot-clé <b> RECO</b>, nécessite la donnée du paramètre <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img185.gif">, seuil
+de précision pour l'identification des zones de recollement.
+</UL>
+<LI> pour la sauvegarde sur fichier: 
+<UL><LI> l'appel de <b> SAUVER</b>, mot-clé <b> SAUV</b>, nécessite de définir le <i> niveau</i> du maillage
+que l'on veut sauver sur fichier.
+</UL></UL>
+<P>
+<P>
+<P>
+En termes de mots-clés du module APNOPO, on a donc besoin, en plus, de:
+<UL><LI> pour la création des contours: la définition des lignes via <b> LIGN</b>; 
+<UL><LI> si une ligne est définie via une courbe d'équation connue, celle-ci sera
+décrite en utilisant le mot-clé <b> COUR</b>
+</UL>
+<LI> pour la création des lignes: la définition des points via <b> POIN</b>;
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1730 HREF="node70.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1736 HREF="node70.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1738 HREF="node72.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1740 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1741 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node71.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node71.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node71.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1739 HREF="node72.html">5.2.2 Construction ascendante</A>
+<B>Sup.: </B> <A NAME=tex2html1737 HREF="node70.html">5.2 Un exemple en dimension 2</A>
+<B> Préc.: </B> <A NAME=tex2html1731 HREF="node70.html">5.2 Un exemple en dimension 2</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

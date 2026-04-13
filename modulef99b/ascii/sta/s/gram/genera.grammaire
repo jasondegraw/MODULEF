@@ -1,0 +1,73 @@
+                 { | }   /*   GRAMMAIRE GENERAL  */
+
+#<GENERA> = *( <SENTENCES> | [NIVEAU_SUP] # );
+<SENTENCES>=     (
+                    FINIR         [MARK1;FINIR]
+                  | INTERROGER[MARK1] *( (  $P | $COORD | $D | $C | $A 
+                                           | $S | $SPL | $SOMMET | $SOUS_DOM 
+                                           | $TRIANGLE | $NU |$ARETE) [PRINT]# | -[UMARK1])
+                  | DETRUIRE[MARK1] *(( $P | $D | $C | $A | $S | $SPL) [DETRUIRE]# | -[UMARK1])
+                  | SAUVER        [MARK1;SAUVER;UMARK1]
+                  | RESTAURER     [MARK1;RESTAURER;UMARK1]
+                  | RAZ_BD        [RAZ_BD]
+                  | HARD_COPY     [MARK1;HARD_COPY;UMARK1]
+                  | SOFT_COPY     [MARK1;SOFT_COPY;UMARK1]
+                  | SHELL         [MARK1;SHELL;UMARK1]
+                  | TRACE         [MARK1;TRACE]
+                  | INTERPRETE    [MARK1;INTERPRETE]
+                  | CONSTRUCTION  [UMARK2;MARK2;CONSTRUCTION]
+                  | APPLICATION_2 [UMARK2;MARK2;APPLICATION_2]
+                  | APPLICATION_3 [UMARK2;MARK2;APPLICATION_3]
+                  )  ;
+
+COORD = 300;
+P = 301;
+D = 302;
+C = 303;
+A = 304;
+S = 305;
+SPL = 312;
+NU = 306;
+SOMMET         =308;
+TRIANGLE       =309;
+ARETE          =310;
+SOUS_DOM       =311;
+
+FINIR          = 501;
+INTERROGER     = 502;
+DETRUIRE       = 503;
+SAUVER         = 504;
+RESTAURER      = 505;
+RAZ_BD         = 506;
+HARD_COPY      = 507;
+SOFT_COPY      = 508;
+SHELL          = 509;
+TRACE          = 510;
+CONSTRUCTION   = 511;
+INTERPRETE     = 512;
+APPLICATION_2  = 513;
+APPLICATION_3  = 514;
+ 
+[FINIR]        = 1;
+[DETRUIRE]     = 2;
+[PRINT]        = 3;
+[SAUVER]       = 4;
+[RESTAURER]    = 5;
+[CONSTRUCTION] = 7;
+
+[APPLICATION_2] = 9; 
+[APPLICATION_3] = 10; 
+[RAZ_BD]        = 11;
+[HARD_COPY]     = 12;
+[SOFT_COPY]     = 13;
+[SHELL]         = 14;
+[TRACE]         = 15;
+[INTERPRETE]    = 16;
+[MARK1]         = 17;
+[UMARK1]        = 18;
+[MARK2]         = 19;
+[UMARK2]        = 20;
+
+
+[NIVEAU_SUP]   = 999;
+.

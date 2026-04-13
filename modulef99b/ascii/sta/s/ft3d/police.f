@@ -1,0 +1,20 @@
+      SUBROUTINE POLICE(IAC,SEG,XMAT)
+      INTEGER K,IAC
+      COMMON /TYPOLI/K
+      REAL XMAT(4,4)
+      EXTERNAL SEG 
+      INTEGER KP
+
+C LE GOTO CALCULE DEPEND DU NOMBRE DE POLICES DISPONIBLES
+C--------------------------------------------------------
+
+      KP=MAX(1,MIN(3,K))
+      GOTO (1,2,3),KP
+
+    1 CALL POLIC1(IAC,SEG,XMAT)
+      RETURN
+    2 CALL POLIC2(IAC,SEG,XMAT)
+      RETURN
+    3 CALL POLIC3(IAC,SEG,XMAT)
+      RETURN
+      END

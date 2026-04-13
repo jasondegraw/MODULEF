@@ -1,0 +1,318 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.3 Utilitaires de gestion des tableaux dynamiques</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.3 Utilitaires de gestion des tableaux dynamiques">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html703 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html709 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html711 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html713 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html714 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node23.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node23.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node23.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html712 HREF="node24.html">3.4 Programmation avec les tableaux dynamiques</A>
+<B>Sup.: </B> <A NAME=tex2html710 HREF="node20.html">3 Tableaux dynamiques</A>
+<B> Préc.: </B> <A NAME=tex2html704 HREF="node22.html"> Déclaration du super-tableau</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04330000000000000000>3.3 Utilitaires de gestion des tableaux dynamiques</A></H1>
+
+<A NAME=1597>&#160;</A>
+<A NAME=1598>&#160;</A>
+<P>
+Les utilitaires sont décrits
+dans cette section par ordre alphabétique.
+<P>
+Essentiellement, le programmeur initialise le super-tableau à l'aide
+de l'utilitaire <tt> INITIS</tt> (p. <A HREF="node30.html#UTINITIS"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>), alloue des
+tableaux dynamiques avec <tt> READRE</tt>, et les libère avec <tt>
+TUER</tt>. L'unicité du nom de chaque tableau (paramètre <tt> TAB</tt>)
+est à la charge du programmeur.
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1 RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Les <b> notations</b> utilisées pour les utilitaires ci-dessous</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+sont les notations habituelles   (cf. Annexe <A HREF="node54.html#notations">A</A>).</TD></TR>
+</TABLE>
+ </TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<H3><A NAME=SECTION04330100000000000000> Utilitaire  IMATAB</A></H3>
+<A NAME=1792>&#160;</A><A NAME=UTIMATAB>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE IMATAB(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">
+)
+<P>
+      INTEGER M(*)
+</tt>
+<P>
+<P>
+Cet utilitaire imprime la liste de tous les tableaux
+dynamiques alloués dans <tt> M</tt>.
+<P>
+<H3><A NAME=SECTION04330200000000000000> Utilitaire  MAXTAM</A></H3>
+<A NAME=1800>&#160;</A><A NAME=UTMAXTAM>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE MAXTAM(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img39.gif">
+)
+<P>
+      INTEGER M(*), IATAB, LTAB
+</tt>
+<P>
+<P>
+Cet utilitaire détermine la taille maximale pouvant être allouée.
+<P>
+Attention : <tt> MAXTAM</tt> ne réserve pas l'espace-mémoire
+trouvé. L'utilisation habituelle est de la forme suivante :
+<P>
+<PRE>      ...
+C --- DETERMINER LA TAILLE MAXIMALE POUVANT ETRE ALLOUEE
+      CALL MAXTAM(M, IATAB, LMAX)
+C --- ALLOUER UN TABLEAU DE TAILLE MAXIMALE
+      NTYTAB = ...
+      TAB = ...
+      CALL READRE(NTYTAB, TAB, IATAB, LMAX, M, ICODE)
+C --- UTILISER CE TABLEAU
+      ...
+C --- DETERMINER LA TAILLE EFFECTIVEMENT UTILISEE
+      LTAB = ...
+C --- AJUSTER LA TAILLE DU TABLEAU
+      CALL READRE(NTYTAB, TAB, IATAB, LTAB, M, ICODE)
+      ...
+</PRE>
+<P>
+Remarque : lorsque plusieurs tableaux de grande taille
+doivent être alloués, il est
+nécessaire d'appeler <tt> MAXTAM</tt> plusieurs fois :
+<P>
+<PRE>      ...
+C ALLOUER DEUX GRANDS TABLEAUX DE TAILLES VOISINES
+      CALL MAXTAM(M, IAT1, LMAX)
+      CALL READRE(1, 'T1', IAT1, LMAX/2, M, ICODE)
+      CALL MAXTAM(M, IAT2, LMAX)
+      CALL READRE(2, 'T2', IAT2, LMAX, M, ICODE)
+      ...
+</PRE><H3><A NAME=SECTION04330300000000000000> Utilitaire  READRE</A></H3>
+<A NAME=1812>&#160;</A><A NAME=UTREADRE>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE READRE(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img40.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img41.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img42.gif">
+,
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER NTYTAB, IATAB, LTAB, M(*), ICODE
+<P>
+      CHARACTER*(*) TAB
+</tt>
+<P>
+<P>
+Cet utilitaire alloue un tableau (les éléments de ce tableau
+ne sont pas initialisés).
+<P>
+En sortie,
+<tt> ICODE</tt> vaut 1 si le tableau existait avec la même longueur
+et le même type, 0 sinon.
+<P>
+Si <tt> LTAB</tt> = 0, aucun tableau n'est alloué mais en sortie <tt> IATAB</tt>
+= 1. En effet, si <tt> IATAB</tt> n'était pas initialisé,
+le passage de <tt> M(IATAB)</tt> en paramètre pourrait déclencher
+une erreur d'exécution.
+<P>
+Si le super-tableau ne contient pas un tableau de même nom,
+l'allocation ne pose aucune difficulté. En revanche,
+si un tableau de même nom existe déjà,
+il est ``réalloué'' de la façon suivante :
+<P>
+Soient 
+<tt> NTYTAB</tt>  le type demandé,
+<tt> NTYTAB</tt><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"> le type de l'ancien tableau,
+<tt> LTAB</tt>  la longueur demandée,
+<tt> LTAB</tt><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"> la longueur de l'ancien tableau.
+<P>
+<DL COMPACT><DT>Si <tt> NTYTAB</tt> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif"> <tt> NTYTAB</tt><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif">,
+<DD>
+      l'ancien tableau est supprimé et le nouveau est alloué.
+<P>
+<DT>Si <tt> NTYTAB</tt> = <tt> NTYTAB</tt><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif">,
+<DD>
+      <tt> LTAB</tt> est comparé à <tt> LTAB</tt><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"> :
+      <DL COMPACT><DT>Si <tt> LTAB</tt> <b>&lt;</b> <tt> LTAB</tt><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif">,
+<DD>
+            la longueur est ajustée.
+      <DT>Si <tt> LTAB</tt> <b>&gt;</b> <tt> LTAB</tt><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif">,
+<DD>
+            l'ancien tableau est supprimé et le nouveau est alloué ;
+            attention, le contenu n'est pas copié dans le nouveau
+            tableau.
+      <DT>Si <tt> LTAB</tt> = <tt> LTAB</tt><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif">,
+<DD>
+            aucun tableau n'est alloué
+            puisque l'ancien est correct.
+<P>
+ </DL> 
+ </DL><H3><A NAME=SECTION04330400000000000000> Utilitaire  RENOMM</A></H3>
+<A NAME=1830>&#160;</A><A NAME=UTRENOMM>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE RENOMM(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img45.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img46.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img39.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+)
+<P>
+      CHARACTER*(*) ANCTAB, NOUTAB
+<P>
+      INTEGER IATAB, LTAB, M(*)
+</tt>
+<P>
+<P>
+Cet utilitaire renomme un tableau.
+<P>
+<tt> ANCTAB</tt> est l'ancien nom du tableau,
+<tt> NOUTAB</tt> le nouveau.
+<P>
+Attention : des erreurs sont possibles si <tt> ANCTAB</tt> et
+<tt> NOUTAB</tt> n'ont pas le même nombre de caractères.
+<P>
+<H3><A NAME=SECTION04330500000000000000> Utilitaire  TROUVE</A></H3>
+<A NAME=1846>&#160;</A><A NAME=UTTROUVE>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE TROUVE(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img47.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img41.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img39.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">
+)
+<P>
+      INTEGER NTYTAB, IATAB, LTAB, ICODE, M(*)
+<P>
+      CHARACTER*(*) TAB
+</tt>
+<P>
+<P>
+Cet utilitaire cherche un tableau d'après son nom.
+S'il est trouvé, les paramètres de sortie sont mis à jour.
+Sinon, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img48.gif"> en sortie.
+<P>
+Le paramètre <tt> ICODE</tt> est conservé pour compatibilité
+seulement.
+<P>
+Remarque :
+en principe, le programmeur doit conserver l'adresse <tt> IATAB</tt>
+retournée par <tt> READRE</tt> et éviter d'appeler <tt> TROUVE</tt>
+(mais ce n'est pas toujours possible !).
+<P>
+<H3><A NAME=SECTION04330600000000000000> Utilitaire  TUER</A></H3>
+<A NAME=1864>&#160;</A><A NAME=UTTUER>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE TUER(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img41.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+)
+<P>
+      CHARACTER*(*) TAB
+<P>
+      INTEGER M(*)
+</tt>
+<P>
+<P>
+Cet utilitaire libère un tableau
+(l'espace libéré devient disponible pour une nouvelle allocation).
+Par exemple, en fin de module, tous les tableaux de travail doivent
+être détruits de cette manière.
+<P>
+<H3><A NAME=SECTION04330700000000000000> Utilitaire  TYPCLA</A></H3>
+<A NAME=1874>&#160;</A><A NAME=UTTYPCLA>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE TYPCLA(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img40.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img49.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">
+)
+<P>
+      INTEGER NTYTAB, NM1, NM2
+</tt>
+<P>
+<P>
+Cet utilitaire retourne en clair, sur les deux entiers
+<tt> NM1</tt> et <tt> NM2</tt> (imprimables en format Fortran <tt> 2A4</tt>),
+le type <tt> NTYTAB</tt> d'un tableau :
+<tt> ENTIER, REEL1MOT, LOGIQUE, CARACTER, REEL2MOT, COMPLEXE, COMPLEX2.</tt>
+<P>
+<H3><A NAME=SECTION04330800000000000000> Utilitaire  TYPMOT</A></H3>
+<A NAME=1886>&#160;</A><A NAME=UTTYPMOT>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE TYPMOT(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img40.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img51.gif">
+)
+<P>
+      INTEGER NTYTAB, NBREMO
+</tt>
+<P>
+<P>
+Cet utilitaire retourne le nombre de mots occupés par
+un élément de tableau de type <tt> NTYTAB</tt>. Par exemple,
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif"> retourne <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img53.gif">,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img54.gif">    retourne <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img55.gif">, ...
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html703 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html709 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html711 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html713 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html714 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node23.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node23.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node23.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html712 HREF="node24.html">3.4 Programmation avec les tableaux dynamiques</A>
+<B>Sup.: </B> <A NAME=tex2html710 HREF="node20.html">3 Tableaux dynamiques</A>
+<B> Préc.: </B> <A NAME=tex2html704 HREF="node22.html"> Déclaration du super-tableau</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,168 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>B Test de thermique tridimensionnel</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="B Test de thermique tridimensionnel">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html940 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html946 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html948 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html950 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html951 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node46.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node46.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node46.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html949 HREF="node47.html"> Test d'élasticité bidimensionnel</A>
+<B>Sup.: </B> <A NAME=tex2html947 HREF="node24.html"> Fiches techniques des Eléments Finis</A>
+<B> Préc.: </B> <A NAME=tex2html941 HREF="node45.html">A Notations</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05500000000000000000>B Test de thermique tridimensionnel</A></H1>
+ <A NAME=anncomaco>&#160;</A>
+ Nous donnons dans ce chapitre les deux fichiers de données qui ont
+ permis de créer le maillage tridimensionnel donné en figure <A HREF="node46.html#figannc3ther3">B.1</A>. Ce maillage est donné en exemple dans les
+ chapitres <A HREF="node13.html#parexcomac3">2.2.2</A> et <A HREF="node13.html#parexcomaco">2.2.3</A>.
+<P><A NAME=7712>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif">
+<BR><STRONG>Figure B.1:</STRONG> <i> Maillage tridimensionnel</i><A NAME=figannc3ther3>&#160;</A><BR>
+<P>
+<P>
+Les fichiers <tt> nop3.dat</tt> et <tt> nop3d.dat</tt> permettent respectivement de créer un maillage bi et tridimensionnel et sont utilisés par les préprocesseurs de maillage <tt> APNOXX</tt> et <tt> APN3XX</tt>.  
+Listing de <tt> nop3.dat</tt>
+{ 
+<PRE>'3D TEST                                                             '
+ COURBES
+     1                                 $ IMPRE
+ COURBE03(X,Y)=
+       X**2+Y**2-2.05**2;                                              
+ COURBE04(X,Y)=
+       X**2+Y**2-0.85**2;                                              
+FIN
+'POINTS                                                              '
+     1     4                            $ IMPRE NPOINT  $
+$   NOP   NOREF(NOP)     X(NOP).            Y(NOP).  $
+     1       3         0.177535E+01     -.102500E+01
+     2       4         0.736122E+00     -.425000E+00
+     3       4         0.000000E+00     -.850000E+00
+     4       3         0.000000E+00     -.205000E+01
+'LIGNE                                                               '
+     1     4                           $ IMPRE  NDLM   $
+$   NOLIG NOELIG NEXTR1 NEXTR2 NOREFL NFFRON       RAISON $
+       1      4      1      2      0      0     0.100000E+01
+       2      5      3      2      4     10     0.100000E+01
+       3      4      3      4      0      0     0.100000E+01
+       4      5      4      1      3     10     0.100000E+01
+'QUAC                                                                '
+     1     2     2     4     1          $ IMPRE LEVEL NUDSD NBRELI NS1L
+ $ LIST OF THE CONTOUR LINES :
+     3    4     1     2
+     4     1                            $ IMAX NQUAD
+'SAUV                                                                '
+     1     2     0                      $ IMPRE NINOPO NTNOPO
+ UP6.HAUT.NOPO                          $ FILE NAME                          
+'FIN                                                                 '
+</PRE>
+}
+<P>
+Listing de <tt> nop3d.dat</tt>
+{ 
+<PRE>'cou'
+'INTR                                                                '
+     1     2                            $ IMPRE NINOPO (EXTERIOR DS)
+ UP6.HAUT.NOPO                          $ FILE NAME
+'MA23XX                                                              '
+     1     2     3                      $ IMPRE NIVO2D NIVO3D
+ $ ===  DEFINITION OF THE FUNCTION  ===
+ TRAN
+     1                                  $ TOP SECTION
+  0.0000000E+00  0.0000000E+00  0.5000000E+00     $ TRANSLATION VECTOR
+ FIN 
+ $ END OF FUNCTION DEFINITION 
+ $ =========== THE OPTIONS  =========
+ $ ==== CALLING THE MESH GENERATOR  ====
+ REF 
+ GLOB     0     1     0     0           $ TYPE : DE .. A .. , BIDON , BIDON
+ SDSD     0     1     2     1           $ TYPE : DE .. A .. , .. 2D DONNE .. 3D
+ FIN                                                                                                 
+$ FIN DE DESCRIPTION DES REFERENCES
+$ =======  APPEL DU MAILLEUR  =======
+ GO 
+'ADPO                                                                '
+    2      3    11     1
+    0      0     0     0    0     1
+'RENC                                                                '
+    2     11    10
+'SAUV                                                                '
+     1    10     0                      $ IMPRE NINOPO NTNOPO
+ UP.NOPO3D1                             $ FILE NAME
+'F                                                                   '
+'SYMP                                                                '
+     1     3     5                                          $ IMPRE LEVEL1 LEVEL2 
+     0     0                                                $ NBNNF NBNNSD
+  0.1000000E+01  0.0000000E+00  0.0000000E+00  0.0000000E+00$ A. B. C. D.
+'RECO                                                                '
+     1     3     5     6  0.10000E-02     0       $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                                                $ NBNNF NBNNSD
+'ROTA                                                                '
+     1     6     7                                          $ IMPRE LEVEL1 LEVEL2 
+     0     0                                                $ NBNNF NBNNSD
+  0.0000000E+00  0.0000000E+00  0.1000000E+01               $ AXIS OF ROTATION
+  0.1200000E+03  0.0000000E+00  0.0000000E+00  0.0000000E+00$ TETA. X. Y. Z. 
+'ROTA                                                                '
+     1     6     8                                          $ IMPRE LEVEL1 LEVEL2 
+     0     0                                                $ NBNNF NBNNSD
+  0.0000000E+00  0.0000000E+00  0.1000000E+01               $ AXIS OF ROTATION
+ -0.1200000E+03  0.0000000E+00  0.0000000E+00  0.0000000E+00$ TETA. X. Y. Z. 
+'RECO                                                                '
+     1     6     8     9  0.10000E-02     0       $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                                                $ NBNNF NBNNSD
+'RECO                                                                '
+     1     9     7    10  0.10000E-02     0       $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                                                $ NBNNF NBNNSD 
+'ADPO                                                                '
+    2     10    11     1
+    0      0     0     0    0     1
+'RENC                                                                '
+    2     11    10
+'SAUV                                                                '
+     1    10     0                      $ IMPRE NINOPO NTNOPO
+ UP.NOPO3D1                             $ FILE NAME
+'F                                                                   '
+</PRE>
+}
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html940 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html946 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html948 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html950 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html951 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node46.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node46.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node46.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html949 HREF="node47.html"> Test d'élasticité bidimensionnel</A>
+<B>Sup.: </B> <A NAME=tex2html947 HREF="node24.html"> Fiches techniques des Eléments Finis</A>
+<B> Préc.: </B> <A NAME=tex2html941 HREF="node45.html">A Notations</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

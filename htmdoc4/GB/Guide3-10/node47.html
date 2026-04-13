@@ -1,0 +1,125 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2.2 Calling of module COLIB2</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2.2 Calling of module COLIB2">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1431 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1437 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1439 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1441 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1442 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1440 HREF="node48.html">3.2.3 Calling of the derived modules</A>
+<B>Up: </B> <A NAME=tex2html1438 HREF="node45.html">3.2 Multi-block method</A>
+<B> Prev: </B> <A NAME=tex2html1432 HREF="node46.html">3.2.1 Quick description of the method</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00622000000000000000>3.2.2 Calling of module COLIB2</A></H2>
+<P>
+Preprocessor <b> COLIXX</b><A NAME=4384>&#160;</A> (see below as well as the simplified versions and module <BR>[4]
+  <b> COLIBR</b>)
+initiates a  conversational call to the module for the case where the amount<A NAME=4386>&#160;</A>  of input data  is little. 
+In the general case, it seems simpler to call the module directly by writing a main  program as follows:
+<P>
+<UL><LI> dimension the array M (in the blank common) 
+<LI> declare the integer array NARET(5,NA) where NA is the number of coarse edges
+<LI> declare the integer array NTGRO(11,NBGRO) where NBGRO is the number of coarse elements
+<LI> declare  the integer array  NTRS(NBS) where  NBS is the number of coarse vertices
+<LI> declare the integer array  NTFR(6,NBFR) where  NBFR is the number of coarse faces having a non-zero
+ reference number  (if NBFR = 0, NTFR is declared as NTFR(6,1))
+<LI> declare the real array XYZ(3,NBS) where  NBS is the number of coarse vertices
+<LI> declare the real array XYZINT(3,LINT) where  LINT is the total number of control points input by 
+the user on the coarse edges (if LINT = 0,  XYZINT is declared as XYZINT(3,1))
+<LI> call <b> INITI</b>  <BR> 
+<LI> call the module  <BR>
+<P>
+<P>
+<P>
+  CALL COLIB2 (M,NFNOPO,NINOPO,NDIMS,NBS,NA,NBGRO,<BR> 
+.  NBFR,XYZ,NTRS,NARET,XYZINT,NTFR,NTGRO)   <BR>
+<P>
+<P>
+<P>
+where
+<UL><LI> M is the super array,
+<LI> NF(NI)NOPO is the support number of the O.D.S. <b> NOPO</b> and its level,
+<LI> NDIMS  is the dimension of the output space, if NDIMS = 2, side  Z is ignored (without control); this allows
+us to create segments, triangles or quadrilaterals in the R² space,
+<LI> NBS is the number of vertices in the coarse mesh,
+<LI> NA is the number of edges in the coarse mesh,
+<LI> NBGRO is the number of blocks (or elements) in the coarse mesh,
+<LI> NBFR is the number of faces to describe in order to assign a non-zero reference number to them,
+<LI> XYZ(3,.) is the coordinates of the coarse vertices (XYZ(J,I) is coordinate  J of vertex I)
+<LI> NARET(5,.) is the array of coarse  edges where
+<UL><LI> NARET(1,I) is the number of the vertex which is the origin of edge I
+<LI> NARET(2,I) is the number of its end-point
+<LI> NARET(3,I) is the splitting code of the edge: 0 for a straight edge split automatically into segments of
+the same length;  1 if we input the intermediate points (see  XYZINT)
+<LI> NARET(4,I) is the number of control points to create  on the edge (end-points excluded)
+<LI> NARET(5,I) is the edge reference
+</UL>
+<LI> XYZINT(3,.) are the coordinates of the control points of the edges input by the user. For each edge I for which
+ NARET(3,I)  = 1, we enter these values as follows:
+XYZINT(J,I)is coordinate  J of point I, where I is the global number of the point; we first count the points
+(end-points excluded)  of the first edge thus described, followed by those of the second, etc.
+<LI> NTFR(6,.) is the array of the faces to specify where:
+<UL><LI> NTFR(1,I) is the reference of face I
+<LI> NTFR(2,I) is its geometric code  (3: triangle, 4: quadrilateral)
+<LI> NTFR(3,I) to NTFR(6,I) is the list of the vertices (0 for vertex '4' of a triangle)
+</UL>
+<LI> NTGRO(11,.) is the array of coarse elements where:
+<UL><LI> NTGRO(1,I) is the geometric type of block I (2: segment, 3: triangle, <BR> 4: quadrilateral, 5: tetrahedron,
+6: pentahedron, 7: hexahedron)
+<LI> NTGRO(2,I) to NTGRO(9,I) is the list of its vertices (0 for non-existing vertices)
+<LI> NTGRO(10,I) is the geometric type of the finite elements  resulting from the splitting of the block
+ (see remark below)
+<LI> NTGRO(11,I) is the sub-domain number of block I (therefore that of all the sub-elements created)
+</UL></UL></UL>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI>  The module checks the positiveness of the volumes of the elements created. In the case where one or
+several are negative, it signifies that either the edge control  points are input badly  (inversely, in 
+particular), or the geometry of the block under consideration is too &quot;distorted&quot;. 
+<LI> In the present version,  NTGRO(10,I) = NTGRO(1,I).
+</UL>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1431 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1437 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1439 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1441 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1442 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1440 HREF="node48.html">3.2.3 Calling of the derived modules</A>
+<B>Up: </B> <A NAME=tex2html1438 HREF="node45.html">3.2 Multi-block method</A>
+<B> Prev: </B> <A NAME=tex2html1432 HREF="node46.html">3.2.1 Quick description of the method</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Test d'élasticité bidimensionnel</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Test d'élasticité bidimensionnel">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html952 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html958 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html960 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html962 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html963 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html961 HREF="node48.html">D Test de thermique bidimensionnel</A>
+<B>Sup.: </B> <A NAME=tex2html959 HREF="node24.html"> Fiches techniques des Eléments Finis</A>
+<B> Préc.: </B> <A NAME=tex2html953 HREF="node46.html">B Test de thermique tridimensionnel</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05600000000000000000> Test d'élasticité bidimensionnel</A></H1>
+ <A NAME=annela2d>&#160;</A>
+<P> Cet exemple, dont nous rappelons l'énoncé a été utilisé
+comme cas test dans les chapitres  <A HREF="node11.html#chpinterpol">2</A>,
+<A HREF="node16.html#chpthenew">3</A>, <A HREF="node20.html#chpbdcl">4</A> de la partie <A HREF="node5.html#part1"> i</A>. 
+<P> Une partie des étapes de calcul a été décrite en détail, nous décrivons ici
+brièvement les autres étapes de calcul.
+<P> La figure <A HREF="node47.html#desaexelas">C.1</A> représente le  domaine d'étude
+du problème. 
+<P><A NAME=7865>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img614.gif">
+<BR><STRONG>Figure:</STRONG> Domaine d'étude du problème<A NAME=desaexelas>&#160;</A><BR>
+<P>
+<P>
+<P> La formulation de ce problème d'élasticité est la
+suivante :
+<P>
+<P><A NAME=pagannpbelas1>&#160;</A><A NAME=eqannpbelas1>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img615.gif"><P> 
+avec
+<UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img616.gif"> , les domaines 1 et 2 sont respectivement 
+composés d'aluminium et de cuivre, 
+  <LI> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img29.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img30.gif"> sont les coefficients de Lamé,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img137.gif"> : le déplacement du point courant suivant les directions x, y (i=1,2),
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img138.gif"> : les coefficients du tenseur des contraintes,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif"> : les coefficients du tenseur des déformations linéarisé,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img141.gif"> : les efforts surfaciques
+appliqués à <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif">, <b>k=1,2</b> 
+  <UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img142.gif">
+      <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img143.gif"></UL> 
+ <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img144.gif"> : les efforts linéiques  appliqués sur <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img145.gif">,  <b>k=1,2</b>
+  <UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img146.gif">
+      <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img147.gif"></UL></UL>
+<P>
+<P> Pour résoudre ce problème, on choisit une formulation
+variationnelle en déplacement  et l'on utilise une interpolation
+P2-Lagrange ; on travaille donc avec l'élément fini  ELAS TRIA 2P2D.
+<P>
+Le maillage est réalisé à l'aide du préprocesseur <tt>
+apnoxx</tt>. Le fichier de commande est le suivant :
+{ 
+<PRE>'NOPO AVEC DEUX SOUS-DOMAINES                                        '
+'POIN                                                                '
+     3     4                            $ IMPRE NPOINT  $
+$   NOP   NOREF(NOP)     X(NOP).            Y(NOP).  $
+     1       3         -.200000E+01     -.100000E+01
+     2       0         0.000000E+00     -.100000E+01
+     3       0         0.000000E+00     0.100000E+01
+     4       3         -.200000E+01     0.100000E+01
+'LIGN                                                                '
+     3     4                            $ IMPRE  NDLM   $
+$   NOLIG NOELIG NEXTR1 NEXTR2 NOREFL NFFRON       RAISON $
+       1      10      1      2      0      0     0.100000E+01
+       2      10      2      3      0      0     0.100000E+01
+       3      10      3      4      1      0     0.100000E+01
+       4      10      4      1      3      0     0.100000E+01
+'TRIH                                                              '
+     3    10                            $ IMPRE NIVEAU 
+     1     4     1                      $ NUDSD NBRELI NPROPA
+ $ LISTE DES LIGNES DU CONTOUR :
+     1     2     3     4
+     1     0     1                      $ NCOMP NBPRINT IOPT
+     4
+'REGU                                                                '
+     3    10    11                      $ IMPRE NIV1 NIV2
+'SYMD                                                                '
+     3    11    21                      $ IMPRE NIVEA1 NIVEA2 
+     2     1                            $ NBNNF NBNNSD
+     3     2                            $ L NNF(L)
+     1     0                            $ L NNF(L)
+     1     2                            $ L NNDSD(L)
+  0.10000E+01  0.00000E+00  0.00000E+00 $ A. B. C.
+'RECO                                                                '
+    3   11   21    5  0.10000E-02    1  $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                            $ NBNNF NBNNSD
+'ADPO                                                                '
+     3    5     6                      $ IMPRE NIV1 NIV2
+     1    0     0    1                 $ N1 ISET ISEQ NOESOM
+'RENC                                                                '
+     3    6     5                      $ IMPRE NIV1 NIV2
+'COUL                                                                '
+     3    5     6                      $ IMPRE NIV1 NIV2
+    32    0     'VERT'                 $ LVECT NLC NOMTAB  
+'SAUV                                                                '
+     3    6     0                      $ IMPRE NINOPO NTNOPO
+ SD.NOPO                               $ NOM FICHIER
+'F                                                                   '
+</PRE>
+}
+Le maillage obtenu est donné en figure <A HREF="node47.html#desaexelasmail">C.2</A>. <BR>
+<P>
+<P><A NAME=7885>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img617.gif">
+<BR><STRONG>Figure C.2:</STRONG> <i> Maillage</i><A NAME=desaexelasmail>&#160;</A><BR>
+<P>
+<P>
+<P> Les étapes d'interpolation, de calcul des matrices élémentaires
+et de description des conditions aux limites ont été effectuées
+respectivement   dans les chapitres <A HREF="node11.html#chpinterpol">2</A>,
+<A HREF="node16.html#chpthenew">3</A>, <A HREF="node20.html#chpbdcl">4</A> de la partie <A HREF="node5.html#part1"> i</A>.
+<P> La résolution a été effectuée à l'aide du
+préprocesseur <tt> cholxx</tt>, le fichier de commandes est le suivant :
+{ 
+<PRE> sd.mail                               $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD MAIL
+     1     5     2                     $ NDSM  NTYP  ND
+ sd.tae                                $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD TAE 
+     1                                 $ 1 SI BDCL EST UTILISE , 0 SINON
+ sd.bdcl                               $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD BDCL
+     0                                 $ 1 SI CL. EN RL. EXISTE 
+ sd.bchol                              $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD B   
+     3                                 $ IMPREB
+</PRE>
+}
+<P> La solution de ce problème  a été visualisée  à l'aide du
+préprocesseur TRNOXX, la solution figure sur le dessin <A HREF="node47.html#desaexelasb">C.3</A>
+<P>
+<P><A NAME=7900>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img618.gif">
+<BR><STRONG>Figure:</STRONG> <i> Visualisation du déplacement</i><A NAME=desaexelasb>&#160;</A><BR>
+<P><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html952 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html958 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html960 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html962 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html963 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html961 HREF="node48.html">D Test de thermique bidimensionnel</A>
+<B>Sup.: </B> <A NAME=tex2html959 HREF="node24.html"> Fiches techniques des Eléments Finis</A>
+<B> Préc.: </B> <A NAME=tex2html953 HREF="node46.html">B Test de thermique tridimensionnel</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

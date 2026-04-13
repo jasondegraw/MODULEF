@@ -1,0 +1,79 @@
+      SUBROUTINE POSTEL(M,NFNOPE,NINOPE,NBRE,NREFE,NFAUX,NFREPR)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT   : CALCUL DES FORCES DE REACTION (ELASTICITE NON LINEAIRE)
+C  ---     CAS 3D
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE :
+C  -------------------
+C  M,        : LE SUPER TABLEAU
+C  NF(NI)NOPE: LA S.D. E. NOPO
+C  NBRE      : NOMBRE DE NUMEROS DE REFERENCE
+C  NREFE     : TABLEAU DES NUMEROS DE REFERENCE
+C  NFAUX     : FICHIER INTERMEDIAIRE SORTIE DE COTAE
+C  NFREPR    : FICHIER DE REPRISE (SORTIE DE GDEFIN)
+C  PARAMETRES DE SORTIE :
+C  --------------------
+C  R         : REACTION
+C  ..................................................................
+C  PROGRAMMEUR : MARINA VIDRASCU
+C  ..................................................................
+      DOUBLE PRECISION E1,R,RR
+      CHARACTER*80 KINFO
+      DIMENSION M(*),NZNOPO(19),NREFE(NBRE),R(3),E1(24)
+      COMMON/ALNOPO/NENOPO,NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,
+     +                     NNOP2,IANOP2,LNOP2,NNOP3,IANOP3,LNOP3,
+     +                     NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      EQUIVALENCE (NZNOPO(1),NENOPO)
+  100 FORMAT(1X,78('&'),/,' MODULE POSTEL : ',20A4,/,1X,78('&'))
+  140 FORMAT(1X,78('&'),/,' FIN DU MODULE POSTEL',/,1X,78('&'))
+      IMPRE = IINFO('BAVARD')
+      IF (IMPRE.GT.0) WRITE (IINFO('I'),100) KINFO('TITRE')
+C
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,19,NCNOPO,ICNOPO)
+      NE = M(IANOP2 + 4)
+      NOE= M(IANOP2 + 14)
+C
+C  ADRESSAGES
+C .....  ON MAJORE LE NBRE DE NOEUDS ( DONC DE POINTS ) PAR 20 .....
+C
+      NDIM  = M(IANOP2)
+      NOE23 = NDIM * 20
+      IACOO = 0
+      CALL READRE(2,'XCOO',IACOO,NOE23,M,NRET)
+      NOE2  = 2 * 20
+      IANOE = 0
+      CALL READRE(1,'AUX ',IANOE,NOE2,M,NRET)
+      IAPOI = IANOE + 20
+      LREF  = 26
+      IAREF = 0
+      CALL READRE(1,'NREF',IAREF,LREF,M,NRET)
+C
+      REWIND NFAUX
+      READ(NFAUX) NDSD,RR,(E1(I),I=1,NDSD),NE,NNOD,NOE,NPOIN,NGAUSS,
+     +            NDI,NTY
+      CALL TYPMOT(NTY,NBREMO)
+      LFG   = NDIM*NDIM*NE*NPOIN*NBREMO
+      IAF   = 0
+      CALL READRE(NTY,'F   ',IAF,LFG,M,NRET)
+      IAART = 0
+      CALL READRE(NTY,'ART ',IAART,LFG,M,NRET)
+C
+      REWIND NFREPR
+      READ(NFREPR)
+      READ(NFREPR)
+      READ(NFREPR) (M(IAF+I-1),I=1,LFG)
+      READ(NFREPR)
+      READ(NFREPR) (M(IAART+I-1),I=1,LFG)
+C
+      R(1) = 0.
+      R(2) = 0.
+      R(3) = 0.
+      CALL POSTE1(M,IANOP2,IANOP4,IANOP5,NE,NPOIN,NDIM,NBRE,NREFE,
+     +     M(IANOE),M(IAPOI),M(IACOO),M(IAREF),M(IAART),M(IAF),E1,R)
+      CALL TUER('XCOO',M)
+      CALL TUER('AUX ',M)
+      CALL TUER('NREF',M)
+      CALL TUER('F   ',M)
+      CALL TUER('ART ',M)
+      IF (IMPRE.GT.0) WRITE (IINFO('I'),140)
+      END

@@ -1,0 +1,11 @@
+/* Programmeur : Patrick Laug ; INRIA (3) 954 90 20 poste 3508 */
+/* Voir la fonction Fortran IINFO qui appelle cette procedure */
+iinfo_ : proc ;
+   dcl user_info_$process_type entry (fixed(17)) ;
+interactivite_initiale : entry returns (fixed(35)) ;
+   dcl process_type fixed(17) ;
+   /* process_type = 1 interactive, 2 absentee, 3 daemon */
+   call user_info_$process_type(process_type) ;
+   if process_type = 1 then return (2) ;
+                       else return (0) ;
+end iinfo_ ;

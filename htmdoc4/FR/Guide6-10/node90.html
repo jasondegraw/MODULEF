@@ -1,0 +1,206 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>7.1 sous-programmes d'interrogation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="7.1 sous-programmes d'interrogation">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1627 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1633 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1635 HREF="node91.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1637 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1638 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node90.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node90.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node90.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1636 HREF="node91.html">7.2 Position et clipping</A>
+<B>Sup.: </B> <A NAME=tex2html1634 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1628 HREF="node89.html">7 Programmes internes</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05710000000000000000>7.1 sous-programmes d'interrogation</A></H1>
+<P>
+Les  sous-programmes suivants permettent d'obtenir des informations<A NAME=3071>&#160;</A> sur le terminal 
+utilisé pour la sortie graphique.  <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE INBCOL(NBCOLO)
+      INTEGER NBCOLO
+</PRE>
+<P>
+ Retourne dans NBCOLO le<A NAME=3072>&#160;</A> nombre de couleurs possibles du terminal courant. La table de 
+couleurs du terminal va de 0 a NBCOLO-1.    <P>
+<P>
+<PRE>      SUBROUTINE INQCOL(R, V, B)
+      REAL R, V, B
+</PRE>
+<P>
+ Retourne dans R, V, B la<A NAME=3073>&#160;</A> couleur courante du terminal 
+courant (R, V, B compris entre  0 et 1). <P>
+<P>
+<PRE>      SUBROUTINE INQNCO(COUL)
+      INTEGER COUL
+</PRE>
+<P>
+Renvoie dans COUL le<A NAME=3074>&#160;</A> numéro de la couleur courante. <P>
+<P>
+<PRE>      SUBROUTINE INQTBC(R, V, B, I1, I2)
+      INTEGER I1, I2
+      REAL R(I2-I1+1), V(I2-I1+1), B(I2-I1+1)
+</PRE>
+<P>
+ Retoune dans les<A NAME=3075>&#160;</A> tableaux R, V, B la table de couleurs du terminal
+ courant  entre les 
+indices I1 et I2 inclus (R, V et B contiennent des valeurs comprises entre 0 et 1).
+ Les indices I1 et I2 varient entre 0 et NBCOLO-1 (voir ci-dessus).   <P>
+<P>
+<PRE>      SUBROUTINE INQFAC(PRIOR)
+      LOGICAL PRIOR
+</PRE>
+<P>
+ Renvoie PRIOR = .TRUE. si le<A NAME=3076>&#160;</A> terminal est à effacement sélectif.
+         (c.à.d. s'il y a priorité temporelle pour le remplissage des faces)  et 
+         PRIOR = .FALSE. sinon. <P>
+<P>
+<PRE>      SUBROUTINE INQCUR(CURSOR)
+      LOGICAL CURSOR
+</PRE>
+<P>
+ Renvoie CURSOR = .TRUE. si<A NAME=3077>&#160;</A> le terminal courant a une entrée possible et 
+         CURSOR = .FALSE. sinon.  <P>
+<P>
+<PRE>      SUBROUTINE INQMQT(MXQATX)
+      INTEGER MXQATX
+</PRE>
+<P>
+ Renvoie MXQATX = 0  si la<A NAME=3078>&#160;</A> meilleur qualité  d'impression du texte 
+   est hardware (c'est-à-dire que le texte soft
+ est plus mauvais que le hard (cas du PostScript)). <P>
+<P>
+        MXQATX = 1  si la meilleur qualité  d'impression du texte est software.
+                   (le texte hard est plus mauvais que le soft (cas général)).  <P>
+<P>
+<PRE>      SUBROUTINE INQEXS(NOM, I)
+      INTEGER NOM, I
+</PRE>
+<P>
+ Si elle renvoie I=0, alors le<A NAME=3079>&#160;</A> segment de nom NOM existe. Sinon I=1.  <P>
+<P>
+<PRE>      SUBROUTINE INQNXS(NOM, I)
+      INTEGER NOM, I
+</PRE>
+<P>
+ Recherche le numéro du<A NAME=3080>&#160;</A> segment suivant : <P>
+<P>
+   I = 1  Initialisation de la recherche <P>
+<P>
+   I = 0   Recherche  <P>
+<P>
+Les resultats étant  I = 0  et NOM  ou 
+   I = 1  si on a fini.   <P>
+<P>
+<PRE>      SUBROUTINE INQCLP(FCLIP2, FCLIP3, FCLIPZ)
+      LOGICAL FCLIP2, FCLIP3, FCLIPZ
+</PRE>
+<P>
+ Interrogation des<A NAME=3081>&#160;</A> indicateurs de clipping elle renvoie : <P>
+<P>
+   FCLIP2 Clipping 2D  <P>
+<P>
+   FCLIP3 Clipping 3D sur le masque pyramidale   <P>
+<P>
+   FCLIPZ Clipping 3D en profondeur  <P>
+<P>
+ Se référer aux sous-programmes CLIP et CLIP3 pour les différentes significations.<P>
+<P>
+<PRE>      SUBROUTINE SZSCRI(XMIN, XMAX, YMIN, YMAX)
+      REAL XMIN, XMAX, YMIN, YMAX
+</PRE>
+<P>
+  Pour permettre, éventuellement, au<A NAME=3082>&#160;</A> programmeur d'adapter son programme à la dimension 
+effective du dispositif d'entrée des coordonnées utilisées, ce sous-programme retourne 
+respectivement dans (XMIN, YMIN) et (XMAX, YMAX) les coordonnées en centimètres du coin 
+bas gauche et du coin haut droit de ce dispositif.    <P>
+<P>
+<PRE>      SUBROUTINE SZSCRN(XMIN, XMAX, YMIN, YMAX) 
+      REAL XMIN, XMAX, YMIN, YMAX
+</PRE>
+<P>
+ Renvoie respectivement dans<A NAME=3083>&#160;</A> (XMIN, YMIN) et (XMAX, YMAX) 
+les coordonnées du coin 
+bas gauche et du coin haut droit de l'écran du terminal courant en centimètres.  <P>
+<P>
+<PRE>      SUBROUTINE INQFNT(XMIN, XMAX, YMIN, YMAX)
+      REAL XMIN, XMAX, YMIN, YMAX
+</PRE>
+<P>
+ Retourne la<A NAME=3084>&#160;</A> valeur de la fenêtre courante définie par FENTR2.  <P>
+<P>
+<PRE> 
+      SUBROUTINE INQMSQ(XMIN, XMAX, YMIN, YMAX)
+      REAL XMIN, XMAX, YMIN, YMAX
+</PRE>
+<P>
+ Retourne la valeur du<A NAME=3085>&#160;</A> masque 2D courant défini par MASQU2 (ou PRSPCT).  <P>
+<P>
+<PRE>      SUBROUTINE INQSGM(I)
+      INTEGER I
+</PRE>
+<P>
+ Retourne I le nombre de<A NAME=3086>&#160;</A> segments gérés sur le terminal courant : <P>
+<P>
+     I = 0 pas de gestion des segments  <P>
+<P>
+     I <b>&gt;</b> 0 signifie que l'on gère correctement <b> toutes</b> les instructions :<P>
+            DSPLAY, OPENG, CLOSEG, KILLG, REMOVG, INQEXS, INQNXS.  <P>
+<P>
+<PRE>      SUBROUTINE INQCRC(NB, TAB)
+      INTEGER NB, TAB(*)
+</PRE>
+<P>
+ Retourne  NB  le<A NAME=3088>&#160;</A> nombre de touches de la souris et
+    TAB  les caractères rendus par ces NB touches. <P>
+<P>
+<PRE>      SUBROUTINE INQPTX(TAILLE, SENS, JEU)
+      REAL TAILLE, SENS
+      INTEGER JEU
+</PRE>
+<P>
+ Renvoie la<A NAME=3089>&#160;</A> taille, le sens et le jeu de caractères courant défini par DRW3TX.  <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1627 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1633 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1635 HREF="node91.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1637 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1638 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node90.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node90.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node90.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1636 HREF="node91.html">7.2 Position et clipping</A>
+<B>Sup.: </B> <A NAME=tex2html1634 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1628 HREF="node89.html">7 Programmes internes</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

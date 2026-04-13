@@ -1,0 +1,386 @@
+      SUBROUTINE COBDC1(M,ICONST,NBFR,NOFR,NTY,VAL,NCLRL,NMTRL,
+     +                  IATA5,IATA6,IEMAIL,NFMAIL,NIMAIL,IETYNO,
+     +                  NFTYNO,NITYNO,IEMPLR,NFMPLR,NIMPLR,NFNDL1,
+     +                  NINDL1,NFCOOR,NICOOR,NFBDCL,NIBDCL,NTBDCL,
+     +                  NOPFI,FONINT,VALCLR,VALCLD,VALCLC)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : 1) CONSTRUIRE LA S.D BDCL A PARTIR DE LA DONNEE DU NUMERO DE
+C  ---      L'INCONNUE VARIATIONNELLE A BLOQUER SUR UNE FRONTIERE DONT
+C           LE NUMERO DE REFERENCE EST FOURNI PAR L'UTILISATEUR
+C        2) PRENDRE EN COMPTE LES C.L EN RELATION LINEAIRE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  LES PARAMETRES :
+C  --------------
+C  M      : SUPER TABLEAU DE TRAVAIL
+C  ICONST : 1 SI LES VALEURS DE BLOCAGE SONT DES CONSTANTES
+C             CONTENUES DANS LE TABLEAU VAL DE TYPE NTY
+C           2 SI LES VALEURS DE BLOCAGE SONT DONNEES PAR UNE
+C             FONCTION : VALCLR ( SIMPLE PRECISION ) , VALCLD ( D.P. )
+C  NBFR   : NOMBRE DE NUMEROS DE REFERENCES QUI SUPPORTENT
+C           DES INCONNUE BLOQUEES.
+C           ATTENTION : LE MEME NUMERO DE REFERENCE PEUT APPARAITRE
+C           PLUSIEURS FOIS SI LE NUMERO DE L'INCONNUE VARIATIONNELLE O
+C           DU DL DIFFERE
+C  NOFR   : TABLEAU NOFR (NBFR,3) OU :
+C             NOFR(I,1) = NUMERO DE REFERENCE DE LA I-EME FRONTIERE
+C             NOFR(I,2) = NUMERO DE L'INCONNUE VARIATIONNELLE
+C             NOFR(I,3) = MNEMONIQUE DU D.L A BLOQUER
+C  NTY    : TYPE DES VALEURS DE BLOCAGE
+C  VAL    : TABLEAU VAL (NBFR) : VALEURS DE BLOQUAGE
+C           VAL(I) = VALEUR DE L INCONNUE NOFR(I,2) DE MNEMONIQUE
+C           NOFR(I,3) SUR LA FRONTIERE NOFR(I,1)
+C NCLRL   : NOMBRE DE C.L RELATION LINEAIRE
+C NMTRL   : NOMBRE MAXIMAL DE TERMES DANS UNE RELATION LINEAIRE
+C IATA5   : ADRESSE DANS M DU TABLEAU TA5 CONTENANT :
+C             BOUCLE J DE 1 A NCLRL
+C                N NOMBRE DE TERMES DE LA J-EME RELATION LINEAIRE
+C                BOUCLE K DE 1 A N
+C                    NUMERO DU NOEUD 
+C                    NUMERO LOCAL DU D.L. ASSOCIE AU NOEUD
+C                FIN BOUCLE
+C             FIN BOUCLE
+C IATA6   : ADRESSE DANS M DU TABLEAU TA6 CONTENANT :
+C             BOUCLE J DE 1 A NCLRL
+C                ALPHA LE SECOND MEMBRE DE LA J-EME RELATION LINEAIRE
+C                BOUCLE K DE 1 A N
+C                   VALEUR DU COEFFICIENT ASSOCIE AU K-EME TERME
+C                FIN BOUCLE
+C             FIN BOUCLE
+C IEMAIL     : EXISTENCE (1) OU NON (0) DE LA SD MAIL
+C NF(NI)MAIL : NUMERO DE SUPPORT ET DE NIVEAU DE LA SD MAIL
+C IETYNO     : EXISTENCE (1) OU NON (0) DE LA SD TYNO
+C NF(NI)TYNO : NUMERO DE SUPPORT ET DE NIVEAU DE LA SD TYNO
+C IEMPLR     : EXISTENCE (1) OU NON (0) DE LA SD MPLR
+C NF(NI)MPLR : NUMERO DE  SUPPORT ET DE NIVEAU DE LA SD MPLR
+C NF(NI)NDL1 : NUMERO DE SUPPORT ET DE NIVEAU DE LA SD NDL1
+C NF(NI)COOR : NUMERO DE SUPPORT ET NIVEAU DE LA SD COOR QUI CONTIENT
+C              LES COORDONNEES DES NOEUDS
+C NF(NI)BDCL : NUMERO DE SUPPORT ET DE NIVEAU DE LA SD BDCL
+C NTBDCL     : NOMBRE DE TABLEAUX A ASSOCIER A LA SD BDCL
+C NOPFI      : 0 LES TABLEAUX BDC3,4,5,6 SONT EN M.C
+C              1 CHAQUE TYPE DE C.L CONSTITUE UN ENREGISTREMENT
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : MARINA VIDRASCU    INRIA  NOVEMBRE 1985
+C  ...................................................................
+      DOUBLE PRECISION VALCLD
+      COMPLEX VALCLC
+      CHARACTER*4 CHAR4
+      CHARACTER*80 KINFO,KTIT
+      DIMENSION  M(*),NOFR(*),VAL(*),NZTYNO(25),NZMPLR(19),
+     +           NZBDCL(22),NZCOOR(16),NZMAIL(67)
+      LOGICAL FONINT
+      EXTERNAL VALCLR,VALCLD,VALCLC
+C
+      IMPRE  = IINFO('BAVARD')
+      IMPRIM = IINFO('I')
+      KTIT   = KINFO('TITRE')
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,100) KTIT
+      WRITE (IMPRIM,105)
+      IMPRS = IMPRE
+      IMPRE = MAX(IMPRE - 4,0)
+      IMPRE = IABS(IMPRE)
+      CALL BAVARD(IMPRE)
+      CALL SDREST(M,'MAIL',NFMAIL,NIMAIL,NZMAIL,67,NCMAIL,IACMAI)
+      CALL RECMIX(M,NZMAIL(2),IMIXTE)
+C     --- CONDITIONS  U(I) = U0 ---
+      NCART = 0
+      IF (NBFR .NE. 0) THEN
+        IF (ICONST.EQ.2 .OR. NCLRL.EQ.-1.OR. IMIXTE .NE. 0 ) THEN
+          CALL SDREST(M,'COOR',NFCOOR,NICOOR,NZCOOR,16,NCCOOR,ICCOOR)
+          NDIM   = M(NZCOOR(9)+2)
+          IACOO4 = NZCOOR(15)
+          IF ( NFCOOR .GT. 0 ) READ(NFCOOR) LE,(M(IACOO4+I-1),I=1,LE)
+        END IF
+C       ADRESSAGE DE LA S.D MAIL
+        NFMAI1 = NFMAIL
+C       SI LA S.D TYNO N EXISTE PAS LA CONSTRUIRE,SINON L'ADRESSER
+        IF ( IETYNO .EQ. 0 ) THEN
+          IF ( IEMAIL .EQ. 0 ) THEN
+            WRITE (IMPRIM,101)
+            STOP
+          END IF
+          CALL COTYNO(M,NFMAIL,NIMAIL,NFTYNO,NITYNO,0)
+          CALL INICSD(M,'TYNO',NITYNO,NZTYNO,25, NCTYNO,ICTYNO)
+          IAMAI2 = NZMAIL(9)
+          NOPMAI = M(IAMAI2+11)
+          IF ( NOPMAI .EQ. 0 ) NFMAI1 = 0
+        ELSE
+          CALL SDREST(M,'TYNO',NFTYNO,NITYNO,NZTYNO,25,NCTYNO,ICTYNO)
+        END IF
+C       SI LA SD MPLR N EXISTE PAS LA CONSTRUIRE SINON L'ADRESSER
+        IF ( IEMPLR .EQ. 0 ) THEN
+          IF (IEMAIL .EQ. 0 ) THEN
+            WRITE (IMPRIM,101)
+            STOP
+          END IF
+          CALL READRE(1,'NOFR',IANFFR,NBFR,M,NRET)
+          CALL TRITAB(NOFR,NBFR,M(IANFFR),LNFFR)
+          CALL CALMAI(M,M(IANFFR),LNFFR,NTY,NFMAI1,NIMAIL,NFNDL1,
+     +                NINDL1,NFMPLR,NIMPLR,0)
+          CALL INICSD(M,'MPLR',NIMPLR,NZMPLR,19, NCMPLR,ICMPLR)
+         ELSE
+            CALL SDREST(M,'MPLR',NFMPLR,NIMPLR,NZMPLR,19,NCMPLR,ICMPLR)
+         END IF
+         IAMPL2 = NZMPLR(9)
+         IAMPL4 = NZMPLR(15)
+C
+C        RECHERCHE A L AIDE DE LA SD TYNO DES TYPES DE NOEUDS A BLOQUER
+C        --------------------------------------------------------------
+         IATYN2 = NZTYNO(9)
+         NTYNOE = M(IATYN2+1)
+         IATYIV = 0
+C        LA LONGUEUR DU TABLEAU TYIV EST MAJOREE
+         LTYIV  = NBFR*(NTYNOE*2+1)
+         CALL READRE(1,':TIV',IATYIV,LTYIV,M,NRET)
+C
+         CALL  CHEINV(NBFR,NOFR,M(NZTYNO(15)),M(NZTYNO(18)),NTYNOE,
+     &                M(IATYIV))
+C
+         ND     = M(IATYN2+7)
+         NDLMAX = M(IATYN2+8)
+      END IF
+C     ----------------------------------
+C     -  CONSTRUCTION DE LA S.D. BDCL  -
+C     ----------------------------------
+C     INITIALISER LE COMMON
+C     ---------------------
+      CALL INICSD(M,'BDCL',NIBDCL,NZBDCL,22,NCBDCL,ICBDCL)
+C
+C     TABLEAU BDC0
+C     ------------
+      NZBDCL(4) = 32
+      CALL READRE(1,CHAR4(NZBDCL(2)),NZBDCL(3),NZBDCL(4),M,NRET)
+C
+      CALL INTAB0('BDCL',NIBDCL,NTBDCL,M(NZBDCL(3)))
+C
+C     LES TABLEAUX ASSOCIES
+C     ---------------------
+      IF (NTBDCL .NE. 0)
+     &   CALL COTASD(M,NTBDCL,NTBDCL,NZBDCL(5),NZBDCL(6),NZBDCL(7))
+      CALL TYPMOT(NTY,NBREMO)
+      LB3   = 0
+      LB4   = 0
+      LB5   = 0
+      LB6   = 0
+      IF (NBFR .NE. 0) THEN
+         NOEFF = M(IAMPL2+4)
+         IF (NOEFF.NE. 0) THEN
+C
+C          CONSTRUIRE LES TABLEAUX BDC3 ET BDC4
+C          ------------------------------------ ( MAJORER LEUR TAILLE )
+           IF ( ND .NE. 0 ) THEN
+             LBDC4 = ND * NOEFF
+           ELSE
+             LBDC4 = NDLMAX * NOEFF
+           END IF
+C
+           NZBDCL(13) = 3 * LBDC4
+C          ------  TOUTES LES CARTES SONT DE TYPE 1  ------
+           NZBDCL(16) = LBDC4 * NBREMO
+C
+           CALL READRE(1,CHAR4(NZBDCL(11)),IABDC3,NZBDCL(13),M,NRET)
+           CALL READRE(NTY,CHAR4(NZBDCL(14)),IABDC4,NZBDCL(16),M,NRET)
+           NZBDCL(12) = IABDC3
+           NZBDCL(15) = IABDC4
+C
+C          CONSTRUIRE LES TABLEAUX BDC3,BDC4
+C           ---------------------------------
+           IF (IMIXTE .EQ. 0) THEN
+C            CAS CLASSIQUE
+            IF ( ICONST .EQ. 1 ) NDIM = 1
+             CALL COBD11(M,M(IAMPL4),NOEFF,M(NZTYNO(24)),NBFR,NOFR,
+     +         M(IATYIV),NTY,VAL,VAL,VAL,LB3,LB4,M(IABDC3),M(IABDC4),
+     +         M(IABDC4),M(IABDC4),M(IACOO4),NDIM,ICONST,FONINT,
+     +         VALCLR,VALCLD,VALCLC)
+            ELSE
+C
+C      PRISE EN COMPTE DES CONDITIONS AUX LIMITES POUR LES ELEMENTS
+C                    FINIS MIXTES
+             CALL COBMIX(M,M,M(IAMPL4),NOEFF,M(NZTYNO(24)),NBFR,NOFR,
+     +         M(IATYIV),NTY,VAL,VAL,VAL,LB3,LB4,M(IABDC3),M(IABDC4),
+     +         M(IABDC4),M(IABDC4),NDIM,ICONST,NZMAIL(2),FONINT,
+     +         VALCLR,VALCLD,VALCLC)
+            ENDIF
+            NCART = LB4/NBREMO
+            IF (NCART .EQ. 0) THEN
+              WRITE(IMPRIM,104)
+              CALL ARRET(1)
+            END IF
+         ELSE
+            NCART = 0
+         ENDIF
+       END IF
+C     --------------------------------------
+C     - TRAITEMENT DES RELATIONS LINEAIRES -
+C     --------------------------------------
+      IF(NCLRL. GT. 0) THEN
+C       -- MAJORER LES TAILLES DE BDC5 ET BDC6
+        NZBDCL(19) = (2*NMTRL+1)*NCLRL
+        NZBDCL(22) = (NMTRL+1)*NCLRL*NBREMO
+        CALL READRE(1,CHAR4(NZBDCL(17)),IABDC5,NZBDCL(19),M,NRET)
+        CALL READRE(NTY,CHAR4(NZBDCL(20)),IABDC6,NZBDCL(22),M,NRET)
+           NZBDCL(18) = IABDC5
+           NZBDCL(21) = IABDC6
+C
+C       -- REMPLIR LES TABLEAUX BDC5 ET BDC6
+        LB5 = 0
+        LB6 = 0
+        DO 10 I=1,NCLRL
+           M(IABDC5+LB5) = M(IATA5 + LB5)
+           NAUX = M(IATA5 + LB5) 
+           LB5           = LB5+1
+           CALL TRTATA(M(IATA6+LB6),M(IABDC6+LB6),NBREMO)
+           LB6           = LB6 + NBREMO
+           DO 10 J=1 ,NAUX 
+                M(IABDC5+LB5)   = M(IATA5 + LB5)
+                M(IABDC5+LB5+1) = M(IATA5 + LB5 + 1)
+                LB5             = LB5 + 2
+                CALL TRTATA(M(IATA6+LB6),M(IABDC6+LB6),NBREMO)
+                LB6             = LB6 + NBREMO
+   10    CONTINUE
+         CALL READRE(1,CHAR4(NZBDCL(17)),IABDC5,LB5,M,NRET)
+         CALL READRE(NTY,CHAR4(NZBDCL(20)),IABDC6,LB6,M,NRET)
+      ELSEIF(NCLRL .EQ. -1) THEN
+C       -- RELATION LINEAIRE PAR SOUS-PROGRAMME UTILISATEUR (SPCLRL)
+        IF (NBFR .EQ. 0) THEN
+C          --- ADRESSER LA S.D COOR
+           CALL SDREST(M,'COOR',NFCOOR,NICOOR,NZCOOR,16,NCCOOR,ICCOOR)
+           IACOO4 = NZCOOR(15)
+           IF ( NFCOOR .GT. 0 ) READ(NFCOOR) LE,(M(IACOO4+I-1),I=1,LE)
+C          --- ADRESSER LA S.D MAIL
+           CALL SDREST(M,'MAIL',NFMAIL,NIMAIL,NZMAIL,67,NCMAIL,IACMAI)
+           NFMAI1 = NFMAIL
+           IAMAI2 = NZMAIL(9)
+           NOPMAI = M(IAMAI2+11)
+           IF ( NOPMAI .EQ. 0 ) NFMAI1 = 0
+        END IF
+        NDIM   = M(NZCOOR(9)+2)
+        NNR = M(IAMAI2+3)
+        CALL READRE(1,'NOFR',IANOFR,NNR,M,NRET)
+        DO 999 I = 1 , NNR
+          M(IANOFR+I-1) = I
+  999   CONTINUE
+        CALL CALMAI(M,M(IANOFR),NNR,NTY,NFMAI1,NIMAIL,NFNDL1,
+     +              NINDL1,NFMPLR,NIMPLR,0)
+        CALL INICSD(M,'MPLR',NIMPLR,NZMPLR,19, NCMPLR,ICMPLR)
+        IAMPL2 = NZMPLR(9)
+        IAMPL4 = NZMPLR(15)
+C       -- ON ADRESSE ET ON REMPLIT LES TABLEAUX BDC5 ET BDC6
+        CALL COCLRL(M,M,M(IANOFR),NNR,NDIM,NTY,IAMPL2,IAMPL4,M(IACOO4),
+     +              NCLRL,NMTRL,LB5,LB6,NZBDCL(2))
+C
+      END IF
+      IF ( NOPFI .LE. 0 ) THEN
+C        ------  REAJUSTEMENT DE LA TAILLE DE BDC3,BDC4,5,6  ------
+         NMMAT3 = LB3
+         NMMAT4 = LB4
+         NMMAT5 = LB5
+         NMMAT6 = LB6
+      ELSE
+         NMMAT3 = MIN(3,LB3)
+         NMMAT4 = MIN(NBREMO,LB4)
+         NMMAT5 = MIN(2*NMTRL+1,LB5)
+         NMMAT6 = MIN((NMTRL+1)*NBREMO,LB6)
+      END IF
+C
+C     CONSTRUIRE LE TABLEAU  BDC2
+C     ---------------------------
+      NZBDCL(10) = 8
+      CALL READRE(1,CHAR4(NZBDCL(8)),IABDC2,NZBDCL(10),M,NRET)
+      NZBDCL(9)  = IABDC2
+C
+      M(IABDC2)   = NTY
+      M(IABDC2+1) = NCART
+      M(IABDC2+2) = NCLRL
+      M(IABDC2+3) = NOPFI
+      M(IABDC2+4) = NMMAT3
+      M(IABDC2+5) = NMMAT4
+      M(IABDC2+6) = NMMAT5
+      M(IABDC2+7) = NMMAT6
+C
+      IF ( NOPFI .EQ. 1  .AND.  NFBDCL .EQ. 0 ) THEN
+         WRITE (IMPRIM,102)
+         STOP
+      END IF
+C
+C     SAUVEGARDE DE LA S.D SUR FICHIER
+C     --------------------------------
+      NMEBDC = 0
+      NZBDCL(13)  = NMMAT3
+      NZBDCL(16)  = NMMAT4
+      NZBDCL(19)  = NMMAT5
+      NZBDCL(22)  = NMMAT6
+      CALL SDSAUV(M,'BDCL',NFBDCL,NIBDCL,NZBDCL,22,NCBDCL,ICBDCL,
+     +           NMEBDC)
+      IF ( NOPFI .NE. 0 ) THEN
+C         ------  OPTION CARTE PAR CARTE  ------
+         IA4 = IABDC4 - 1
+         IA3 = IABDC3
+         L3  = 3
+         LE  = L3+NBREMO +2
+         DO 13 I=1,NCART
+            WRITE(NFBDCL) LE,L3,(M(IA3-1+J),J=1,L3),
+     +                    NBREMO,(M(IA4+J),J=1,NBREMO)
+            IA3    = IA3+L3
+            IA4    = IA4+NBREMO
+   13    CONTINUE
+C
+         IA5 = IABDC5
+         IA6 = IABDC6
+         DO 40 I=1,NCLRL
+             L5  = 2*M(IA5)+1
+             L6  = NBREMO*(M(IA5)+1)
+             LE  = L5+L6+2
+             WRITE (NFBDCL) LE,L5,(M(IA5-1+J),J=1,L5),
+     +                      L6,(M(IA6-1+J),J=1,L6)
+             IA5    = IA5+L5
+             IA6    = IA6+L6
+   40    CONTINUE
+      END IF
+      IF (NCART .NE. 0) THEN
+         CALL READRE(1,CHAR4(NZBDCL(11)),NZBDCL(12),NZBDCL(13),M,NRET)
+         CALL READRE(NTY,CHAR4(NZBDCL(14)),NZBDCL(15),NZBDCL(16),M,NRET)
+      END IF
+      IF (NCLRL .NE. 0) THEN
+         CALL READRE(1,CHAR4(NZBDCL(17)),NZBDCL(18),NZBDCL(19),M,NRET)
+         CALL READRE(NTY,CHAR4(NZBDCL(20)),NZBDCL(21),NZBDCL(22),M,NRET)
+      END IF
+C
+C    MISE A JOUR DU COMMON ASSOCIE
+C    -----------------------------
+      CALL SAUCSD(M,'BDCL',NIBDCL,NZBDCL,22,NCBDCL,ICBDCL)
+C
+C    TUER LES TABLEAUX DE TRAVAIL
+C    ----------------------------
+      CALL TUER(':TIV',M)
+      IF ( IEMPLR .EQ. 0 ) CALL TUER('NOFR',M)
+      IMPRE = IMPRS
+      CALL BAVARD(IMPRE)
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,103)
+C
+C 100 FORMAT(/1X,78('&')/1X,'MODULE COBDC1 : ',A)                       #GB
+C 101 FORMAT(1X,' %% ERROR COBDC1 : CONSTRUCTION OF D.S. TYNO',         #GB
+C    +' OR D.S. MPLR IS REQUESTED ',/,10X,' AND D.S. MAIL DOES NOT',    #GB
+C    +'  EXIST'/)                                                       #GB
+C 102 FORMAT(1X,' %% ERROR COBDC1 : NOPFI=1 AND NFBDCL=0 ',             #GB
+C    +      'INSTEAD OF >0'/)                                           #GB
+C 103 FORMAT(' END OF MODULE COBDC1 '/1X,78('&')/)                      #GB
+C 104 FORMAT(1X,' %% ERROR COBDC1 : THE NUMBER OF NODES RESPONDING',    #GB
+C    +       ' TO THE TABLE DESCRIPTION NOFR IS ZERO'/)                 #GB
+C 105 FORMAT(1X,' %% WARNING COBDC1 : ', /,                             #GB
+C    +       '    PARAMETERS IATA5 - IATA6 HAVE CHANGED   ', /,         #GB
+C    +       '    PARAMETER VALCLC HAS BEEN ADDED'/)                    #GB
+C
+  100 FORMAT(/1X,78('&')/1X,'MODULE COBDC1 : ',A)                       #F
+  101 FORMAT(1X,' %% ERREUR COBDC1 : LA CONSTRUCTION DE LA S.D TYNO',   #F
+     +' OU MPLR EST DEMANDEE ',/,10X,' ET LA SD MAIL N EXISTE PAS'/)    #F
+  102 FORMAT(1X,' %% ERREUR COBDC1 : NOPFI=1 ET NFBDCL=0 ',             #F
+     +      'AU LIEU DE >0'/)                                           #F
+  103 FORMAT(' FIN DU MODULE COBDC1 '/1X,78('&')/)                      #F
+  104 FORMAT(1X,' %% ERREUR COBDC1 : LE NOMBRE DE NOEUDS REPONDANT',    #F
+     +       ' AU DESCRIPTIF DU TABLEAU NOFR EST NUL'/)                 #F
+ 105  FORMAT(1X,' %% ATTENTION COBDC1 : ',/,                            #F
+     +       '    LES PARAMETRES IATA5 - IATA6 ONT CHANGES ',/,         #F
+     +       '    LE PARAMETRE  VALCLC  A ETE AJOUTE ')                 #F
+C
+      END

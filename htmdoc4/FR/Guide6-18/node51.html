@@ -1,0 +1,558 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Description complète du module</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Description complète du module">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1131 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1135 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1137 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1139 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1140 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node51.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node51.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node51.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1138 HREF="node52.html">6 Visualisations diverses</A>
+<B>Sup.: </B> <A NAME=tex2html1136 HREF="node47.html">5 Visualisation de surfaces</A>
+<B> Préc.: </B> <A NAME=tex2html1132 HREF="node50.html">5.3 Utilisation de  VIS3XX </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04640000000000000000> Description complète du module</A></H1>
+<P>
+<H2><A NAME=SECTION04641000000000000000> Les différentes entrées possibles</A></H2>
+<P>
+<b> Utilisation sur résultats éléments finis </b> : Les
+             structures de données admissibles pour le maillage en triangles sont
+ la structure<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Du nom de l'auteur du module, A. Marrocco.)</I></FONT>
+             de données  <b> AM</b> ou 
+      la structure de données  <b> NOPO</b>.  <P>
+<P>
+<P>
+<P>
+      La structure <b> AM</b> est composée de 2 enregistrements (binaires) :
+ <UL><LI>  N, NT, ...
+   <LI>  NU(3,NT), C(2,N), JND(NT), ...
+ </UL>
+<P>
+             où N est le nombre de noeuds du maillage et NT le nombre de 
+             triangles. NU est le tableau de numérotation des sommets et 
+             C le tableau des coordonnées des noeuds. JND est un tableau
+             contenant le numéro de sous-domaine de chaque élément.  <P>
+<P>
+<P>
+<P>
+             La structure de données <b> NOPO</b> doit être 2D et 
+             composée de triangles P1 uniquement. <P>
+<P>
+<P>
+<P>
+             En ce qui concerne les résultats d'un calcul défini sur le 
+             maillage,  plusieurs possibilités sont offertes :
+<P>
+<UL><LI> le fichier (binaire) contient une suite d'enregistrements,
+             chaque enregistrement correspondant aux valeurs nodales d'une
+             solution (vecteur de longueur N)
+<P>
+       <LI> le fichier (binaire) est composé d'une suite d'enregistrements,
+             chaque enregistrement contenant les vecteurs
+             U(N), V(N), C(2,N) et X.
+<P>
+             (U et V peuvent représenter un vecteur solution,
+               C est le tableau des coordonnées des noeuds et
+               X est un scalaire réel)
+<P>
+       <LI>  le fichier contient une structure <b> B</b> (associée à la structure <b> NOPO</b>). <P>
+</UL>
+<P>
+<P>
+<P>
+<b> Utilisation, visualisation d'un tableau T(NX,NY) </b> :
+             Le fichier (binaire) est constitué d'une suite d'enregistrements,
+             chacun ayant une longueur NX*NY et correspondant à un tableau
+             T(NX,NY).  <P>
+             Le programme demandera de préciser le numéro de l'enregistrement.
+             NX et NY doivent être les mêmes pour les différents enregistrements
+             et ces paramètres doivent être compatibles avec ceux définis 
+             (plus loin) à l'aide de la commande MAILLE-XY.<P>
+<P>
+<P>
+<P>
+<b> Utilisation d'une fonction externe </b> :  Déjà vu. <P>
+<P>
+<P>
+<P>
+<b> Fonction F tapée au clavier </b> : On utilise ici les fonctions interprétées. <P>
+<P>
+<H2><A NAME=SECTION04642000000000000000>5.4.2 Commandes principales</A></H2>
+<P>
+Il s'agit des commandes BORNES-XY, MAILLE-XY et GRAD-ECH-XYZ. <P>
+<P>
+<P>
+<P>
+<b> BORNES-XY </b> <P>
+<P>
+<P>
+ Cette commande permet de définir une fenêtre (rectangulaire)
+ dans le plan (X,Y), qui sera le domaine de définition de la 
+ fonction <b>F(X,Y)</b> à représenter. <P>
+<P>
+ Les paramètres à donner sont:  XMIN, XMAX, YMIN et YMAX les extrémités de la fenêtre. <P>
+<P>
+ Les valeurs initiales sont respectivement  0, 1 , 0 et 1  <P>
+<P>
+ Dans le cas où on utilise le module comme interprétation
+              de résultats éléments finis, on prend pour XMIN, XMAX,
+              YMIN et YMAX les bornes du domaine.  <P>
+<P>
+<P>
+<P>
+<b> MAILLE-XY </b> <P>
+<P>
+<P>
+<P>
+ Permet de définir une grille dans la fenêtre définie par XMIN, XMAX, YMIN et YMAX.
+<P>
+              Les paramètres à donner sont : <P>
+<P>
+<UL><LI>     NX , nombre de points dans la direction X  et
+      NY , nombre de points dans la direction Y  <P> 
+</UL>
+              Les valeurs initiales sont NX = NY = 40. <P>
+<P>
+<P>
+<P>
+<b> GRAD-ECH-XYZ </b> <P>
+<P>
+<P> 
+ Permet le choix de l'échelle de représentation,
+               linéaire ou logarithmique, dans la direction Z uniquement.
+               Le choix initial correspond à une échelle linéaire.  <P>
+<P>
+<H2><A NAME=SECTION04643000000000000000> Caractéristiques générales de l'affichage</A></H2>
+<P>
+     Il y a initialement une mise à l'échelle automatique de l'objet 3D à
+        représenter (On peut éventuellement empêcher cela !). <P>
+<P>
+<P>
+<P>
+     Les commandes disponibles à ce niveau  sont :
+       OBS, DIM, MODE, AXES, LEGEND  et (return)   <P>
+<P>
+<P>
+<P>
+       La touche ''return'' permet de sortir du présent sous-programme  et dans le 
+       cas présent d'exécuter effectivement le dessin. <P>
+<P>
+La signification des commandes ci-dessus est maintenant donnée:  <P>
+<P>
+<P>
+<P>
+<b> OBS </b> <P>
+<P>
+<P>
+<P>
+ Positionnement de l'observateur en coordonnées sphériques 
+               et angle de visée.  
+               Les paramètres à donner sont:
+<P>
+<UL><LI>          <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img2.gif"> l'angle par rapport à l'axe OX  (en degrés)
+     <LI>          <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif"> l'angle par rapport au plan XOY (en degrés)   (élévation)
+     <LI>          <b>vis</b> le demi angle de vision (en degrés)   (valeur <b>&lt;</b> 90).
+</UL>
+<P>
+               Les valeurs initiales de ces paramètres sont: <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img2.gif"><b> = -30</b>, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif"><b> = 15</b> et
+                                                             <b> vis = 2</b>. <P>
+<P>
+<P>
+<P>
+               L'observateur regarde toujours le centre de la boîte
+               définie par XMIN, XMAX, YMIN, YMAX, ZMIN et ZMAX et son éloignement 
+               est calculé  automatiquement de manière  à voir tout l'objet.  <P>
+<P>
+<P>
+<P>
+<b> DIM </b> <P>
+<P>
+<P>
+<P>
+   Permet de définir ou de modifier la taille (en cm.) du dessin.
+<P>
+   Les paramètres à donner sont:    X1, X2, Y1 et Y2   <P>
+<P>
+   Les valeurs initiales dépendent du terminal utilisé et correspondent
+               à la  taille maximum utilisable. <P>
+<P>
+<P>
+<P>
+<b> MODE </b> <P>
+<P>
+<P>
+<P>
+   Mode d'affichage de la surface. Il y a plusieurs possibilités :
+<P>
+<UL><LI> MODE = 1 ou 2 : 
+        Le domaine de définition de la fonction est :
+               X dans l'intervalle  [ XMIN, XMAX ]  et 
+               Y dans l'intervalle  [ YMIN, YMAX ].
+<P>
+        Dans le cas présent ce sera aussi le domaine affiché.  <P>
+<P>
+        Pour MODE = 1 la surface est représentée à l'aide de lignes. <P>
+        Pour MODE = 2 la surface est représentée à l'aide d'une grille.
+<P>
+  <LI>  MODE = 3 ou 4 :
+         Le domaine de définition de la fonction est :
+              X dans l'intervalle  [ XMIN, XMAX ] et
+              Y dans l'intervalle  [ YMIN, YMAX ].
+<P>
+         Dans le cas présent le domaine affiché pourra être différent 
+               du domaine de définition car on impose des contraintes supplémentaires
+               par les relations
+<P>
+                <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img96.gif"></DIV>
+<P>
+               On a le choix des paramètres CX, CY, B0, B1, TX et TY qui sont respectivement
+               initialisés aux valeurs 0, 0, 0,  1, 1  et 1.
+<P>
+               Pour MODE = 3 la surface est représentée à l'aide de lignes. <P>
+               Pour MODE = 4 la surface est représentée à l'aide d'une grille.
+<P>
+  <LI>  MODE = 5  ou 6 :
+         Le domaine de définition de la fonction est :
+               X dans l'intervalle  [ XMIN, XMAX ] et
+               Y dans l'intervalle  [ YMIN, YMAX ].
+<P>
+         Dans le cas présent le domaine affiché pourra être différent 
+               du domaine de définition car on impose des contraintes supplémentaires
+               par les relations
+<P>
+                 <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img97.gif"></DIV>
+<P>
+               On a le choix des paramètres CX, CY, B0, B1, TX, TY, AX et AY qui sont
+              respectivement
+               initialisés aux valeurs 0, 0, 0, 1, 1, 1, 1 et 1.
+<P>
+               Pour MODE = 5 la surface est représentée à l'aide de lignes. <P>
+               Pour MODE = 6 la surface est représentée à l'aide d'une grille.
+<P>
+   <LI>  MODE = 7 ou 8
+          Le domaine de définition de la fonction est :
+               X dans l'intervalle  [ XMIN, XMAX ] et
+               Y dans l'intervalle  [ YMIN, YMAX ].
+<P>
+               Dans le cas présent le domaine affiché pourra être différent 
+               du domaine de définition car on
+               impose des contraintes supplémentaires par les relations
+<P>
+                  <b>       Ai *X + Bi *Y + Ci &lt; 0   </b>
+<P>
+               Contraintes linéaires définissant des demi-plans. On peut avoir jusqu'à
+               10 relations de ce type.
+<P>
+               Les valeurs initiales sont 2 relations linéaires et les valeurs 
+               suivantes pour les paramètres
+<P>
+               <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img98.gif"></DIV>
+               <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img99.gif"></DIV>
+<P>
+               Pour MODE = 7 la surface est représentée à l'aide de lignes. <P>
+               Pour MODE = 8 la surface est représentée à l'aide d'une grille.   <P>
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> AXES </b>   <P>
+<P>
+<P>
+<P>
+ Partie relative aux AXES.  Tracé d'axes gradués et référencés dans l'espace.  <P>
+<P>
+<P>
+<P>
+  L'écriture dans l'espace (3D) est faite par transformation d'un axe 
+de  référence décrit  sur le segment  (0,0),(1,0)  du plan  XOY. Les différents 
+paramètres  définissant  l'axe sont  affectés  ou  modifiés  dynamiquement par 
+l'intermédiaire d'un menu indiquant les différentes actions possibles.
+<P>
+  Ainsi, lorsqu'on utilise le mot clef (ou commande) AXES, il apparaîtra
+à la console:
+<P>
+<PRE>|-------------------------------------------------------------------|
+| ACTUELLEMENT on trace  N axes                                     |
+|  aspect , mod_const , leg_axes , nb_axes , edit_contr , (return)  |
+|-------------------------------------------------------------------|
+</PRE>
+<P>
+ N  rappelle le nombre d'axes qui vont être tracés
+    (cette valeur est initialisée à 0,  (pas de tracé)).   <P>
+<P>
+ La ligne du dessous indique les différentes commandes disponibles.
+ SEUL le premier caractère de la commande - majuscule (ou minuscule selon
+ l'implémentation) - est pris en compte pour la réponse;
+ ce caractère peut être remplacé par le numéro d'ordre
+de la commande, soit 1 pour ASPECT, 2 pour MOD-CONST,  etc ...  <P>
+<P>
+<P>
+<P>
+<b> LEGEND  </b> <P>
+<P>
+<P>
+<P>
+      A l'aide de cette commande, on pourra définir une légende sur le
+                 dessin (nombre de lignes maximum 5).
+                 On pourra aussi éventuellement choisir l'emplacement, la taille
+                 des caractères et l'épaisseur de tracé.   <P>
+<P>
+<H2><A NAME=SECTION04644000000000000000>5.4.4 Axes</A></H2>
+<P>
+Cette section revient sur la définition des axes et donne le détail des différentes commandes
+mentionnées ci-dessus.  <P>
+<P>
+<P>
+<P>
+<b> ASPECT </b> <P>
+<P>
+<P>
+<P>
+ Il y a différentes matérialisations possibles de la &quot;boîte-repère&quot; 
+        (parallélépipède) contenant l'objet à visualiser.
+<P>
+<P><A NAME=2639>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img100.gif">
+<BR><STRONG>Figure:</STRONG> <i> Boîtes-repères 1, 2 et 3</i><A NAME=2635iBotesrepres12et3i2635>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2649>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img101.gif">
+<BR><STRONG>Figure:</STRONG> <i> Boîtes-repères 4, 5, 6 et 7</i><A NAME=2645iBotesrepres456et7i2645>&#160;</A><BR>
+<P>
+<P>
+Les différentes boîtes-repères sont visibles sur les figures <A HREF="#figbr123">5.1</A> et <A HREF="#figbr4567">5.2</A> pour
+les cas 1 à 7. La boîte-repère numéro 0 est celle où l'on ne visualise rien, tandis que la
+boîte-repère de numéro négatif est celle où on matérialise
+le parallélépipède complet. <P>
+<P>
+<P>
+<P>
+Notons que la boîte-repère 2 est la valeur par défaut. <P>
+<P>
+<P>
+<P>
+ On donne ensuite la couleur de tracé de la boîte-repère (et des graduations), c'est-à-dire la
+    densité de Rouge  R  (0,1), la 
+    densité de Vert   V  (0,1) et la
+    densité de Bleu   B  (0,1). Il y a des 
+         possibilités  de modification.   <P>
+    Remarque: 
+        Ces données R,V,B seront évidemment transmises au programme VIS3D
+        mais celui-ci ne les utilise pas actuellement. <P>
+<P>
+<P>
+<P>
+<b> MOD-CONST </b> <P>
+<P>
+<P>
+<P>
+ Mode de définition et de construction des axes (graduations) tracés :
+<P>
+<UL><LI> MOD-CONST = 1 (valeur par défaut) :  <P>
+        choix AUTOMATIQUE des axes à tracer (nombre  0, 3, 4, 5 ou 6)
+        de sorte que les graduations se trouvent à l'extérieur de la boîte
+        en fonction de la position de l'observateur
+        (actuellement l'observateur doit se trouver dans le demi espace <b> Z &gt; 0 </b>).
+<P>
+  <LI> MOD-CONST =  -1  : <P>
+        le choix du positionnement des axes à tracer n'est pas réactualisé
+        en fonction  de l'observateur (les graduations et références sont
+        considérées comme partie intégrante du précédent objet 
+        (l'utilisation d'un tel mode peut avoir pour conséquence une écriture
+        à l'envers, entre autres).
+<P>
+  <LI>  MOD-CONST =  2  ( manuelle - non recommandée) :  <P>
+         TOUS les paramètres définissant les axes  sont à fournir.
+         Ainsi pour chaque axe, l'utilisateur devra d'abord fournir:  <P>
+<P>
+<P>
+<P>
+     <b> [A] les 15 paramètres suivants</b> :   <P>
+<P>
+<P>
+<P>
+     <UL><LI>       1 : le numéro du point de départ (1, 2, 3, ...8). La
+                        numérotation des points est celle portée sur la figure <A HREF="#fignumpoi">5.3</A>.
+<P>
+       <P><A NAME=2659>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img102.gif">
+<BR><STRONG>Figure:</STRONG> <i> Numéros des points du cube</i><A NAME=2655iNumrosdespointsducubei2655>&#160;</A><BR>
+<P>
+<P>
+        <LI>       2 : le numéro du point final     (1, 2, 3, ...8)
+<P>
+        <LI>       3 : la valeur au point de départ
+<P>
+        <LI>       4 : la valeur au point final. <P>
+                        Les valeurs aux extrémités sont les 
+         valeurs à affecter, par exemple pour l'axe 1-2 : XMIN, XMAX
+         (Si on décide de tracer l'axe 1-7, diagonal , valeurs ????)
+<P>
+        <LI>       5 : le type d'échelle de graduation (<b>&lt;0</b> log, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif"><b> 0 </b> linéaire).
+<P>
+                        Par défaut l'échelle de graduation est linéaire. Si l'échelle log
+         est choisie, l'objet doit être défini et décrit dans la même
+         échelle, il y a donc risque de problèmes de compatibilité.
+<P>
+        <LI>       6 : indicateur de référence sur axe (valeur entière IGRAD).
+<P>
+           <UL><LI>    0 : pas d'écriture des valeurs relatives à la graduation
+            <LI>   <b> &gt; 0 </b> : écriture paralléle à la direction de l'axe  <P>
+                    = 1 :  au dessous de l'axe  (axe de référence)   <P>
+                    <b> &gt; 1 </b> : au dessus  <P>
+            <LI>   <b> &lt; 0 </b> : écriture perpendiculaire à la direction de l'axe  <P>
+                     = -1 au dessous  <P>
+                    <b> &lt; -1 </b>  au dessus.  <P>
+           </UL>
+<P>
+        <LI>       7 : mode de génération des graduations.
+<P>
+           <UL><LI>    0 ( <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif"> 1 ou 2) :  subdivision en NGRAD intervalles référencés
+                           chaque intervalle étant  subdivisé en  NSUB
+                           sous-intervalles.
+             <LI>  1  : on gradue à l'aide de l'intervalle élémentaire
+                           XINT avec des références tous les NGRAD intervalles.
+                           XINT est donné en unités objet, c'est-à-dire par
+                           rapport à [0,1].
+             <LI>  2  : mode de graduation analogue à 1 mais cette fois
+                           XINT est donné en unités sujet, c'est-à-dire 
+                           par rapport aux valeurs sur l'axe (XMIN, XMAX, ...).
+           </UL>
+<P>
+        <LI>       8 : format d'écriture des valeurs (NF entier).
+<P>
+           <UL><LI>  NF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif">  0  : format FORTRAN F avec NF chiffres après le point décimal
+             <LI>  NF = -1  :      format FORTRAN I
+             <LI>  NF <b> &lt; </b> -1  :  format FORTRAN E avec <b>|NF|</b> chiffres significatifs.
+           </UL>
+<P>
+        <LI>       9 : épaisseur de tracé (graduations,  nombres, références).
+<P>
+         Possibilité de traits épaissis  (valeur donnée en mm.).
+<P>
+        <LI>      10 : facteur d'agrandissement en X des caractères.
+<P>
+        <LI>      11 : facteur d'agrandissement en Y des caractères.
+<P>
+        <LI>      12 : facteur d'agrandissement des tirets (graduations).
+<P>
+         La taille par défaut des caractères par rapport à l'axe de référence 
+         est <b>0.025</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img61.gif"><b> 0.025</b> unités et la taille des tirets est 0.05. <P>
+         Les paramètres 10,11,12 permettent d'en modifier la valeur relative :
+         Valeur <b>&gt;</b> 1 : agrandissement  ou
+         Valeur <b>&lt;</b> 1 : diminution.  <P>
+<P>
+        <LI>      13 : nombre d'intervalles référencés (NGRAD).
+<P>
+        <LI>      14 : nombre de sous-intervalles   (NSUB).
+<P>
+        <LI>      15 : longueur de l'intervalle élémentaire  (XINT). 
+     </UL>
+<P>
+              (13,14,15  sont liés au mode de génération des graduations 7). <P>
+<P>
+     <P>
+<P>
+    <b> [B]</b> <P>
+<P>
+     <P>
+<P>
+      L'utilisateur devra ensuite donner éventuellement la légende relative
+       à l'axe, préciser si il veut encadrer cette légende et donner
+       l'emplacement de celle-ci.  (8 emplacements possibles, cf. figure <A HREF="#figposleg">5.4</A>).
+<P>
+<P><A NAME=2669>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img103.gif">
+<BR><STRONG>Figure:</STRONG> <i> Positionnement des légendes sur les axes</i><A NAME=2665iPositionnementdeslgendessurlesaxesi2665>&#160;</A><BR>
+<P>
+<P>
+   (Attention, il y a  risque d'incompatibilité entre l'écriture des valeurs et les emplacements 
+              des légendes, par exemple 
+              IGRAD = -1   et IPL = 1 ou 2 ; <P>
+              IGRAD <b>&lt;</b> -1  et IPL = 3 ou 4 ; <P>
+              IGRAD = 1  et IPL = 7 ; <P>
+              IGRAD <b>&gt;</b> 1  et IPL = 5 ...). <P>
+<P>
+<P>
+<P>
+   <b> [C]</b> <P>
+<P>
+<P>
+<P>
+       Finalement l'utilisateur devra préciser le vecteur qui avec l'axe
+       définira le plan d'écriture des graduations, valeurs et légendes des axes.
+<P>
+   <UL><LI> <b> LEG-AXES</b> : 
+        Permet de définir ou modifier les références (légendes)
+        sur les 3 axes principaux (en X, en Y, en Z, ce sont les 3 premiers)
+        Le texte est tapé au clavier.
+<P>
+    <LI> <b> NB-AXES</b> :
+        Permet de choisir ou modifier le nombre d'axes effectivement tracés.
+        (en automatique, le nombre d'axes est 0, 3, 4, 5 ou 6)
+<P>
+    <LI> <b> EDIT-CONTR</b> : 
+        Permet de contrôler et de modifier localement les paramètres
+        définissant les axes. Seule l'échelle de graduation de l'axe ne pourra
+        pas être modifiée car elle est en principe liée à la description 
+        de l'objet que l'on veut représenter.
+        Les paramètres intervenant ici sont les mêmes que ceux décrits
+        lors de la construction des axes numéro  2.
+<P>
+    <LI> <b> return</b> :
+       Permet de sortir du module et de poursuivre le traitement.  <P>
+    </UL></UL>   
+                
+<P>
+<P>
+Suivent deux exemples. <P>
+<P>
+<P><A NAME=2679>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img104.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple VIS3XX: définition manuelle</i><A NAME=2675iExempleVIS3XXdfinitionmanuellei2675>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2690>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img105.gif">
+<BR><STRONG>Figure 5.6:</STRONG> <i> Exemple VIS3XX: NOPO et B</i><A NAME=2686iExempleVIS3XXNOPOetBi2686>&#160;</A><BR>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1131 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1135 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1137 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1139 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1140 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node51.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node51.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node51.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1138 HREF="node52.html">6 Visualisations diverses</A>
+<B>Sup.: </B> <A NAME=tex2html1136 HREF="node47.html">5 Visualisation de surfaces</A>
+<B> Préc.: </B> <A NAME=tex2html1132 HREF="node50.html">5.3 Utilisation de  VIS3XX </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

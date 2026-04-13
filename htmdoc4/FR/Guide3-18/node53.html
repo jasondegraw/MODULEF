@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Description rapide de la méthode</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Description rapide de la méthode">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1510 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1516 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1518 HREF="node54.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1520 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1521 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node53.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node53.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node53.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1519 HREF="node54.html"> Version simplifiée</A>
+<B>Sup.: </B> <A NAME=tex2html1517 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B> Préc.: </B> <A NAME=tex2html1511 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00631000000000000000> Description rapide de la méthode</A></H2>
+<P>
+Cette méthode permet de construire le maillage
+de tout domaine de topologie cylindrique à partir de la 
+connaissance d'un maillage 2D de référence par empilement de couches 
+d'éléments 3D. La nature des éléments 3D est déduite de celle des éléments 2D du maillage
+de référence. <P> 
+<P>
+En fait, tout domaine qu'il est possible de définir de cette façon
+sera dit de topologie cylindrique.<P>
+<P>
+La donnée de ce mailleur est donc le maillage 2D d'une
+section de référence et la
+définition des sections le long de la génératrice du &quot;cylindre&quot;. <P>
+<P>
+<P><A NAME=4278>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img122.gif">
+<BR><STRONG>Figure 3.8:</STRONG> <i> Correspondance 2D - 3D</i><A NAME=4274iCorrespondance2D3Di4274>&#160;</A><BR>
+<P>
+<P>
+Cette méthode est connue
+sous le nom de méthode<A NAME=4041>&#160;</A> de &quot;translation-empilement&quot; ou 
+d&quot;extrusion&quot;. <P> 
+<P>
+Aux points d'un maillage 2D sont associés des
+segments dans l'espace, aux segments d'un maillage 2D sont associées des couches de  quadrangles 
+dans l'espace, aux
+triangles sont associés des pentaèdres, aux quadrangles des hexaèdres.  La connectivité est déduite
+de celle du maillage bidimensionnel de base et de l'indice de la section. <P> 
+<P>
+Afin de permettre de traiter des domaines comprenant l'axe du cylindre associé, il
+ est nécessaire de considérer les cas de dégénérescence possibles 
+(cf. exemple), un quadrangle donnant
+lieu à la création de pentaèdres et non plus d'hexaèdres.  <P>
+<P>
+<P>
+<P>
+Comme données, ce mailleur nécessite la fourniture du maillage bidimensionnel d'une section
+représentative du domaine et la définition d'une fonction de transport de cette section servant à définir
+l'ensemble des couches de l'empilement à réaliser. <P>
+<P>
+<P>
+<P>
+L'efficacité de la méthode résulte des nombreuses possibilités offertes pour
+définir les coordonnées des sommets des sections à partir soit directement du maillage 2D de base,
+soit, section par section à partir de la définition d'une première section. Un sommet 3D est connu 
+grâce au sommet 2D duquel il se déduit et grâce à  son indice <b>k</b> de section; par suite, il suffira
+de fournir, selon les cas, les données suivantes: <P>
+<UL><LI> Mailles à pas constant dans la direction de l'axe du cylindre: le  pas
+correspondant à l'espacement des points dans cette direction;
+<LI> Mailles à pas variables dans la direction de cet axe:  sous la forme d'un tableau,
+les pas correspondants;
+<LI> Transport quelconque de la section de base: sous la forme de fonctions, la transformation
+permettant de connaître les trois coordonnées des points à partir des deux coordonnées du point de base
+correspondant et de l'indice de section;
+<LI> Transport quelconque à partir d'une section déjà construite: sous la forme de 
+fonctions, la transformation
+permettant de connaître les trois coordonnées des points de la section à créer à partir des 
+ coordonnées du point associé de la section précédente.
+</UL>
+<P>
+<P>
+<P>
+Les références  des faces, des arêtes et des points du maillage créé sont définies
+par l'utilisateur, tout comme le numéro de sous-domaine des éléments créés; ces valeurs sont
+déduites, selon une correspondance donnée (cf. ci-dessous), des valeurs présentes dans le maillage de départ.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1510 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1516 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1518 HREF="node54.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1520 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1521 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node53.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node53.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node53.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1519 HREF="node54.html"> Version simplifiée</A>
+<B>Sup.: </B> <A NAME=tex2html1517 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B> Préc.: </B> <A NAME=tex2html1511 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,73 @@
+      SUBROUTINE PS3Q1D(M,NOCAL,NOTELF,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  NDSDE,X,Y,Z,SURF,LSURF,
+     +                  NOREF,NDSM,NOPTIO,NFPOBA,LCPT,BE)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  S.P. PS3Q1D : CALCUL DES SECONDS MEMBRES DE L HEXAPQ1D ELASTIQUE
+C  -----------   
+C  PARAMETRES :  VOIR BROCHUE 95 OU PROGRAMME DE DOC ESXDOC
+C  ----------
+C  REMARQUE :
+C  ----------
+C    LA VARIABLE EXIMAG DECLAREE DS LE COMMON DOIMAG SERT A IDENTIFIER
+C    LE TRAITEMENT VISCOELASTIQUE (2: PRESENCE DE PARTIE IMAGINAIRE,
+C    1: SINON)
+C    CETTE FACON DE FAIRE EST RENDUE NECESSAIRE POUR LES FORCES CAR
+C    LE NOTELF EST SYSTEMATIQUEMENT MIS A ZERO LORSQU'AUCUNE FORCE
+C    N'EST IMPOSEE SUR L'ELEMENT ET IL EST DONC IMPOSSIBLE DE
+C    CONNAITRE LA LONGUEUR DU TABLEAU DANS CE CAS
+
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR  : TECHSONIC  1994       TEL : 93 74 94 71
+C  ..................................................................
+      DOUBLE PRECISION SURF(*),BE(NDSM,*)
+      INTEGER EXIMAG
+      DIMENSION M(*),X(*),Y(*),Z(*),NOREF(*),NOTELF(*)
+      DATA IATAB /0/
+      COMMON/DOIMAG/EXIMAG,NXZ(1023)
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NTAB   = ICHAR4('3Q1G')
+      NSTOC = -1
+      NCONTR = 0
+      IF ( NOPTIO .GE. 3 ) NCONTR = 1
+
+      IF(NOCAL-1) 1,1,2
+    1 CONTINUE
+         NINDI  = 2
+         NPI    = 8
+         NPIS   = 4
+
+         EXIMAG = INT(NOTELF(1)/100) + 1
+         NMMAST = 32 * NBREMO * NDSM * EXIMAG
+         LSURF  = NDSM * 3 * NBREMO * NPIS * EXIMAG
+
+         RETURN
+C
+    2 IF(LCPT-1) 3,3,4
+    3 CALL FINDEL(M,NTYTA,NTAB,IATAB,NFPOBA)
+      GO TO 5
+
+    4 CALL FINDIA(NTAB,IATAB)
+      IF ( IATAB .LE. 0 ) GOTO 3
+
+    5 NBPOLY = 8
+      NPI    = 8
+      NBPOLS = 4
+      NPIS   = 4
+      IAPOID = IATAB
+      IAPOL  = IAPOID + NBREMO * ( NPI + NPIS )
+      IADPOL = IAPOL  + NBREMO * ( NPI * NBPOLY + NPIS * NBPOLS )
+      IAPOIS = IAPOID + NBREMO * NPI
+      IAPOS  = IAPOL  + NBREMO * NPI * NBPOLY
+      IADPOS = IADPOL + NBREMO * 3 * NPI * NBPOLY
+
+      NMMAST = 32 * NBREMO * NDSM *EXIMAG
+ 
+      CALL PS3Q1X(NBPOLY,NPI,M(IAPOL),M(IADPOL),NOTELF,
+     +            NPIS,M(IAPOIS),
+     +            M(IAPOS),M(IADPOS),SURF,NDSDE,X,Y,Z,NOREF,NDSM,
+     +            NOPTIO,BE)
+      RETURN
+      END

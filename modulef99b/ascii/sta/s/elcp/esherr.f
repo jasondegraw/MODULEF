@@ -1,0 +1,66 @@
+      SUBROUTINE ESHERR (NOCAL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,SUR,LSUR,
+     +                   NDSM,BE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CALCUL LE SECOND MEMBRE ELEMENTAIRE POUR UN ELEMENT
+C  ---   TRIANGULAIRE DE PLAQUE.LES SOMMETS SONT LES SUPPORTS DES DEGRES
+C        DE LIBERTEES : DZ , RX , RY . 9 FONCTIONS DE BASE .
+C  EN ENTREE :
+C    X,Y     : COORDONNEES DES 3 SOMMETS
+C    R(J,L)  : = W(L)*P(J,L)  , W(L) POIDS DES LL POINTS D'INTEGRATION
+C            : P(J,L) VALEURS DE LA J-IEME FONCTION DU BASE AU L-IEME
+C            : POINT D'INTEGRATION
+C    LL      : NBRE DE POINTS D'INTEGRATION DE LA QUADRATURE.
+C  EN SORTIE :
+C    BE      : SECOND MEMBRE ELEMENTAIRE   EN D.P.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : VAZEILLES  VERSION DU 05-05-1982
+C ....................................................................
+      DOUBLE PRECISION SUR,BE,X21,X31,X32,Y21,Y31,Y32,DJ,R,B1
+      DIMENSION X(*),Y(*),R(9,3),SUR(NDSM,*),BE(NDSM,9)
+      COMMON /THELA0/ INDICV,INDICS,INDICL,INDICP,X21,X31,X32,Y21,Y31,
+     +                Y32,DJ,NR(1006)
+      DATA R/0.8333331D-01,0.D+00,0.2083333D-01,0.D+00,
+     +       0.D+00,0.D+00,0.8333331D-01,0.2083333D-01,
+     +       0.D+00,0.8333331D-01,0.2083333D-01,0.D+00,
+     +       0.8333331D-01,0.D+00,0.2083333D-01,0.D+00,
+     +       0.D+00,0.D+00,0.D+00,0.D+00,
+     +       0.D+00,0.8333331D-01,0.2083333D-01,0.D+00,
+     +       0.8333331D-01,0.D+00,0.2083333D-01/
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST=NDSM*9*NBREMO
+      NSTOC=-1
+      LL=3
+      IF(NOCAL.EQ.2)  GO TO 102
+      NINDI=2
+      LSUR=NDSM*LL*NBREMO
+      RETURN
+  102 IF(INDICS.NE.0) GO TO 120
+      X21=DBLE(X(2))-DBLE(X(1))
+      Y21=DBLE(Y(2))-DBLE(Y(1))
+      Y31=DBLE(Y(3))-DBLE(Y(1))
+      X31=DBLE(X(3))-DBLE(X(1))
+      Y32=DBLE(Y(3))-DBLE(Y(2))
+      X32=DBLE(X(3))-DBLE(X(2))
+      DJ=X21*Y31-X31*Y21
+  120 INDICS=1
+      DJ=DABS(DJ)
+      DO 800 I=1,NDSM
+      DO 700 J=1,9
+      BE(I,J)=0.000D+00
+      DO 600 L=1,LL
+  600 BE(I,J)=BE(I,J)+SUR(I,L)*R(J,L)
+  700 BE(I,J)=BE(I,J)*DJ
+      B1     =Y21*BE(I,2)-X21*BE(I,3)
+      BE(I,3)=Y31*BE(I,2)-X31*BE(I,3)
+      BE(I,2)=B1
+      B1     =Y32*BE(I,5)-X32*BE(I,6)
+      BE(I,6)=-Y21*BE(I,5)+X21*BE(I,6)
+      BE(I,5)=B1
+      B1     =-Y31*BE(I,8)+X31*BE(I,9)
+      BE(I,9)=-Y32*BE(I,8)+X32*BE(I,9)
+      BE(I,8)=B1
+  800 CONTINUE
+      END

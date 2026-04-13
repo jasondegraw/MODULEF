@@ -1,0 +1,48 @@
+       SUBROUTINE INTRNO(M,NINOPO,NFNOPO,NZNOPO,NTAB,NTCOU,LCOMAX)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : INTRODUIRE ( MOT CLE 'INTR' ) UNE S.D. NOPO EN MEMOIRE CENTRALE
+C  ---   VOIR SI ELLE CONTIENT DES COURBES EN TABLEAUX ASSOCIES
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : PL GEORGE  INRIA 1986
+C  .....................................................................
+      DIMENSION NZNOPO(19),M(*)
+      CHARACTER*4 CHAR4,NAME,BUFF
+      COMMON /COMCOU/NCOU,IACOU,LCOU,NFSCRA,NPAR1,NPAR2
+      COMMON /UNITES/LECTEV,IMPRIM,FILUNI(30)
+  100 FORMAT('  %% ERREUR INTRNO : ICODE A LA SORTIE DE FONDEN = ',I6,
+     +      ' ERREUR DANS LES FONCTIONS INTERPRETES ')
+      IMPRIM = IINFO('I')
+      CALL SDREST(M,'NOPO',NFNOPO,NINOPO,NZNOPO,19,NCNO,ICNO) 
+      IA2  = M(ICNO+8) 
+      NDIM = M(IA2)
+      CLOSE(NFNOPO) 
+      IF ( NDIM .EQ. 3 ) RETURN
+      CALL TRUNIT(NFIC)
+      CALL OUVRIS(NFIC,' ','SCRATCH,FORMATTED',0)
+      CALL GENCOU(M,NZNOPO,NFIC,NTAB)
+      IF ( NTAB .EQ. 0 ) RETURN
+      NFSAVE = NFSCRA
+      NFSCRA = 0
+      IF ( LCOMAX .EQ. 0 ) THEN
+         LCOMAX = 99
+         LCOU = LCOMAX
+         CALL FONINI(M,500+100*LCOMAX,ICODE)
+         IF ( ICODE .GT. 0 ) THEN
+           WRITE(IMPRIM,100) ICODE
+           STOP
+         END IF
+         NCOU = ICHAR4(':COU')
+         IACOU = 0
+         CALL READRE(1,':COU',IACOU,LCOMAX,M,IRET)
+         DO 422 J=1,LCOMAX
+            M(IACOU+J-1) = -1
+  422    CONTINUE
+      END IF
+      REWIND (NFIC)
+      CALL LECTEU(NFIC)
+      CALL FONDEN(M,M(IACOU),LCOMAX,ICODE)
+C
+      NFSCRA = NFSAVE
+      CALL LIBCOM('RETOUR')
+      CLOSE(NFIC)
+      END

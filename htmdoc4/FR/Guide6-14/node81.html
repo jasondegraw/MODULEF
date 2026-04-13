@@ -1,0 +1,230 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.4 Les transformations</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.4 Les transformations">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1511 HREF="node80.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1517 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1519 HREF="node82.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1521 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1522 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node81.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node81.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node81.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1520 HREF="node82.html">4.5 Instructions graphiques 3D</A>
+<B>Sup.: </B> <A NAME=tex2html1518 HREF="node77.html"> Création d'une image 3D</A>
+<B> Préc.: </B> <A NAME=tex2html1512 HREF="node80.html">4.3 Transformations 3D</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05440000000000000000>4.4 Les transformations</A></H1>
+<P>
+   Comme déjà vu, il s'agit dans un premier temps  de positionner  
+l'observateur par rapport à l'objet.
+ Dans le cas d'imbrication de PUSH et de PULL, il s'agira de positionner un objet par 
+rapport à un autre. <P>
+<P>
+<P>
+Prenons un exemple: Soit à construire l'objet suivant composé de deux objets séparés: 
+  la PIECE A, un cube de centre de gravité 'O' et la PIECE B, un cylindre collé sur une de ses faces.
+  On peut procéder à la description de cette pièce de deux manières différentes.
+<P>
+<UL><LI> Méthode  I: on décrit directement le cube et le cylindre à leurs places respectives 
+               en fournissant les coordonnées des points dans le repère général.
+<P>
+<LI>  Méthode II: on décrit d'abord le cube dans son propre repère. 
+             On décrit ensuite le cylindre dans son propre repère. 
+             On fait subir des transformations au repère du cylindre pour le 
+               positionner dans le repère du cube.
+</UL>
+<P>
+ Cependant dans les deux cas on doit d'abord positionner l'observateur par rapport à  l'objet.
+<P>
+ On adoptera le vocabulaire suivant:
+<P>
+<UL><LI>   OBJET APPELANT :  objet initial (le cube)
+ <LI>   OBJET APPELE   : objet subissant les transformations (le cylindre)
+</UL>
+<P>
+  Une manière très simple de positionner l'observateur dans l'espace initial est
+d'utiliser le sous-programme suivant:
+<P>
+<PRE>      SUBROUTINE NRMLST(XO, YO, ZO, XR, YR, ZR, IVERTI)
+      REAL XO, YO, ZO, XR, YR, ZR
+      INTEGER IVERTI
+</PRE>
+<P>
+  (XO, YO, ZO)  est la<A NAME=2941>&#160;</A> position de l'observateur dans le repère initial.  <P>
+<P>
+  (XR, YR, ZR)  représente les coordonnées du point regardé dans le même repère.  <P>
+<P>
+  IVERTI  est la verticale du repère initial:
+<P>
+<DL COMPACT><DT>.
+<DD> IVERTI = 1 : OX vertical
+   <DT>.
+<DD> IVERTI = 2 : OY vertical
+   <DT>.
+<DD> IVERTI = 3 : OZ vertical      <P>
+<P>
+ </DL>
+<P>
+<P>
+ On peut alors associer à l'observateur un repère local tel qu'il soit placé à l'origine
+de celui-ci, regardant dans la direction de Z négatifs. C'est la position  normalisée
+dont nous avions parlé plus haut.
+  Le sous-programme NRMLST est généralement utilisé en conjonction avec &quot;PRSPCT&quot;.
+<P>
+<P><A NAME=3267>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img114.gif">
+<BR><STRONG>Figure:</STRONG> <i> Repère lié à l'observateur</i><A NAME=3263iReprelilobservateuri3263>&#160;</A><BR>
+<P>
+<P>
+  Les différentes transformations que l'on pourra appliquer aux objets appelés
+sont énumérées dans la liste suivante :
+<P>
+<PRE>      SUBROUTINE TRSL(A, B, C)
+      REAL A, B, C
+</PRE>
+<P>
+ Définit une<A NAME=2947>&#160;</A> translation de l'objet appelé d'un vecteur (A, B, C) par rapport à 
+l'objet appelant.   <P>
+<P>
+<PRE>      SUBROUTINE ROT(I, ALPHA)
+      INTEGER I
+      REAL ALPHA
+</PRE>
+<P>
+ Définit une<A NAME=2948>&#160;</A> rotation de l'objet appelé d'un angle ALPHA radians autour de l'axe I, le
+sens positif est le sens trigonométrique.
+ L'interprétation du numéro des axes est défini par : 
+<DL COMPACT><DT>.
+<DD> 1 : axe OX 
+  <DT>.
+<DD> 2 : axe OY 
+  <DT>.
+<DD> 3 : axe OZ
+<P>
+ </DL>
+<P>
+<PRE>      SUBROUTINE ROTAXE(PX, PY, PZ, VX, VY, VZ, THETA)
+      REAL PX, PY, PZ, VX, VY, VZ, THETA
+</PRE>
+<P>
+ Définit une<A NAME=2951>&#160;</A> rotation de l'objet appelé d'un angle THETA radians autour de l'axe défini
+par le vecteur d'origine (PX, PY, PZ) et de composantes (VX, VY, VZ). <P>
+<P>
+<PRE>      SUBROUTINE SYMTRI(I, J)
+      INTEGER I, J
+</PRE>
+<P>
+ Définit une<A NAME=2952>&#160;</A> symétrie de l'objet appelé:
+<P>
+<DL COMPACT><DT>.
+<DD>  I = 1 Symétrie par rapport à l'origine
+<P>
+  <DT>.
+<DD>  I = 2  Symétrie par rapport à un plan:
+<UL><LI>       J = 1    Plan XOY
+          <LI>       J = 2    Plan YOZ
+          <LI>       J = 3    Plan ZOX
+<P>
+</UL>
+  <DT>.
+<DD> I = 3   Symétrie par rapport à un axe:
+<UL><LI>       J = 1   Axe OX
+          <LI>       J = 2   Axe OY
+          <LI>       J = 3   Axe OZ
+</UL> 
+ </DL>
+<P>
+<PRE>      SUBROUTINE SCALE(A, B, C)
+      REAL A, B, C
+</PRE>
+<P>
+ Définit un<A NAME=2959>&#160;</A> changement d'échelle de l'objet appelé suivant les axes
+      OX  d'un facteur A,      OY  d'un facteur B et  OZ  d'un facteur C. <P>
+<P>
+<PRE>      SUBROUTINE SHEAR(A, B, C)
+      REAL A, B, C
+</PRE>
+<P>
+ Définit un<A NAME=2960>&#160;</A> cisaillement. C'est-à-dire la transformation suivante:    <P>
+<P>
+<PRE>      X' =   X + B*Y + C*Z
+      Y' = A*X +   Y + C*Z
+      Z' = A*X + B*Y +   Z
+</PRE>
+<P>
+<PRE>      SUBROUTINE POS3D(P1, P2, P3, Q1, Q2, Q3)
+      REAL P1(3), P2(3), P3(3), Q1(3), Q2(3), Q3(3)
+</PRE>
+<P>
+  P1, P2 et P3 étant trois points appartenant à l'espace de<A NAME=2961>&#160;</A> l'objet appelé, Q1, Q2 
+et Q3 trois points appartenant à l'espace de l'objet appellant (ces deux ensembles de 
+trois  points  définissent donc  chacun  un plan  dans leur propre  espace), cette 
+transformation permet de superposer ces deux plans  (et donc de positionner l'objet 
+appelé par rapport à l'objet appelant) de la manière suivante:    <P>
+<P>
+<P>
+<P>
+   P1  sera confondu avec  Q1     <P> 
+<P>
+   P2  appartiendra à la droite  (Q1,Q2) <P>
+<P>
+   P3  appartiendra au plan  (Q1,Q2,Q3)  <P>
+<P>
+ La normale au plan  (Q1,Q2,Q3)  et celle du plan  (P1,P2,P3),  après 
+repositionnement, sont colinéaires et de même sens.
+<P>
+<P><A NAME=3277>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img115.gif">
+<BR><STRONG>Figure 4.5:</STRONG> <i> Transformation obtenue par l'appel du sous-programme POS3D</i><A NAME=3273iTransformationobtenueparlappeldusousprogrammePOS3Di3273>&#160;</A><BR>
+<P>
+<P>
+ Il existe un autre sous-programme permettant à l'utilisateur de définir lui même sa 
+propre transformation en fournissant sa propre matrice de transformation. Cette 
+dernière est une matrice 4*4 dont la structure est detaillée dans le chapitre des 
+sous-programmes internes.  <P>
+<P>
+<PRE>     SUBROUTINE TRANSF(MAT)
+     REAL MAT(4, 4)
+</PRE>
+<P>
+ Définit une<A NAME=2965>&#160;</A> transformation par la matrice MAT en coordonnées homogènes (voir le 
+chapitre des sous-programmes internes pour la structure de la matrice).    <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1511 HREF="node80.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1517 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1519 HREF="node82.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1521 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1522 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node81.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node81.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node81.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1520 HREF="node82.html">4.5 Instructions graphiques 3D</A>
+<B>Sup.: </B> <A NAME=tex2html1518 HREF="node77.html"> Création d'une image 3D</A>
+<B> Préc.: </B> <A NAME=tex2html1512 HREF="node80.html">4.3 Transformations 3D</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

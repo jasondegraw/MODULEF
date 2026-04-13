@@ -1,0 +1,67 @@
+      SUBROUTINE EVMUL2(M,NQ,MOD,LMOD,T,INDF,F,CF,UV,CUV,NCOD,MU,ZM,
+     +                  NDSM,NTDL,LR,R,RS,FONINT,TEMPS)
+C  .................................................................
+C  BUT :  CALCUL DU SECOND MEMBRE DU SYSTEME AU TEMPS TN.LA MATRICE
+C         DE MASSE EST VARIABLE. VALIDITE 1IER ORDRE,2ND ORDRE SANS
+C         DAMPING, 2ND ORDRE AVEC DAMPING MAIS IL EST INCOMPLET.
+C         METHODE MULTIPAS A NQ PAS.MOD ET LMOD SONT LES PARAMETRES
+C         DE LA CONGRUENCE.NCOD,MU,ZM = MATRICE MASSE
+C  .................................................................
+C  P.L.GEORGE . INRIA  OCTOBRE 1980
+C  .................................................................
+      DIMENSION M(*),F(*),UV(*),MU(*),ZM(*),CF(*),CUV(*),R(*),RS(*)
+      LOGICAL FONINT
+      EXTERNAL TEMPS
+      NQ1=NQ-1
+      UN=1.
+      MOD=1+MOD
+      IF (MOD.GT.LMOD) MOD=1
+      DO 1 K=1,LR
+      R(K)=0.000
+    1 CONTINUE
+C
+C  CONTRIBUTION DES SECONDS MEMBRES PASSES DE KU DE M-1
+C
+      JFM=MOD
+      DO 2 K=1,NQ1
+      JF=1+(JFM-1)*LR
+      ALF=CF(K)
+      CALL CL2TBR(LR,ALF,F(JF),UN,R,R)
+      JFM=JFM+1
+      IF (JFM.GT.LMOD) JFM=1
+    2 CONTINUE
+C
+C  CONTRIBUTION DE U (V)
+C
+      JUM=MOD
+      DO 3 K=1,NQ1
+      JUV=1+(JUM-1)*LR
+      ALF=-CUV(K)
+      CALL CL2TBR(LR,ALF,UV(JUV),UN,R,R)
+      JUM=JUM+1
+      IF(JUM.GT.LMOD) JUM=1
+    3 CONTINUE
+C
+C  MULTIPLICATION PAR LA MASSE ACTUELLE
+C
+      CALL APBEBR(NCOD,MU,ZM,R,NDSM,NTDL,RS)
+C
+C  CONTRIBUTION DU SECOND MEMBRE ACTUEL
+C
+      JFM=MOD+NQ-1
+      IF (JFM.GT.LMOD) JFM=JFM-LMOD
+      TF=1.000
+      IF (INDF.EQ.0) THEN
+         IF (FONINT) THEN
+            TF=TEMP1(M,T)
+         ELSE
+            TF=TEMPS(T)
+         END IF
+      END IF
+      ALF=CF(NQ)*TF
+      JF=1+(JFM-1)*LR
+      CALL CL2TBR(LR,ALF,F(JF),UN,RS,R)
+C
+C  DANS R LONGUEUR LR ON A LE SECOND MEMBRE (VOIR COMMENTS )
+C
+      END

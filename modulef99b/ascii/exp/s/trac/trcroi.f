@@ -1,0 +1,23 @@
+      SUBROUTINE TRCROI(X,Y,VP1,DIRX1,DIRY1,VP2,COL1,COL2,IFLEC,DISTF)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : TRACE D UNE CROIX COMPOSEE DE 4 FLECHES
+C  ---   POUR LE TRACE DES CONTRAINTES PRINCIPALES
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE :
+C  --------------------
+C  X,Y   : COORDONNEES EN CM DU CENTRE DE LA CROIX
+C  VP1   : CONTRAINTE PRINCIPALE 1 EN CM A TRACER
+C  DIRX1 : ABCISSE  DE LA 1-ERE DIRECTION PRINCIPALE
+C  DIRY1 : ORDONNEE DE LA 1-ERE DIRECTION PRINCIPALE
+C  VP2   : CONTRAINTE PRINCIPALE 2 EN CM A TRACER
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEURS :  INRIA 1987
+C  ...................................................................
+      INTEGER COL1,COL2
+      DIST = VP1
+      CALL TRAFLE(X,Y,DIST,DIRX1,DIRY1,COL1,COL2,IFLEC,DISTF)
+      CALL TRAFLE(X,Y,DIST,-DIRX1,-DIRY1,COL1,COL2,IFLEC,DISTF)
+      DIST = VP2
+      CALL TRAFLE(X,Y,DIST,-DIRY1,DIRX1,COL1,COL2,IFLEC,DISTF)
+      CALL TRAFLE(X,Y,DIST,DIRY1,-DIRX1,COL1,COL2,IFLEC,DISTF)
+      END

@@ -1,0 +1,97 @@
+      SUBROUTINE EA08CR(A,B,VALUE,VEC,M,IV,W)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C               SP EA08CR
+C               ---------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCULER LES VALEURS ET VECTEURS PROPRES DE LA MATRICE A
+C ------SYMETRIQUE TRIDIAGONALE :VERSION SIMPLE PRECISION
+C PARAMETRES D ENTREE
+C -------------------
+C VALUE :TABLEAU DES VALEURS PROPRES
+C VEC   :TABLEAU DES VECTEURS PROPRES
+C M     :ORDRE DE LA MATRICE A
+C ###### 19/03/75 LAST LIBRARY UPDATE
+C     THIS USES QR ITERATION TO FIND THE EIGENVALUES AND EIGENVECTORS
+C  OF THE SYMMETRIC TRIDIAGONAL MATRIX WHOSE DIAGONAL ELEMENTS ARE
+C  A(I),I=1,M AND OFF-DIAGONAL ELEMENTS ARE B(I),I=2,M.  THE ARRAY
+C  W IS USED FOR WORKSPACE AND MUST HAVE DIMENSION AT LEAST 2*M.
+C  WE TREAT VEC AS IF IT HAD DIMENSIONS (IV,M).
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C E CE SP EST ISSUE DE LA BIBLIOTHEQUE HARWELL OU IL SE NOMME EA08C
+C ......................................................................
+      DIMENSION A(M),B(M),VALUE(M),VEC(*),W(*)
+      DATA EPS,A34/1E-6,0./
+      CALL EA09CR(A,B,W(M+1),M,W)
+C     SET VEC TO THE IDENTITY MATRIX.
+      DO 5 I=1,M
+      VALUE(I)=A(I)
+      W(I)=B(I)
+      K=(I-1)*IV+1
+      L=K+M-1
+      DO 3 J=K,L
+    3 VEC(J)=0.
+    5 VEC(K+I-1)=1.
+      ITER=0
+      IF(M.EQ.1)RETURN
+      N2=M
+C     EACH QR ITERATION IS PERFORMED OF ROWS AND COLUMNS N1 TO N2
+  120 ROOT=W(M+N2)
+      A22=VALUE(N2)
+      DO 125 I=1,N2
+      IF(ABS(ROOT-A22).LE.ABS(W(M+I)-A22))GO TO 125
+      ROOT=W(M+I)
+      W(M+I)=W(M+N2)
+      W(M+N2)=ROOT
+  125 CONTINUE
+      DO 130 II=2,N2
+      N1=2+N2-II
+      IF(ABS(W(N1)).LE.(ABS(VALUE(N1-1))+ABS(VALUE(N1)))*EPS)GO TO 140
+  130 CONTINUE
+      N1=1
+  140 IF(N2.NE.N1) GO TO 150
+      N2=N2-1
+      IF(N2-1)200,200,120
+  150 ITER=ITER+1
+      N2M1=N2-1
+      A22=VALUE(N1)
+      A12=A22-ROOT
+      A23=W(N1+1)
+      A13=A23
+      DO180 I=N1,N2M1
+      A33=VALUE(I+1)
+      IF(I.NE.N2M1)A34=W  (I+2)
+      S=SIGN(SQRT(A12*A12+A13*A13),A12)
+      SI=A13/S
+      CO=A12/S
+      JK=I*IV+1
+      J1=JK-IV
+      J2=J1+MIN(M,I+ITER)-1
+      DO 160 JI=J1,J2
+      V1=VEC(JI)
+      V2=VEC(JK)
+      VEC(JI)=V1*CO+V2*SI
+      VEC(JK)=V2*CO-V1*SI
+  160 JK=JK+1
+      IF(I.NE.N1)  W(I)=S
+      A11=CO*A22+SI*A23
+      A12=CO*A23+SI*A33
+      A13=SI*A34
+      A21=CO*A23-SI*A22
+      A22=CO*A33-SI*A23
+      A23=CO*A34
+      VALUE(I)=A11*CO+A12*SI
+      A12=-A11*SI+A12*CO
+      W(I+1)=A12
+  180 A22=A22*CO-A21*SI
+      VALUE(N2)=A22
+      GO TO 120
+C     RAYLEIGH QUOTIENT
+  200 DO 220 J=1,M
+      K=(J-1)*IV
+      XX=VEC(K+1)**2
+      XAX=XX*A(1)
+      DO 210 I=2,M
+      XX=XX+VEC(K+I)**2
+  210 XAX=XAX+VEC(K+I)*(2.*B(I)*VEC(K+I-1)+A(I)*VEC(K+I))
+  220 VALUE(J)=XAX/XX
+      END

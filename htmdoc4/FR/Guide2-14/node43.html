@@ -1,0 +1,478 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.7 La SD GEOM</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.7 La SD GEOM">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html957 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html963 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html965 HREF="node44.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html967 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html968 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node43.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node43.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node43.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html966 HREF="node44.html">1.8 La SD MAIL</A>
+<B>Sup.: </B> <A NAME=tex2html964 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html958 HREF="node42.html">1.6 La SD FORC</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05180000000000000000>1.7 La SD GEOM</A></H1>
+<A NAME=5045>&#160;</A>
+<P>
+<H2><A NAME=SECTION05181000000000000000>1.7.1 Contenu</A></H2>
+<P>
+Cette SD est l'organisation permettant de stocker les
+informations relatives à un maillage sous une forme plus adaptée aux nécessités graphiques
+que la SD <b> NOPO</b>. 
+Elle correspond à une description des éléments en terme de volumes, de ceux-ci en terme de faces,
+de ces dernières en terme d'arêtes, et des arêtes en terme de points. Il s'agit donc d'un
+accès aux informations par pointeurs et chaînages. La taille utile pour contenir
+une telle SD est plus importante que dans le cas de la SD <b> NOPO</b> mentionnée
+ ci-dessus. <P>
+<P>
+<P>
+La SD <b> GEOM</b> est composée de huit tableaux dont l'organisation
+est prédéfinie. <P> 
+<P>
+Tableau <b> GEO0</b> : Informations générales. <P> 
+<P>
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> GEOM</b> (type, niveau, ...) et indique la présence
+ ou non du tableau <b> GEO1</b>. <P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'GEOM'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau GEO1).
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> GEO1</b> : Descripteur des éventuels  tableaux supplémentaires. <P> 
+<P>
+Ce tableau est analogue au tableau <b> B1</b> de la SD <b> B</b> (voir 
+cette SD). <P>
+<P>
+<P>
+Tableau <b> GEO2</b> : Description générale du maillage. <P> 
+<P>
+Ce tableau de type entier contient 15 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NDIM</tt>
+<DD>
+<P>
+
+la dimension de l'espace (2 ou 3),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NBSOM</tt>
+<DD>
+<P>
+
+le nombre de sommets du maillage,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NBARET</tt>
+<DD>
+<P>
+
+le nombre d'arêtes,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> NBFAC</tt>
+<DD>
+<P>
+
+le nombre de faces,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NBVOL</tt>
+<DD>
+<P>
+
+le nombre de volumes,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NTRI</tt>
+<DD>
+<P>
+
+le nombre de triangles ou de faces triangulaires,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> NQUA</tt>
+<DD>
+<P>
+
+le nombre de quadrangles ou de faces quadrangulaires,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> NTET</tt>
+<DD>
+<P>
+
+le nombre de tétraèdres,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 9 <tt> NPEN</tt>
+<DD>
+<P>
+
+le nombre de pentaèdres,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 10 <tt> NHEX</tt>
+<DD>
+<P>
+
+le nombre d'hexaèdres,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 11 <tt> NBSF</tt>
+<DD>
+<P>
+
+le nombre de sommets frontaliers,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 12 <tt> NBAF</tt>
+<DD>
+<P>
+
+le nombre d'arêtes frontalières,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 13 <tt> NBFF</tt>
+<DD>
+<P>
+
+le nombre de faces frontalières,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 14 <tt> NCCF</tt>
+<DD>
+<P>
+
+le nombre de composantes connexes du domaine,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 15 <tt> NCFF</tt>
+<DD>
+<P>
+
+le nombre de composantes connexes de la frontière.
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> GEO3</b> : Description des éléments en terme de faces. <P>
+<P>
+Ce tableau de type entier contient pour chaque élément (considéré comme volume) :  <P>
+<P>
+<P>
+Boucle i de 1 à NBVOL
+<UL><LI> NBFE, le nombre de faces de l'élément
+<LI>
+Boucle j de 1 à NBFE
+<UL><LI> IPF, l'adresse dans le tableau <i> GEO4</i> de la face j avec le codage de l'orientation
+de sa normale (<b>IPF &gt; 0 </b> si la normale est sortante)
+</UL> 
+Fin de la boucle j.
+<LI> NDSDE, le numéro de sous-domaine de l'élément.
+</UL> 
+Fin de la boucle i. <P>
+<P>
+<P>
+Tableau <b> GEO4</b> : Description des faces en terme d'arêtes. <P>
+<P> 
+Ce tableau de type entier contient pour chaque face : <P> 
+<P>
+<P>
+Boucle i de 1 à NBFAC
+<UL><LI> NUMGLO, le numéro global de la face,
+<LI> NBRAR, le nombre d'arêtes de la face i et le codage de sa position (<b>NBRAR &gt; 0 </b> si 
+l'arête est frontalière),
+<LI>
+Boucle j de 1 à NBRAR
+<UL><LI> IPF, l'adresse dans le tableau <i> GEO5</i> de l'arête j avec le codage de son orientation
+(<b>IPF &gt; 0 </b> si le parcours est direct)
+</UL> 
+Fin de la boucle j.
+<LI> NREFA, le numéro de référence de la face.
+</UL> 
+Fin de la boucle i.
+<P>
+<P>
+Tableau <b> GEO5</b> : Description des arêtes en terme de sommets. <P> 
+<P>
+Ce tableau de type entier contient pour chaque arête : <P> 
+<P>
+<P>
+Boucle i de 1 à NBARET
+<UL><LI> NUM1, le numéro du sommet 1 de l'arête ( <b> &gt; 0</b>, si l'arête est frontière<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> En fait si l'arête 
+est celle d'une face frontière en dimension 3 ou est frontière en dimension 2.)</I></FONT>),
+<LI> NUM2, le numéro du sommet 2 de l'arête,
+<LI> NREFR, le numéro de référence de l'arête.
+</UL> 
+Fin de la boucle i.
+<P>
+<P>
+Tableau <b> GEO6</b> : Coordonnées des sommets. <P> 
+<P>
+De type réel simple précision, ce tableau contient les coordonnées des sommets : <P>
+X1, Y1, X2, Y2, ... ou X1, Y1, Z1, X2, ... <P>
+<P>
+Tableau <b> GEO7</b> : Numéro de référence des sommets. <P> 
+<P> 
+De type entier ce tableau donne la référence des NBSOM sommets.
+<P>
+<P>
+<P>
+<b> Remarque</b> : Dans cette SD, la définition des points, arêtes et faces est sensiblement différente
+de celle utilisée dans la SD <b> NOPO</b> dans le cas des maillages plus &quot;riches&quot; que ceux 
+dont les noeuds sont identiques aux sommets. Par exemple une arête &quot;courbe&quot; (2 points, 3 noeuds) sera
+ dans ce cas connue comme l'ensemble de 2 arêtes géométriques (3 points, 2 segments de droite).  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img148.gif"> 
+<P>
+<H2><A NAME=SECTION05182000000000000000> Outils associés</A></H2>
+<P>
+<H3><A NAME=SECTION05182100000000000000> Ecriture et lecture d'une SD GEOM</A></H3>
+<P>
+Une SD, résidant en mémoire centrale, est écrite en totalité (elle est de catégorie 1)
+sur fichier séquentiel via le module <b> SDECRI</b>. <P>
+De même, elle est lue et reportée en totalité  en mémoire centrale via le module <b> SDLECT</b>. <P>
+<P>
+<H3><A NAME=SECTION05182200000000000000> Impression d'une SD GEOM et dessin d'un maillage</A></H3>
+<P>
+Le contenu (total ou partiel)  d'une SD <b> GEOM</b>   peut être imprimé en utilisant les modules suivants : <P>
+<P>
+<UL><LI> <b> IMGEOM</b> : la SD en entier (selon le taux d'impression IMPRE), 
+</UL>
+<PRE>      SUBROUTINE  IMGEOM(M,NFGEOM,NIGEOM,IMPRE)
+C BUT : IMRESSION DES TABLEAUX DE LA SD GEOM, CROISSANTE AVEC IMPRE
+C ---   FICHIER NFGEOM (OU MC SI 0), NIVEAU NIGEOM
+</PRE>
+<P>
+<UL><LI> <b> INFOGE</b> : telle ou telle valeur contenue dans la SD
+</UL>
+<PRE>      SUBROUTINE INFOGE(M,IOPT,TYPESD,NIVEAU,TAB2,TAB3,TAB4,TAB5,TAB6,
+     +                  TAB7,NUMREC,XREC,YREC,ZREC)
+C BUT : DONNER DES INFORMATIONS SUR UNE SD DE MAILLAGE
+</PRE>
+<P>
+Les préprocesseurs <b> IMAGXX</b> et <b> INFOXX</b> permettent l'appel conversationnel de <b> IMGEOM</b> et <b> INFOGE</b> respectivement. <P>
+<P>
+<P>
+<P>
+Le maillage contenu dans un fichier peut être dessiné via le préprocesseur <b> TRNOXX</b> [<A HREF="node57.html#mod_96">RM 96</A>].
+<P>
+<H3><A NAME=SECTION05182300000000000000> Modules de création et de manipulation d'une SD GEOM</A></H3>
+<P>
+La SD <b> GEOM</b> sert de SD graphique, elle est créée à partir d'une SD
+ <b> NOPO</b> par le module <b> NOPGEO</b> : <P>
+<P>
+<UL><LI> <b> NOPGEO</b> : convertir une SD <b> NOPO</b> en une SD <b> GEOM</b>
+</UL>
+<PRE>      SUBROUTINE NOPGEO(M,NFNOPO,NINOPO,NFGEOM,NIGEOM,NCCF)
+C BUT : TRANSFORME UNE SD NOPO EN SD GEOM
+</PRE>
+<P>
+En sens inverse, on trouve le module <b> GEONOP</b> : <P>
+<UL><LI> <b> GEONOP</b> : convertir une SD <b> GEOM</b> en une SD <b> NOPO</b>
+</UL>
+<PRE>      SUBROUTINE GEONOP(M,NFGEOM,NIGEOM,NFNOPO,NINOPO)
+C BUT : TRANSFORME UNE SD GEOM EN UNE SD NOPO
+</PRE>
+<P>
+Le processeur <b> NOPGXX</b> permet l'appel du module <b> NOPGEO</b>, tandis que
+<b> GEONXX</b> permet celui de <b> GEONOP</b>.
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html957 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html963 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html965 HREF="node44.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html967 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html968 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node43.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node43.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node43.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html966 HREF="node44.html">1.8 La SD MAIL</A>
+<B>Sup.: </B> <A NAME=tex2html964 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html958 HREF="node42.html">1.6 La SD FORC</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

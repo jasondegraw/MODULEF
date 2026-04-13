@@ -1,0 +1,46 @@
+         PRINT NOGEN
+CMSFIL   FSTART
+*=====================================================================*
+* A ROUTINE TO EXTRACT A CMS DISK FILENAME FROM A PART OF A DDNAME    *
+*   USE - CALL CMSFIL(DDNAME,FN,FT,FM)                                *
+*         WHERE  DDNAME = CHAR*N  WHERE 1<=N<=8                       *
+*                FN    := CHARACTER*8                                 *
+*                FT    := CHARACTER*8                                 *
+*                FM    := CHARACTER*2                                 *
+*         THE CHECK ON THE DDNAME IS LIMITED TO N CHARS               *
+*=====================================================================*
+         LR    R2,R1
+         S     R2,=F'4'          A(OFFSET TO LIST OF LENGTH ADCONS)
+         L     R2,0(0,R2)        OFFSET
+         L     R3,0(R2,R1)       A(LENGTH OF DDNAME)
+         L     R3,0(0,R3)        LENGTH OF DDNAME
+         S     R3,=F'1'          LENGTH SUBFIELD IN CLC
+         LM    R4,R7,0(R1)       A(DDNAME),A(FN),A(FT),A(FM)
+         MVC   0(8,R5),=C'        ' FN
+         MVC   0(8,R6),=C'        ' FT
+         MVC   0(2,R7),=C'  '       FM
+         USING NUCON,0
+         L     R8,FCBFIRST        A(CHAIN OF FCBS)
+         LH    R9,FCBNUM          NUMBER ON CHAIN
+         USING FCBSECT,R8
+         MVI   FOUND,FALSE
+         DO    WHILE,(LTR,R9,R9,NZ)                                    *
+               AND,(CLI,FOUND,FALSE,EQ)   LOOP TILL END OR DDNAME FOUND
+           IF    (EX,R3,CMP,EQ)
+             MVI   FOUND,TRUE
+             MVC   0(8,R5),FCBDSNAM
+             MVC   0(8,R6),FCBDSTYP
+             MVC   0(2,R7),FCBDSMD
+           ELSE
+             L   R8,FCBNEXT
+           FI
+           S   R9,=F'1'
+         OD
+         FRETURN
+FOUND    LOGICAL TRUE,(TRUE,FALSE)
+         DS    0H
+CMP      CLC   0(0,R4),FCBDD
+         EQUAL
+         CMSCB
+         NUCON
+         END

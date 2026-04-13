@@ -1,0 +1,307 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>7.2 Commons</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="7.2 Commons">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1241 HREF="node59.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1247 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1249 HREF="node61.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1251 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1252 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node60.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node60.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node60.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1250 HREF="node61.html">7.3 Divers</A>
+<B>Sup.: </B> <A NAME=tex2html1248 HREF="node58.html"> Notes d'implémentation</A>
+<B> Préc.: </B> <A NAME=tex2html1242 HREF="node59.html">7.1 Arbres</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04820000000000000000>7.2 Commons</A></H1>
+<P>
+Définitions relatives au terminal:
+<P>
+<PRE>    COMMON/ COMTRU /ITERM,IPAR(10),IELEG,LUXE,NDI23
+</PRE>
+<P>
+<UL><LI> ITERM : paramètre définissant le terminal,
+<LI> IPAR(1:10) :  paramètres supplémentaires du terminal,
+<LI> IELEG : 0 pas de légende générale, 1 sinon,
+<LI> LUXE : 0 hard, 1 soft pour l'écriture des caractères,
+<LI> NDI23 : espace de dessin des caractères (2 ou 3).
+</UL>
+<P>
+Définitions relatives aux extrema des S.D. traitées:
+<P>
+<PRE>    COMMON/ COMTRO /NUMBER,NBRESD,MODSD(10),XMIO(10),XMAO(10),
+                          YMIO(10),YMAO(10),ZMIO(10),ZMAO(10)
+</PRE>
+<P>
+<UL><LI> NUMBER : numéro dans la pile de la B.D. à traiter,
+<LI> NBRESD :  nombre de B.D. traitée,
+<LI> MOSDS(1:10) : si MODSD(I) = 1, la B.D. I a été modifiée, 0 sinon, 
+<LI> XMIO(1:10), .. ZMAO(1:10) : extrema de l'objet (I=1:10).
+</UL>
+<P>
+Définitions des fenêtres:
+<P>
+<PRE>    COMMON/ COMTRF /XMIF(6),XMAF(6),YMIF(6),YMAF(6)
+</PRE>
+<P>
+<UL><LI> XMIF(1:6), .. YMAF(1:6) : extrema des fenêtres (I=1:6).
+</UL>
+<P>
+Définitions des masques 2D:
+<P>
+<PRE>    COMMON/ COMTRM /XMIM(10,5),XMAM(10,5),YMIM(10,5),YMAM(10,5),
+                    PILE(10),IDEP
+</PRE>
+<P>
+<UL><LI> XMIM(1:10,1:5), .. YMAM(1:10,1:5) : extrema du masque J (J=1:5) de l'objet I (I=1:10),
+<LI> PILE(1:10) : PILE(I) est la position dans la pile du contexte de visualisation de l'objet I,
+<LI> IDEP : 0 pas de modification du contexte, 1 sinon.
+</UL>
+<P>
+Définitions relatives à un zoom 2D:
+<P>
+<PRE>    COMMON/ COMTRZ /IEZOOM,XMIZ(10),XMAZ(10),YMIZ(10),YMAZ(10)
+</PRE>
+<P>
+<UL><LI> IEZOOM : 0 objet automatique, 1 zoom, 2 effacer (bouger de points), 4 afficher (idem),
+<LI> XMIZ(1:10), .. YMAZ(1:10) : extrema du zoom 2D.
+</UL>
+<P>
+Définitions relatives à un zoom 3D:
+<P>
+<PRE>    COMMON/ COMTGZ /IEZOM1,CUBE(2,3),PVUNEW(3),ALFNEW,BETNEW
+</PRE>
+<P>
+<UL><LI> IEZOM1 :  indicateur de zoom
+<LI> CUBE(1:2,1:3) : extrema de la boite de zoom 3D,
+<LI> PVUNEW(1:3) : nouveau point regardé,
+<LI> ALFNEW : ouverture définie par un zoom (plan 1),
+<LI> BETNEW : ouverture définie par un zoo (plan 2).
+</UL>
+<P>
+Taille de l'écran:
+<P>
+<PRE>    COMMON/ COMTRT /IETAI,XMIT,XMAT,YMIT,YMAT
+</PRE>
+<P>
+<UL><LI> IETAI : 0 taille automatique, 1 sinon,
+<LI> XMIT, .. YMAT : extrema en cm. de la boîte donnée par l'utilisateur.
+</UL>
+<P>
+Définitions relatives aux S.D. traitées:
+<P>
+<PRE>    COMMON/ CTRQNO /NUMNO,NUMB,NINOPO,NFCOOR,NICOOR,NFB,NIB,NOPTRA,
+                    NFICBE
+</PRE>
+<P>
+<UL><LI> NUMNO : numéro de l'objet (maillage) en cours de traitement (de 1 à 10),
+<LI> NUMB  : numéro de l'objet (solution) en cours de traitement (de 1 à 10),
+<LI> NINOPO(1:10) : niveau de la S.D. I (nopo ou mail),
+<LI> NFCOOR(1:10) : fichier de la S.D. I (coor),
+<LI> NICOOR(1:10) : son niveau,
+<LI> NFB(1:10) : fichier de la S.D. solution I,
+<LI> NIB(1:10) : son niveau,
+<LI> NOPTRA(1:8) :  option de tracé,
+<LI> NFICBE : numéro du fichier Benson.
+</UL>
+<P>
+Définitions relatives aux S.D. traitées (type character):
+<P>
+<PRE>    COMMON/ CTRQSD /NOMNOP,NOMB,NOMCOO
+</PRE>
+<P>
+<UL><LI> NOMNOP(1:10) : nom de la S.D. I (NOPO ou MAIL),
+<LI> NOMB(1:10) : nom de la S.D. I (solution),
+<LI> NOMCOO(1:10) : nom de la S.D. I (COOR).
+</UL>
+<P>
+Critère de coplanéarité:
+<P>
+<PRE>    COMMON/ COMEPS / EPS
+</PRE>
+<P>
+<UL><LI>  EPS : critère de coplanéarité.
+</UL>
+<P>
+Adresses et indicateurs:
+<P>
+<PRE>   COMMON/ COMVI1 / INAF2,INAFI,IAMAIL,IALITY,IALIPO,II12(7)
+</PRE>
+<P>
+<UL><LI>  INAF2 :
+<LI>  INAFI :
+<LI>  IAMAIL :   adresse tableau de sauvegarde de MAIL
+<LI>  IALITY :
+<LI>  IALIPO :
+<LI>  II12(1:7) :
+</UL>
+<P>
+Existences (type logique):
+<P>
+<PRE>    COMMON/ COMLOG / EXIST,EXISTM,EXISTD,CONANC,LCUT,ALL,SOFTCO,
+                     REMPLI,TRACFL,LVIDE(10)
+</PRE>
+<P>
+<UL><LI>  EXIST :
+<LI>  EXISTM :
+<LI>  EXISTD :
+<LI>  CONANC :
+<LI>  LCUT :
+<LI>  ALL : 
+<LI> SOFTCO :
+<LI> REMPLI :
+<LI> TRACFL :
+<LI> LVIDE(1:10) :
+</UL>
+<P>
+Définitions relatives à une solution:
+<P>
+<PRE>    COMMON/ COMCHA /IELEM,LINDIC,IEQUI,NEQUI,NDSMT,NDT,NTAB4,IFLEC,
+                    VALMIN,VALMAX,SHRINK,RAPORT,FLECHE,VMIN,VMAX
+</PRE>
+<P>
+<UL><LI>  IELEM : sélection des éléments,
+<LI>  LINDIC : dépend de IELEM, nombre d'items sélectionnés,
+<LI>  IEQUI : choix des isovaleurs,
+<LI>  NEQUI : nombre d'isovaleurs,
+<LI>  NDSMT : cas de charge traité (entre 1 et NDSM),
+<LI>  NDT : d.l. traité,
+<LI>  NTAB4 : numéro du tableau B4 traité,
+<LI>  IFLEC : option pour les flèches,
+<LI>  VALMIN : choix du minimum du champ à retenir,
+<LI>  VALMAX : choix du maximum du champ à retenir, 
+<LI>  SHRINK :  coefficient de shrink,
+<LI>  RAPORT :  rapport d'amplification des déformations,
+<LI>  FLECHE : longueur flèche maximum (en cm.),
+<LI>  VMIN : extrema du champ,
+<LI>  VMAX : extrema du champ.
+<LI> LVIDE(1:10) :
+</UL>
+<P>
+Définitions relatives à une coupe:
+<P>
+<PRE>    COMMON/ COUPES /IDFCOU,NBCOUP,NTYCOU(NCOUP),COUMIN(NCOUP),
+                    COUMAX(NCOUP),NDLCOU(NCOUP),COUPMI(NCOUP),COUPMA(NCOUP)
+</PRE>
+<P>
+<UL><LI>  IDFCOU : 0 coupe automatique, 1 coupe manuelle,
+<LI>  NBCOUP : nombre de coupes, 
+<LI>  NTYCOUP(1:NCOUP) :   (NCOUP maximum fixé à 7) type de la coupes (valeurs, dérivées, ...),
+<LI>  COUMIN(1:NCOUP) :  extrema de la fonction I,
+<LI>  COUMAX(1:NCOUP) :  extrema de la fonction I,
+<LI>  NDLCOU(1:NCOUP) : d.l. associé à la coupe I,
+<LI>  COUPMI(1:NCOUP) : extrema de la coupe I,
+<LI>  COUPMA(1:NCOUP) : extrema de la coupe I.
+</UL>
+<P>
+Légendes en X, en Y et légendes de courbes:
+<P>
+<PRE>    COMMON/ LEGEN2 /LEGX(10),LEGY(10),LEGCUR(20,10)
+</PRE>
+<P>
+<UL><LI>  LEGX(1:10) : légende pour l'axe des X du dessin I,
+<LI>  LEGY(1:10) : légende pour l'axe des Y du dessin I,
+<LI>  LEGCUR(1:20,1:10) : légende de la courbe I de l'objet J.
+</UL>
+<P>
+Graduations (axe des X):
+<P>
+<PRE>    COMMON/ TRGRAX /IDEFGR,IMODX,ITRACX,NBINTX,NBSUBX,XLONG,IFORMX,
+                    TAIXX,TAIXY
+</PRE>
+<P>
+<UL><LI>  IDEFGR : définition automatique des axes si 0, manuelle si 1,
+<LI>  IMODX  : mode de définition des graduations,
+<LI>  ITRACX : mode de graduation (linéaire ou logarithmique),
+<LI>  NBINTX : nombre d'intervalles,
+<LI>  NBSUBX : nombre de sous-intervalles,
+<LI>  XLONG  : longueur d'un intervalle (selon IMODX),
+<LI>  IFORMX : format des nombres,
+<LI>  TAIXX  : facteur de réduction/aggrandissement des caractères en X,
+<LI>  TAIXY  : facteur de réduction/aggrandissement des caractères en Y, 
+<LI>  IQUAD  : 0 pas de quadrillage, 1 sinon.
+</UL>
+<P>
+Graduations (axe des Y):
+<P>
+<PRE>    COMMON/ TRGRAY /IMODY,ITRACY,NBINTY,NBSUBY,YLONG,IFORMY,
+                    TAIYX,TAIYY
+</PRE>
+<P>
+<UL><LI>  IMODY  : mode de définition des graduations,
+<LI>  ITRACY : mode de graduation (linéaire ou logarithmique),
+<LI>  NBINTY : nombre d'intervalles,
+<LI>  NBSUBY : nombre de sous-intervalles,
+<LI>  YLONG  : longueur d'un intervalle (selon IMODY),
+<LI>  IFORMY : format des nombres,
+<LI>  TAIYX  : facteur de réduction/agrandissement des caractères en X,
+<LI>  TAIYY  : facteur de réduction/agrandissement des caractères en Y.
+</UL>
+<P>
+Graphismes différenciés pour le tracé de courbe:
+<P>
+<PRE>    COMMON /TRCARA /ICOUL(20),ITRAIT(20),ITYPE(20),ISYMB(20),
+                    ITAIL(20),IEPAI(20)
+</PRE>
+<P>
+<UL><LI>  ICOUL(I)  :  couleur pour la courbe numéro I,
+<LI>  ITRAIT(I) :  graphisme (continu, pointillé, ...) pour la courbe I,
+<LI>  ITYPE(I)  :  type de représentation (trait, symbole, histo, remplissage, ...)
+de la courbe I,
+<LI>  ISYMB(I)  :  numéro du symbole de la courbe I,
+<LI>  ITAIL(I)  :  facteur de taille du symbole de la courbe I,
+<LI>  IEPAI(I)  :  épaisseur de la courbe numéro I.
+</UL>
+<P>
+Définition de matériaux (tracé de contraintes):
+<P>
+<PRE>    COMMON/ COMSNU /SEUILP(5),COHES(5),FRICTI(5),XNU(3,10),NEPLAS
+</PRE>
+<P>
+<UL><LI>  SEUILP(1:5) : seuil de plasticité du matériau numéro I,
+<LI>  COHES(1:5) : coefficient de cohésion du matériau numéro I,
+<LI>  FRICTI(1:5) : angle de friction du matériau numéro I,
+<LI>  XNU(1:3,1:10) :  coefficients de Poisson (isotrope, orthotrope) du matériau I,
+<LI>  NEPLAS :  nombre d'éléments plastiques.
+</UL>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1241 HREF="node59.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1247 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1249 HREF="node61.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1251 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1252 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node60.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node60.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node60.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1250 HREF="node61.html">7.3 Divers</A>
+<B>Sup.: </B> <A NAME=tex2html1248 HREF="node58.html"> Notes d'implémentation</A>
+<B> Préc.: </B> <A NAME=tex2html1242 HREF="node59.html">7.1 Arbres</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

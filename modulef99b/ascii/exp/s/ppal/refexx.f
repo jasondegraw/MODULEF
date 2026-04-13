@@ -1,0 +1,7 @@
+      PROGRAM REFEXX
+      PARAMETER (LM = 4000000)
+      COMMON M(LM)
+      CALL ESPION('REFEXX')
+      CALL INITIS(M,LM,0,0)
+      CALL REFERW(M)
+      END

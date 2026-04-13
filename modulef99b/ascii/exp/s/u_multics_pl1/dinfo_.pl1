@@ -1,0 +1,25 @@
+/* Programmeur : Patrick Laug ; INRIA (3) 954 90 20 poste 3508 */
+/* Voir la fonction Fortran DINFO qui appelle cette procedure */
+dinfo_ : proc ;
+   dcl (horloge_inst, cpu_inst) fixed(71),
+       (pf, pd_faults) fixed bin,
+       retour float bin(63) ;
+   dcl cpu_time_and_paging_ entry (fixed bin, fixed(71), fixed bin) ;
+horloge : entry returns (float bin(63)) ;
+   return (float (clock(), 63)) ;
+delta_horloge : entry returns (float bin(63)) ;
+   dcl horloge_save fixed(71) static init (0) ;
+   horloge_inst = clock() ;
+   retour = horloge_inst - horloge_save ;
+   horloge_save = horloge_inst ;
+   return (retour) ;
+cpu : entry returns (float bin(63)) ;
+   call cpu_time_and_paging_ (pf, cpu_inst, pd_faults) ;
+   return (float (cpu_inst, 63)) ;
+delta_cpu : entry returns (float bin(63)) ;
+   dcl cpu_save fixed(71) static init (0) ;
+   call cpu_time_and_paging_ (pf, cpu_inst, pd_faults) ;
+   retour  = cpu_inst - cpu_save ;
+   cpu_save = cpu_inst ;
+   return (retour) ;
+end dinfo_ ;

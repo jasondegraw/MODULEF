@@ -1,0 +1,54 @@
+      SUBROUTINE HEAI2I(CRITER,RECRD1,RECRD2,N)
+      INTEGER N,RECRD1(N),RECRD2(N)
+      INTEGER CRITER(N)
+C     TRIE SELON LES VALEURS DE CRITER CROISSANTES
+C     RECORD SUIT LE REORDONNANCEMENT
+C-------------------------------------------------------------------
+      INTEGER L,R,J,I
+      INTEGER REC1,REC2
+      INTEGER CRIT
+C
+      IF(N.LE.1)THEN
+        RETURN
+      ENDIF
+      L=N/2+1
+      R=N
+2     IF(L.LE.1)GOTO 20
+      L=L-1
+      REC1=RECRD1(L)
+      REC2=RECRD2(L)
+      CRIT=CRITER(L)
+      GOTO 3
+20    CONTINUE
+      REC1=RECRD1(R)
+      REC2=RECRD2(R)
+      CRIT=CRITER(R)
+      RECRD1(R)=RECRD1(1)
+      RECRD2(R)=RECRD2(1)
+      CRITER(R)=CRITER(1)
+      R=R-1
+      IF(R.EQ.1)GOTO 999
+3     J=L
+4     I=J
+      J=2*J
+      IF(J-R.LT.0)THEN
+        GOTO 5
+      ELSEIF(J.EQ.R)THEN
+        GOTO 6
+      ELSE
+        GOTO 8
+      ENDIF
+5     IF(CRITER(J).LT.CRITER(J+1))J=J+1
+6     IF(CRIT.GE.CRITER(J))GOTO 8
+      RECRD1(I)=RECRD1(J)
+      RECRD2(I)=RECRD2(J)
+      CRITER(I)=CRITER(J)
+      GOTO 4
+8     RECRD1(I)=REC1
+      RECRD2(I)=REC2
+      CRITER(I)=CRIT
+      GOTO 2
+999   RECRD1(1)=REC1
+      RECRD2(1)=REC2
+      CRITER(1)=CRIT
+      END

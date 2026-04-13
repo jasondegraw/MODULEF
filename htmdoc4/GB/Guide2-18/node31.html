@@ -1,0 +1,141 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5.2 Manipulating characters</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5.2 Manipulating characters">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html795 HREF="node30.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html801 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html803 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html805 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html806 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node31.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node31.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node31.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html804 HREF="node32.html">5.3 Obtaining general information</A>
+<B>Up: </B> <A NAME=tex2html802 HREF="node29.html">5 Diverse utilities</A>
+<B> Prev: </B> <A NAME=tex2html796 HREF="node30.html">5.1 Initializing a MODULEF program</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04520000000000000000>5.2 Manipulating characters</A></H1>
+
+<A NAME=2448>&#160;</A>
+<A NAME=part2utcar>&#160;</A>
+<P>
+<P>
+<P>
+It is sometimes convenient to use &quot;Hollerith variables&quot;
+[<A HREF="node57.html#Laug84">Laug 1984</A>]. Such variables are of type INTEGER, but contain 4 characters. The
+utilities <b> CHAR4</b> and  <b> ICHAR4</b>, described in this section, are used to manipulate them.
+For example:
+<P>
+<blockquote> INTEGER I, ICHAR4
+<P>
+CHARACTER*4 C, CHAR4
+<P>
+I = ICHAR4('ABCD')
+<P>
+WRITE (*, '(A4)') I          <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img81.gif"> ABCD
+<P>
+C = CHAR4(I)
+<P>
+WRITE (*, '(A4)') C          <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img81.gif"> ABCD
+</blockquote>
+<P>
+The utility <b> NUMALP</b> is presented later on.
+<P>
+<H3><A NAME=SECTION04520100000000000000> Utility CHAR4</A></H3>
+<A NAME=2658>&#160;</A><A NAME=UTCHAR4>&#160;</A>
+<P>
+<blockquote> CHARACTER*4 FUNCTION CHAR4(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img82.gif">
+)
+<P>
+INTEGER I
+</blockquote>
+<P>
+This utility effects the conversion: Hollerith <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <tt> CHARACTER*4</tt>
+<P>
+<H3><A NAME=SECTION04520200000000000000> Utility ICHAR4</A></H3>
+<A NAME=2665>&#160;</A><A NAME=UTICHAR4>&#160;</A>
+<P>
+<blockquote> INTEGER FUNCTION ICHAR4(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img83.gif">
+)
+<P>
+CHARACTER*(*) C
+</blockquote>
+<P>
+Parameter C is copied into a intermediary variable
+of type  CHARACTER*4, which is truncated or filled by blanks if necessary.
+Next, this utility effects the conversion:
+<tt> CHARACTER*4</tt> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  Hollerith.
+<P>
+<H3><A NAME=SECTION04520300000000000000> Utility NUMALP</A></H3>
+<A NAME=2672>&#160;</A><A NAME=UTNUMALP>&#160;</A>
+<P>
+<blockquote> CHARACTER*1 FUNCTION NUMALP(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">
+)
+<P>
+INTEGER NB
+</blockquote>
+<P>
+This utility returns a character for an integer, NB, according to the following conventions:
+<P>
+<P>
+<P>
+<TABLE COLS=3 RULES=NONE>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+-1 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> returns </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> '%'. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+0 ... 9 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> returns </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> '0' ... '9'. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+10 ... 35 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> returns </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 'A' ... 'Z'. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Any other value </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> returns </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> '<b>*</b>'.
+</TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+It thus enables us to generate the names of the dynamic arrays belonging to a DS.
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html795 HREF="node30.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html801 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html803 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html805 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html806 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node31.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node31.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node31.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html804 HREF="node32.html">5.3 Obtaining general information</A>
+<B>Up: </B> <A NAME=tex2html802 HREF="node29.html">5 Diverse utilities</A>
+<B> Prev: </B> <A NAME=tex2html796 HREF="node30.html">5.1 Initializing a MODULEF program</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

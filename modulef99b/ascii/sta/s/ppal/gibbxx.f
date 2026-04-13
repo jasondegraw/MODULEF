@@ -1,0 +1,7 @@
+      PROGRAM GIBBXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('GIBBXX')
+      CALL INITIS(M,LM,0,0)
+      CALL GIBBSW(M)
+      END

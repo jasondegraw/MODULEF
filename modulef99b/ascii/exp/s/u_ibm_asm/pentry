@@ -1,0 +1,17 @@
+         MACRO
+&N       PENTRY
+..*             AUTHOR.   DON HIGGINS.
+..*             DATE.     01/06/75.
+..*             REMARKS.  PERFORM ROUTINE ENTRY POINT WITH TRACE OPTION.
+..*                       SEE PTRACE MACRO FOR TRACE INFO.
+         GBLB  &PTRACE
+         GBLC  &PTNAME
+         GBLC  &PENAME
+&PENAME  SETC  '&N'
+         DC    0H'0',CL8'&N'
+         B     *+4
+&N       EQU   *
+         AIF   (&PTRACE EQ 0).NOTRACE
+         PM    &PTNAME
+..NOTRACE ANOP
+         MEND

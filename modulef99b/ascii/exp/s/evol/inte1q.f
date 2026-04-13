@@ -1,0 +1,127 @@
+      SUBROUTINE INTE1Q(NQ,NFB,PAS,NPAS,T0,TSAV,TCH,TLU,B4,NTDL,U,LLU,
+     +                  IMPRE,NFBS,NSAUV)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT  : INTERPOLER A L ORDRE NQ LES SOLUTIONS ISSUES DE EVO*GE(RK)
+C   ---    ( INTERQ )
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES :
+C  ----------
+C  TCH         : TEMPS CHOISIS PAR L UTILISATEUR
+C  TLU         : TEMPS LUS SUR LE FICHIER NFB ISSU DE EVOL**
+C  U           : VECTEUR DIVISE EN NQ+1 VECTEURS DE TAILLE LE
+C  LLU         : LONGUEUR DU TABLEAU TLU
+C  TSAV        : TABLEAU POUR LA SAUVEGARDE
+C  NSAUV       : 0 PAS DE SAUVEGARDE . 1 LA SOLUTION AU TEMPS TSAV(1)
+C                2 EN TOUS LES TEMPS TSAV(I)
+C  ...................................................................
+C  P.L. GEORGE  . INRIA  .  FEVRIER 1982  .
+C  ...................................................................
+      DIMENSION TA(10),JK(10),TSAV(*),TCH(*),TLU(*),U(NTDL,*),B4(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+  100 FORMAT(/,2X,'TEMPS ',G15.7,/,6(1X,I5,1X,G13.5))
+  200 FORMAT(/' %% ERREUR INTE1Q : STOP ')
+C
+C  LECTURE SUR LE FICHIER
+C  LES VALEURS LUES CORRESPONDENT AUX TEMPS TLU
+C
+      ISAV =1
+      NLECT=0
+      J=1
+      K=1
+      DO 1 I=1,NQ
+      READ (NFB) LE,(U(MM,I),MM=1,LE)
+    1 CONTINUE
+      DO 2 I=1,NQ
+      JK(I)=I
+    2 CONTINUE
+      NALF = NQ/2
+      KD=NQ-NALF
+    3 CONTINUE
+      LLU1=K+NQ-1
+      KK=K+NQ-NALF-1
+      IF (TCH(J) .LE. TLU(KD)) GO TO 12
+      IF (LLU1 .GE. LLU) GO TO 4
+      IF (TCH(J) .GT. TLU(KK)  .AND. TCH(J) .LE. TLU(1+KK)) GO TO 4
+      K=K+1
+      NLECT=NLECT+1
+      GO TO 3
+    4 CONTINUE
+      IF (NLECT.EQ.0) GO TO 12
+      IF (NLECT.LE.NQ) GO TO 8
+      KM=NLECT-NQ
+      DO 5 KK=1,KM
+      READ (NFB) LE
+    5 CONTINUE
+      DO 6 JJ=1,NQ
+      READ (NFB) LE,(U(MM,JJ),MM=1,LE)
+    6 CONTINUE
+      DO 7 I=1,NQ
+      JK(I)=I
+    7 CONTINUE
+      GO TO 12
+    8 CONTINUE
+      DO 9 JJ=1,NLECT
+      READ (NFB) LE,(U(MM,JK(JJ)),MM=1,LE)
+    9 CONTINUE
+      DO 10 I=1,NQ
+      JK(I)=NLECT+JK(I)
+   10 CONTINUE
+      DO 11 I=1,NQ
+      IF (JK(I).GT.NQ) JK(I)=JK(I)-NQ
+   11 CONTINUE
+   12 CONTINUE
+C
+C  CALCUL EFFECTIF
+C  A PARTIR DES INFORMATIONS CI-DESSUS RECEUILLIES
+C  LES TEMPS TA CONSTRUITS A PARTIR DES TEMPS TLU SONT CENTRES PAR
+C  RAPPORT AU TEMPS TCH
+C
+      KK0=K
+      IF(K.EQ.1) KK0=1
+      DO 13 I=1,NQ
+      TA(JK(I))=TLU(KK0+I-1)
+   13 CONTINUE
+      DO 14 MM=1,LE
+      B4(MM) = 0.00
+   14 CONTINUE
+      DO 17 L=1,NQ
+      P=1.00
+      DO 15 I=1,NQ
+      IF (L.EQ.I) GO TO 15
+      P=P*(TCH(J)-TA(JK(I)))/(TA(JK(L))-TA(JK(I)))
+   15 CONTINUE
+      DO 16 MM=1,LE
+      B4(MM) = B4(MM) + P*U(MM,JK(L))
+   16 CONTINUE
+   17 CONTINUE
+C
+C   SAUVEGARDES DIVERSES ET VARIEES
+C
+      GO TO (20,18,19),NSAUV
+   18 CONTINUE
+      IF (TSAV(1) .NE. TCH(J)) GO TO 20
+      WRITE (NFBS) LE,(B4(MM),MM=1,LE)
+      GO TO 20
+   19 CONTINUE
+      WRITE (NFBS) LE,(B4(MM),MM=1,LE)
+      ISAV = ISAV + 1
+   20 CONTINUE
+C
+C  IMPRESSIONS DES RESULTATS
+C      JK MIS POUR NZBDCL NON CONNU !
+      CALL EVIMPR(B4,TCH(J),B4,B4,LE,IMPRE,0,0,0,1,JK)
+      IF (J.EQ.NPAS) GO TO 21
+      J=J+1
+      NLECT=0
+      GO TO 3
+C
+C  CONTROLE DES SAUVEGARDES
+C
+   21 CONTINUE
+      NPAS1 = NPAS + 1
+      IF (NSAUV .EQ. 1) RETURN
+      IF (NSAUV .EQ. 2  .AND.  ISAV .EQ. 1) RETURN
+      IF (NSAUV .EQ. 3  .AND.  ISAV .EQ. NPAS1) RETURN
+      WRITE (IMPRIM,200)
+      STOP
+      END

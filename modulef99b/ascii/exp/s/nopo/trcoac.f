@@ -1,0 +1,305 @@
+      SUBROUTINE TRCOAC(M,XM,DM,REF,NBREF,NFNOPE,NINOPE,NFNOPS,NINOPS)
+C **********************************************************************
+C
+C  BUT:
+C    CONSTRUIRE UNE S.D. NOPO A L'AIDE DES FACES (3D) OU ARETES (2D)
+C  REFERENCEES D'ELEMENTS D'UNE S.D. NOPO INITIALE.
+C
+C  ENTREE:
+C    M,XM,DM    = SUPER TABLEAU.
+C    NBREF      = NOMBRE DE REFERENCES A SELECTIONNEES
+C    REF        = NUMERO DES REFERENCES DES FACES (3D) OU DES ARETES(2D)
+C    NF(NI)NOPE = NUMEROS DE SUPPORT ET NIVEAU DE LA S.D.E. NOPO.
+C    NF(NI)NOPS = .................................. S.D.S. NOPO.
+C      LA S.D.E. NOPO CONTIENT UN MAILLAGE 2D OU 3D SANS SUPER ELEMENT
+C    NI ELEMENT GROSSIER, LES POINTS ETANT LES SOMMETS QUI SONT DES
+C    NOEUDS.
+C
+C  SORTIE:
+C      LA S.D.S. NOPO CONTIENT UN MAILLAGE, DE MEME DIMENSION QUE CELUI
+C    DE LA S.D.E., CONSTITUE PAR LES FACES (3D) OU LES ARETES (2D) DE
+C    REFERENCE REF DES ELEMENTS DE LA S.D.E. NOPO.
+C      A CETTE S.D.S. EST ASSOCIE UN TABLEAU DE NOM '/NOX', X ETANT LE
+C    CARACTERE NUMALP(NINOPS), DE TYPE ENTIER, DE LONGUEUR EGALE AU
+C    NOMBRE DE NOEUDS DANS LA S.D.S. ET QUI CONTIENT LES NUMEROS
+C    INITIAUX DES NOEUDS DE LA S.D.S.
+C
+C  REMARQUE:
+C    ON UTILISE UN TABLEAU AUXILIAIRE DE NOM ':POI'.
+C
+C **********************************************************************
+C
+C  PROGRAMMEURS: M. AUBOURG - E. MAROUBY - I.R.C.O.M. LIMOGES
+C                TEL: 55 45 73 51 - JUIN 1987
+C
+C **********************************************************************
+C
+      INTEGER M(*)
+      REAL XM(*)
+      DOUBLE PRECISION DM(*)
+      INTEGER REF(NBREF),NFNOPE,NINOPE,NFNOPS,NINOPS
+C
+      INTEGER IINFO,ICHAR4,NBFACE,NBARET
+      CHARACTER KINFO*80,CHAR4*4,NUMALP*1
+C
+      INTEGER MTNOPO,LCNOPO
+      PARAMETER (MTNOPO=5, LCNOPO=(MTNOPO+1)*3+1)
+C
+      INTEGER FRANC
+      PARAMETER (FRANC=0)
+      INTEGER ENTIER,DOUBLE
+      PARAMETER (ENTIER=1, DOUBLE=5)
+      INTEGER NOEUDS,POINTS
+      PARAMETER (NOEUDS=1, POINTS=2)
+      CHARACTER NTA*3,SIFTAB*27
+      PARAMETER (NTA='/NO',SIFTAB='NUMEROS INITIAUX DES NOEUDS')
+      CHARACTER SIATAB*24
+      PARAMETER (SIATAB='INITIAL NUMBERS OF NODES')
+      CHARACTER NPOINT*4
+      PARAMETER (NPOINT=':POI')
+C
+      INTEGER NENOPO,NALNOP(3,0:MTNOPO),NZNOPO(LCNOPO)
+C
+      INTEGER IMPRE,IMPRIM,NCNOPE,IACNOE,IA,NDIM,NCOPNP,MELEM,I,IANOP4
+      INTEGER IANOP5,NCNOPS,IACNOS,NRET,IANOP2,NE,IA5,LMAX,MINING,ELE
+      INTEGER IAREF,NBFA,LA5,NOE,LPGDN
+      LOGICAL FRANCA
+      CHARACTER TITRE*72,NTAB*4
+C
+      COMMON / ALNOPO / NENOPO,NALNOP
+C
+      EQUIVALENCE (NENOPO,NZNOPO(1))
+C
+      IMPRE  = IINFO('BAVARD')
+      IMPRIM = IINFO('IMPRIMANTE')
+      FRANCA = IINFO('LANGUE') .EQ. FRANC
+      IF ( IMPRE .NE. 0 ) THEN
+        TITRE = KINFO('TITRE')
+        IF ( FRANCA ) THEN
+          WRITE (IMPRIM,10001) TITRE
+        ELSE
+          WRITE (IMPRIM,20001) TITRE
+        END IF
+      END IF
+C
+C     RESTAURATION DE LA S.D.E. ET VERIFICATIONS.
+C     ------------------------------------------
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,LCNOPO,NCNOPE,IACNOE)
+      IA   = NALNOP(2,2)
+      NDIM = M(IA)
+      IF ( NDIM .NE. 2 .AND. NDIM .NE. 3 ) THEN
+        IF ( FRANCA ) THEN
+          WRITE (IMPRIM,10002) NDIM
+        ELSE
+          WRITE (IMPRIM,20002) NDIM
+        END IF
+        CALL ARRET(88)
+      ELSE IF ( M(IA+12) .GT. 0  ) THEN
+        IF ( FRANCA ) THEN
+          WRITE (IMPRIM,10003)
+        ELSE
+          WRITE (IMPRIM,20003)
+        END IF
+        CALL ARRET(881)
+      END IF
+C
+C     CALCUL DE MELEM = LONGUEUR MAXI DES INFORMATIONS POUR UN ELEMENT
+C                       DANS NOP5 DE LA S.D.S. NOPO.
+C     ----------------------------------------------------------------
+      NCOPNP = M(IA+3)
+      IF ( NDIM .EQ. 2 ) THEN
+        MELEM = ( M(IA+15) + 2 ) + 7
+        IF ( NCOPNP .EQ. 0 ) THEN
+          MELEM = MELEM + 3
+        END IF
+      ELSE
+        IF ( M(IA+9) .GT. 0 .OR. M(IA+10) .GT. 0 ) THEN
+          MELEM = ( ( M(IA+15) + 1 ) * 3 + M(IA+16) ) + 11
+          IF ( NCOPNP .EQ. 0 ) THEN
+            MELEM = MELEM + 4
+          END IF
+        ELSE
+          MELEM = 0
+        END IF
+        IF ( M(IA+10) .GT. 0 .OR. M(IA+11) .GT. 0 ) THEN
+          I = ( ( M(IA+15) + 1 ) * 4 + M(IA+17) ) + 13
+          IF (NCOPNP .EQ. 0 ) THEN
+            I = I + 5
+          END IF
+          IF ( I .GT. MELEM ) THEN
+            MELEM = I
+          END IF
+        END IF
+      END IF
+C
+C     CREATION DES TABLEAUX NOP0 A NOP2.
+C     ---------------------------------
+      IANOP4 = NALNOP(2,4)
+      IANOP5 = NALNOP(2,5)
+      CALL COPISD(M,'NOPO',3,NINOPE,NCNOPE,IACNOE,NINOPS,NCNOPS,IACNOS)
+      CALL INICSD(M,'NOPO',NINOPS,NZNOPO,LCNOPO,NCNOPS,IACNOS)
+      M(NALNOP(2,0)+31) = 1
+      NALNOP(3,1)       = 22
+      CALL READRE(ENTIER,CHAR4(NALNOP(1,1)),IA,NALNOP(3,1),M,NRET)
+      NALNOP(2,1) = IA
+      NTAB        = NTA // NUMALP(NINOPS)
+      M(IA)       = ICHAR4(NTAB)
+      M(IA+3)     = ENTIER
+      IF (FRANCA ) THEN
+        CALL TRCHTA(SIFTAB,M(IA+4),18)
+      ELSE
+        CALL TRCHTA(SIATAB,M(IA+4),18)
+      END IF
+      IANOP2      = NALNOP(2,2)
+      M(IANOP2+1) = 0
+      M(IANOP2+2) = 0
+      NE          = M(IANOP2+4)
+      DO 100 I = IANOP2+4 , IANOP2+13
+        M(I) = 0
+  100 CONTINUE
+      M(IANOP2+25) = 0
+C
+C     CREATION DU TABLEAU NOP5 (LONGUEUR MAXI PROVISOIRE).
+C     ---------------------------------------------------
+      CALL MAXTAM(M,IA5,LMAX)
+      CALL READRE(ENTIER,CHAR4(NALNOP(1,5)),IA5,LMAX,M,NRET)
+      NALNOP(2,5) = IA5
+C
+C     BOUCLE SUR LES ELEMENTS DE LA S.D.E.
+C     LE PARAMETRE INING DOIT AVOIR LA VALEUR MINING.
+C     ----------------------------------------------
+      IF ( NDIM .EQ. 2 ) THEN
+        MINING = 2
+      ELSE
+        MINING = 1
+      END IF
+      DO 200 ELE = 1 , NE
+        IAREF = IANOP5 + M(IANOP5+3) + 4
+        IF ( NCOPNP .EQ. 0 ) THEN
+          IAREF = IAREF + M(IAREF) + 1
+        END IF
+        IF ( M(IANOP5+1) .EQ. 0 ) THEN
+          IANOP5 = IAREF
+        ELSE
+          IF ( M(IAREF) .EQ. MINING ) THEN
+C
+C           BOUCLE SUR LES FACES OU ARETES REFERENCEES.
+C           ------------------------------------------
+            IF ( NDIM .EQ. 2 ) THEN
+              NBFA = NBARET(M(IANOP5))
+            ELSE
+              NBFA = NBFACE(M(IANOP5))
+            END IF
+            IA = IAREF
+            DO 300 I = 1 , NBFA
+              IA = IA + 1
+              DO 301 JJ = 1 , NBREF
+                IF ( M(IA) .EQ. REF(JJ) ) THEN
+                  IF ( LMAX .LT. MELEM ) THEN
+                    IF ( FRANCA ) THEN
+                      WRITE (IMPRIM,10004)
+                    ELSE
+                      WRITE (IMPRIM,20004)
+                    END IF
+                    CALL ARRET(882)
+                  END IF
+                  CALL TRCOA2(M(IANOP2),M(IANOP5),I,M(IA5),LA5)
+                  IA5  = IA5 + LA5
+                  LMAX = LMAX - LA5
+                  GOTO 300
+                END IF
+  301         CONTINUE
+  300       CONTINUE
+C
+          END IF
+          IANOP5 = IAREF + M(IANOP5+1)
+        END IF
+  200 CONTINUE
+C
+C     AJUSTEMENT DE LA TAILLE DE NOP5.
+C     -------------------------------
+      IA5         = NALNOP(2,5)
+      LA5         = M(IANOP2+25)
+      NALNOP(3,5) = LA5
+      IF (LA5 .EQ. 0) THEN
+        IF (FRANCA ) THEN
+          WRITE(IMPRIM,10006) (REF(JJ) , JJ = 1 , NBREF)
+        ELSE
+          WRITE(IMPRIM,20006) (REF(JJ) , JJ = 1 , NBREF)
+        ENDIF
+        LA5 = 1
+        CALL READRE(ENTIER,CHAR4(NALNOP(1,5)),IA5,LA5,M,NRET)
+        NALNOP(3,4) = 0
+        GOTO 400
+      ENDIF
+      CALL READRE(ENTIER,CHAR4(NALNOP(1,5)),IA5,LA5,M,NRET)
+C
+C     CREATION DU TABLEAU ASSOCIE DES NUMEROS DES NOEUDS.
+C     --------------------------------------------------
+      CALL MAXTAM(M,IA,LMAX)
+      CALL READRE(ENTIER,NTAB,IA,LMAX,M,NRET)
+      NE = M(IANOP2+4)
+      CALL TRCOA3(NOEUDS,LMAX,NCOPNP,NE,M(IA5),NOE,M(IA),LPGDN)
+      CALL READRE(ENTIER,NTAB,IA,NOE,M,NRET)
+      M(NALNOP(2,1)+1) = IA
+      M(NALNOP(2,1)+2) = NOE
+      M(IANOP2+14)     = NOE
+      M(IANOP2+23)     = LPGDN
+      M(IANOP2+24)     = 0
+      NALNOP(3,3) = 0
+C
+C     CREATION DU TABLEAU NOP4 DES COORDONNEES.
+C     ----------------------------------------
+      IF ( NCOPNP .EQ. 0 ) THEN
+C
+C       CREATION DU TABLEAU PROVISOIRE DES POINTS.
+C       -----------------------------------------
+        CALL MAXTAM(M,IA,LMAX)
+        CALL READRE(ENTIER,NPOINT,IA,LMAX,M,NRET)
+        CALL TRCOA3(POINTS,LMAX,NCOPNP,NE,M(IA5),NOE,M(IA),LPGDN)
+        CALL READRE(ENTIER,NPOINT,IA,NOE,M,NRET)
+      END IF
+      M(IANOP2+21) = NOE
+      ELE          = M(IANOP2+22)
+      CALL TYPMOT(ELE,LA5)
+      CALL TYPMOT(DOUBLE,I)
+      LA5 = LA5 * NDIM * NOE
+      CALL READRE(ELE,CHAR4(NALNOP(1,4)),IAREF,LA5,M,NRET)
+      NALNOP(2,4) = IAREF
+      NALNOP(3,4) = LA5
+      CALL TRCOA4(ELE,NDIM,NOE,M(IA),XM(IANOP4),DM((IANOP4-1)/I+1),
+     +            XM(IAREF),DM((IAREF-1)/I+1))
+      IF ( NCOPNP .EQ. 0 ) THEN
+        CALL TUER(NPOINT,M)
+      END IF
+C
+  400 CALL SDSAUV(M,'NOPO',NFNOPS,NINOPS,NZNOPO,LCNOPO,NCNOPS,IACNOS,
+     +            LMAX)
+C
+      IF ( IMPRE .NE. 0 ) THEN
+        IF ( FRANCA ) THEN
+          WRITE (IMPRIM,10005)
+        ELSE
+          WRITE (IMPRIM,20005)
+        END IF
+      END IF
+C
+      RETURN
+C
+10001 FORMAT(1X,72('&')/' APPEL DE TRCOAC:',A,/1X,72('&'))
+10002 FORMAT(' ERREUR TRCOAC: DIMENSION',I3,'  NON TRAITEE')
+10003 FORMAT(' ERREUR TRCOAC: ON NE TRAITE PAS LES SUPER ELEMENTS'/
+     +       16X,'ON NE TRAITE PAS LES ELEMENTS GROSSIERS')
+10004 FORMAT(' ERREUR TRCOAC: DEPASSEMENT DANS LE SUPER TABLEAU')
+10005 FORMAT(1X,72('&')/' FIN DE TRCOAC'/1X,72('&'))
+10006 FORMAT(' AUCUNE ARETE EN 2 D',
+     +          ' OU AUCUNE FACE EN 3 D A LA REFERENCE ',(I6))
+C
+20001 FORMAT(1X,72('&')/' START OF TRCOAC:',A/1X,72('&'))
+20002 FORMAT(' ERROR TRCOAC: DIMENSION',I3,'  FORBIDDEN')
+20003 FORMAT(' ERROR TRCOAC: NO SUPER ELEMENT NOR COARSE ELEMENT')
+20004 FORMAT(' ERROR TRCOAC: SUPER TABLE TOO SMALL')
+20005 FORMAT(1X,72('&')/' END OF TRCOAC'/1X,72('&'))
+20006 FORMAT(' NO EDGE IN 2 D ',
+     +          ' OR NO FACE IN 3 D WITH THE REFERENCE ',(I6))
+      END

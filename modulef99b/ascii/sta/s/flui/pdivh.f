@@ -1,0 +1,69 @@
+      SUBROUTINE PDIVH(K,UT,UN,FNK,SOM)
+C **********************************************************************
+C
+C  BUT : CALCULER L'INTEGRALE DE P * DIV(PSIK) SUR UN TRIANGLE T .
+C  ----- PSIK = NK * PHIK , OU NK EST LA NORMALE A LA K-IEME ARETE DE T
+C        ET PHIK LA FONCTION SCALAIRE DE BASE ASSOCIEE AU NOEUD
+C        MILIEU CORRESPONDANT .
+C
+C  PE :
+C  ----
+C  K : NO LOCAL DE L'ARETE CONSIDEREE
+C  UT,UN : TAB. DE DIM. 3 CONTENANT LES COMPOSANTES TANGENTES ET
+C          NORMALES DE LA VITESSE AUX MILIEUX DES ARETES
+C  FNK : COMPOSANTE NORMALE DE LA FORCE EXTERIEURE AU MILIEU DE L'ARETE
+C        NO K
+C
+C  PS :
+C  ----
+C  SOM : VALEUR DE L'INTEGRALE
+C
+C **********************************************************************
+C
+C  PROGRAMMEUR :  PH. CAUSSIGNAC , EPFL , OCTOBRE 1983 .
+C  -------------
+C **********************************************************************
+      DIMENSION UT(*),UN(*),X(3),Y(3)
+      DOUBLE PRECISION SCANN(3,3),SQANN(3,3),SCATN(3,3),SQATN(3,3),AIRE,
+     +                 USA,USCOT2(3),ANX(3),ANY(3),ATX(3),ATY(3),
+     +                 EPS(3),AL(3),S1,S2,S3,Z(3),BIDON,VISCOS
+      COMMON/COMPAR/BIDON(2),VISCOS
+      COMMON/COMMAT/SCANN,SQANN,SCATN,SQATN,AIRE,USA,USCOT2,
+     +              ANX,ANY,ATX,ATY,EPS,X,Y
+C
+C     CALCUL DE LA LONGUEUR DES ARETES
+C
+      DO 1 I=1,3
+         AL(I) = 1.D0 / SQRT(3.D0*USCOT2(I))
+    1 CONTINUE
+C
+C     CALCUL D'UNE GRANDEUR AUXILIAIRE
+C
+      DO 2 I=1,3
+         Z(I) = AL(I) * (UT(I)*SCATN(I,K) + UN(I)*SCANN(I,K))
+    2 CONTINUE
+C
+C     CALCUL DE L'INTEGRALE DE GRAD(U) * GRAD(PSIK)
+C
+      S1 = 0.D0
+      DO 10 I=1,3
+         S1 = S1 + SCANN(K,I) * Z(I)
+   10 CONTINUE
+      S1 = S1 * USA * VISCOS
+C
+C     CALCUL DE L'INTEGRALE DU TERME CONVECTIF
+C
+      S2 = 0.D0
+      DO 20 I=1,3
+         S2 = S2 + (UT(K)*SCATN(K,I) + UN(K)*SCANN(K,I)) * Z(I)
+   20 CONTINUE
+      S2 = S2 / (3.D0 * AL(K))
+C
+C     CONTRIBUTION DU SECOND MEMBRE
+C
+      S3 = AIRE * FNK / (3.D0 * AL(K))
+C
+C     CALCUL DE L'INTEGRALE
+C
+      SOM = EPS(K) * (S1 + S2 - S3)
+      END

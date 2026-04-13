@@ -1,0 +1,942 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Le problème modèle symétrique</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Le problème modèle symétrique">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html845 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html851 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html853 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html855 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html856 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node42.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node42.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node42.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html854 HREF="node43.html"> Le problème modèle non symétrique</A>
+<B>Sup.: </B> <A NAME=tex2html852 HREF="node40.html">1 Exemples d'apprentissage</A>
+<B> Préc.: </B> <A NAME=tex2html846 HREF="node41.html">1.1 Introduction</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05120000000000000000> Le problème modèle symétrique</A></H1>
+<P>
+L'exemple choisi est  la résolution par la méthode
+des éléments finis d'un problème d'élasticité linéaire assez
+réaliste : il s'agit d'un crochet encastré sur une partie de sa frontière,
+ et soumis   à une force de traction verticale sur la partie utilitaire.
+Etant données les conditions aux limites envisagées, et le
+matériau étant supposé homogène isotrope,  le  problème admet
+un plan de symétrie, et le domaine est réduit à un demi-crochet (voir la Figure 1).
+<P>
+Pour plus de détails sur la formulation variationnelle de ce problème, ainsi que
+sur son approximation par la méthode des éléments finis  et différents aspects 
+de la mise en oeuvre sur ordinateur, voir aussi [<A HREF="node44.html#magnifiquedocument">1</A>]. 
+ On trouvera aussi dans cette référence d'autres expériences numériques 
+concernant la résolution de ce problème.
+<P>
+<P> Au cours de la mise en oeuvre, plusieurs étapes
+ distinctes apparaissent avant la résolution proprement dite :
+<UL><LI>  la construction de la triangulation <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img74.gif"> (structure de données NOPO) 
+par le module APNOPO,                                                                        
+<LI>  la construction  des structures de données MAIL et COOR 
+par le module COMACO,
+<LI>  la construction  des structures de données FORC et MILI
+par le module COFOMI,
+<LI>  la génération des tableaux élémentaires (structure TAE) par le module THELAS,
+à partir des structures de données MAIL, COOR, FORC et MILI
+<LI>  la description des conditions aux limites du problème (structure de données BDCL)
+ par le module COBDC1.
+</UL> 
+<P> Se reporter aux guides correspondants pour l'utilisation de ces modules.
+<P>
+<P>
+<P><A NAME=2203>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">
+<BR><STRONG>Figure 1.1:</STRONG> <i> Maillage du domaine</i><A NAME=figmaillage>&#160;</A><BR>
+<P>
+<P>
+ La géométrie du problème modèle est décrite par une structure de données NOPO, et une vue de
+l'objet est  présenté sur la Figure <A HREF="node42.html#figmaillage">1.1</A>.  Le maillage comprend 1006 éléments et
+937 noeuds, les éléments finis utilisés étant de degré 1.  <P> En chacun
+des noeuds, il faut calculer les trois composantes du
+déplacement, le système linéaire résultant a donc  2811 inconnues.
+ La structure de la matrice du système linéaire est  représentée sur la Figure <A HREF="node42.html#figmatr">1.2</A>.
+<P>
+<P><A NAME=2212>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img76.gif">
+<BR><STRONG>Figure 1.2:</STRONG> <i> Structure de la matrice</i><A NAME=figmatr>&#160;</A><BR>
+<P>
+<P>
+
+<P> Pour résoudre le système linéaire associé au problème modèle, il faut 
+maintenant
+<UL><LI>  initialiser la structure de données contenant la matrice, pour calculer la 
+place mémoire nécessaire à son stockage,
+<LI>  assembler les matrices et seconds membres élémentaires,
+<LI>  prendre en compte les conditions aux limites,
+<LI>  résoudre le système linéaire (par méthode directe ou itérative).
+</UL>                            
+<P> On a déjà signalé que chacune de ces étapes était réalisée
+ par un module distinct; pour simplifier l'utilisation du code Modulef,
+ des enchaînements de ces modules sont programmés pour chaque option disponible
+ (ce sont les préprocesseurs de la bibliothèque PPAL). L'utilisateur peut 
+également créer ses propres enchaînements à partir des programmes Modulef.
+<P>
+Nous allons maintenant passer en revue les différentes possibilités :
+<H2><A NAME=SECTION05121000000000000000> Résolution par Cholesky en mémoire centrale</A></H2>
+<P>
+ Le module  CHOLXX appelle successivement les modules PREPAC, ASSMUA, ASEMBV, 
+CHOLPC et enfin DRCHPC. Voici la liste des données de CHOLXX :
+<P>
+<PRE> mail                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD MAIL
+     1     5     3      $ NDSM  NTYP  ND
+ tae                    $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD TAE 
+     1                  $ 1 SI BDCL EST UTILISE , 0 SINON
+ bdcl                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD BDCL
+     0                  $ 1 SI CL. EN RL. EXISTE 
+ b                      $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD B   
+     3                  $ IMPREB
+</PRE>
+<P>
+<P><P> et les résultats correspondant à une exécution sur
+une station de travail Hewlett-Packard série 400 :
+<P>
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F    VERSION 92
+                                                     
+ DATE   : 01/06/92
+ AUTEUR : joly                    
+ **********************************************
+ APPEL DE LA RESOLUTION PAR METHODE DE CHOLESKY 
+ **********************************************
+
+
+-- CREATION DU DATA =-= EXECUTION MODULE (DATA EXISTANT) =-= FIN
+   -                    -                                    -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+data/chol
+ ++ OPEN(10,FILE='data/chol',SPEC='OLD',RECL=0)
+ -- PARAMETRE D'IMPRESSION POUR L'EXECUTION ? 
+1
+ ++ OPEN(11,FILE='mail',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='tae',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='bdcl',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(14,FILE='b',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPAC :                                                                                 
+ NOMBRE DE MOTS DE LA MATRICE       (LMUA5) :   737202
+ DIFFERENCE MAX ENTRE 2 NOEUDS D'UN ELEMENT (LBDP) :       70
+ DIFFERENCE MAX ENTRE 2 D.L. D'UN ELEMENT (LBDPDL) :      210
+ NOMBRE MAX DE NOEUDS D'UN ELEMENT (NNOMAX) :        8
+ NOMBRE DE SECONDS MEMBRES           (NDSM) :        1
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. NDL1 (MCNDL1) :        0
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. MUA   (MCMUA) :   740060
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. B       (MCB) :     5667
+
+ FIN DU MODULE PREPAC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASSMUA :     
+ FIN DU MODULE ASSMUA 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASEMBV :     
+ FIN DU MODULE ASEMBV 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CLIMPC :                                                                                 
+ FIN DU MODULE CLIMPC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CHOLPC :                                                                                 
+ ** NOMBRE D'INCONNUES                                 2811        
+ ** LONGUEUR DU TABLEAU MUA5                         737202        
+ ** TEMPS CALCUL FACTORISATION                 0.565175E+02 S.
+ FIN DU MODULE CHOLPC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE DRCHPC :                                                                                 
+ ** TEMPS CALCUL RESOLUTION                    0.316320E+01 S.
+ FIN DU MODULE DRCHPC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 01/06/92  joly                    
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     2
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      5
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2    
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    937
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      3
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :   2811
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2        2811
+</PRE>
+<P>
+<H2><A NAME=SECTION05122000000000000000> Résolution par Crout en mémoire centrale</A></H2>
+<P>
+Le module CROUXX appelle successivement les modules PREPAC, ASSMUA, ASEMBV, 
+CROUPC et enfin DRCRPC. Voici la liste des données de CROUXX :
+<P>
+<PRE> mail                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD MAIL
+     1     5     3      $ NDSM  NTYP  ND
+ tae                    $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD TAE 
+     1                  $ 1 SI BDCL EST UTILISE , 0 SINON
+ bdcl                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD BDCL
+     0                  $ 1 SI CL. EN RL. EXISTE 
+ b                      $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD B   
+     3                  $ IMPREB
+</PRE>
+<P>
+<P><P> et les résultats correspondants :
+<P>
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F    VERSION 92
+
+ DATE   : 01/06/92
+ AUTEUR : joly                    
+ *******************************************
+ APPEL DE LA RESOLUTION PAR METHODE DE CROUT
+ *******************************************
+
+-- CREATION DU DATA =-= EXECUTION MODULE (DATA EXISTANT) =-= FIN
+   -                    -                                    -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+data/crout
+ ++ OPEN(10,FILE='data/crout',SPEC='OLD',RECL=0)
+    -- PARAMETRE D'IMPRESSION POUR L'EXECUTION ? 
+1
+ ++ OPEN(11,FILE='mail',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='tae',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='bdcl',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(14,FILE='b',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPAC :                                                                                 
+ NOMBRE DE MOTS DE LA MATRICE       (LMUA5) :   737202
+ DIFFERENCE MAX ENTRE 2 NOEUDS D'UN ELEMENT (LBDP) :       70
+ DIFFERENCE MAX ENTRE 2 D.L. D'UN ELEMENT (LBDPDL) :      210
+ NOMBRE MAX DE NOEUDS D'UN ELEMENT (NNOMAX) :        8
+ NOMBRE DE SECONDS MEMBRES           (NDSM) :        1
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. NDL1 (MCNDL1) :        0
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. MUA   (MCMUA) :   740060
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. B       (MCB) :     5667
+
+ FIN DU MODULE PREPAC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASSMUA :                                                                                 
+ FIN DU MODULE ASSMUA 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASEMBV :                                                                                 
+ FIN DU MODULE ASEMBV 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CLIMPC :                                                                                 
+ FIN DU MODULE CLIMPC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CROUPC :                                                  
+ ** NOMBRE D'INCONNUES                                 2811       
+ ** LONGUEUR DU TABLEAU MUA5                         737202   
+ ** TEMPS CALCUL FACTORISATION                 0.917402E+02 S.
+ FIN DU MODULE CROUPC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE DRCRPC :                                                  
+ ** TEMPS CALCUL RESOLUTION                    0.241842E+01 S.
+ FIN DU MODULE DRCRPC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+                                                                
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 01/06/92  joly                    
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     2
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      5
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2    
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    937
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      3
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :   2811
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2        2811
+</PRE>
+<P>
+<H2><A NAME=SECTION05123000000000000000> Résolution par Cholesky en mémoire secondaire</A></H2>
+<P>
+ La place mémoire nécessaire au stockage de cette matrice
+étant assez importante, il est intéressant d'utiliser le module CHOLPS
+ avec stockage de la matrice sur une mémoire secondaire.           
+ Le module  CHOSXX appelle successivement les modules PREPAC, ASMAPS, ASMBMS 
+CHOLPS et enfin DRCHPS. Voici la liste des données de CHOSXX :
+<P>
+<PRE> mail                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD MAIL
+     1     5     3      $ NDSM  NTYP  ND
+ tae                    $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD TAE 
+     1                  $ 1 SI BDCL EST UTILISE , 0 SINON
+ bdcl                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD BDCL
+     0                  $ 1 SI CL. EN RL. EXISTE 
+ b                      $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD B   
+     3                  $ IMPREB      
+  4096                  $ LPAGE
+</PRE>
+<P>
+<P><P> et les résultats correspondants :
+<P>
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F    VERSION 92
+
+ DATE   : 01/06/92
+ AUTEUR : joly              
+ **********************************************      
+ APPEL DE LA RESOLUTION PAR METHODE DE CHOLESKY 
+ **********************************************
+
+-- CREATION DU DATA =-= EXECUTION MODULE (DATA EXISTANT) =-= FIN
+   -                    -                                    -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+data/chos
+ ++ OPEN(10,FILE='data/chos',SPEC='OLD',RECL=0)
+ -- PARAMETRE D'IMPRESSION POUR L'EXECUTION ? 
+1
+ ++ OPEN(11,FILE='mail',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='tae',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='bdcl',SPEC='OLD,UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPAC :                                                                                 
+ NOMBRE DE MOTS DE LA MATRICE       (LMUA5) :   737202
+ DIFFERENCE MAX ENTRE 2 NOEUDS D'UN ELEMENT (LBDP) :       70
+ DIFFERENCE MAX ENTRE 2 D.L. D'UN ELEMENT (LBDPDL) :      210
+ NOMBRE MAX DE NOEUDS D'UN ELEMENT (NNOMAX) :        8
+ NOMBRE DE SECONDS MEMBRES           (NDSM) :        1
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. NDL1 (MCNDL1) :        0
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. MUA   (MCMUA) :   740060
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. B       (MCB) :     5667
+
+ FIN DU MODULE PREPAC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ ++ OPEN(14,FILE='b',SPEC='DIRECT',RECL=16384)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPAC :                                                                                 
+ NOMBRE DE MOTS DE LA MATRICE       (LMUA5) :   737202
+ DIFFERENCE MAX ENTRE 2 NOEUDS D'UN ELEMENT (LBDP) :       70
+ DIFFERENCE MAX ENTRE 2 D.L. D'UN ELEMENT (LBDPDL) :      210
+ NOMBRE MAX DE NOEUDS D'UN ELEMENT (NNOMAX) :        8
+ NOMBRE DE SECONDS MEMBRES           (NDSM) :        1
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. NDL1 (MCNDL1) :        0
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. MUA   (MCMUA) :   740247
+ NOMBRE DE MOTS EN M.C. POUR LA S.D. B       (MCB) :     5667
+
+ FIN DU MODULE PREPAC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASMAPS :                                                                                 
+ SP INITMP : NOMBRE DE PAGES EN MEMOIRE CENTRALE :     17
+ FIN DU MODULE ASMAPS 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASMBMS :                                                                                 
+ SP INITMP : NOMBRE DE PAGES EN MEMOIRE CENTRALE :      2
+ FIN DU MODULE ASMBMS 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CLIMPS :                                                                                 
+ FIN DU MODULE CLIMPS 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CHOLPS :                                                   
+ SP INITMP : NOMBRE DE PAGES EN MEMOIRE CENTRALE :     16
+ ** TEMPS CALCUL FACTORISATION                 0.131826E+03 S.
+ FIN DU MODULE CHOLPS 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE DRCHPS :                                                                                 
+
+ SP INITMP : NOMBRE DE PAGES EN MEMOIRE CENTRALE :      2
+
+ ** TEMPS CALCUL RESOLUTION                    0.266093E+02 S.
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 01/06/92  joly                    
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     2
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      5
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2    
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      2
+ NOMBRE DE NOEUDS                             (NOE) :    937
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      3
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :   2811
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2        2048     3        2811
+</PRE>
+<P>
+<H2><A NAME=SECTION05124000000000000000> Résolution par Cholesky frontal</A></H2>
+<P>
+ L'optimisation de la place mémoire est réalisée par la méthode frontale
+ qui gère au mieux cette ressource, en ne stockant que les lignes  indispensables du système
+linéaire.
+ Le module  FRONXX appelle successivement les modules PREPAF et FRONT.
+ Voici la liste des données de FRONXX :
+<P>
+<PRE>                         
+ mail                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD MAIL
+     1     5     3      $ NDSM  NTYP  ND
+ tae                    $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD TAE 
+     1                  $ 1 SI BDCL EST UTILISE , 0 SINON
+ bdcl                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD BDCL
+     0                  $ 1 SI CL. EN RL. EXISTE 
+ b                      $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD B   
+     3                  $ IMPREB      
+     2                  $  MAJORANT DU NOMBRE DE FRONTS
+</PRE>
+<P>
+<P><P> et les résultats correspondants. Les fichiers <b> fron</b> et
+<b> gaus</b> sont des fichiers temporaires gérés par les modules PREPAF et FRONT.
+<P>
+<PRE>     
+
+ M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F    VERSION 92
+
+ DATE   : 01/06/92
+ AUTEUR : joly                    
+ *******************************************
+ APPEL DE LA RESOLUTION PAR METHODE FRONTALE
+ *******************************************
+
+-- CREATION DU DATA =-= EXECUTION MODULE (DATA EXISTANT) =-= FIN
+   -                    -                                    -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+data/fron
+ ++ OPEN(10,FILE='data/fron',SPEC='OLD',RECL=0)
+ -- PARAMETRE D'IMPRESSION POUR L'EXECUTION ? 
+1
+ ++ OPEN(11,FILE='mail',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='tae',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='bdcl',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(14,FILE='b',SPEC='UNFORMATTED',RECL=0)
+ ++ OPEN(50,FILE='fron',SPEC='UNFORMATTED',RECL=0)
+ ++ OPEN(51,FILE='gaus',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPAF :                                                                                 
+ ** NOMBRE D'INCONNUES                                 2811        
+ ** LONGUEUR DU FRONT                                    68        
+ **  TEMPS CALCUL PREPARATION                  0.981024E+00 S.
+ FIN DU MODULE PREPAF 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE FRONT  :                                                                                 
+ **  TEMPS CALCUL RESOLUTION                   0.127254E+03 S.
+ FIN DU MODULE FRONT  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+                                                                
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 01/06/92  joly                    
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      5
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2    
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    937
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      3
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :   2811
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2        2811
+</PRE>
+<P>
+<H2><A NAME=SECTION05125000000000000000> Résolution par Gradient Conjugué</A></H2>
+<P>
+ Si on veut maintenant résoudre le problème modèle par la
+méthode du gradient conjugué, il faut assembler la matrice sous la forme 
+d'une structure de données AMAT.
+ Le module  GRADXX appelle successivement les modules PREPGC, ASSAMA, ASEMBV, 
+ puis suivant le type de préconditionnement choisi, l'un des modules suivants :
+<UL><LI> SIMPGC : itérations de gradient conjugué sans préconditionnement
+<LI> GCDIAG : itérations de gradient conjugué avec préconditionnement
+ par la diagonale (version vectorisée)
+<LI> SSORGC : itérations de gradient conjugué avec préconditionnement
+ par la matrice SSOR (Symmetric Successive Over Relaxation)
+<LI> ICHRGC : itérations de gradient conjugué avec préconditionnement
+ par une factorisation incomplète de Cholesky de la matrice A. Dans ce cas
+la matrice de préconditionnement doit être préalablement calculée
+par le module FANIGC, ou par le module CSAMAT.
+</UL>
+<P>
+<P> Le problème modèle est d'abord résolu par itérations de gradient 
+conjugué sans préconditionnement (module SIMPGC), avec les données suivantes :
+<P>
+<PRE> nopo                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD NOPO
+     1     5     3      $ NDSM NTYP ND 
+ tae                    $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD TAE 
+     1                  $ 1 SI BDCL EXISTE 
+ bdcl                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD BDCL
+     0                  $ 1 SI CL. EN RL. EXISTE 
+ b                      $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD B   
+     3                  $ IMPRESSION 
+     0                  $ METHODE
+  0.1000000E-03         $ EPS
+</PRE>
+<P>
+<P><P> et les résultats correspondants :
+<P>
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F    VERSION 92
+
+ DATE   : 01/06/92
+ AUTEUR : joly                    
+ *******************************************
+ APPEL DE LA RESOLUTION PAR GRADIENT CONJUGUE
+ *******************************************
+ 
+
+-- CREATION DU DATA =-= EXECUTION MODULE (DATA EXISTANT) =-= FIN
+   -                    -                                    -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+data/simp
+ ++ OPEN(10,FILE='data/simp',SPEC='OLD',RECL=0)
+ -- PARAMETRE D'IMPRESSION POUR L'EXECUTION ? 
+1
+ ++ OPEN(11,FILE='nopo',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='tae',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='bdcl',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(14,FILE='b',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPGC :                                                                                 
+ FIN DU MODULE PREPGC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASSAMA :                                                                                 
+ FIN DU MODULE ASSAMA 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASEMBV :                                                                                 
+ FIN DU MODULE ASEMBV 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CLIMGC :                                                                                 
+ FIN DU MODULE CLIMGC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE SIMPGC :                                                                                 
+
+ INITIALISATION DU G.C. A ZERO 
+
+ NOMBRE D'ITERATIONS DU SYSTEME NUMERO     1 :    1212
+
+ ** TEMPS RESOLUTION                           0.368821E+03 S.
+ FIN DU MODULE SIMPGC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 01/06/92  joly                    
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     2
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      5
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2    
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    937
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      3
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :   2811
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2        2811
+</PRE>
+<P>
+<P>
+<P> Le problème modèle est ensuite résolu par itérations de gradient 
+conjugué avec préconditionnement SSOR (module SSORGC), avec les données suivantes :
+<P>
+<PRE> nopo                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD NOPO
+     1     5     3      $ NDSM NTYP ND 
+ tae                    $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD TAE 
+     1                  $ 1 SI BDCL EXISTE 
+ bdcl                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD BDCL
+     0                  $ 1 SI CL. EN RL. EXISTE 
+ b                      $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD B   
+     3                  $ IMPRESSION 
+     1                  $ METHODE
+  0.1000000E-03    1.000000  $ EPS OMEGA
+</PRE>
+<P>
+<P><P> et les résultats correspondants :
+<P>
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F    VERSION 92
+
+ DATE   : 01/06/92
+ AUTEUR : joly                    
+ *******************************************
+ APPEL DE LA RESOLUTION PAR GRADIENT CONJUGUE
+ *******************************************
+
+-- CREATION DU DATA =-= EXECUTION MODULE (DATA EXISTANT) =-= FIN
+   -                    -                                    -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+data/ssor
+ ++ OPEN(10,FILE='data/ssor',SPEC='OLD',RECL=0)
+ -- PARAMETRE D'IMPRESSION POUR L'EXECUTION ? 
+1
+ ++ OPEN(11,FILE='nopo',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='tae',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='bdcl',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(14,FILE='b',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPGC :                                                                                 
+ FIN DU MODULE PREPGC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASSAMA :                                                   
+ FIN DU MODULE ASSAMA 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASEMBV :                                                                                 
+ FIN DU MODULE ASEMBV 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CLIMGC :                                                                                 
+ FIN DU MODULE CLIMGC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE SSORGC :                                                                                 
+
+ INITIALISATION DU G.C. A ZERO 
+
+ NOMBRE D'ITERATIONS DU SYSTEME NUMERO     1 :     231
+
+ ** TEMPS RESOLUTION                           0.151587E+03 S.
+ FIN DU MODULE SSORGC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 01/06/92  joly                    
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     2
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      5
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2    
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    937
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      3
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :   2811
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2        2811
+</PRE>
+<P>
+ Enfin le problème modèle est résolu par itérations de gradient 
+conjugué avec préconditionnement par factorisation incomplète de Cholesky
+par niveau (module ICHRGC). On utilise une factorisation 
+incomplète de niveau 0, et la matrice de préconditionnement est compressée 
+ à l'aide du module CCAMAT, avec un coefficient de tri égal à <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img77.gif">.
+<P>
+<PRE> nopo                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD NOPO
+     1     5     3      $ NDSM NTYP ND 
+ tae                    $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD TAE 
+     1                  $ 1 SI BDCL EXISTE 
+ bdcl                   $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD BDCL
+     0                  $ 1 SI CL. EN RL. EXISTE 
+ b                      $ NOM DU FICHIER                  
+     1                  $     ET NIVEAU DE LA SD B   
+     3                  $ IMPRESSION 
+     2                  $ METHODE
+     1                  $ FACTORISATION
+     0                  $ NIVEAU DE FACTORISATION
+   1.000000             $ FACTEUR DE STABILISATION
+     1   0.1000000E-04  $ 1 SI COMPRESSION RAPORT
+  0.1000000E-03         $ EPS
+</PRE>
+<P>
+<P><P> Les résultats correspondant à cette dernière méthode :
+<P>
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F    VERSION 92
+
+ DATE   : 01/06/92
+ AUTEUR : joly                    
+ ********************************************
+ APPEL DE LA RESOLUTION PAR GRADIENT CONJUGUE
+ ********************************************
+
+-- CREATION DU DATA =-= EXECUTION MODULE (DATA EXISTANT) =-= FIN
+   -                    -                                    -
+
+E
+ -- NOM DU FICHIER CONTENANT LES DONNEES ? 
+data/ichr
+ ++ OPEN(10,FILE='data/ichr',SPEC='OLD',RECL=0)
+ -- PARAMETRE D'IMPRESSION POUR L'EXECUTION ? 
+1
+ ++ OPEN(11,FILE='nopo',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='tae',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(13,FILE='bdcl',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(14,FILE='b',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE PREPGC :                                                                                 
+ FIN DU MODULE PREPGC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASSAMA :                                                                                 
+ FIN DU MODULE ASSAMA 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ASEMBV :                                                                                 
+ FIN DU MODULE ASEMBV 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CLIMGC :                                                                                 
+ FIN DU MODULE CLIMGC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE FANIGC :                                                                                 
+
+ ** NOMBRE D'INCONNUES                                 2811        
+ ** NIVEAU DE FACTORISATION                               0        
+ ** LONGUEUR DU TABLEAU AMAT5                         65058        
+ ** LONGUEUR DU TABLEAU AMAT6                        130116        
+ ** LONGUEUR DU TABLEAU AMAC5                         65058        
+ ** LONGUEUR DU TABLEAU AMAC6                        130116        
+ ** TEMPS CALCUL FACTORISATION                 0.567541E+01 S.
+ FIN DU MODULE FANIGC
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CCAMAT :                                                                                 
+ NOMBRE DE COEFFICIENTS ELIMINES :       9724
+ FIN DU MODULE CCAMAT 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE ICHRGC :                                                                                 
+ FACTORISATION :  1 CHOLESKY, 2 CROUT (NFACTO) :      1
+
+
+ INITIALISATION DU GRADIENT CONJUGUE A ZERO 
+
+ ** TEMPS CALCUL RESOLUTION                    0.522310E+02 S.
+ ** NOMBRE D'ITERATIONS                                  80        
+ FIN DU MODULE ICHRGC 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+                                                                
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 01/06/92  joly                    
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     2
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      5
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2    
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    937
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      3
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :   2811
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2        2811
+</PRE>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html845 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html851 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html853 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html855 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html856 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node42.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node42.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node42.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html854 HREF="node43.html"> Le problème modèle non symétrique</A>
+<B>Sup.: </B> <A NAME=tex2html852 HREF="node40.html">1 Exemples d'apprentissage</A>
+<B> Préc.: </B> <A NAME=tex2html846 HREF="node41.html">1.1 Introduction</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

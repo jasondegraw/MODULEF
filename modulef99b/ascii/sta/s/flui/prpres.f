@@ -1,0 +1,36 @@
+      SUBROUTINE PRPRES (M,NE,NOE,INADJ,NADJ,INOA)
+C ********************************************************************
+C BUT: CONSTRUCTION D'UN ARBRE DES ELEMENTS DU MAILLAGE DANS LE
+C      BUT DE CALCULER LA PRESSION PAR REMONTEE
+C
+C IN:M=SUPER TABLEAU
+C    NE=NOMBRE D'ELEMENTS
+C    NOE= NOMBRE DE NOEUDS
+C    INADJ= ADRESSE DANS M DE 'NADJ'
+C    NADJ=NOM DE NADJ
+C OUT: INOA=ADRESSE DE NOA
+C           ('NOA' CONTIENT L'ORDRE DE PARCOURS DES ELEMENTS)
+C ********************************************************************
+C
+C PROGRAMMEUR : HECHT INRIA
+C             : CARDOT INRIA 1985
+C ******************************************************
+      CHARACTER NADJ*4
+      DIMENSION M(*)
+      COMMON /IMPRES/NFIMP,IMPRE
+      EXTERNAL ALLOUE,LIBERE
+C
+      CALL PRTABL (M,'NADJ',IMPRE)
+      CALL ALLOUE (M,'    ',NE   ,1,I    )
+      CALL PRPARB (M(INADJ),NOE,M(I),NE,NBCC)
+      CALL PRTABL (M,'NADJ',IMPRE)
+      NBAA=NE-1
+      CALL LIBERE (M,'    ')
+      CALL ALLOUE (M,'NOA ',NBAA,1,INOA)
+      CALL ALLMAX (M,'    ',LMAX,1,I   )
+C
+C CONSTRUCTION DE 'NOA'
+      CALL ORDARB (M(INADJ),NOE,M(INOA),NE,1,M(I),LMAX)
+      CALL AJUSTE (M,'    ',LMAX)
+      CALL LIBERE (M,'    ')
+      END

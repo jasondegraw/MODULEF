@@ -1,0 +1,22 @@
+#!/bin/sh
+# P. Laug, INRIA
+# print path
+# avec l'option -c, cree un fichier vide
+
+option=""
+case $1 in
+   -c) option=$1 ; shift ;;
+esac
+
+for i
+do
+   case $option in
+      -c) touch $i
+   esac
+   case $i in
+     /*) # resoudre les liens
+         cd `chaine d $i`
+         echo `csh -cf pwd`/`basename $i` ;;
+      *) echo `csh -cf pwd`/$i ;;
+   esac
+done

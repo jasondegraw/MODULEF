@@ -1,0 +1,281 @@
+      PROGRAM D4AAXX
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BENCHMARK MODULEF NUMERO 4 : TEST DE THERMIQUE STATIONNAIRE ( 1986)
+C   -----------------     ELEMENT P3
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   NFPOBA : FICHIER D'ACCES DIRECT DES POLYNOMES DE BASE
+C            DE NOM  POBA
+C   S.D.E. : MAIL COOR  MILI FORC DE NOM RESPECTIF T4MAIL ET T4COOR
+C            T4MILI T4FORC
+C   S.D.S. : B DE NOM T4B
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   ETAPE NUMERO 03  : CALCULS ELEMENTAIRES ET BLOCAGES P3
+C  ...................................................................
+C
+      PARAMETER ( LPAGE = 256,LM=45000 )
+      COMMON M(LM)
+      DOUBLE PRECISION DM,VALCLD
+      EQUIVALENCE (M(1),DM)
+C
+      CHARACTER*80 NOMFIC,KINFO,NOMTAB*4
+      DIMENSION IOPT(4),NOFR(3,3),VAL(3)
+      COMPLEX VALCLC
+C
+      LOGICAL FONINT
+      EXTERNAL VALCLR,VALCLD,VALCLC
+      EXTERNAL TNMASS,TNRAID,TNSECM,TNCNTR,FORCEV,MILIEV
+C
+      NNN   = 0
+      IMPRE = 1
+      CALL INITIS(M,LM,IMPRE,NNN)
+      IMPRIM = IINFO('I')
+C
+      WRITE(IMPRIM,100)
+C
+C   OUVERTURE DES FICHIERS CONTENANT LES SD D'ENTREES
+C   -------------------------------------------------
+      NOMFIC='T4NOPO'
+      CALL TRUNIT(NFNOPO)
+      CALL OUVRIS(NFNOPO,NOMFIC,'OLD,UNFORMATTED',0)
+      NINOPO = 1
+      NTNOPO = 0
+C
+      NOMFIC='T4MAIL'
+      CALL TRUNIT(NFMAIL)
+      CALL OUVRIS(NFMAIL,NOMFIC,'OLD,UNFORMATTED',0)
+      NIMAIL = 1
+      NTMAIL = 0
+C
+      NOMFIC='T4COOR'
+      CALL TRUNIT(NFCOOR)
+      CALL OUVRIS(NFCOOR,NOMFIC,'OLD,UNFORMATTED',0)
+      NICOOR = 1
+      NTCOOR = 0
+C
+      NOMFIC='T4MILI'
+      CALL TRUNIT(NFMILI)
+      CALL OUVRIS(NFMILI,NOMFIC,'OLD,UNFORMATTED',0)
+      NIMILI = 1
+      NTMILI = 0
+C
+      NOMFIC='T4FORC'
+      CALL TRUNIT(NFFORC)
+      CALL OUVRIS(NFFORC,NOMFIC,'OLD,UNFORMATTED',0)
+      NIFORC = 1
+      NTFORC = 0
+C
+C   OUVERTURE DES FICHIERS CONTENANT LA SD B DE SORTIE
+C   --------------------------------------------------
+      NOMFIC='T4B'
+      CALL TRUNIT(NFB)
+      CALL OUVRIS(NFB,NOMFIC,'UNFORMATTED',0)
+      NIB = 1
+      NTB = 0
+C
+C   OUVERTURE DU FICHIER POBA
+C   -------------------------
+      NOMFIC=KINFO('POBA')
+      CALL TRUNIT(NFPOBA)
+      CALL OUVRIS(NFPOBA,NOMFIC,'OLD,DIRECT,UNFORMATTED',
+     +            LPAGE*IINFO('RECL'))
+C
+C
+C
+C APPEL DU MODULE CONDL1 => S.D. NDL1 (FUNCTION LRNDL1 ET NDL)
+C ----------------------
+C NDL(I+1) = NUMERO DU DERNIER D.L DU NOEUD I
+C
+      NNPSEG = 10000
+      NFNDL1 = 0
+      NINDL1 = 1
+      CALL CONDL1(M,NNPSEG,NFMAIL,NIMAIL,NFNDL1,NINDL1,LNOET,NNOMAX,ND,
+     +            NDLMAX)
+C
+C MAIL EST  MAINTENANT EN MC
+C
+      CLOSE(NFMAIL)
+      NFMAIL = 0
+C
+C APPEL DU MODULE COBDC1  => S.D. BDCL
+C ----------------------
+      NBFR = 3
+      DO 1 I=1,3
+         NOFR(I,1) = 2
+         NOFR(I,2) = 1
+    1 CONTINUE
+      NOFR(1,3) = ICHAR4('VN  ')
+      NOFR(2,3) = ICHAR4('DX  ')
+      NOFR(3,3) = ICHAR4('DY  ')
+      NTY    = 2
+      IEMAIL = 1
+      IETYNO = 0
+      NFTYNO = 0
+      NITYNO = 1
+      IEMPLR = 0
+      NFMPLR = 0
+      NIMPLR = 1
+      NOPFI  = 0
+C
+      NFBDCL = 0
+      NIBDCL = 1
+      NTBDCL = 0
+      IC     = 2
+      NCLR  = 0 
+      ITA5  = 0
+      NMTRL = 0
+      FONINT = .FALSE.
+      CALL COBDC1(M,IC,NBFR,NOFR,NTY,VAL,NCLR,NMTRL,ITA5,ITA5,IEMAIL,
+     +     NFMAIL,NIMAIL,IETYNO,NFTYNO,NITYNO,IEMPLR,NFMPLR,NIMPLR,
+     +     NFNDL1,NINDL1,NFCOOR,NICOOR,NFBDCL,NIBDCL,NTBDCL,NOPFI,
+     +     FONINT,VALCLR,VALCLD,VALCLC)
+C
+      CLOSE(NFCOOR)
+      NFCOOR = 0
+C
+C ***    APPEL DU MODULE PREPAC  = > S.D. AMAT INCOMPLETE
+C        ----------------------
+      NNOMAX = 0
+      NCODST = 1
+      NFAMAT = 0
+      NIAMAT = 1
+      NTAMAT  = 0
+      CALL PREPgc(M,ND,NCODST,NTY,NCLRL,NFBDCL,NIBDCL,
+     &            NFNDL1,NINDL1,NFNOPO,NINOPO,NFAMAT,NIAMAT,NTAMAT,
+     &            LAMAT)
+
+C
+C ***    APPEL DU MODULE THEAMA  : CALCUL ET ASSEMBLAGE
+C        ----------------------  = > S.D. AMAT ET B
+      IEMILI  = 1
+      IEFORC  = 1
+      NTTAE   = 0
+      IOPT(1) = 0
+      IOPT(2) = 1
+      IOPT(3) = 1
+      IOPT(4) = 0
+      NL      = 0
+      NNTAE   = ICHAR4('RIEN')
+      NPROV   =1
+      NFPOBA  = - NFPOBA
+      NTHELA  = 0
+      NFB0    = 0
+      NIB0    = 0
+C
+      LVECT   = 1
+      NOMTAB  = 'VIDE'
+C
+      CALL THEAMA(M,NFMAIL ,NIMAIL,NFCOOR,NICOOR,IEMILI,
+     +            NFMILI,NIMILI,IEFORC,NFFORC,NIFORC,NITAE,
+     +            NTTAE,IOPT,NL,D1,D2,NNTAE,NPROV,NFPOBA,
+     +            NTHELA,NFB0,NIB0,NFNDL1,NINDL1,LVECT,NOMTAB,
+     +            TNMASS,TNRAID,TNSECM,TNCNTR,FORCEV,MILIEV,
+     +            NFNDL1,NINDL1,NFAMAT,NIAMAT,NFAMAT,NIAMAT,
+     +            NFB,NIB,NTB)
+C
+C
+C APPEL DU MODULE CLIMGC  => S.D AMAT ET B MODIFIEES PAR CONDITIONS
+C ---------------------      AUX LIMITES . D.L BLOQUES
+      NIVO = 3
+      VTG  = 1.
+      NFBI=0
+      CALL CLIMGC(M,NIVO,VTG,NFNDL1,NINDL1,NFAMAT,NIAMAT,NFBI,NIB,
+     +            NFBDCL,NIBDCL,NFAMAT,NIAMAT,NFB,NIB)
+C
+C APPEL DU MODULE FANIGC  => S.D. AMAT MATRICE DE PRECONDITIONNEMENT
+C ----------------------
+      NENTRE = 0
+      NIAMAS= 2
+C      CALL FAINGC(M,1,NFAMAT,NIAMAT,NFAMAT,NIAMAS,
+C     +            NRETOU)
+      CALL FANIGC(M,0,1,NFAMAT,NIAMAT,NFAMAT,NIAMAS,
+     +            NRETOU)
+C
+C APPEL DU MODULE ICHRGC  => S.D B CONTIENT LES DEPLACEMENTS
+C ----------------------
+      EPS  = 1.E-6
+      NIVEAU = 3
+      CALL ICHRGC(M,EPS,NOMTA0,NFBDCL,NIBDCL,NCLRL,NFNDL1,NINDL1,
+     +            NFBI,NIB,NFAMAT,NIAMAS,NFAMAT,NIAMAT,NFB,NIB)
+      CALL IMB(M,NFBI,NIB,8)
+C
+      CLOSE(-NFPOBA)
+      CLOSE(NFMILI)
+      CLOSE(NFFORC)
+      CLOSE(NFB)
+C
+  100 FORMAT(50('*')/' BENCHMARK MODULEF NUMERO 4 : TEST THERMIQUE',    #F
+     +  /50('*')//46('*')/,                                             #F
+     +  ' CALCUL - CONDITIONS AUX LIMITES - RESOLUTION  '/              #F
+     +    46('*'))                                                      #F
+C
+C 100 FORMAT(50('*')/' BENCHMARK MODULEF NUMBER 4 : TEST THERMAL  ',    #GB
+C    +  /50('*')//46('*')/,                                             #GB
+C    +  ' COMPUTATION - BOUNDARY CONDITIONS - RESOLUTION  '             #GB
+C    +  /46('*'))                                                       #GB
+      END
+C
+      FUNCTION VALCLR(I,X,Y,Z)
+      IF ( I .EQ. 1) THEN
+         VALCLR = X*X +(Y-1)*(Y-1)
+      ELSE IF ( I .EQ. 2) THEN
+         VALCLR = 2*X
+      ELSE IF ( I .EQ. 3) THEN
+         VALCLR = 2*(Y-1)
+      ENDIF
+      END
+      SUBROUTINE MILIEV(M,LOPT,X,NDIM,NPO,TAR,LTAR,LVECT,IADR,I1,
+     &                  NARE,IA)
+C ...................................................................
+C BUT : DONNER LES CARACTERISTIQUES (CALCULEES PAR SOUS-PROGRAMME)
+C ---   NECESSAIRES AU CALCUL DES MATRICES ELEMENTAIRES DE MASSE ET/OU
+C       DE RIGIDITE POUR UN PROBLEME D'ELASTICITE OU DE THERMIQUE.
+C ...................................................................
+C   PARAMETRES D'ENTREE
+C   -------------------
+C
+C    M     : SUPER TABLEAU DE TRAVAIL
+C    LOPT  : NUMERO D'OPTION  DEMANDEE DANS COMILI
+C    X     : TABLEAUX REEL X(LVECT,NPO,NDIM )CONTENANT LES COORDONNEES
+C             DES ELEMENTS EN COURS DE TRAITEMENT
+C    NDIM  : DIMENSION DE L'ESPACE 
+C    NPO   : NOMBRE DE POINTS DECRIVANT L'ELEMENT
+C    LTAR  : NOMBRE DE MOTS RESULTATS A FOURNIR POUR UN SEUL ELELMENT
+C    LVECT : NOMBRE D'ELEMENTS DANS UNE MEME COULEUR
+C    IADR  : ADRESSE DANS LE TABLEAU TAR DES VARIABLES CONCERNEES 
+C            (DEMANDE DANS COMILI)
+C    I1    : EN STANDARD I1 VAUT 0 
+C    NARE  : NUMERO DANS LA NUMEROTATION LOCALE DE L'ELEMENT DE LA 
+C            FACE (EN 3D), DE L'ARETE (EN 2D) OU DU POINT
+C    IA    : ADRESSE -1  DU PREMIER MOT CONTENANT LES INFORMATIONS 
+C            SUR L'ELEMENT COURANT DANS LE TABLEAU MAIL DE LA S.D. 
+C            MAIL
+C    
+C   PARAMETRES DE SORTIE
+C   --------------------
+C    TAR   : TABLEAU DE DIMENSION (LTAR,LVECT) CONTENANT LES DONNEES 
+C            NECESSAIRES AU CALCUL DES SECONDS MEMBRES ELEMENTAIRES
+C
+C ---------------------------- EXEMPLE  -----------------------------
+C
+C 1-ERE POSSIBILITE : ON MET TOUTES LES FORCES VOLUMIQUES SURFACIQUES
+C                     LINEIQUES LES UNES APRES LES AUTRES DANS TAR(*)
+C                     EN UTILISANT L'ADRESSE IADR.
+C 2-ND  POSSIBILITE : ON UTILISE LE PARAMETRE LOPT ET EVENTUELLEMENT
+C                     AUSSI LE PARAMETRE IADR
+C                     IF(LOPT .EQ. 1)THEN  ELSEIF ... ENDIF
+C RMQ : TOUTES CES VALEURS SONT DONNEES AUX POINTS D'INTEGRATION
+C       NUMERIQUES (CF. FICHES TECH.). ON DISPOSE POUR CELA :
+C        - DES COORDONNEES DES POINTS DE L'ELEMENT ( X(NPO,NDIM) )
+C        - DU NUMERO DE LA FACE OU ARETE (NARE)=> NUMEROS DES SOMMETS
+C        - DES INFORMATIONS SUR L'ELEMENT (EX. M(IA+4) = NUMERO SOUS-
+C          DOMAINE, ETC.)
+C ------------------------ DOCUMENTATION ----------------------------
+C --        GUIDE 4
+C ...................................................................
+      INTEGER M(*), NDIM,NPO,LTAR,LVECT,IADR,I1,NARE,IA,LOPT
+      REAL X(LVECT,NPO,NDIM) , TAR(LTAR,LVECT)
+    1 FORMAT(' LA SUBROUTINE MILIEU DOIT ETRE ECRITE AVANT L APPEL DU',
+     +       ' MODULE THELAS.',/,' CF. DESCRIPTION BROCHURE 14 ')
+
+      tar(1,lvect) =1
+      END

@@ -1,0 +1,9 @@
+      SUBROUTINE PULL
+      include 'data_f3d.ins'
+C
+C     DECREMENTE DE UN L'INDEX DE PILE
+      INDSTK=INDSTK-1
+      IF(INDSTK.LT.0)CALL BUG3D(2)
+C     CALCUL DE M1 ET M2
+      IF(INDSTK.NE.0)CALL PREPP1
+      END

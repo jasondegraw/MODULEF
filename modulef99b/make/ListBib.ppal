@@ -1,0 +1,46 @@
+#!/bin/sh
+export MR ; MR=$4
+export MM ; MM=$5
+export MV ; MV=$6
+if [ -z "$USER" ] ; then export USER ; USER=modulef ; fi
+
+  cat <<EOF | $1/proimp |\
+sed -e 's/ENTRIES IN THE ABOVE TABLE/ELEMENTS DU TABLEAU PRECEDENT/' \
+    -e 's/ABOVE/PRECEDENT/' |\
+awk '/^ < PROCEDURES/,/ELEMENTS DU TABLEAU PRECEDENT/' |\
+grep -v PROCEDURES|grep -v PRECEDENT > /tmp/ListPPAL.$$
+PB
+<
+PPAL
+
+
+Q
+EOF
+
+( < /tmp/ListPPAL.$$ sed  -e 's/^/list: /' 
+( echo BB
+  echo T
+  echo 
+  echo 'P*';
+for i in `cat /tmp/ListPPAL.$$` ; do
+echo B
+echo $i
+echo 
+done
+echo 
+echo Q ) | $1/proimp) |  $3 |\
+           awk -f $2/ListBib.awk |\
+           awk -f $2/gaus.awk 
+\rm -f /tmp/ListPPAL.$$ 
+
+#tr '[A-Z]' '[a-z]' |\
+
+
+# sur ibm rs6000, remplacer si cela ne marche pas (le makefile de ppal
+# est vide)
+#tr '[A-Z]' '[a-z]'
+#par 
+# tr '[abcdefghijklmnopqrstuvwxyz]' '[ABCDEFGHIJKLMNOPQRSTUVWXYZ]'
+#ou 
+# tr [abcdefghijklmnopqrstuvwxyz] [ABCDEFGHIJKLMNOPQRSTUVWXYZ]
+ 

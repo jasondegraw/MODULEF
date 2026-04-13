@@ -1,0 +1,37 @@
+      SUBROUTINE KAR(X,Y,DX,DY,F,TEXT,RR,VV,BB)
+C *********************************************************************
+C BUT : SUBROUTINE UTILISER DANS LE PROGRAMME DE TEST DE L'
+C          IMPLEMENTATION  D'UN PERIPHERIQUE GRAPHIQUE
+C *********************************************************************
+      REAL X,Y,DX,DY,RR,VV,BB
+      LOGICAL F
+C     TEXT=0 ON MET LA VALEUR DU RVB DANS LA CASE
+      INTEGER TEXT
+      REAL TAILLE,SENS,RR1(2),VV1(2),BB1(2)
+      REAL FXMIN,FXMAX,FYMIN,FYMAX
+      REAL MXMIN,MXMAX,MYMIN,MYMAX
+      INTEGER JEUX
+      CHARACTER*32 BUF
+      IF(F) CALL DEBFAC(0)
+      CALL  MOV2TO(X,Y)
+      CALL  LIN2TO(X+DX,Y)
+      CALL  LIN2TO(X+DX,Y+DY)
+      CALL  LIN2TO(X,Y+DY)
+      CALL  LIN2TO(X,Y)
+      IF(F)CALL FINFAC
+      IF(TEXT.EQ.0)THEN
+        CALL CTRTXT(0.5,0.5)
+        WRITE(BUF,'(F3.1,'','',F3.1,'','',F3.1)')RR,VV,BB
+        CALL  INQFNT(FXMIN,FXMAX,FYMIN,FYMAX)
+        CALL  INQMSQ(MXMIN,MXMAX,MYMIN,MYMAX)
+        TAILLE=(DX/(11+1))*(FXMAX-FXMIN)/(MXMAX-MXMIN)
+        TAILLE=MIN(TAILLE,0.6)
+        SENS=0.
+        JEUX=0
+        CALL DRW3TX(TAILLE,SENS,JEUX)
+        CALL INQTBC(RR1,VV1,BB1,0,0)
+        CALL SETCOL(1.-RR1(1),1.-VV1(1),1.-BB1(1))
+        CALL TXT2D(BUF,11,X+DX/2.,Y+DY/2.)
+        CALL CTRTXT(0.,0.)
+      ENDIF
+      END

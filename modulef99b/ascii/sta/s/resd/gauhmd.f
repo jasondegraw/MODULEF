@@ -1,0 +1,166 @@
+      SUBROUTINE GAUHMD(ADD,N,NHYP,LPAGE,NOPAGE,IAPAGE,NFA,EPS,NENTRE,
+     +NRETOU,M,NSMA)
+C **********************************************************************
+C                            GAUHMD
+C **********************************************************************
+C  BUT DU  SOUS-PROGRAMME
+C -----------------------
+C CE S.P. EST APPELE PAR GAUSHM ET EFFECTUE LA DECOMPOSITION DE GAUSS
+C DE LA MATRICE A STOCKEE SOUS FORME 'HYMA'
+C VERSION DOUBLE PRECISION
+C  PARAMETRE  D  ENTREE
+C -----------------------
+C ADDA   : MATRICE DES ADRESSES DE A
+C  NSMA  : DIMENSION D UNE SS-MATRICE
+C  NHYP  : DIMENSION DE LA MATRICE DES ADRESSES DE A
+C  NFHYMA: NO DE FICHIER DE LA S.D. HYMA(>0 ICI)
+C EPS    : PRECISION DU MOT MEMOIRE
+C  NENTRE: 0 => RETOUR AU PROGRAMME APPELANT SI UN PIVOT < EPS
+C          1 => LES CALCUL CONTINUENT MEME SI UN PIVOT < EPS
+C  LPAGE : LONGUEUR D UNE PAGE (=NSMA*NSMA*LONREE)
+C  PARAMETRE D E SORTIE
+C -----------------------
+C  NRETOU:=1 SI UN PIVOT>EPS
+C PROGRAMMEUR : P. VAN INGELANDT   LILLE I   91 92 22
+C **********************************************************************
+      LOGICAL V,V1
+      DOUBLE  PRECISION  S
+      DOUBLE PRECISION A,B,C,D,P
+      INTEGER ADD(NHYP,*),NOPAGE(*),IAPAGE(*)
+      DIMENSION M(*)
+      NBPAGE=ADD(NHYP,NHYP)/LPAGE + 1
+      NRETOU=0
+      DO  1  I=1,NHYP
+      V=.FALSE.
+      IF(I.EQ.1) GOTO 2
+C
+C CALCUL  DES  SS-MATRICES L(I,J) POUR  J=1,I-1
+C
+       II=I-1
+         DO 3  J=1,II
+         M2=ADD(I,J)
+         IF(M2.EQ.0) GOTO 3
+         I2PAGE=M2/LPAGE + 1
+             CALL NUADRE(NFA,I2PAGE,N,NOPAGE,IAPAGE,LIJ,M,NPMC)
+               NOPAGE(NPMC)=I2PAGE+NBPAGE
+               NPMC1=NPMC
+            IF(J.EQ.1) GOTO 21
+           JJ=J-1
+             DO 4  K=1,JJ
+             IF(K .EQ. 1 .AND. V) GOTO 5
+              M3=ADD(I,JJ-K+1)
+              IF(M3.EQ.0) GOTO 4
+              I3PAGE=M3/LPAGE + 1
+             CALL NUADRE(NFA,I3PAGE,N,NOPAGE,IAPAGE,IKL,M,NPMC)
+               NOPAGE(NPMC)=I3PAGE+NBPAGE
+               NPMC2=NPMC
+    5         M4=ADD(JJ-K+1,J)
+              IF(M4.EQ.0) GOTO 4
+              I4PAGE=M4/LPAGE + 1
+             CALL NUADRE(NFA,I4PAGE,N,NOPAGE,IAPAGE,LKJ,M,NPMC)
+               NOPAGE(NPMC)=I4PAGE+NBPAGE
+               NPMC3=NPMC
+               CALL MAXC2D(M(LIJ),M(IKL),M(LKJ),NSMA,NSMA)
+         NOPAGE(NPMC2)=I3PAGE
+         NOPAGE(NPMC3)=I4PAGE
+    4  CONTINUE
+   21      I3PAGE=ADD(J,J)/LPAGE + 1
+           CALL NUADRE(NFA,I3PAGE,N,NOPAGE,IAPAGE,LJJ,M,NPMC)
+        CALL INV2GD(M(LJJ),M(LIJ),NSMA,NSMA)
+        CALL ECRDIR(NFA,I2PAGE,M(LIJ))
+C
+C MISE EN PLACE DE LA PAGE NPMC1 POUR  LE CALCUL DE LA MATRICE L(I,J+1)
+C  OU U(I,I)
+         V=.TRUE.
+       IKL=LIJ
+       NPMC2=NPMC1
+    3 CONTINUE
+      IF(V) LIK=LIJ
+C
+C CALCUL  DE  LA  SS-MATRICE DIAGONALE  U(I,I)
+C
+    2   M1=ADD(I,I)
+        I1PAGE=M1/LPAGE+1
+        CALL NUADRE (NFA,I1PAGE,N,NOPAGE,IAPAGE,LII,M,NPMC)
+         NOPAGE(NPMC)=I1PAGE+NBPAGE
+       NPMC1=NPMC
+       IF(I.EQ.1) GOTO 11
+        DO 8  K=1,II
+           IF(K .EQ. 1 .AND. V) GOTO 9
+          M2=ADD(I,II-K+1)
+          IF(M2.EQ.0) GOTO 8
+         I2PAGE=M2/LPAGE + 1
+           CALL NUADRE(NFA,I2PAGE,N,NOPAGE,IAPAGE,LIK,M,NPMC)
+            NOPAGE(NPMC)=I2PAGE + NBPAGE
+            NPMC2=NPMC
+    9     M3=ADD(II-K+1,I)
+           IF(M3.EQ.0) GOTO 8
+           I3PAGE=M3/LPAGE+1
+           CALL NUADRE(NFA,I3PAGE,N,NOPAGE,IAPAGE,LKI,M,NPMC)
+            NOPAGE(NPMC)=I3PAGE + NBPAGE
+            NPMC3=NPMC
+             CALL MAXC2D(M(LII),M(LIK),M(LKI),NSMA,NSMA)
+      NOPAGE(NPMC2)=I2PAGE
+      NOPAGE(NPMC3)=I3PAGE
+    8 CONTINUE
+   11 CALL INVGAD(M(LII),NSMA,M1,EPS,NENTRE,NRETOU)
+      IF((NENTRE.EQ.0).AND.(NRETOU.EQ.1))GOTO 30
+      CALL ECRDIR(NFA,I1PAGE,M(LII))
+C
+C ON GARDE LA PAGE L(I,I) EN M.C.
+      NPMCII=NPMC1
+      IPAGII=I1PAGE
+       IF(I.EQ.NHYP) GOTO 1
+C
+C CALCUL  DES  SS-MATRICES  U(I,J)  POUR J=I+1,N
+C
+       V1=.FALSE.
+      III=I+1
+      V=.TRUE.
+      DO 12  J=III,NHYP
+       M1=ADD(I,J)
+        IF(M1.EQ.0) GOTO 12
+       I1PAGE=M1/LPAGE + 1
+             CALL NUADRE(NFA,I1PAGE,N,NOPAGE,IAPAGE,IU,M,NPMC)
+         NOPAGE(NPMC)=I1PAGE+NBPAGE
+       NPMC1=NPMC
+       IF(I.EQ.1) GOTO 13
+         DO 14  K=1,II
+            IF(.NOT.V) GOTO 15
+            M2=ADD(I,II-K+1)
+            M3=ADD(II-K+1,J)
+C
+C M2=ADRESSE  DE L(I,K)
+C M3=ADRESSE DE U(K,J)
+            GOTO  16
+   15       M2=ADD(I,K)
+            M3=ADD(K,J)
+   16      CONTINUE
+        IF(M2.EQ.0 .OR. M3 .EQ.0)   GOTO 14
+        I2PAGE=M2/LPAGE +1
+        I3PAGE=M3/LPAGE  +1
+         IF(V1) GOTO  17
+             CALL NUADRE(NFA,I2PAGE,N,NOPAGE,IAPAGE,LIK,M,NPMC)
+            NOPAGE(NPMC)=I2PAGE + NBPAGE
+            NPMC2=NPMC
+   17        CALL NUADRE(NFA,I3PAGE,N,NOPAGE,IAPAGE,LKJ,M,NPMC)
+            NOPAGE(NPMC)=I3PAGE + NBPAGE
+            NPMC3=NPMC
+                 CALL MAXC2D(M(IU),M(LIK),M(LKJ),NSMA,NSMA)
+      NOPAGE(NPMC3)=I3PAGE
+           IF(K-II) 22,23,22
+   22        V1=.FALSE.
+      NOPAGE(NPMC2)=I2PAGE
+              GOTO 14
+   23        V1=.TRUE.
+   14 CONTINUE
+       V=.NOT.V
+   13   CALL INV1GD(M(LII),M(IU),NSMA)
+      CALL ECRDIR(NFA,I1PAGE,M(IU))
+      NOPAGE(NPMC1)=I1PAGE
+   12 CONTINUE
+      IF(V1) NOPAGE(NPMC2)=I2PAGE
+      NOPAGE(NPMCII)=IPAGII
+    1 CONTINUE
+   30 RETURN
+      END

@@ -1,0 +1,113 @@
+      PROGRAM D5REXX
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BENCHMARK MODULEF NUMERO 5 : TEST D'ELASTICITE
+C   -----------------     DEFORMATIONS-CONTRAINTES PLANES  ( 1986 )
+C
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   DATA   : LE FICHIER  E1P01DN1 (2 OU 4 ).DATA ( P1 P2 Q1 )
+C   S.D.E. : MAIL BDCL TAE DE NOM RESPECTIF T4TAE T4BDCL T4MAIL
+C
+C   S.D.S. : B  DE NOM T4B
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   ETAPE NUMERO 04  : RESOLUTION DE LA FLECHE PAR CROUT
+C  ...................................................................
+      PARAMETER (LM = 45000)
+      COMMON M(LM)
+      DOUBLE PRECISION DM
+      EQUIVALENCE (M(1),DM)
+C
+      CHARACTER*72 NOMB,NOMMAI,NOMTAE,NOMBDC
+C
+      NOMB = 'T5B'
+      NOMMAI = 'T5MAIL'
+      NOMTAE = 'T5TAE'
+      NOMBDC = 'T5BDCL'
+C
+      NNN   = 0
+      IMPRE = 1
+      CALL ESPION('D5REXX')
+      CALL INITIS(M,LM,IMPRE,NNN)
+C
+      IMPRIM = IINFO('I')
+      WRITE(IMPRIM,100)
+C
+C APPEL DU MODULE PREPAC  => S.D. MUA INCOMPLETE PAS DE MATRICE A
+C ----------------------
+      NNOMAX = 0
+      ND     = 2
+      NCLRL  = 0
+      NDSM   = 1
+      NCODST = 1
+      NTY    = 5
+C     
+      CALL TRUNIT(NFMAIL)
+      CALL OUVRIS(NFMAIL,NOMMAI,'OLD,UNFORMATTED',0)
+      NIMAIL = 1
+      NFNDL1 = 0
+      NINDL1 = 1
+C
+      CALL TRUNIT(NFBDCL)
+      CALL OUVRIS(NFBDCL,NOMBDC,'UNFORMATTED,OLD',0)
+      NIBDCL = 1
+      NFMUA = 0
+      NIMUA = 1
+      NTMUA = 0
+      CALL PREPAC(M,NNOMAX,ND,NDSM,NCLRL,NCODST,NTY,NFMAIL,NIMAIL,NFNDL1
+     +,NINDL1,NFBDCL,NIBDCL,NFMUA,NIMUA,NTMUA,LBDP,LBDPDL,LNDLMU,LLA,LLB
+     +)
+C
+      CLOSE(NFMAIL)
+      CALL TUERSD(M,'MAIL',NIMAIL,0)
+C
+C APPEL DU MODULE ASSMUA  => S.D. MUA AVEC A MATRICE ASSEMBLEE PROFIL
+C ----------------------
+C
+      CALL TRUNIT(NFTAE)
+      CALL OUVRIS(NFTAE,NOMTAE,'UNFORMATTED,OLD',0)
+      NITAE = 1
+      NOT   = 1
+      CALL ASSMUA(M,NOT,NFTAE,NITAE,NFNDL1,NINDL1,NFMUA,NIMUA,
+     +            NFMUA,NIMUA)
+C
+C APPEL DU MODULE ASEMBV  => S.D. B (SECONDS MEMBRES ASSEMBLES)
+C  --------------------
+      NOT   = 2
+      NCODSB = -1
+      NFB   = 0
+      NIB   = 1
+      NTB   = 0
+      CALL ASEMBV(M,NOT,NDSM,NCODSB,NFTAE,NITAE,NFNDL1,NINDL1,
+     +            NFB,NIB,NTB)
+C
+C APPEL DU MODULE CLIMPC  => S.D MUA ET B MODIFIEES PAR CONDITIONS
+C ---------------------      AUX LIMITES . D.L BLOQUES
+      NIVO = 3
+      VTG  = 1.
+      CALL CLIMPC(M,NIVO,VTG,NFNDL1,NINDL1,NFMUA,NIMUA,NFB,NIB,
+     +            NFBDCL,NIBDCL,NFMUA,NIMUA,NFB,NIB)
+C
+C APPEL DU MODULE CROUPC  => S.D. MUA CONTIENT L ET D TELLE QUE A=TL*D
+C ----------------------
+      EPS   = 1.E-15
+      NENTRE = 0
+      CALL CROUPC(M,EPS,NENTRE,NFNDL1,NINDL1,NFMUA,NIMUA,NFMUA,NIMUA,
+     +            NRETOU)
+C
+C APPEL DU MODULE DRCRPC  => S.D B CONTIENT LES DEPLACEMENTS
+C ----------------------
+C
+      CALL TRUNIT(NFBS)
+      CALL OUVRIS(NFBS,NOMB,'UNFORMATTED',0)
+      NIVEAU = 3
+      CALL DRCRPC(M,NIVEAU,NCLRL,NFNDL1,NINDL1,NFMUA,NIMUA,NFB,NIB,
+     +            NFBDCL,NIBDCL,NFBS,NIB)
+      CALL IMB(M,NFB,NIB,7)
+      CLOSE(NFTAE)
+      CLOSE(NFBDCL)
+      CLOSE(NFBS)
+C
+  100 FORMAT(50('*')/' BENCHMARK MODULEF NUMERO 5 : TEST D''ELASTICITE', #F
+     +  /50('*')//14('*')/' RESOLUTION '/14('*'))                        #F
+C 100 FORMAT(50('*')/' BENCHMARK MODULEF NUMBER 5 : TEST OF ELASTICITY', #GB
+C    +  /50('*')//14('*')/' RESOLUTION '/14('*'))                        #GB
+      END

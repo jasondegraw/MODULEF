@@ -1,0 +1,37 @@
+      SUBROUTINE MODNUM(M,IAPOIN,NPOINI,IATAB,NNO,NDSDE,MDIFF)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : REMPLACER DANS LE TABLEAU POINTE PAR IATAB DES NUMEROS K PAR NK
+C ---   L'ON A LE QUADRUPLET ( K , NK , NDSDE , . ) DANS LE TABLEAU DE M
+C       POINTE PAR IAPOIN.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D'ENTREE :
+C -------------------
+C   M      : SUPER-TABLEAU.
+C   IAPOIN : ADRESSE DANS M DU TABLEAU DES POINTS SUR LES INTERFACES.
+C   NPOINI : NOMBRE DE QUADRUPLETS DANS LE TABLEAU POINTE PAR IAPOIN.
+C   NNO    : NOMBRE DE NUMEROS DANS LE TABLEAU POINTE PAR IATAB.
+C   NDSDE  : NUMERO DU SOUS-DOMAINE DANS LEQUEL LES MODOFICATIONS DOIVEN
+C            ETRE CONSIDEREES.
+C PARAMETRES D'ENTREE/SORTIE :
+C --------------------------
+C   IATAB  : ADRESSE DANS M DU TABLEAU DES VALEURS A METTRE A JOUR.
+C PARAMETRE DE SORTIE :
+C -------------------
+C   MDIFF = 1 + MAX DES VALEURS ABSOLUES DES DIFFERENCES ENTRE LES VALEU
+C           ENTIERES DU TABLEAU POINTE PAR IATAB.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : J. BOURGEOIS   UNIVERSITE DE NEUCHATEL   MARS 1987
+C ......................................................................
+      INTEGER M(*),IAPOIN,NPOINI,IATAB,NNO,NDSDE,MDIFF
+C
+      DO 20 I=0,NNO-1
+        DO 10 J=0,NPOINI-1
+          IF (( M(IAPOIN+4*J) .EQ. M(IATAB+I) ) .AND.
+     +        ( M(IAPOIN+4*J+2) .EQ. NDSDE )) THEN
+            M(IATAB+I)=M(IAPOIN+4*J+1)
+          END IF
+   10   CONTINUE
+   20 CONTINUE
+      CALL TMDIF(M,NNO,IATAB,MDIFF)
+C
+      END

@@ -1,0 +1,25 @@
+      SUBROUTINE ARC2P(CENTRE,POINTS,NBSEGM)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++F3UT+
+C  BUT : TRACE (2D) LE POLYGONE DE NBSEGM COTES APPROCHANT L'ARC DE
+C  ---   CERCLE DE CENTRE CENTRE ALLANT DES POINTS POINTS(1:2) A (3:4)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      REAL CENTRE,POINTS,ANGLE,X1,Y1,X2,Y2
+      DIMENSION  CENTRE(2),POINTS(4)
+      INTEGER NBSEGM
+      REAL PI,D
+      REAL PRDSCL
+      DATA PI/3.141592653/
+C
+      X1= POINTS(1)-CENTRE(1)
+      Y1= POINTS(2)-CENTRE(2)
+      X2=POINTS(3)-CENTRE(1)
+      Y2=POINTS(4)-CENTRE(2)
+      D=SQRT((X1**2+Y1**2)*(X2**2+Y2**2))
+      IF(D.EQ.0.)THEN
+        RETURN
+      ENDIF
+      ANGLE=ASIN((X1*Y2-X2*Y1)/D)
+      PRDSCL=X1*X2+Y1*Y2
+      IF(PRDSCL.LT.0.)ANGLE=PI-ANGLE
+      CALL  ARC(ANGLE,CENTRE,POINTS,NBSEGM)
+      END

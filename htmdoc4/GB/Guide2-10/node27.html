@@ -1,0 +1,382 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.1 Utilization</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.1 Utilization">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html747 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html753 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html755 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html757 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html758 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node27.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node27.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node27.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html756 HREF="node28.html">4.2 Programming</A>
+<B>Up: </B> <A NAME=tex2html754 HREF="node26.html">4 Data Structures</A>
+<B> Prev: </B> <A NAME=tex2html748 HREF="node26.html">4 Data Structures</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04410000000000000000>4.1 Utilization</A></H1>
+
+<A NAME=1840>&#160;</A>
+<A NAME=part2sdutn>&#160;</A>
+<P>
+<P>
+<P>
+Calling a module generally has the form:
+<P>
+<blockquote> CALL MODULE(M, NF1, NI1, NF2, NI2, ...)
+</blockquote>
+<P>
+In this manner, each DS is referenced by two integers,
+NF and NI, where:
+<P>
+<DL COMPACT><DT>NF
+<DD> is the <em> file number</em>: unit number of an open file, or 0 if the DS is in main memory;
+<DT>NI
+<DD> is the <em> level number</em>, which enables us to distinguish between two DS in main memory.
+<P>
+ </DL>
+<P>
+Furthermore, certain utilities may be called from outside the modules:
+<b> IMtysd</b>, <b> NOFOSD</b>, and <b> TUERSD</b>.
+<P>
+This section investigates these different notions.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04411000000000000000>4.1.1 File number: NF</A></H2>
+
+<A NAME=1852>&#160;</A>
+<P>
+<P>
+<P>
+This section describes the cases
+ NF  = 0 and
+ NF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif">, and then gives some indications regarding the options to choose from.
+<P>
+<H3><A NAME=SECTION04411100000000000000> Case NF = 0 (main memory)</A></H3>
+<P>
+Conventionally, NF = 0 signifies that the DS resides in main memory.
+<P>
+In particular,
+<UL><LI>
+if it corresponds to an <em> input</em> DS (IDS), it must already be present in main memory,
+for example, 
+a DS generated previously by a module;
+<LI> 
+if it corresponds to an <em> output</em> DS (ODS),
+it is not saved on disc, but remains in main memory.
+</UL><H3><A NAME=SECTION04411200000000000000> Case NF  0 (secondary memory)</A></H3>
+<P>
+Conventionally,   NF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"> signifies that the DS resides in secondary memory (disk file).
+<P>
+In particular,
+<P>
+<UL><LI>
+if it corresponds to an <em> input</em> DS (IDS),
+the module reads the DS (totally or partially) on an existing file;
+<LI>
+if it corresponds to an <em> output</em>  DS (ODS), the module saves the DS on disk, creating thus 
+a new file.
+</UL>
+<P>
+The sign  of  NF specifies the access mode:  
+NF <b>&gt; 0</b> for a sequential access file,
+NF <b>&lt; 0</b> for a direct access file.
+<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> For a direct access ODS, first call utility
+<b> DEFDIR</b> (p. <A HREF="node33.html#UTDEFDIR"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).)</I></FONT>
+Certain modules offer  a choice between two access modes in this manner, but the majority
+only accepts sequential access.
+<P>
+In all cases, the absolute value <b>|</b>NF<b>|</b> corresponds to the file unit number.
+The file must be previously opened by a call to
+<b> OUVRIR</b> or <b> OUVRIS</b> (section <A HREF="node11.html#part1sd">1.6</A>).
+<H3><A NAME=SECTION04411300000000000000> Choice between  NF = 0 and  NF  0</A></H3>
+<P>
+<UL><LI> Option  NF = 0
+is recommended when, in a single program, a module creates an intermediate DS which is then read by another module.
+Indeed:
+<P>
+<UL><LI> Execution is faster
+      (absence of  writing on disk by the module creating it,
+      absence of  allocating dynamic arrays  and reading from disk by the following module).
+<LI> No file is created, which economizes on disk-space and avoids generating new files
+       (finding a new name, deleting after use, 
+        ...).
+</UL>
+<P>
+<LI> Option  NF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif">
+is used in the following cases:
+<P>
+<UL><LI> Communication between programs which are executed separately
+      (writing during the first pass, and then ulterior reading, for example for post-processing). 
+<LI> Intermediate saving in case of an error (human, software
+      or hardware).
+<LI> Recuperation of main memory space,
+      on condition that the utility <b> TUERSD</b>, is also called
+       (p. <A HREF="node27.html#UTTUERSD"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+</UL></UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04412000000000000000>4.1.2 Level number:  NI</A></H2>
+
+<A NAME=1886>&#160;</A>
+<P>
+<P>
+<P>
+Whatever the file number NF may be, a DS must be present in main memory to be manipulated.
+The DS is identified by its level number, an integer between 0 and 36. <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> This limitation is due to utility
+<b> NUMALP</b> (p. <A HREF="node31.html#UTNUMALP"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).)</I></FONT>
+<P>
+<H3><A NAME=SECTION04412100000000000000> Example</A></H3>
+<P>
+The aim is to obtain a mesh of disc D by &quot;gluing together&quot; the three sectors, A, B and C
+(figure <A HREF="node27.html#part2sddisque">4.1</A>).
+<P>
+<P><A NAME=1954>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img48.gif">
+<BR><STRONG>Figure 4.1:</STRONG> Disc D formed by three sectors A, B and C<A NAME=part2sddisque>&#160;</A><BR>
+<P>
+<P>
+The three sectors, A, B and C, and the disc, D,  to be created are described by a <b> NOPO</b> type DS.  
+Assume that the corresponding files with numbers,  NFA,  NFB,  NFC and  NFD  respectively,
+are already open.
+Assume also that a module, called <b> RECOL</b>,<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> The
+actual MODULEF module used for &quot;gluing together&quot; meshes is called <b> RECOLC</b>
+and needs a larger number of parameters.)</I></FONT>
+&quot;glues together&quot; the meshes contained in  <em> two</em> IDS, <b> X</b> and <b> Y</b>,
+and creates an ODS <b> Z</b>:
+<P>
+<blockquote> SUBROUTINE RECOL(M, NFX, NIX, NFY, NIY, NFZ, NIZ)
+</blockquote>
+<P>
+A solution is to read  DS <b> A</b> with level 1,
+and DS <b> B</b> with level 2, and to create 
+a DS with level 3 by &quot;gluing together&quot; <b> A</b> and <b> B</b>.
+The result is then &quot;glued together&quot; with DS <b> C</b> with level 4, thus
+creating the DS <b> D</b> sought, with level 5:
+<P>
+<blockquote> ...
+<P>
+CALL RECOL(M, NFA, 1, NFB, 2, 0, 3)
+<P>
+CALL RECOL(M, 0, 3, NFC, 4, NFD, 5)
+<P>
+...
+</blockquote>
+<P>
+After these two calls, five DS reside simultaneously in main memory,
+referenced by their level numbers  1  to 5. If the size of the super-array
+is insufficient, it is preferable to delete the DS that become unnecessary
+(utility <b> TUERSD</b>, p. <A HREF="node27.html#UTTUERSD"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>):
+<P>
+<blockquote> ...
+<P>
+CALL RECOL(M, NFA, 1, NFB, 2, 0, 3)
+<P>
+CALL TUERSD(..., 1, ...)
+<P>
+CALL TUERSD(..., 2, ...)
+<P>
+CALL RECOL(M, 0, 3, NFC, 4, NFD, 5)
+<P>
+...
+</blockquote>
+<P>
+In fact, the level number only serves to distinguish between two DS of the same type:
+if two DS of <em> different types</em> reside simultaneously in main memory, they may have
+the <em> same level numbers</em>.
+<P>
+Therefore, in the preceding example, the DS are of the same type: <b> NOPO</b>.
+It is possible to use a DS <b> MAIL</b> with the same level (1 to 5) in the
+same program.
+<P>
+<H3><A NAME=SECTION04412200000000000000> Convention concerning the modules</A></H3>
+<P>
+Many modules allow us to give the <b> same level number</b>
+to an IDS and an ODS of the same type. In this case, the IDS is 
+killed and replaced by the ODS.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04413000000000000000>4.1.3 Utilities required by the user</A></H2>
+
+<A NAME=1936>&#160;</A>
+<A NAME=1937>&#160;</A>
+<A NAME=part2sdutut>&#160;</A>
+<P>
+<P>
+<P>
+The user can print a DS (<b> IMtysd</b>),
+format a DS (<b> NOFOSD</b>),
+or free the space in memory (<b> TUERSD</b>).
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+The <b> notation</b> used for the utilities below</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+is the usual notation (see  Appendix <A HREF="node54.html#notations">A</A>).</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<H3><A NAME=SECTION04413100000000000000> Utility IMtysd</A></H3>
+<A NAME=2069>&#160;</A><A NAME=UTIMtysd>&#160;</A>
+<P>
+<blockquote> SUBROUTINE IMtysd(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img49.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img51.gif">
+)
+<P>
+INTEGER M(*), NF, NI, IMPRE
+</blockquote>
+<P>
+This utility prints the contents of the arrays of a DS, where IMPRE is the
+print parameter from 0 to 10:
+<P>
+<DL COMPACT><DT>IMPRE = 0
+<DD> prints no arrays,
+<DT>IMPRE = 1
+<DD> prints array 2,
+<DT>IMPRE = 2
+<DD> prints, in addition, array 0,
+<DT>IMPRE = 3
+<DD> prints, in addition, array 1 and the &quot;small&quot; arrays,
+<DT>IMPRE = 4
+<DD> prints, in addition, the associated arrays, 
+<DT>IMPRE = 5 to 8
+<DD> prints, in addition, the 10 first parameters of the &quot;big&quot; arrays,
+<DT>IMPRE = 9 to 10
+<DD> prints all the arrays completely.
+<P>
+ </DL>
+<P>
+Processor <b> IMAGXX</b> determines the DS  type and calls the appropriate printing utility 
+ (<b> IMNOPO</b>, <b> IMMUA</b>,
+<b> IMB</b>, ...).
+<P>
+<H3><A NAME=SECTION04413200000000000000> Utility NOFOSD</A></H3>
+<A NAME=2085>&#160;</A><A NAME=UTNOFOSD>&#160;</A>
+<P>
+<blockquote> SUBROUTINE NOFOSD(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img52.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img53.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img54.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img55.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img56.gif">
+)
+<P>
+INTEGER M(*)
+<P>
+REAL XM(*)
+<P>
+DOUBLE PRECISION DM(*)
+<P>
+INTEGER NF1, NF2, NI, NOPT
+<P>
+</blockquote>
+<P>
+In general, the DS are saved on &quot;unformatted&quot;<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Fortran keyword: UNFORMATTED,
+i.e. binary.)</I></FONT> files rather than &quot;formatted&quot;<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Fortran keyword: FORMATTED,
+i.e. ASCII.)</I></FONT>.
+This choice is more efficient, but may pose problems when the same file
+is used by different computers
+(for example: a work station for the pre- and post-processing, and
+a super-computer for computation).
+<P>
+The solution adopted consists of using intermediate files which are formatted.
+More precisely, to transfer a DS from computer A to computer B which is incompatible with
+A, the following steps must be  followed:
+<P>
+<OL><LI> Format the DS on computer A.
+<LI> Transfer the formatted DS from computer A to computer B.
+<LI> Unformat the DS on computer B.
+<P>
+</OL>
+<P>
+The formatting and unformatting operations are performed by preprocessor
+<BR>[4] <b> NOFOXX</b>, which calls utility <b> NOFOSD</b>:
+<P>
+<UL><LI> If  NOPT <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img57.gif"> (format),
+      this utility transforms the unformatted DS, NF1, into the formatted DS, NF2.
+<LI> If NOPT <b> &lt; 0</b> (unformat),                           
+      this utility transforms the formatted  DS, NF1 into the unformatted DS,  NF2.
+</UL><H3><A NAME=SECTION04413300000000000000> Utility TUERSD</A></H3>
+<A NAME=2110>&#160;</A><A NAME=UTTUERSD>&#160;</A>
+<P>
+<blockquote> SUBROUTINE TUERSD(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img58.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img56.gif">
+)
+<P>
+INTEGER M(*), NI, NOPT
+<P>
+CHARACTER*4 TYSD
+</blockquote>
+<P>
+This utility frees the memory space occupied  by a DS.
+<P>
+<UL><LI>
+If   NOPT = 0, the associated arrays are retained.
+<LI>
+If  NOPT = 1, the associated arrays are deleted.
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html747 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html753 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html755 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html757 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html758 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node27.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node27.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node27.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html756 HREF="node28.html">4.2 Programming</A>
+<B>Up: </B> <A NAME=tex2html754 HREF="node26.html">4 Data Structures</A>
+<B> Prev: </B> <A NAME=tex2html748 HREF="node26.html">4 Data Structures</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

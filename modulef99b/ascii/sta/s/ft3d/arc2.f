@@ -1,0 +1,27 @@
+      SUBROUTINE ARC2(ANGLE,CENTRE,POINT,NBSEGM)
+      REAL  ANGLE,CENTRE(2),POINT(2)
+      INTEGER NBSEGM
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++F3UT+
+C  BUT : TRACE LE POLYGONE DE NBSEGM COTES APPROCHANT L'ARC DE CERCLE
+C  ---   CENTRE EN CENTRE D'ORIGINE POINT D'ANGLE ANGLE      (2D)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+      REAL SINUS,COSINU,X1,X2,Y1,Y2
+      DOUBLE PRECISION DELTA
+      INTEGER K
+ 
+      IF (NBSEGM.LE.0)RETURN
+      DELTA=ANGLE/DBLE(NBSEGM)
+      CALL MOV2TO(POINT(1),POINT(2))
+      X1=POINT(1)-CENTRE(1)
+      Y1=POINT(2)-CENTRE(2)
+      COSINU=COS(DELTA)
+      SINUS=SIN(DELTA)
+      DO 1 K=1,NBSEGM,1
+      X2=X1*COSINU-Y1*SINUS
+      Y2=X1*SINUS+Y1*COSINU
+      CALL LIN2TO(X2+CENTRE(1),Y2+CENTRE(2))
+      X1=X2
+      Y1=Y2
+1      CONTINUE
+      END

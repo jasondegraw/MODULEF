@@ -1,0 +1,367 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.2 Programmation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.2 Programmation">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html652 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html656 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html658 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html660 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html661 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html659 HREF="node20.html">3 Tableaux dynamiques</A>
+<B>Sup.: </B> <A NAME=tex2html657 HREF="node17.html"> Fonctions interprétées</A>
+<B> Préc.: </B> <A NAME=tex2html653 HREF="node18.html">2.1 Utilisation</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04220000000000000000>2.2 Programmation</A></H1>
+
+<A NAME=1282>&#160;</A>
+<A NAME=1283>&#160;</A>
+<A NAME=1284>&#160;</A>
+<P>
+Cette section montre, à partir d'un exemple, comment écrire un
+programme appelant des fonctions interprétées.
+<P>
+<H2><A NAME=SECTION04221000000000000000>2.2.1 Exemple</A></H2>
+<P>
+Le but est d'imprimer les valeurs d'une fonction <b>f(x)</b>
+pour <b>x = 0.0, 0.1, ..., 1.0</b>.
+<P>
+<H3><A NAME=SECTION04221100000000000000> Programme Fortran</A></H3>
+<P>
+<PRE>      PARAMETER (LM=1000)
+      COMMON M(LM)
+ 1000 FORMAT (' F(', F3.1, ') = ', F10.8)
+C
+C INITIALISATIONS
+      CALL INITIS(M, LM, 0, 0)
+      CALL FONINI(M, 100, ICODE)
+C
+C LECTURE DE LA DEFINITION DE F(X)
+      WRITE (*,*) 'FONCTION ?'
+      CALL FONDES(M, IFON, ICODE)
+C
+C CALCUL DE F(X) POUR X = 0.0, 0.1, ..., 1.0
+      WRITE (*,*) ' '
+      DO 100 I = 0, 10
+         X = REAL(I) / 10.
+         CALL FON1RR(M, IFON, X, R, ICODE)
+         WRITE (*,1000) X, R
+  100 CONTINUE
+      END
+</PRE><H3><A NAME=SECTION04221200000000000000> Exécution</A></H3>
+<P>
+<PRE>FONCTION ?
+F(X) = 2 * ASIN(X) ;
+
+F(0.0) = 0.00000000
+F(0.1) = 0.20033485
+F(0.2) = 0.40271586
+F(0.3) = 0.60938531
+F(0.4) = 0.82303369
+F(0.5) = 1.04719758
+F(0.6) = 1.28700233
+F(0.7) = 1.55079496
+F(0.8) = 1.85459054
+F(0.9) = 2.23953891
+F(1.0) = 3.14159274
+</PRE><H2><A NAME=SECTION04222000000000000000> Présentation générale</A></H2>
+<P>
+Comme pour tout programme Modulef, il est nécessaire d'appeler
+l'utilitaire <tt> INITIS</tt> (p. <A HREF="node30.html#UTINITIS"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+<P>
+Ensuite, l'utilitaire <code>FONINI</code> initialise l'interpréteur de
+fonctions. Il peut être appelé plusieurs fois, effaçant alors
+les informations mémorisées auparavant.
+<P>
+Pour analyser une fonction définie par l'utilisateur, l'utilitaire
+<code>FONDEF</code>, ainsi que ses variantes <code>FONDES</code> et <code>FONDEN</code>,
+sont proposés. A chaque appel, une nouvelle fonction est
+mémorisée, et le paramètre de sortie <code>IFON</code> repère cette
+fonction en mémoire.
+<P>
+Différents utilitaires exécutent une fonction définie par
+l'utilisateur : <code>FON0RR</code>, <code>FON1RR</code>, <code>FON2RR</code>,
+<code>FON3RR</code> (retour d'une valeur réelle à partir de 0, 1, 2 ou 3
+arguments réels). D'autres utilitaires de ce type peuvent être
+développés.
+<P>
+L'utilitaire <code>FONDRL</code> retourne la dernière ligne lue,
+afin par exemple de l'afficher sur l'écran.
+<P>
+Enfin, <code>FONTER</code> détruit les tableaux dynamiques
+
+nécessaires
+à l'interpréteur.
+<P>
+<H2><A NAME=SECTION04223000000000000000> Description détaillée</A></H2>
+<P>
+<A NAME=part2fidd>&#160;</A>
+<P>
+Cette section  contient la description,
+par ordre alphabétique, des sous-programmes
+intéressant le programmeur.
+Pour de plus amples détails, se référer au code source qui est
+commenté.
+<P>
+Un code de retour (<code>ICODE</code>) est retourné par la plupart des
+utilitaires. Si aucune erreur n'est détectée (exécution
+normale), la valeur retournée est 0. Sinon, un code non nul est
+retourné, et le message correspondant est imprimé par l'utilitaire
+<code>FONERR</code>.
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1 RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Les <b> notations</b> utilisées pour les utilitaires ci-dessous</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+sont les notations habituelles   (cf. Annexe <A HREF="node54.html#notations">A</A>).</TD></TR>
+</TABLE>
+ </TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<H3><A NAME=SECTION04223100000000000000> Utilitaire  FON0RR</A></H3>
+<A NAME=1409>&#160;</A><A NAME=UTFON0RR>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FON0RR(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img26.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img27.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER M(*), IFON, ICODE
+<P>
+      REAL R
+</tt>
+<P>
+<P>
+Cet utilitaire
+exécute une fonction ayant 0 paramètre réel et un résultat réel.
+<P>
+<H3><A NAME=SECTION04223200000000000000> Utilitaire  FON1RR</A></H3>
+<A NAME=1423>&#160;</A><A NAME=UTFON1RR>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FON1RR(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img26.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img28.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img27.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER M(*), IFON, ICODE
+<P>
+      REAL X, R
+</tt>
+<P>
+<P>
+Cet utilitaire
+exécute une fonction ayant 1 paramètre réel et un résultat réel.
+<P>
+<H3><A NAME=SECTION04223300000000000000> Utilitaire  FON2RR</A></H3>
+<A NAME=1439>&#160;</A><A NAME=UTFON2RR>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FON2RR(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img26.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img28.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif">
+,
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img27.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER M(*), IFON, ICODE
+<P>
+      REAL X, Y, R
+</tt>
+<P>
+<P>
+Cet utilitaire
+exécute une fonction ayant 2 paramètres réels et un résultat réel.
+<P>
+<H3><A NAME=SECTION04223400000000000000> Utilitaire  FON3RR</A></H3>
+<A NAME=1457>&#160;</A><A NAME=UTFON3RR>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FON3RR(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img26.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img28.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif">
+,
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img30.gif">
+, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img27.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER M(*), IFON, ICODE
+<P>
+      REAL X, Y, Z, R
+</tt>
+<P>
+<P>
+Cet utilitaire
+exécute une fonction ayant 3 paramètres réels et un résultat réel.
+<P>
+<H3><A NAME=SECTION04223500000000000000> Utilitaire  FONDEF</A></H3>
+<A NAME=1477>&#160;</A><A NAME=UTFONDEF>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FONDEF(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img31.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER M(*)
+<P>
+      CHARACTER*(*) CFON
+</tt>
+<P>
+<P>
+Cet utilitaire
+analyse la définition d'une fonction.
+<P>
+<H3><A NAME=SECTION04223600000000000000> Utilitaire  FONDEN</A></H3>
+<A NAME=1491>&#160;</A><A NAME=UTFONDEN>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FONDEN(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img34.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER M(*), MCOU(*)
+</tt>
+<P>
+<P>
+Cet utilitaire
+analyse les définitions de fonctions numérotées :
+<P>
+<b>&lt;</b>identificateur de fonction numérotée<b>&gt;</b> ::= <b>&lt;</b>fonction<b>&gt;</b> <b>&lt;</b>numéro<b>&gt;</b>
+<P>
+<b>&lt;</b>fonction<b>&gt;</b> ::= suite non vide de lettres (A-Z) et de soulignés (_)
+<P>
+<b>&lt;</b>numéro<b>&gt;</b>  ::= suite non vide de chiffres
+<P>
+Par exemple, l'utilisateur définit deux courbes :
+<P>
+<tt> COURBE3(X,Y) = X**2 + Y**2 - 1 ;</tt>
+<P>
+<tt> COURBE5(X,Y) = (X-1.2)**2 + (Y-3.4)**2 - 6.25 ;</tt>
+<P>
+<tt> FIN</tt>
+<P>
+Le programmeur initialise à <b>-1</b> les éléments d'un tableau
+<tt> MCOU</tt>, puis appelle l'utilitaire <tt> FONDEN</tt>.
+En sortie, seuls <tt> MCOU(3)</tt> et <tt> MCOU(5)</tt> sont modifiés,
+et repèrent les fonctions définies par l'utilisateur.
+<P>
+<H3><A NAME=SECTION04223700000000000000> Utilitaire  FONDES</A></H3>
+<A NAME=1505>&#160;</A><A NAME=UTFONDES>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FONDES(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER M(*)
+</tt>
+<P>
+<P>
+Cet utilitaire
+analyse la définition d'une fonction sans retourner son identificateur.
+<P>
+<H3><A NAME=SECTION04223800000000000000> Utilitaire  FONDRL</A></H3>
+<A NAME=1517>&#160;</A><A NAME=UTFONDRL>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FONDRL(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img35.gif">
+)
+<P>
+      CHARACTER*(*) LIGNE
+</tt>
+<P>
+<P>
+Cet utilitaire retourne la dernière ligne lue.
+<P>
+<H3><A NAME=SECTION04223900000000000000> Utilitaire  FONINI</A></H3>
+<A NAME=1525>&#160;</A><A NAME=UTFONINI>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FONINI(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img20.gif">
+)
+<P>
+      INTEGER M(*)
+</tt>
+<P>
+<P>
+Cet utilitaire
+initialise l'analyseur de fonctions.
+<P>
+<H3><A NAME=SECTION042231000000000000000> Utilitaire  FONTER</A></H3>
+<A NAME=1537>&#160;</A><A NAME=UTFONTER>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE FONTER(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+)
+<P>
+      INTEGER M(*)
+</tt>
+<P>
+<P>
+Cet utilitaire
+libère de la place mémoire lorsque l'utilisation
+des fonctions interprétées est terminée.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html652 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html656 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html658 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html660 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html661 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html659 HREF="node20.html">3 Tableaux dynamiques</A>
+<B>Sup.: </B> <A NAME=tex2html657 HREF="node17.html"> Fonctions interprétées</A>
+<B> Préc.: </B> <A NAME=tex2html653 HREF="node18.html">2.1 Utilisation</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

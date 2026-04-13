@@ -1,0 +1,7 @@
+      PROGRAM PROCAT
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('PROCAT')
+      CALL INITIS(M,LM,0,0)
+      CALL PROCAW(M,LM)
+      END

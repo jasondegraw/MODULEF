@@ -1,0 +1,98 @@
+C/MEMBR ADD NAME=LELSWA,SSI=0
+      SUBROUTINE LELSWA(NE,NP,NTRI,GEOM,COOR,NOEL,ELSW,NBELSW,MELSW)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : DETERMINER, DANS UN MAILLAGE  ESSENTIELLEMENT QUADRANGULAIRE
+C ---   LES TRIANGLES DE MAUVAISE QUALITE AINSI QUE L'ELEMENT
+C       ADJACENT AVEC LEQUEL ON POURRA EVENTUELLEMENT EFFECTUER UN SWAP.
+C
+C IN :
+C --
+C NE     : NOMBRE D'ELEMENTS DU MAILLAGE.
+C NP     : NOMBRE DE POINTS DU MAILLAGE.
+C NTRI   : NOMBRE DE TRIANGLES DU MAILLAGE.
+C GEOM   : TABLEAU DES NUMEROS DES POINTS DU MAILLAGE
+C          SI L'ELEMENT I EST UN TRIANGLE ON POSE GEOM(4,I) = 0.
+C COOR   : TABLEAU DES COORDONNEES DES POINTS DU MAILLAGE.
+C NOEL   : TABLEAU DES VOISINS DES SOMMETS.
+C
+C OUT : 
+C ---
+C NBELSW : NOMBRE DE SWAP A EFFECTUER. 
+C ELSW   : TABLEAU DES ELEMENTS A SWAPPER :
+C          POUR I = 1,NBELSW , ON DEVRA FAIRE DES RETOURNEMENT D'ARETES
+C          ENTRE LES ELEMENTS ELSW(1,I) ET ELSW(2,I).
+C MELSW  : TABLEAU AUXILIAIRE DE MARQUE DES ELEMENTS A SWAPPER.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : JF. BOUGEL  - 1993
+C ......................................................................
+      INTEGER NE,NP,NTRI,NBELSW
+      INTEGER GEOM(4,NE),NOEL(10,NP),ELSW(2,NTRI),G(3),NEXT(3)
+      INTEGER MELSW(NE)
+      REAL COOR(2,NP)
+      EXTERNAL COSANG
+      REAL COSANG
+      DATA NEXT/2,3,1/
+
+      CALL AZEROI(1,1,NE,MELSW)
+
+      NBELSW = 0
+
+      SEUIL = 1./9.
+
+      DO 10 I = 1,NE
+C
+C     MESURER, SI C'EST UN TRIANGLE, LA QUALITE DE L'ELEMENT I.
+C
+         IF (GEOM(4,I) .EQ. 0) THEN
+            DO 20 J = 1,3
+               G(J) = GEOM(J,I)
+ 20         CONTINUE
+C            CALL MESEL2(COOR,G,1,QUAL,SURFA,IRET)
+            CALL MESELE(COOR,G,1,QUAL,SURFA,IRET)
+C
+C
+C     SI LA QUALITE DU TRIANGLE EST MOINS BONNE QU'UN SEUIL FIXE, ON VA
+C     DETERMINER L'ELEMENT ADJACENT AVEC LEQUEL ON VA TENTER LE 
+C     RETOURNEMENT D'ARETE.
+C
+            IF (QUAL .LT. SEUIL) THEN
+C
+C     ON DETERMINE DANS LE TRIANGLE L'ARETE OPPOSEE AU "PLUS GRAND 
+C     ANGLE".
+C
+               C1 = 1.
+               DO 30 J = 1,3
+                  XA = COOR(1,G(J))
+                  YA = COOR(2,G(J))
+                  XB = COOR(1,G(NEXT(J)))
+                  YB = COOR(2,G(NEXT(J)))
+                  XC = COOR(1,G(NEXT(NEXT(J))))
+                  YC = COOR(2,G(NEXT(NEXT(J))))
+                  C2 = COSANG(XA,YA,XB,YB,XC,YC)
+                  IF (C2 .LT. C1) THEN
+                     C1 = C2
+                     NP1 = G(NEXT(J))
+                     NP2 = G(NEXT(NEXT(J)))
+                  ENDIF
+ 30            CONTINUE
+C
+C     ON DETERMINE L'ELEMENT ADJACENT AU TRIANGLE CONSIDEREE PAR L'ARETE
+C     QUE L'ON A AINSI CALCULEE.
+C
+               CALL NELADJ(NE,GEOM,NP,NOEL,I,NP1,NP2,NEAD)
+C
+C     ON COMPLETE LE TABLEAU DES ELEMENTS A SWAPPER.
+C
+               IF (MELSW(I) .EQ. 0 .AND. MELSW(NEAD) .EQ. 0) THEN
+                  NBELSW = NBELSW + 1
+                  ELSW(1,NBELSW) = I
+                  ELSW(2,NBELSW) = NEAD
+                  MELSW(I) = 1
+                  MELSW(NEAD) = 1
+               ENDIF
+            ENDIF
+         ENDIF
+ 10   CONTINUE
+
+      END
+

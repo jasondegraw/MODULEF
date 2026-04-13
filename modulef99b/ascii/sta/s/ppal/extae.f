@@ -1,0 +1,7 @@
+      PROGRAM EXTAE
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('EXTAE')
+      CALL INITIS(M,LM,0,0)
+      CALL EXTAEW(M,M,M)
+      END

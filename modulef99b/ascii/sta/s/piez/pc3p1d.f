@@ -1,0 +1,206 @@
+      SUBROUTINE PC3P1D(NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  X,Y,Z,VOLC,LVOLC,
+     +                  VOLM,LVOLM,NDSM,NOPTIO,ICNTR1,CNTR2,CNTR3)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  S.P. PC3P1D
+C                  ------------
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT   : CALCUL DE LA MATRICE ELEMENTAIRE PIEZOELECTRIQUE
+C          DES CONTRAINTES AU BARYCENTRE DE L'ELEMENT
+C  ---     TETRAEDRE P1 DROIT
+C          1 CAS EST ENVISAGE  : CONTRAINTES ELASTIQUES
+C
+C  PARAMETRES D ENTREE  :
+C  -------------------
+C   NOCAL   : 1 AU PREMIER PASSAGE , INITIALISATIONS A FAIRE. 2 SINON
+C   NOTEL   : CODE D ISOTROPIE : 1   EXPRIME DANS LE SYSTEME X,Y,Z
+C                                101 EXPRIME DANS LE SYSTEME X,Y,Z
+C                                    MAIS AVEC PARTIE IMAGINAIRE
+C                                2   A PASSER DANS UN AUTRE REPERE
+C                                102 A PASSER DANS UN AUTRE REPERE
+C                                    MAIS AVEC PARTIE IMAGINAIRE
+C   X,Y,Z   : TABLEAUX DES COORDONNEES DES POINTS DE L ELEMENT (SP)
+C   VOLM    : TABLEAU DES DONNEES PHYSIQUES VOLUMIQUES (CE,E,EPS)
+C   LVOLM   : SA LONGUEUR
+C   VOLC    : TABLEAU DES CONTRAINTES INITIALES
+C             INUTILISE POUR L'INSTANT
+C   LVOLC   : SA LONGUEUR
+C             INUTILISEE POUR L'INSTANT
+C   NDSM    : NOMBRE DE CAS DE CHARGE
+C   NOPTIO  : DESCRIPTION DU CAS ENVISAGE
+C             0  : CONTRAINTES ELASTIQUES SEULEMENT
+C
+C  PARAMETRE DE SORTIE  :
+C  --------------------
+C   NMMAST  : NOMBRE DE MOTS DE LA MATRICE
+C   NTYTA   : SON TYPE
+C   NINDI   : NOMBRE DE SES INDICES
+C   NSTOC   : SON MODE DE STOCKAGE . ( -1 NON SYMETRIQUE   )
+C   ICNTR1  : TABLEAU DESCRIPTIF DES TABLEAUX CNTR2 ET CNTR3
+C   CNTR2   : LES COORDONNEES DU BARYCENTRE (SP)
+C   CNTR3   : MATRICE ELEMENTAIRE DES CONTRAINTES
+C
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR  : TECHSONIC           TEL : 93 74 94 71
+C ...................................................................
+      PARAMETER (NOEUDS=4, NCONTS = 9)
+      DOUBLE PRECISION VOLM,VOLC,CNTR3,DELTA,DFINV,DFIDP,
+     +                 DP,S
+      DOUBLE PRECISION D(9,16),C(9,9,2),CD
+      INTEGER EXNOT
+      DIMENSION VOLM(*),VOLC(NDSM,*),CNTR3(*)
+      DIMENSION X(*),Y(*),Z(*),CNTR2(3)
+      DIMENSION NOTEL(*),ICNTR1(10)
+      DIMENSION DP(3,NOEUDS),IEEE(9)
+      COMMON/THELA0/INDICM,INDICR,INDICF,INDICC,DELTA,
+     +              DFINV(3,3) ,DFIDP(3,4),CD(9,16,2),NIN3,NXZ(399)
+      DATA DP/-1.D0 ,-1.D0 ,-1.D0 , 1.D0,3*0.D0,1.D0,3*0.D0,1.D0/
+      DATA IEEE/1,2,3,5,6,4,7,8,9/
+      SAVE EXNOT
+ 
+C---MATRICE NON SYMETRIQUE           
+      NSTOC   = -1
+ 
+      NTYTA   = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+ 
+C  LES TABLEAUX ICNTR1, CNTR2, CNTR3 ONT EN REALITE LA
+C  MEME ADRESSE. ON COMMENCE DONC LEUR REMPLISSAGE EN 3 POINTEURS
+C  DIFFERENTS DANS LE PROGRAMME D'APPEL ELCNTR.
+C  ICNTR1 : TABLEAU DE 10 ENTIERS, POINTEUR IADCN1 = 1
+C  CNTR2  : TABLEAU DE 3 REELS SP, POINTEUR IADCN2 = 11
+C  CNTR3  : TABLEAU DE REELS DP, POINTEUR IADCN3 = 15
+C  NMMAST EST LA TAILLE TOTALE DES 3 TABLEAUX EN NB DE MOTS 
+ 
+      IF (NOCAL.LE.1) THEN 
+C---INITIALISATIONS
+        NINDI   = 1
+        EXNOT = NOTEL(1)
+        NMMAST = 14+NBREMO*(NCONTS*4*NOEUDS)*(INT(EXNOT/100)+1)  
+        LVOLM  = 45*NBREMO*(INT(EXNOT/100)+1)
+        RETURN
+      END IF
+
+      NXIM = INT ( EXNOT /100 ) + 1
+      NMMAST = 14 + NBREMO * (  NCONTS * 4 * NOEUDS ) * NXIM 
+C
+C  CALCUL DU DETERMINANT
+C
+      IF (INDICM.LE.0) THEN
+        IND1 =2
+        IND2 =1
+        IND3 =3
+        IND4 =1
+        IND5 =4
+        IND6 =1
+        CALL E23DEL(X,Y,Z,IND1,IND2,IND3,IND4,IND5,IND6,DELTA)
+C
+        INDICM =1
+      END IF
+C
+C  CALCUL DE L INVERSE DE DF
+C
+      IF (INDICR.LE.0) THEN
+        IND1 =2
+        IND2 =1
+        IND3 =3
+        IND4 =1
+        IND5 =4
+        IND6 =1
+        CALL E33INV(X,Y,Z,IND1,IND2,IND3,IND4,IND5,IND6,DFINV(1,1))
+C
+C  CALCUL DE DFINV*DP
+C
+        DO 7 I=1,3
+           DO 7 J=1,NOEUDS
+              S = 0.D0
+              DO 6 L=1,3
+                 S = S + DFINV(I,L) * DP(L,J)
+    6         CONTINUE
+           DFIDP(I,J) = S
+    7   CONTINUE
+        INDICR = 1
+      END IF
+
+C
+C  DEFINITION DES TABLEAUX 2 ET 3
+C
+      ICNTR1( 1) = 1
+      ICNTR1( 2) = 10
+      ICNTR1( 3) = 14
+      ICNTR1( 4) = 2
+      ICNTR1( 5) = 3
+      ICNTR1( 6) = 1
+      ICNTR1( 7) = NTYTA
+      ICNTR1( 8) = NCONTS
+      ICNTR1( 9) = 4 * NOEUDS 
+      ICNTR1(10) = NOPTIO
+C
+      CNTR2(1) = ( X(1)+X(2)+X(3)+X(4))/4.
+      CNTR2(2) = ( Y(1)+Y(2)+Y(3)+Y(4))/4.
+      CNTR2(3) = ( Z(1)+Z(2)+Z(3)+Z(4))/4.
+C
+      IF (INDICC.LE.0) THEN
+C---CAS OU LA RIGIDITE N'A PAS ETE CALCULEE
+C
+C  MATRICE DES GRADIENTS DES FONCTIONS DE FORME
+C  DANS LA BASE (U1,U2,U3,U4,V1,V2,V3,V4,W1,W2,W3,W4,PHII I=1,4)
+C
+        CALL AZEROD(9,16,1,D)
+
+        DO 8 J=1,4
+            D(1,J)    = DFIDP(1,J)
+            D(2,J+4)  = DFIDP(2,J)
+            D(3,J+8)  = DFIDP(3,J)
+            D(4,J+4)  = DFIDP(3,J)
+            D(4,J+8)  = DFIDP(2,J)
+            D(5,J)    = DFIDP(3,J)
+            D(5,J+8)  = DFIDP(1,J)
+            D(6,J)    = DFIDP(2,J)
+            D(6,J+4)  = DFIDP(1,J)
+            D(7,J+12) = DFIDP(1,J)
+            D(8,J+12) = DFIDP(2,J)
+            D(9,J+12) = DFIDP(3,J)
+ 8      CONTINUE
+ 
+C-- MATRICE GENERALISEE D'ELASTICITE EN TENANT COMPTE 
+C   DE LA PIEZO
+        CALL PDONVO(VOLM,C(1,1,1),NOTEL(1))
+        NIN3 = 1
+        IF (NOTEL(1).EQ.101) THEN
+           CALL PDONVO(VOLM(12),C(1,1,2),NOTEL(1))
+           NIN3 = 2
+        ELSE IF (NOTEL(1).EQ.102) THEN
+           CALL PDONVO(VOLM(46),C(1,1,2),NOTEL(1))
+           NIN3 = 2
+        END IF 
+
+        DO 200 IND3 = 1,NIN3
+C  STOCKAGE DE LA MATRICE INTERMEDIAIRE C*D
+           CALL AB0D(9,9,16,C(1,1,IND3),D,CD(1,1,IND3))
+ 200    CONTINUE
+ 
+        INDICC = 1
+      END IF
+
+C  STOCKAGE DE LA MATRICE NON SYMETRIQUE DANS CNTR3
+C  ET REORGANISATION DANS LA BASE (UI,VI,WI,PHII) I=1,4
+      NNN = (NMMAST-14)/NBREMO
+      CALL AZEROD(1,1,NNN,CNTR3)
+      NNN2 = NNN / 2  
+      KK = 0
+      DO 11 J=1,4
+         DO 10 JDL=1,4
+            J0 = (JDL-1)*4 + J
+            DO 9 ICNT=1,NCONTS
+               KK = KK + 1
+               DO 210 IND3 = 1,NIN3
+                  KK1 = KK + NNN2*(IND3-1) 
+                  CNTR3(KK1) =CD(IEEE(ICNT),J0,IND3)/DELTA
+ 210           CONTINUE
+ 9          CONTINUE
+ 10      CONTINUE
+ 11   CONTINUE 
+C
+      RETURN
+      END

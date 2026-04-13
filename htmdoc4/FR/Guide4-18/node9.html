@@ -1,0 +1,218 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.3 Mise en oeuvre dans Modulef</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.3 Mise en oeuvre dans Modulef">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html478 HREF="node8.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html484 HREF="node6.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html486 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html488 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html489 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node9.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node9.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node9.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html487 HREF="node10.html">1.4 Terminologie Modulef</A>
+<B>Sup.: </B> <A NAME=tex2html485 HREF="node6.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html479 HREF="node8.html"> Exemple de problème thermique et </A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04130000000000000000>1.3 Mise en oeuvre dans Modulef</A></H1>
+<P>
+      Dans ce dernier paragraphe, nous  décrivons brièvement ces trois étapes de calcul
+(interpolation - construction des tableaux élémentaires - prise en compte des conditions aux 
+limites imposées), en particulier, nous donnons la liste des modules  qui réalisent ces étapes
+de calcul ainsi que les structures de données associées.
+<P>
+Pour plus de détails sur ces différentes étapes de calcul, consultez les chapitres  <A HREF="node11.html#chpinterpol">2</A>, 
+ <A HREF="node16.html#chpthenew">3</A> et  <A HREF="node20.html#chpbdcl">4</A>.
+<P>
+   <H2><A NAME=SECTION04131000000000000000>1.3.1 Interpolation</A></H2>
+<P>
+  <P> Au cours de cette étape de calcul, l'utilisateur sélectionne le type de problème qu'il
+veut résoudre (élastique, thermique ou autre) puis choisit le ou (les types) d'éléments 
+finis<A NAME=661>&#160;</A>.<BR> 
+
+   <P> Les modules utilisés sont 
+<UL><LI> COMAC2<A NAME=663>&#160;</A> : pour un maillage bidimensionnel
+<LI> COMAC3<A NAME=664>&#160;</A> : pour un maillage tridimensionnel 
+</UL>
+  <P> Ces deux sous-programmes appellent le module plus général
+COMACO, ce dernier produit les deux structures de 
+données 
+MAIL<A NAME=666>&#160;</A> et COOR<A NAME=667>&#160;</A>. Ces structures de données  contiennent respectivement la
+topologie des éléments d'un maillage recouvrant un domaine mono, bi
+ou tridimensionnel, et les coordonnées des points  du
+maillage.
+<P>
+<H2><A NAME=SECTION04132000000000000000> Création des tableaux élémentaires</A></H2>
+ <A NAME=parcretab>&#160;</A>
+Au cours de cette étape, les tableaux
+élémentaires de masse, de rigidité ... et les seconds membres
+élémentaires<A NAME=670>&#160;</A>, sont construits. La construction de ces tableaux nécessite de connaître
+certaines données (caractéristiques des matériaux utilisés,
+ efforts exercés sur le domaine étudié). En réalité, cette
+étape se réalise en deux temps
+<OL><LI> la description des données,
+  <LI> la construction des tableaux élémentaires.
+</OL> 
+Suivant la nature des données, les modules à utiliser sont
+différents, le tableau <A HREF="node9.html#tbthenew">1.1</A> nous indique quels sont les
+modules à utiliser et les structures de données produites lors de la création des tableaux  élémentaires.
+<P>
+<P>
+<P>
+<P><A NAME=836>&#160;</A>
+<P>
+<P>
+ <TABLE COLS=5 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=LEFT><COLGROUP><COL ALIGN=LEFT>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2>   </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1> 
+<b> Nature</b></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1> 
+<b> Etapes</b></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1> 
+<b> S.D.</b></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2>
+<b> Module à utiliser</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<b> des données</b> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <b> effectuées</b>   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>       </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2>     </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1> <b> nom</b></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1><b> description</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                        </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                        </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<b> constantes</b> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  1, 2  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> TAE </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> THERCT </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> problème thermique </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>     
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                        </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P>
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                        </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ELASCT </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> problème élastique  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                        </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                        </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<b> quelconques</b> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> MILI </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> COMILI </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> données pour les  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> matrices élémentaires      </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P>
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                        </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> FORC </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> COFORC </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> données pour les  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 2nd membres élémentaires </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P>
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                        </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 2 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> TAE  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> THENEW </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> construction des </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  matrices élémentaires  </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<BR><STRONG>Table:</STRONG> Modules utilisés - Structures de données résultantes<A NAME=tbthenew>&#160;</A><BR>
+<P>
+<P>
+Au cours de cette étape de calcul, trois structures de données
+peuvent donc  être produites :
+<UL><LI> <b> FORC</b> : elle décrit <b> la façon</b> dont seront
+<b> fournis</b> les efforts ou les quantités de chaleur nécessaires au
+calcul des <b> seconds membres élémentaires</b> dans un problème de
+thermique ou d'élasticité.
+  <LI> <b> MILI</b> : elle décrit <b> la façon</b> dont sont <b>
+données</b>  les
+propriétés des matériaux nécessaires au calcul des <b> matrices
+élémentaires</b> dans un problème d'élasticité ou de thermique. 
+  <LI> <b> TAE</b><FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> abréviation de Tableaux  Associés aux 
+E d'un maillage)</I></FONT> : elle décrit les
+tableaux élémentaires associés à chaque élément du
+maillage (matrice de masse, matrice de raideur, seconds membres,
+contraintes ou flux élémentaires).
+</UL>
+<P>
+<b> Remarque :</b> Il existe actuellement deux modules permettant de construire les 
+matrices élémentaires THELAS et <b> THENEW</b>. THENEW, développé
+dans les années 90, plus performant (il utilise des algorithmes
+vectorisables), 
+tend à remplacer le module THELAS. <BR> 
+<b> THENEW</b>  supporte tout aussi bien les éléments finis non vectorisés 
+que les éléments finis vectorisés, il peut donc être <b> utilisé dans toutes les situations</b>. <BR> 
+Désormais, dans ce guide, nous parlerons uniquement 
+du module  <b> THENEW</b>.
+<P>
+<H2><A NAME=SECTION04133000000000000000> Description des conditions aux limites forcées</A></H2>
+<P>
+  <P> Au cours de cette étape de calcul, l'utilisateur décrit les
+conditions aux limites forcées<A NAME=731>&#160;</A>. Ces conditions aux limites peuvent
+prendre les différentes formes suivantes :
+<UL><LI> constantes,
+  <LI> décrites par une fonction, ou 
+  <LI> en relation linéaire.
+</UL> 
+Les conditions aux limites pourront être données de deux manières
+différentes :
+<OL><LI> les données sont décrites <b> noeud par noeud</b>, dans ce
+premier cas, il faut fournir le <b> numéro du noeud</b> et du
+<b> degré de liberté</b> à bloquer ainsi que <b> la valeur</b> du
+blocage ; dans le cas des combinaisons linéaires, on fournit en plus
+les <b> coefficients</b> de ces relations. Le module à utiliser dans
+ce  cas est <b> COBDCL</b><A NAME=742>&#160;</A>, (cette façon de procéder est
+de moins en moins utilisée) ;
+  <LI> les données, contrairement au cas précédent, sont traitées globalement.
+Dans ce cas, il faut fournir un <b> triplet</b> (<b> numéro de
+référence, inconnue variationnelle, mnémonique</b>)  <b> et la valeur de
+blocage correspondante</b>. Cette valeur peut être constante ou 
+calculée par une fonction VALCLR<A NAME=746>&#160;</A> en simple précision
+(ou VALCLD<A NAME=747>&#160;</A> en double précision, ou
+VALCLC<A NAME=748>&#160;</A> en complexe). On utilisera alors le module  <b>
+  COBDC1</b><A NAME=750>&#160;</A>. 
+</OL>
+<P>
+Avant de poursuivre, et d'examiner plus en détails ces trois
+étapes de calcul, nous rappelons quelques notions qui seront souvent
+utilisés dans les prochains chapitres.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html478 HREF="node8.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html484 HREF="node6.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html486 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html488 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html489 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node9.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node9.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node9.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html487 HREF="node10.html">1.4 Terminologie Modulef</A>
+<B>Sup.: </B> <A NAME=tex2html485 HREF="node6.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html479 HREF="node8.html"> Exemple de problème thermique et </A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

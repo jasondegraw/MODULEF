@@ -1,0 +1,21 @@
+      SUBROUTINE LIGCOU(M)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : RESTAURER UNE S.D B DANS THELAW AFIN DE CALCULER LES
+C         LIGNES DE COURANT. CETTE S.D EST UTILISE DANS FORC
+C         POUR CALCULER LE SECOND MEMBRE QUI DEPENT DE LA VITESSE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      DIMENSION M(*)
+      CHARACTER*72 NOMFIC
+      COMMON /ALB/ NZB(16)
+      CALL LIBCAR(NOMFIC)
+      CALL TRUNIT(NFB0)
+      CALL LIBENT(NIB0)
+      CALL OUVRIS(NFB0,NOMFIC,'OLD,UNFORMATTED',0)
+      CALL SDREST(M,'B   ',NFB0,NIB0,NZB,16,NCB,IAB)
+C
+C     ON RESTAURE LE DERNIER TABLEAU
+      NBTAB = M(NZB(9)+7)
+      DO 10 J = 1 ,NBTAB
+   10    READ(NFB0,END=20) LE,(M(NZB(15) + I) ,I = 0 ,LE -1)
+   20 CONTINUE
+      END

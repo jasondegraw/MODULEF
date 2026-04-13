@@ -1,0 +1,10 @@
+      SUBROUTINE PRINT_ERROR(C,IST)
+      CHARACTER*(*) C
+      IF(IST.EQ.0) THEN
+C        PRINT*,'PAS D''ERREUR DANS L''APPEL A ',C
+      ELSE
+        CALL ERROR_$PRINT_NAME(IST,C,INT2(LEN(C)))
+        CALL TILT
+c       STOP 'PRINT_ERROR'
+      ENDIF
+      END

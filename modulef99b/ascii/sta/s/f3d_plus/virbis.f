@@ -1,0 +1,26 @@
+C-----------------------------------------------------------------------
+      SUBROUTINE VIRBIS(ICODE,BUF,NUPAGE,FICH)
+C
+C
+      INTEGER BUF(128),NUPAGE,FICH,ICODE
+C
+      IF (ICODE.LT.0) THEN
+        GOTO 100
+      ELSEIF(ICODE.EQ.0) THEN
+        GOTO 101
+      ELSE
+        GOTO 102
+      ENDIF
+100   CONTINUE
+C     INITIALISATION
+      RETURN
+C
+C
+101   CONTINUE
+      CALL RDDSQ(BUF,NUPAGE,FICH)
+      RETURN
+C
+102   CONTINUE
+      CALL WRTDSQ(BUF,NUPAGE,FICH)
+      RETURN
+      END

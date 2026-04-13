@@ -1,0 +1,437 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.11 La SD MUA</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.11 La SD MUA">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1005 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1011 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1013 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1015 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1016 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1014 HREF="node48.html">1.12 La SD NDL1</A>
+<B>Sup.: </B> <A NAME=tex2html1012 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html1006 HREF="node46.html">1.10 La SD MPLR</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION051120000000000000000>1.11 La SD MUA</A></H1>
+<A NAME=6411>&#160;</A>
+<P>
+<H2><A NAME=SECTION051121000000000000000>1.11.1 Contenu</A></H2>
+<P>
+Cette SD est l'organisation permettant de stocker, pour chaque ligne, les
+coefficients compris entre la première colonne de coefficient a priori non nul et la diagonale  d'une matrice 
+creuse de type &quot;éléments finis&quot;. Ce type de stockage est dit <i> profil</i>
+ou <i> skyline</i>. <P>
+<P>
+<P>
+La SD <b> MUA</b> est composée de six tableaux dont l'organisation
+est prédéfinie. <P> 
+<P>
+Tableau <b> MUA0</b> : Informations générales. <P> 
+<P>
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> MUA</b> (type, niveau, ...) et indique la présence
+ ou non du tableau <b> MUA1</b>. <P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'MUA'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau MUA1).
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> MUA1</b> : Descripteur des éventuels  tableaux supplémentaires. <P> 
+<P>
+Ce tableau est analogue au tableau <b> B1</b> de la SD <b> B</b> (voir 
+cette SD). <P>
+<P>
+<P>
+<P>
+Tableau <b> MUA2</b> : Description générale de la matrice. <P> 
+<P>
+Ce tableau de type entier contient 12 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NTYP</tt>
+<DD>
+<P>
+
+le type des coefficients de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NBLOC</tt>
+<DD>
+<P>
+
+le nombre de blocs ou pages de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NTCOL</tt>
+<DD>
+<P>
+
+le nombre de colonnes  du plus grand bloc,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> NMOPB</tt>
+<DD>
+<P>
+
+le nombre de mots nécessaires en m.c. pour stocker le plus grand bloc,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NMATA</tt>
+<DD>
+<P>
+
+le nombre de matrices sur le fichier,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NCODSA</tt>
+<DD>
+<P>
+
+le type de stockage de la matrice,
+<UL><LI> 1 : matrice symétrique, seule la partie triangulaire
+inférieure est stockée, ligne par ligne,
+<LI> 0 : matrice diagonale,
+<LI> -1 : matrice non symétrique, rangée ligne par ligne, le coefficient diagonal étant rangé en dernier,
+</UL> 
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> LBDP</tt>
+<DD>
+<P>
+
+la plus grande différence + 1 entre les numéros de 2 noeuds d'un même élément
+si NCODSA est non nul, 1 si NCODSA=0, c'est à dire la largeur de la demi-bande en terme de noeuds.
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> LBDPDL</tt>
+<DD>
+<P>
+
+la plus grande différence + 1 entre les numéros des degrés de liberté de 2 noeuds d'un même
+ élément si NCODSA est non nul, 1 si NCODSA=0, c'est à dire et la demi-largeur de bande en terme de degrés de liberté.
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 9 <tt> ND</tt>
+<DD>
+<P>
+
+le nombre de degrés de liberté par noeud s'il est constant, 0 sinon,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 10 <tt> NOE</tt>
+<DD>
+<P>
+
+le nombre de noeuds,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 11 <tt> NTDL</tt>
+<DD>
+<P>
+
+l'ordre de la matrice,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 12 <tt> MUA5AR</tt>
+<DD>
+<P>
+
+l'assemblage est réalisé si 1, n'a pas déjà été fait si 0.
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> MUA3</b> : Pointeur sur le dernier degré de chaque  bloc. <P>
+<P>
+Ce tableau est de type entier, de longueur NBLOC+1, il contient :  <P>
+<P>
+<P>
+<UL><LI> MUA3(1) = 0,
+<LI> MUA3(i+1) = le numéro du dernier degré de liberté  du bloc i de la matrice,
+</UL>
+<P>
+<P>
+Tableau <b> MUA4</b> : Pointeur sur le coefficient diagonal de chaque ligne. <P>
+<P> 
+Ce tableau est de type entier et de longueur NTDL+1 ou 2 selon NCODSA, il contient : <P> 
+<P>
+<P>
+<UL><LI> NCODSA = 0
+<UL><LI> MUA4(1) = 0
+<LI> MUA4(2) = NTDL,
+</UL>
+<LI> NCODSA <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img116.gif"> 0
+<UL><LI> MUA4(1) = 0
+<LI> MUA4(i+1) = l'adresse du  coefficient diagonal i.
+</UL></UL>
+<P>
+<P>
+Tableau <b> MUA5</b> : Les coefficients de la matrice. <P> 
+<P>
+De type NTYP, ce tableau contient les coefficients de la matrice : <P> 
+<P>
+<P>
+<UL><LI> MUA5(k) = valeur du <b> k-ème</b> coefficient de la matrice (si elle n'est pas paginée),
+<LI> ou MUA5(k-MUA3(i)) le <b> k-ème</b> coefficient du bloc i (si elle est paginée).
+</UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION051122000000000000000> Outils associés</A></H2>
+<P>
+<H3><A NAME=SECTION051122100000000000000> Ecriture et lecture d'une SD MUA</A></H3>
+<P>
+Cette SD est de catégorie 2. Une SD, résidant en mémoire centrale, est écrite partiellement (seuls ses 5
+ tableaux génériques   ainsi que les éventuels tableaux associés
+ décrits dans son tableau <b> MUA1</b>)
+ sur fichier séquentiel ou en accès direct via le module <b> SDECRI</b>. <P>
+De même, une SD, résidant sur un fichier, est lue et reportée partiellement  (ses 5 tableaux génériques ainsi que les
+éventuels tableaux associés décrits dans son tableau <b> MUA1</b>) en mémoire
+centrale via le module <b> SDLECT</b>, le tableau <b> MUA5</b> est adressé seulement : <P>
+<P>
+<UL><LI> Pour une lecture, le tableau <b> MUA5</b> est adressé seulement et la lecture est à effectuer 
+par le programme via une instruction du type READ :<BR>
+<P>
+<PRE>  
+      READ(NFMUA) LE,(M(IAMUA5-1+I),I=1,LE)
+</PRE>
+<P>
+      ou  si le fichier est en accès direct :
+<P>
+<PRE>  
+      READ(NFMUA,NEMUA) LE,(M(IAMUA5-1+I),I=1,LE)
+</PRE>
+<LI> Pour une écriture, le tableau <b> MUA5</b> est à reporter 
+ via une instruction du type WRITE.
+</UL><H3><A NAME=SECTION051122200000000000000> Impression d'une SD MUA et dessin de son profil</A></H3>
+<P>
+Le contenu (total ou partiel)  d'une SD <b> MUA</b>   peut être imprimé en utilisant le module
+<b> IMMUA</b>. Le préprocesseur <b> IMAGXX</b> permet l'appel conversationnel de <b> IMMUA</b>. <P>
+<P>
+<P>
+<P>
+Le profil de la matrice contenue dans un fichier peut être dessiné via le préprocesseur <b> TRPRXX</b> (cf. [<A HREF="node57.html#mod_96">RM 96</A>]).
+<P>
+<H3><A NAME=SECTION051122300000000000000> Modules de création et de manipulation d'une SD MUA</A></H3>
+<P>
+La SD <b> MUA</b> est créée à partir d'une SD <b> TAE</b> par assemblage de tableaux élémentaires, par 
+exemple via le module <b> ASSMUA</b> et <b> ASMAPS</b> : <P>
+<P>
+<H2><A NAME=SECTION051123000000000000000> Organisation relative à ce stockage</A></H2>
+<P>
+Suivent 2 exemples de matrice.
+<P>
+<H3><A NAME=SECTION051123100000000000000> Exemple 1 : Matrice symétrique</A></H3>
+<P>
+On considère la matrice d'ordre 12 suivante (les valeurs sont les rangs dans le stockage et non les coefficients
+de la matrice) formée de 3 pages : <P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif"></DIV> <P>
+<P>
+Le tableau <b> MUA5</b> de longueur MUA4(13) est subdivisé en 3 pages, ligne 1 à 5, 6 à 10 et
+11 à 12. Chaque page a au plus 22 mots. Alors, on a : <P>
+<P>
+<UL><LI> NCODSA = 1 
+<LI> le tableau <b> MUA3</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img153.gif"></DIV> <P> 
+<LI> le tableau <b> MUA4</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img154.gif"></DIV> <P> 
+</UL>
+<P>
+<H3><A NAME=SECTION051123200000000000000> Exemple 2 : Matrice non symétrique</A></H3>
+<P>
+On considère la matrice d'ordre 12 suivante (les valeurs sont les rangs dans le stockage et non les coefficients
+de la matrice) composée de 3 pages : <P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img155.gif"></DIV> <P>
+<P>
+
+Ici, chaque page a au plus 32 mots. Alors, on a : <P>
+<P>
+<UL><LI> NCODSA = -1 
+<LI> le tableau <b> MUA3</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img156.gif"></DIV> <P> 
+<LI> le tableau <b> MUA4</b> :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"></DIV> <P> 
+</UL>
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1005 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1011 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1013 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1015 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1016 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1014 HREF="node48.html">1.12 La SD NDL1</A>
+<B>Sup.: </B> <A NAME=tex2html1012 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html1006 HREF="node46.html">1.10 La SD MPLR</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

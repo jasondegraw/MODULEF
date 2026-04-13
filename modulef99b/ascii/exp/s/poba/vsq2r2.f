@@ -1,0 +1,8 @@
+      REAL FUNCTION VSQ2R2 (R,X,Y)
+C     FONCTION DONNANT LA VALEUR D UN POLYNOME R DE QPRIM2(R2)
+C     AU POINT DE COORDONNEES (X,Y)
+      REAL R(3,3),X,Y
+      VSQ2R2=R(1,1)+(R(2,1)+R(3,1)*X)*X
+     + +Y*(R(1,2)+(R(2,2)+R(3,2)*X)*X
+     + +Y*(R(1,3)+(R(2,3)+R(3,3)*X)*X))
+      END

@@ -1,0 +1,82 @@
+  listing
+  functions dimension  3
+  surface  cartesienne
+   from -1.000000, 0.0000000     ! u varie depuis -1 ;  v depuis 0
+   to    1.000000, 1.000000      ! u varie jusqu'a 1 ;  v jusqu'a 1
+c      step en u = 5.09e-2  ; step en v = 5.09e-2
+   step 5.0999999E-02, 5.0999999E-02 
+   named 'F1'     ! nom de la fonction
+   equations 
+    'x(u,v)=u;'     ! equation 1
+   ,'y(u,v)=v;'     ! equation 2
+   ,'z(u,v)=min(1, 0.08+25*( sqrt((u+2)**2+v**2) -2)**2)-1;' ! equation 3
+
+  functions dimension  3
+  surface cartesienne
+   from -1.000000, 0.0000000
+   to    1.000000, 1.000000
+   step 5.0999999E-02, 5.0999999E-02
+   named 'F2'
+   equations 
+    'x(u,v)=u;'
+   ,'y(u,v)=v;'
+   ,'z(u,v)=max(0,1-4*(u**2+v**2));'
+
+  functions dimension  3
+   surface cartesienne
+   from -1.000000, 0.0000000
+   to    1.000000, 1.000000
+   step 5.0999999E-02, 5.0999999E-02
+   named 'truc'
+   equations 
+    'x(u,v)=u;'
+   ,'y(u,v)=v;'
+ ,'z(u,v)=1+(min(1,0.08+25*(sqrt((u+2)**2+v**2)-2)**2)-1)*max(0,1-4*(u**2+v**2));'
+
+
+
+
+
+ voir fonc D3 'F1'
+  decorations  1
+   text 'Fonction  F1'
+   at      28.87139, 16.43548
+   size 0.5000000
+   angle 0.0000000
+   centring 0.0000000, 0.0000000
+   thick 0.5000000
+   draw_style 0
+   color 1.000000 , 0.0000000 , 0.0000000
+ exec('rm  /udd/modulef/doc/visu/brieref1.ps')
+ soft_copy ' bw v x14 y10 ncadre nlogo np f/udd/modulef/doc/visu/brieref1 '
+
+
+ supress fonc D3 'F1'
+ voir fonc D3 'F2'
+  decorations  1
+   text 'Fonction   F2'
+   at     45., 83.0
+   size 0.5000000
+   angle 0.0000000
+   centring 0.0000000, 0.0000000
+   thick 0.5000000
+   draw_style 0
+   color 1.000000 , 0.0000000 , 0.0000000
+ exec('rm  /udd/modulef/doc/visu/brieref2.ps')
+ soft_copy ' bw v x14 y10 ncadre nlogo np f/udd/modulef/doc/visu/brieref2 '
+
+ supress fonc D3 'F2'
+ voir fonc D3 'truc'
+  decorations  1
+   text 'Fonction   truc'
+   at      47.34908, 24.16982
+   size 0.5000000
+   angle 0.0000000
+   centring 0.0000000, 0.0000000
+   thick 0.5000000
+   draw_style 0
+   color 1.000000 , 0.0000000 , 0.0000000
+ exec('rm  /udd/modulef/doc/visu/brieretruc.ps')
+ soft_copy ' bw v x14 y10 ncadre nlogo np f/udd/modulef/doc/visu/brieretruc '
+ end;
+

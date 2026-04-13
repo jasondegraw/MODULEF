@@ -1,0 +1,60 @@
+#!/bin/sh 
+# Pascale Pate, INRIA, mai 88
+# co1 : compilation de programmes Fortran ou C
+outdir='.'
+OPT_F77=''
+OPT_CC=''
+while [ ! -z "$1" ]
+do
+   case $1 in
+   -outdir) outdir=$2 ; shift ;;
+        -g) OPT_F77="$OPT_F77 -g" 
+            OPT_CC="$OPT_CC -g" ;;
+        -p) OPT_F77="$OPT_F77 -p" 
+            OPT_CC="$OPT_CC -p" ;;
+       -q*) OPT_F77="$OPT_F77 $1"  
+            OPT_CC="$OPT_CC $1" ;;
+        -u) OPT_F77="$OPT_F77 -u"  ;;
+        -*) echo "co1 : option inconnue : $1" ;;
+         *) fichier=$1 ;;
+   esac
+   shift
+done
+
+# la variable fichier n'est pas vide
+if [ -z "$fichier" ]
+then echo "co1 : pas de nom de fichier" ; exit
+fi
+
+pwd=`pwd`
+
+# On va dans le repertoire ou seront ranges les objets
+case $outdir in
+    .) ;;
+    *) cd $outdir ;;
+esac
+# Adresse complete des sources
+source=`chaine d $fichier`
+case $source in
+    .) lieu=$pwd ;;
+   /*) lieu=$source ;;
+    *) lieu=$pwd/$source ;;
+esac
+
+abs=$lieu/`chaine b $fichier`
+
+if [ -f $abs.f ]
+then   # Compilation de programmes Fortran
+    echo $F77 $OPTION_F77 $OPT_F77 $abs.f 
+    $F77 $OPTION_F77 $OPT_F77 $abs.f 
+
+elif [ -f $abs.c ]
+then   # Compilation de programmes C
+     echo $CC $OPTION_CC $OPT_CC $abs.c 
+     $CC $OPTION_CC $OPT_CC $abs.c 
+
+else
+   echo "co1 : $abs.f et .c pas trouves"
+   exit 1
+fi
+

@@ -1,0 +1,32 @@
+      include 'type_but.ins'
+      integer maxmen
+      parameter(maxmen=128) ! nombre maximum de menus 
+      integer maxbut
+      parameter(maxbut=512) ! nombre maximum de boutons 
+
+      common/menuss/nbmenu,nnbut,lnmenu,listbt,nbbut,adrbut,actbut
+     +         ,colmen,adrmen,fenmen,nbfen,adrfen,lnfen,lnkmen,stkmen
+     +         ,verbose
+
+      integer nbmenu                   ! nombre de menus installes 
+      integer nnbut                    ! nombre de boutons installes 
+      integer lnmenu(maxmen)           ! nombre de caracteres du nom du menu 
+      integer listbt(maxmen)           ! pointeur sur le tableau de pointeurs sur les boutons du menu 
+      integer nbbut(maxmen)            ! nombre de boutons  du menu 
+      integer adrfen(maxmen)           ! pointe sur la fenetre correspondante au menu 
+      integer colmen(maxmen)           ! couleur de fond du menu 
+      integer adrbut(maxbut)           ! pointeur sur les boutons    
+      logical actbut(maxbut)           ! etat initial d'activation des boutons 
+      integer lnkmen(maxmen)           ! lien pour simuler une pile de menus pour chaque fenetre 
+
+      integer adrmen(maxbut)           ! pour cette fenetre, pointe sur le menu qui est affiche ou 0
+      real    fenmen(4,maxmen)         ! fenetre (xmin,xmax,ymin,ymax) 
+      integer lnfen(maxmen)            ! nombre de caracteres du nom de la fenetre                   
+      integer nbfen                    ! nombre de fenetres definies
+      integer stkmen(maxmen)           ! pointeur sur lnkmen : pile des menus de la fenetre 
+      logical verbose       
+
+      common/menusc/nomenu,nomfen
+      character*64 nomenu(maxmen)      ! noms des menus 
+      character*64 nomfen(maxmen)      ! noms des fenetres 
+

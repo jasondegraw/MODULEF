@@ -1,0 +1,75 @@
+      SUBROUTINE CQUAD3(NE,NTCOUR,NPMAX,NP,COOR,SIMP,NQUAD,GEOM,
+     +                  VOIS,AVOI,VSBA,NOEL)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CONSTRUIT TROIS QUADRANGLES A PARTIR DE QUATRE TRIANGLES.
+C ---
+C 
+C IN :
+C --
+C NE     : NOMBRE DE TRIANGLES DU MAILLAGE.
+C NTCOUR : NUMERO DU TRIANGLE COURANT.
+C NPMAX  : MAJORANT DU NOMBRE DE SOMMETS A GENERER.
+C NP     : NOMBRE DE POINTS DU MAILLAGE.
+C COOR   : TABLEAU DES COORDONNEES DES POINTS DU MAILLAGE.
+C SIMP   : TABLEAU DES NUMEROS DES SOMMETS DES TRIANGLES.
+C VOIS   : TABLEAU DES NUMEROS DES ELEMENTS VOISINS DES TRIANGLES.
+C AVOI   : TABLEAU DES NUMEROS DES ARETES VOISINES DES TRIANGLES.
+C
+C IN/OUT :
+C ------
+C NQUAD  : NOMBRE DE QUADRANGLES GENERES.
+C GEOM   : TABLEAU DES NUMEROS DES SOMMETS DES QUADRANGLES.
+C VSBA   : TABLEAU DE VISIBILITE DES ARETES DES TRIANGLES.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : J.F. BOUGEL  INRIA SIMULOG 1993
+C ......................................................................
+      INTEGER NE,NTCOUR,NPMAX,NP
+      REAL COOR(2,NPMAX)
+      INTEGER SIMP(3,NE),VOIS(3,NE),AVOI(3,NE)
+      INTEGER NQUAD
+      INTEGER GEOM(4,NE),VSBA(NE),NOEL(10,NPMAX)
+
+      INTEGER MOD3(3)
+      DATA MOD3 /2,3,1/
+
+      IF ((NP + 1).LE.NPMAX) THEN
+
+C---- CALCUL DU BARYCENTRE DU TRIANGLE COURANT ET PRISE EN COMPTE DE CE 
+C---- POINT DANS LE TABLEAU COOR ---------------------------------------
+
+         NP = NP + 1
+         DO 10 I = 1,2
+            COOR(I,NP) = 0.
+            DO 20 J = 1,3
+               COOR(I,NP) = COOR(I,NP) + COOR(I,SIMP(J,NTCOUR))
+ 20         CONTINUE
+            COOR(I,NP) = COOR(I,NP) / 3.
+ 10      CONTINUE
+
+
+C---- CONSTRUCTION DES TROIS QUADRANGLES -------------------------------
+
+         DO 30 I = 1,3
+
+            NQUAD = NQUAD + 1
+            NTADJ = VOIS(I,NTCOUR)
+            NAADJ = AVOI(I,NTCOUR)
+            GEOM(1,NQUAD) = NP
+            GEOM(2,NQUAD) = SIMP(MOD3(I),NTCOUR)
+            GEOM(3,NQUAD) = SIMP(NAADJ,NTADJ)
+            GEOM(4,NQUAD) = SIMP(MOD3(NAADJ),NTADJ)
+
+            VSBA(NTADJ) = NAADJ
+
+            DO 40 K = 1,4
+               NOEL(1,GEOM(K,NQUAD)) = NOEL(1,GEOM(K,NQUAD)) + 1
+               NOEL(NOEL(1,GEOM(K,NQUAD))+1,GEOM(K,NQUAD)) = NQUAD
+ 40         CONTINUE
+
+ 30      CONTINUE
+
+         VSBA(NTCOUR) = 4
+
+      ENDIF
+
+      END

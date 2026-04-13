@@ -1,0 +1,202 @@
+      SUBROUTINE QDRGLR(NBRNOE,NBRINT,NP,NPMAX,COOR,
+     +                  NE,SIMP,VOIS,AVOI,NQUAD,GEOM,VSBA,NOEL,
+     +                  MARQ,PILE, MARQPT,ELMSUP,MARQEL,NNOUVP)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : GENERE UN MAILLAGE 2D PAR DES QUADRANGLES A PARTIR DE LA DONNEE
+C ---   D'UN MAILLAGE 2D PAR DES TRIANGLES.
+C
+C IN : 
+C --
+C NBRNOE : NOMBRE DE NOEUDS DU CONTOUR DE LA PARTIE A MAILLER.
+C NBRINT : NOMBRE DE POINTS INTERNES FOURNIS.
+C NPMAX  : MAJORANT DU NOMBRE DE SOMMETS A GENERER.
+C NE     : NOMBRE DE TRIANGLES DU MAILLAGE.
+C SIMP   : TABLEAU DES NUMEROS DES SOMMETS DES TRIANGLES.
+C VOIS   : TABLEAU DES NUMEROS DES ELEMENTS VOISINS DES TRIANGLES.
+C
+C IN/OUT :
+C ------
+C NP     : NOMBRE DE POINTS DU MAILLAGE.  
+C COOR   : TABLEAU DES COORDONNEES DES POINTS.
+C
+C OUT :
+C ---
+C AVOI   : TABLEAU AUXILIAIRE DES NUMEROS DES ARETES DANS LES TRIANGLES
+C          ADJACENTS.
+C NQUAD  : NOMBRE DE QUADRANGLES GENERES.
+C GEOM   : TABLEAU DES NUMEROS DES SOMMETS DES QUADRANGLES OU TRIANGLES.
+C VSBA   : TABLEAU AUXILIAIRE DE VISIBILITE DES ARETES DES TRIANGLES.
+C NOEL   : TABLEAU AUXILIAIRE DONNANT POUR CHAQUE NOEUD, LES ELEMENTS 
+C          DONT IL EST SOMMET. 
+C MARQ   : TABLEAU AUXILIAIRE DES MARQUES DES TRIANGLES.
+C PILE   : TABLEAU AUXILIAIRE SERVANT DE PILE POUR LA QUADRANGULATION.
+C MARQPT : TABLEAU AUXILIAIRE DE MARQUAGE DES POINTS A SUPPRIMER LORS
+C          DES ETAPES DE REGULARISATION.
+C ELMSUP : TABLEAU AUXILIAIRE DES NUMEROS DES ELEMENTS SUPPRIMES LORS
+C          DES ETAPES DE REGULARISATION.
+C MARQEL : TABLEAU AUXILIAIRE DE MARQUAGE DES ELEMENTS A SUPPRIMER.
+C NNOUVP : TABLEAU AUXILIAIRE DE CORRESPONDANCE ENTRE LES ANCIENS ET LES
+C          NOUVEAUX NUMEROS DES POINTS.           
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      
+      INTEGER NBRNOE,NBRINT,NP,NPMAX,NE,NQUAD
+      REAL COOR(2,NPMAX)
+      INTEGER SIMP(3,NE),VOIS(3,NE),AVOI(3,NE),GEOM(4,NE),VSBA(NE)
+      INTEGER NOEL(10,NPMAX)
+      INTEGER MARQ(NE),PILE(3,NE)
+      INTEGER MARQPT(NPMAX),ELMSUP(NE),MARQEL(NE),NNOUVP(NPMAX)
+  100 FORMAT(/' ------  MAILLAGE FINAL                   ------ '/      #F
+     +       ' NOMBRE DE POINTS                        (NP) : ',I6/     #F
+     +       ' NOMBRE DE TRIANGLES                   (NTRI) : ',I6/     #F
+     +       ' NOMBRE DE QUADRANGLES                 (NQUA) : ',I6)     #F
+C 100 FORMAT(/' ------  FINAL MESH                       ------ '/      #GB
+C    +       ' NUMBER OF POINTS                        (NP) : ',I6/     #GB
+C    +       ' NUMBER OF TRIANGLES                   (NTRI) : ',I6/     #GB
+C    +       ' NUMBER OF QUADRILATERALS              (NQUA) : ',I6)     #GB
+
+      IMPRIM = IINFO('IMPRIMANTE')
+      IMPRE  = IINFO('BAVARD')
+
+C---- INITIALISATION DU TABLEAU DES NUMEROS DES SOMMETS DES QUADRANGLES
+ 
+      CALL AZEROI(1,4,NE,GEOM)
+
+C---- INITIALISATION DU TABLEAU DE VISIBILITE DES ARETES ---------------
+
+      CALL AZEROI(1,1,NE,VSBA)
+
+C---- INITIALISATION DU TABLEAU DES MARQUES ET DE LA PILE --------------
+
+      CALL AZEROI(1,1,NE,MARQ)
+
+C---- RECHERCHE D'UN TRIANGLE DE DEPART --------------------------------
+
+      CALL TRGDEB(NE,MARQ,VOIS,NTDEP)      
+
+      MARQ(NTDEP) = -1
+
+      PILE(3,1) = 0
+      PILE(2,1) = NTDEP
+      PILE(1,1) = 3
+
+C---- DETERMINATION DU TABLEAU AVOI ------------------------------------
+
+      CALL AREVOI(NE,SIMP,VOIS,AVOI)
+
+C---- INITIALISATION DU TABLEAU NOEL -----------------------------------
+
+      CALL AZEROI(1,8,NPMAX,NOEL)
+
+C----
+C---- EN PILE(1,I) --> NUMERO DE L'ARETE COURANTE ----------------------
+C---- EN PILE(2,I) --> NUMERO DU TRIANGLE COURANT ----------------------
+C---- EN PILE(3,I) --> COMPTEUR ----------------------------------------
+
+      NQUAD = 0
+
+      I = 1
+
+ 10   CONTINUE
+      IF (I.NE.0) THEN
+         PILE(3,I) = PILE(3,I) + 1 
+         IF (PILE(3,I).LE.3) THEN
+            PILE(1,I) = PILE(1,I) + 1
+            IF (PILE(1,I).EQ.4) THEN
+               PILE(1,I) = 1
+            ENDIF
+            IF (VOIS(PILE(1,I),PILE(2,I)).NE.0) THEN
+               NTADJ = VOIS(PILE(1,I),PILE(2,I))
+               IF (MARQ(NTADJ).EQ.0) THEN
+                  NAADJ = AVOI(PILE(1,I),PILE(2,I))
+C                  CALL BONQUA(NE,PILE(2,I),PILE(1,I),NTADJ,NAADJ,SIMP,
+C     +                        NPMAX,COOR,INDIC)
+                  INDIC = 0
+                  IF (INDIC.EQ.0) THEN
+                     MARQ(NTADJ) = PILE(2,I)
+                     I = I + 1
+                     PILE(3,I) = 0
+                     PILE(2,I) = NTADJ
+                     PILE(1,I) = NAADJ                     
+                  ENDIF
+               ENDIF
+            ENDIF
+
+         ELSE
+
+            NTCOUR = PILE(2,I)
+            CALL NBFILS(NE,NTCOUR,VOIS,MARQ,VSBA,K,ICOMPT)
+            IF (ICOMPT.EQ.1) THEN
+
+C---- CONSTRUIRE UN QUADRANGLE EN COMBINANT LE TRIANGLE COURANT ET SON 
+C---- FILS -------------------------------------------------------------
+               CALL CQUAD1(NE,NTCOUR,K,NQUAD,SIMP,GEOM,VOIS,AVOI,VSBA,
+     +                     NPMAX,COOR,NOEL)
+
+            ELSE
+               IF (ICOMPT.EQ.2) THEN
+                  IF ((I - 3).GT.0) THEN
+
+C---- CONSTRUIRE TROIS QUADRANGLES EN COMBINANT LE TRIANGLE COURANT ET 
+C---- SES VOISINS ------------------------------------------------------
+                     CALL CQUAD3(NE,NTCOUR,NPMAX,NP,COOR,SIMP,NQUAD,
+     +                           GEOM,VOIS,AVOI,VSBA,NOEL)
+
+                   ENDIF
+               ENDIF
+            ENDIF
+            I = I - 1
+            
+         ENDIF
+
+         GOTO 10
+      ENDIF
+
+C---- ON COMPLETE LE TABLEAU GEOM PAR LES TRIANGLES NON UTILISES -------
+
+      LGEOM = NQUAD
+      DO 5 J = 1,NE
+         IF (VSBA(J).EQ.0) THEN
+            LGEOM = LGEOM + 1
+            DO 6 I = 1,3
+               GEOM(I,LGEOM) = SIMP(I,J)
+ 6          CONTINUE
+
+            DO 7 I = 1,3
+               NOEL(1,GEOM(I,LGEOM)) = NOEL(1,GEOM(I,LGEOM)) + 1
+               NOEL(NOEL(1,GEOM(I,LGEOM))+1,GEOM(I,LGEOM)) = LGEOM
+ 7          CONTINUE
+
+         ENDIF
+ 5    CONTINUE
+
+C---- ON APPLIQUE DES PROCEDURES DE REGULARISATION DE MAILLAGE ---------
+      CALL SUPPR2(NBRNOE,NBRINT,NP,NPMAX,COOR,
+     +            NE,LGEOM,GEOM,NQUAD,NOEL,MARQPT,ELMSUP,NNOUVP) 
+C      
+      DO I = 1,2
+      CALL SUPPR1(NBRNOE,NBRINT,NP,NPMAX,COOR,
+     +            NE,LGEOM,GEOM,NQUAD,NOEL,MARQPT,ELMSUP,NNOUVP) 
+C 
+      CALL SUPPR3(NBRNOE,NBRINT,NP,NPMAX,COOR,
+     +            NE,LGEOM,GEOM,NQUAD,NOEL,MARQPT,ELMSUP,MARQEL,NNOUVP) 
+C 
+      CALL SUPPR4(NBRNOE,NBRINT,NP,NPMAX,COOR,
+     +            NE,LGEOM,GEOM,NQUAD,NOEL,MARQPT,ELMSUP,NNOUVP) 
+C 
+      CALL SUPPR5(NBRNOE,NBRINT,NP,NPMAX,COOR,
+     +            NE,LGEOM,GEOM,NQUAD,NOEL,MARQPT,ELMSUP,NNOUVP)  
+      ENDDO
+C 
+      CALL SUPPR6(NBRNOE,NBRINT,NP,NPMAX,COOR,
+     +            NE,LGEOM,GEOM,NQUAD,NOEL,MARQPT,ELMSUP,NNOUVP,MARQEL) 
+      CALL SUPPR2(NBRNOE,NBRINT,NP,NPMAX,COOR,
+     +            NE,LGEOM,GEOM,NQUAD,NOEL,MARQPT,ELMSUP,NNOUVP) 
+
+      NE = LGEOM 
+C
+      IF ( IMPRE .GE. 2 ) THEN 
+         NTRI = NE - NQUAD
+         WRITE (IMPRIM,100)  NP,NTRI,NQUAD
+      END IF
+
+      END

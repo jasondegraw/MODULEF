@@ -1,0 +1,154 @@
+      SUBROUTINE FAINGC(M,NFACTO,NFAMAE,NIAMAE,NFAMAS,NIAMAS,NBPIVO)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : FACTORISATION DE CHOLESKY OU CROUT INCOMPLETE SUR UNE MATRICE
+C   ----- DONT SEULS LES NON ZERO SONT STOCKES DANS UNE S.D. AMAT
+C         LA MATRICE DOIT ETRE SYMETRIQUE
+C         CHOLESKY : A = L * TL   L TRIANGULAIRE INFERIEURE
+C         CROUT    : A = L * D * TL D DIAGONALE L TRIANGULAIRE INFERIEUR
+C                                               A DIAGONALE UNITE
+C         MATRICE NUMEROTEE DE HAUT EN BAS ET DE LA GAUCHE VERS LA DROIT
+C         MAT4(I+1) ADRESSE DU COEFFICIENT DIAGONAL DU D.L. I
+C         TOUS LES TABLEAUX RESIDENT ICI EN M.C.
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE:
+C  --------------------
+C  M      : SUPER-TABLEAU DE TRAVAIL
+C  NFACTO : 1 FACTORISATION DE CHOLESKY INCOMPLETE
+C           2 FACTORISATION DE CROUT    INCOMPLETE
+C  NF(NI)SD : SUPPORT ET NIVEAU DES SD AMAT (ENTREE ET SORTIE)
+C  PARAMETRES DE SORTIE:
+C  ---------------------
+C  NBPIVO : NOMBRE DE PIVOTS INCORRECTS REMPLACES PAR LEUR PREDECESSEUR
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR: A.PERRONNET LAN189 PARIS ET IRIA DECEMBRE 1979
+C ......................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),NZAMAT(22)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NX(29),IMPRE,IFILL(3)
+      COMMON/ALAMAT/NEAMAT,NAMAT0,IAMAT0,LAMAT0,NAMAT1,IAMAT1,LAMAT1,
+     +                     NAMAT2,IAMAT2,LAMAT2,NAMAT3,IAMAT3,LAMAT3,
+     +                     NAMAT4,IAMAT4,LAMAT4,NAMAT5,IAMAT5,LAMAT5,
+     +                     NAMAT6,IAMAT6,LAMAT6
+      EQUIVALENCE (NEAMAT,NZAMAT(1))
+C
+C     IMPRESSION DU TITRE ET DES PARAMETRES D APPEL
+C     ---------------------------------------------
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,100) (NX(I),I = 1,20)
+      IF ( IMPRE .GT. 2 ) THEN
+         IF ( NFACTO .EQ. 1 ) THEN
+            WRITE ( IMPRIM,110) NFACTO,NFAMAE,NIAMAE,NFAMAS,NIAMAS
+         ELSE
+            WRITE ( IMPRIM,115) NFACTO,NFAMAE,NIAMAE,NFAMAS,NIAMAS
+         END IF
+      END IF
+C
+C     RESTAURATION DE LA S.D.E. AMAT
+C     ------------------------------
+      IF(NFAMAE.GE.0 .AND. NFAMAS.GE.0) GOTO 4
+      WRITE (IMPRIM,120)
+      STOP
+C
+    4 CALL SDREST(M,'AMAT',NFAMAE,NIAMAE,NZAMAT,22,
+     +            NCAMAE,ICAMAE)
+      IF(NFAMAE.LE.0)  GOTO 10
+      READ(NFAMAE) LE , (M(IAMAT6-1+I),I = 1,LE)
+      NEAMAT = NEAMAT+1
+C
+C     TEST DE COHERENCE DES DONNEES
+C     -----------------------------
+   10 NPAGE = M(IAMAT2+4)
+      IF(NPAGE.EQ.1) GOTO 1
+      WRITE (IMPRIM,130) NPAGE,NFAMAE
+      STOP
+C
+    1 NTY  = M(IAMAT2+1)
+      CALL TYPMOT(NTY,NBREMO)
+      NCODSA = M(IAMAT2+5)
+      NTDL   = M(IAMAT2  )
+C
+      IF(NCODSA) 12,20,13
+   20 WRITE (IMPRIM,140)
+      RETURN
+C
+   12 WRITE (IMPRIM,160) NFAMAE,NIAMAE,NCODSA
+      STOP
+C
+C     LES NIVEAUX SONT ILS EGAUX ?
+C     ----------------------------
+   13 IA0 = IAMAT6
+      I  =  LAMAT6
+      IF(NIAMAE.EQ.NIAMAS) GOTO 30
+C
+      CALL COPISD(M,'AMAT',6,NIAMAE,NCAMAE,ICAMAE,NIAMAS,NCAMAS,ICAMAS)
+      CALL INICSD(M,'AMAT' ,NIAMAS,NZAMAT,22,NCAMAS,ICAMAS)
+      CALL READRE(NTY,CHAR4(NAMAT6),IAMAT6,I,M,LE)
+      LAMAT6  =  I
+      GOTO 27
+C
+   30 NCAMAS = NCAMAE
+      ICAMAS = ICAMAE
+C
+   27 IF(NFACTO .EQ. 2) GOTO 6
+C
+C     FACTORISATION INCOMPLETE DE CHOLESKY
+C     ------------------------------------
+      IF(NTY.NE.2) GOTO 5
+      CALL CHIN1R(NTDL,M(IAMAT4),M(IAMAT5),M(IA0), M(IAMAT6),NBPIVO)
+      GOTO 16
+    5 CALL CHIN1D(NTDL,M(IAMAT4),M(IAMAT5),M(IA0), M(IAMAT6),NBPIVO)
+      GOTO 16
+C
+C     FACTORISATION INCOMPLETE DE CROUT
+C     ---------------------------------
+    6 IF(NTY.NE.2) GOTO 8
+      CALL CRIN1R(NTDL,M(IAMAT4),M(IAMAT5),M(IA0), M(IAMAT6),NBPIVO)
+      GOTO 16
+    8 CALL CRIN1D(NTDL,M(IAMAT4),M(IAMAT5),M(IA0), M(IAMAT6),NBPIVO)
+C
+C     SAUVEGARDE DE LA S.D.S. AMAT
+C     ---------------------------
+   16 M(IAMAT0+30) = MAX0(3,M(IAMAT0+30)+1)
+      M(IAMAT2+ 9) = NFACTO
+      CALL SDSAUV(M,'AMAT',NFAMAS,NIAMAS,NZAMAT,22,NCAMAS,ICAMAS,
+     +         I)
+      IF(NFAMAS) 25,25,41
+   41 NEAMAT = NEAMAT+1
+      LE  =  M(IAMAT4 + NTDL) * NBREMO
+      WRITE(NFAMAS) LE,(M(IAMAT6-1+I),I = 1,LE)
+   25 CONTINUE
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,150)
+C
+C 100 FORMAT(1X,78('&')/' MODULE FAINGC : ',20A4)                       #GB
+C 110 FORMAT(' CHOLESKY INCOMPLETE FACTORISATION      : ',I6/           #GB
+C    +       ' INPUT D.S. AMAT    (NFAMAT AND NIAMAT) : ',2I6,/,        #GB
+C    +       ' OUTPUT D.S. AMAT   (NFAMAT AND NIAMAT) : ',2I6)          #GB
+C 115 FORMAT(' CROUT INCOMPLETE FACTORISATION         : ',I6/           #GB
+C    +       ' INPUT D.S. AMAT    (NFAMAT AND NIAMAT) : ',2I6,/,        #GB
+C    +       ' OUTPUT D.S. AMAT   (NFAMAT AND NIAMAT) : ',2I6)          #GB
+C 120 FORMAT(/' %% ERROR FAINGC : ONE OF THE D.S. HAS A NEGATIVE FILE ')#GB
+C 150 FORMAT(' END OF MODULE FAINGC ',/,1X,78('&'))                     #GB
+C 160 FORMAT(/' %% ERROR FAINGC :  THE STRUCTURE AMAT OF SUPPORT',I4,   #GB
+C    +'   OF LEVEL',I4,'  IS STORED FOLLOWING NCODSA  : ',I4)           #GB
+C 130 FORMAT(/' %% ERROR FAINGC : THERE ARE ',I5,' PAGES OF MATRIX      #GB
+C    + A ON NFAMAE=',I6,' INSTEAD OF 1 ')                               #GB
+C 140 FORMAT(/' ** WARNING FAINGC : THE MATRIX BEING DIAGONAL ',        #GB
+C    + ' THE OUTPUT FILE IS NOT CREATED ')                              #GB
+C
+  100 FORMAT(1X,78('&')/' MODULE FAINGC : ',20A4)                       #F
+  110 FORMAT(' FACTORISATION INCOMPLETE DE CHOLESKY   : ',I6/           #F
+     +       ' S.D.E. AMAT         (NFAMAT ET NIAMAT) : ',2I6,/,        #F
+     +       ' S.D.S. AMAT         (NFAMAT ET NIAMAT) : ',2I6)          #F
+  115 FORMAT(' FACTORISATION INCOMPLETE DE CROUT      : ',I6/           #F
+     +       ' S.D.E. AMAT         (NFAMAT ET NIAMAT) : ',2I6,/,        #F
+     +       ' S.D.S. AMAT         (NFAMAT ET NIAMAT) : ',2I6)          #F
+  120 FORMAT(/' %% ERREUR FAINGC : UNE DES SD A UN FICHIER NEGATIF ')   #F
+  150 FORMAT(' FIN DU MODULE FAINGC ',/,1X,78('&'))                     #F
+  160 FORMAT(/' %% ERREUR FAINGC :  LA STRUCTURE AMAT DE SUPPORT',I4,   #F
+     +'   DE NIVEAU',I4,'  EST STOCKEE SUIVANT NCODSA  : ',I4)          #F
+  130 FORMAT(/' %% ERREUR FAINGC : IL Y A ',I5,' PAGES DE LA MATRICE    #F
+     + A SUR NFAMAE=',I6,' AU LIEU DE 1 ')                              #F
+  140 FORMAT(/' ** WARNING FAINGC : LA MATRICE ETANT DIAGONALE ',       #F
+     + ' LE FICHIER DE SORTIE N''EST PAS CREE ')                        #F
+C
+      END

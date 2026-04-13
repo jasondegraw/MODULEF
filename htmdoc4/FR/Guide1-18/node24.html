@@ -1,0 +1,851 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Test 6: Problème de mécanique des fluides</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Test 6: Problème de mécanique des fluides">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html482 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html486 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html488 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html490 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node24.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node24.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node24.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html489 HREF="node25.html">Partie III: Installation</A>
+<B>Sup.: </B> <A NAME=tex2html487 HREF="node21.html">5 Tests batch</A>
+<B> Préc.: </B> <A NAME=tex2html483 HREF="node23.html"> Test 5: Problème d'élasticité</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04330000000000000000> Test 6: Problème de mécanique des fluides</A></H1>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04331000000000000000>5.3.1 Description</A></H2>
+<P>
+<P>
+<P>
+<P><A NAME=3104>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img225.gif">
+<BR><STRONG>Figure:</STRONG> <i> Cavité carrée avec paroi mobile</i><A NAME=figtes6>&#160;</A><BR>
+<P>
+<P>
+Le domaine <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> est un carré unité avec comme conditions frontières, sur la frontière
+<P>
+<P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img226.gif"></DIV> 
+et sur le reste de la frontière
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img227.gif"></DIV>
+<P>
+On résout le problème de Navier-Stokes en l'initialisant par celui de Stokes avec le module <b> NSQ2CA</b>
+ [<A HREF="node65.html#mod_59">37</A>].
+<UL><LI> Pas de temps: 0.15
+  <LI> Nombre d'itérations: 47
+  <LI> Solution sauvée toutes les  20 itérations
+  <LI> Temps CPU sur Multics pour 50 itérations pour le calcul des pressions: 9 min 26 s.
+</UL>
+<P>
+But et limitations du module <b> NSQ2CA</b>:
+<UL><LI> Le but du module <b> NSQ2CA</b> est de résoudre les équations de Navier-Stokes bidimensionnelles
+pour un fluide visqueux incompressible.
+  <LI> Les données du  problème dépendent du temps.
+  <LI> Les forces volumiques sont supposées nulles.
+  <LI> L'algorithme suivant est utilisé:
+  <UL><LI> La méthode des caractéristiques pour la discrétisation en temps.
+    <LI> Une formulation  variationnelle avec une base à divergence nulle  pour résoudre le problème
+          linéaire résultant de  cette discrétisation.
+    <LI> Discrétisation par éléments finis Q2 droit pour la vitesse, et 
+          éléments finis P1 discontinus pour la pression.
+   </UL>
+  <LI> <b> Remarque:</b> La solution stationnaire du problème de Navier-Stokes, limite
+ (i.e. <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img228.gif">) du  problème d'évolution, peut être obtenue par ce module. Dans ce cas,
+on commence les itérations avec un grand pas de temps qui est diminué jusqu'à la fin.
+</UL>
+<P>
+Le maillage est composé des  64  quadrangles réguliers de la figure <A HREF="node24.html#fig20">5.10</A>.
+<P>
+<P><A NAME=3113>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img229.gif">
+<BR><STRONG>Figure:</STRONG> <i> Maillage suggéré</i><A NAME=fig20>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04332000000000000000> Le problème</A></H2>
+<P>
+<P>
+<P>
+Soit <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> un domaine de <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img230.gif"> (<b>N = 2</b> ici) de frontière <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img231.gif">, alors le comportement 
+du fluide visqueux est, dans <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">, décrit par les équations de Navier Stokes:
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img232.gif"></DIV>
+<P>
+où
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img233.gif">
+<DD>est la vitesse <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img234.gif">,
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img235.gif">
+<DD> est la pression,
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img236.gif">
+<DD> est la vitesse sur la frontière,
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img184.gif">
+<DD> est la viscosité  cinématique du fluide, 
+           <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img237.gif"></DIV> avec
+  <DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img238.gif">
+<DD> le nombre de  Reynold, et
+     <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img239.gif">
+<DD> la vitesse  caractéristique et la longueur,
+<P>
+ </DL>
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img240.gif">
+<DD> est la vitesse initiale.
+<P>
+ </DL>
+<P>
+On prend <b>Re = 100</b>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04333000000000000000> Exécution du test</A></H2>
+<P>
+<P>
+<P>
+<b> Etape 1:</b> Création du maillage
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Exécuter le  programme:          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6NOXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules utilisés                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> APNOPO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... mailleur 2D [<A HREF="node65.html#mod_104"><A NAME=tex2html38 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>] </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> QUACOO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... maillage en quadrangles  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> ADPNOP</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... addition des noeuds </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> GIBBS</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... renumérotation </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Bibliothèques utiles:            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> <b> NOP2</b>, <b> NOPO</b>, <b> UTSD</b>, <b> UTII</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                  
+Fichier de données:              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6NOPO.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6NOPO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Etape 2:</b> Résolution du problème
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=JUSTIFY WIDTH="0.33">
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Exécuter le  programme:          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6NSXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules utilisés:                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> NSQ2CA</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... Navier-Stokes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> PRP1Q2</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... calcul des pression Q2 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Bibliothèques utiles:            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> <b> FLUI</b> <b> RESD</b>, <b> UTSD</b>, <b> UTII</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structures de données de sortie: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6VITE</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... les 3 tableaux des vitesses aux itérations 20, 40 et a la solution,  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6PRES</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... la pression P1 discontinue aux mêmes pas, et  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6PRQ2</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="33%"> ... La pression Q2 (valeurs aux 9 noeuds des quadrangles). </TD></TR>
+</TABLE>
+<P>
+Les fonctions utilisateur <b> FX</b> et <b> FY</b> représentent la vitesse comme fonction de <b>x</b> et <b>y</b> et 
+du numéro  de référence de la frontière du domaine. Ces fonctions sont à la fin du programme
+ <b> D6NSXX</b> contenu dans le fichier <b> D6NSXX.F</b>.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04334000000000000000>5.3.4 Convergence</A></H2>
+<P>
+<P>
+<P>
+La solution aux itérations 20, 40, et enfin au temps 7.05 s. (itération 47) est:
+<P>
+<P>
+<P>
+<TABLE COLS=4 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=RIGHT><COLGROUP><COL ALIGN=RIGHT><COLGROUP><COL ALIGN=RIGHT>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>
+Erreur    </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Itération N° 20 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Itération N° 40 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Itération N° 47 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+Relative  </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Temps = 3 sec </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Temps = 6 sec</TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Temps = 7.05 sec </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+L¹ </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img241.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img242.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img243.gif">  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+L² </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img244.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img245.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img246.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+L<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img247.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img248.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img249.gif"> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img250.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  
+ </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<P>
+<P>
+La  matrice occupe 933 mots.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04335000000000000000> Résultats</A></H2>
+<P>
+<P>
+<P>
+Les 3  S.D. <b> B</b>, itération 47, sont dans la bibliothèque <b> TESD</b>, dans les fichiers:
+<DL COMPACT><DT>S6VITE.D
+<DD> pour la vitesse
+  <DT>S6PRES.D
+<DD> pour la pression P1
+  <DT>S6PRQ2.D
+<DD> pour la pression Q2
+<P>
+ </DL>
+<P>
+La suite de cette section montre l'impression partielle ou totale des différentes 
+S.D. créées aux différentes étapes de ce test.
+<P>
+<P>
+<P>
+<PRE> &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. NOPO DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           : BENCHMARK MODULEF NUMERO 6 :
+                                   NAVIER STOKES DANS UNE CAVITE CARREE
+ DATE ET NOM UTILISATEUR         : 08/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : NOPO
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  N O P 2 
+ ----------------
+  CARACTERISTIQUES DU MAILLAGE
+
+ DIMENSION DE L'ESPACE                  (NDIM ) :      2
+ MAXIMUM DES NUMEROS DE REFERENCE       (NDSR ) :      2
+ MAXIMUM DES NUMEROS DE SOUS-DOMAINE    (NDSD ) :      1
+ NOEUDS ET POINTS NE COINCIDENT PAS    (NCOPNP) :      0
+ NOMBRE D'ELEMENTS DU MAILLAGE          (NE   ) :     64
+  NOMBRE DE QUADRANGLES                 (NQUA ) :     64
+ NOMBRE D'ELEMENTS FRONTALIERS          (NEF  ) :     28
+ NOMBRE DE NOEUDS                       (NOE  ) :    289
+ NOMBRE DE NOEUDS PAR SEGMENT (HORS EXTREMITES) :      1
+ NOMBRE DE NOEUDS INTERNES    : 
+  A CHAQUE  QUADRANGLE                  (ISEQ ) :      1
+ NOMBRE DE POINTS                        (NP  ) :     81
+ TYPE DES VALEURS DES COORDONNEES      (NTYCOO) : REEL1MOT
+ DIFFERENCE MAX + 1 ENTRE 2 NOEUDS D'UN ELEMENT :     55
+ NOMBRE D'ELEMENTS GROSSIERS           (NBEGM ) :      0
+ NOMBRE DE MOTS DU TABLEAU NOP5        (LNOP5 ) :   1404
+ AXES DE REFERENCE X,Y,Z               (NTACOO) :      1
+
+ TABLEAU  N O P 4
+ ----------------
+  COORDONNEES DES POINTS
+
+
+ -------------------------------------------------------------------------------
+ | POINT |     X        |     Y       |   | POINT |     X        |     Y       |  
+ -------------------------------------------------------------------------------
+ |     1 |  0.000000    | 0.000000    |   |     2 |  0.000000    | 0.250000    |
+ |     3 |  0.000000    | 0.500000    |   |     4 |  0.000000    | 0.750000    |
+ |     5 |  0.000000    |  1.00000    |   |     6 |  0.250000    | 0.000000    |
+ |     7 |  0.250000    | 0.250000    |   |     8 |  0.250000    | 0.500000    |
+ |     9 |  0.250000    | 0.750000    |   |    10 |  0.250000    |  1.00000    |
+ --------------------------------------- ---------------------------------------
+
+
+
+ TABLEAU  N O P 5
+ ----------------
+  DESCRIPTIF DES ELEMENTS
+
+
+ | ELEMENT :      1 | QUADRANGLE   | S-D :   1 | NOMBRE DE MOTS ASSOCIES :  9
+
+ NOMBRE DE  NOEUDS :  9 :        1       35       37        5        2       36
+                                 6        3        4   
+ NOMBRE DE  POINTS :  4 :        1       26       66       29   
+  REFERENCE DES ARETES  :        1        0        0        1   
+  REFERENCE DES SOMMETS :        1        1        0        1   
+
+
+.
+.
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1     (T6VITE)
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 08/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      2
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2     1   578
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    289
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      3
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      2
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :    578
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2         578
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      1
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+          |   2 |        2  |    0.000000    
+ |      2 |   1 |        3  |    0.000000    
+          |   2 |        4  |    0.000000    
+ |      3 |   1 |        5  |    0.000000    
+          |   2 |        6  |    0.000000    
+ |      4 |   1 |        7  |   -0.873772E-03
+          |   2 |        8  |    0.842329E-03
+ |      5 |   1 |        9  |    0.000000    
+          |   2 |       10  |    0.000000    
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      2
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+          |   2 |        2  |    0.000000    
+ |      2 |   1 |        3  |    0.000000    
+          |   2 |        4  |    0.000000    
+ |      3 |   1 |        5  |    0.000000    
+          |   2 |        6  |    0.000000    
+ |      4 |   1 |        7  |   -0.888998E-03
+          |   2 |        8  |    0.832968E-03
+ |      5 |   1 |        9  |    0.000000    
+          |   2 |       10  |    0.000000    
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      3
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+          |   2 |        2  |    0.000000    
+ |      2 |   1 |        3  |    0.000000    
+          |   2 |        4  |    0.000000    
+ |      3 |   1 |        5  |    0.000000    
+          |   2 |        6  |    0.000000    
+ |      4 |   1 |        7  |   -0.983558E-03
+          |   2 |        8  |    0.929105E-03
+ |      5 |   1 |        9  |    0.000000    
+          |   2 |       10  |    0.000000  
+
+.
+.
+  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  2   (T6PRES)
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 08/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      2     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      2
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2     1   192
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :     64
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      3
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      3
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :    192
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2         192
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      1
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |   -0.830884E-02
+          |   2 |        2  |    0.843354E-02
+          |   3 |        3  |    0.000000    
+ |      2 |   1 |        4  |   -0.364164E-02
+          |   2 |        5  |    0.131478E-01
+          |   3 |        6  |   -0.115603E-02
+ |      3 |   1 |        7  |   -0.170311E-01
+          |   2 |        8  |    0.475959E-02
+          |   3 |        9  |    0.124966E-02
+ |      4 |   1 |       10  |   -0.344920E-02
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      2
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |   -0.781133E-02
+          |   2 |        2  |    0.778977E-02
+          |   3 |        3  |    0.000000    
+ |      2 |   1 |        4  |   -0.406640E-02
+          |   2 |        5  |    0.120007E-01
+          |   3 |        6  |   -0.961857E-03
+ |      3 |   1 |        7  |   -0.160561E-01
+          |   2 |        8  |    0.915468E-03
+          |   3 |        9  |    0.164742E-02
+ |      4 |   1 |       10  |   -0.450665E-02
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      3
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |   -0.801085E-02
+          |   2 |        2  |    0.795096E-02
+          |   3 |        3  |    0.000000    
+ |      2 |   1 |        4  |   -0.321434E-02
+          |   2 |        5  |    0.123081E-01
+          |   3 |        6  |   -0.109873E-02
+ |      3 |   1 |        7  |   -0.161097E-01
+          |   2 |        8  |   -0.420842E-03
+          |   3 |        9  |    0.183181E-02
+ |      4 |   1 |       10  |   -0.344618E-02
+  
+ 
+.
+.
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  3   (T6PRQ2)
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 08/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      3     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      2
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2     1   289
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    289
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      4
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      1
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :    289
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2         289
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      1
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+ |      2 |   1 |        2  |   -0.519302E-03
+ |      3 |   1 |        3  |    0.527096E-03
+ |      4 |   1 |        4  |    0.779354E-05
+ |      5 |   1 |        5  |    0.144940E-02
+ |      6 |   1 |        6  |    0.657526E-03
+ |      7 |   1 |        7  |    0.214208E-02
+ |      8 |   1 |        8  |    0.107764E-02
+ |      9 |   1 |        9  |    0.288912E-02
+ |     10 |   1 |       10  |    0.145768E-02
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      2
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+ |      2 |   1 |        2  |   -0.488208E-03
+ |      3 |   1 |        3  |    0.486861E-03
+ |      4 |   1 |        4  |   -0.134727E-05
+ |      5 |   1 |        5  |    0.136779E-02
+ |      6 |   1 |        6  |    0.621930E-03
+ |      7 |   1 |        7  |    0.181907E-02
+ |      8 |   1 |        8  |    0.815563E-03
+ |      9 |   1 |        9  |    0.225265E-02
+ |     10 |   1 |       10  |    0.954031E-03
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      3
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+ |      2 |   1 |        2  |   -0.500678E-03
+ |      3 |   1 |        3  |    0.496935E-03
+ |      4 |   1 |        4  |   -0.374275E-05
+ |      5 |   1 |        5  |    0.138654E-02
+ |      6 |   1 |        6  |    0.632771E-03
+ |      7 |   1 |        7  |    0.175291E-02
+ |      8 |   1 |        8  |    0.746048E-03
+ |      9 |   1 |        9  |    0.206836E-02
+ |     10 |   1 |       10  |    0.794842E-03
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      4
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |    0.000000    
+ |      2 |   1 |        2  |   -0.506843E-03
+ |      3 |   1 |        3  |    0.502850E-03
+ |      4 |   1 |        4  |   -0.399328E-05
+ |      5 |   1 |        5  |    0.140208E-02
+ |      6 |   1 |        6  |    0.640137E-03
+ |      7 |   1 |        7  |    0.177119E-02
+ |      8 |   1 |        8  |    0.754146E-03
+ |      9 |   1 |        9  |    0.208460E-02
+ |     10 |   1 |       10  |    0.801812E-03
+</PRE>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04336000000000000000>5.3.6 Post-traitement</A></H2>
+<P>
+<P>
+<P>
+Les procédures pour tracer les vitesses, lignes d'isopression et d'isovitesses sont les suivantes:
+<P>
+<OL><LI> <b> Dessin des vitesses</b>
+<P>
+<P>
+<P>
+Les vitesses Q2 sont dans le fichier <b> T6VITE</b>.        
+Le tracé de la distribution des vitesses est obtenu en utilisant le préprocesseur <b> TRMCXX</b> [<A HREF="node65.html#mod_96"><A NAME=tex2html44 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>] 
+(figure <A HREF="node24.html#fig21">5.11</A>). Avant d'exécuter <b> TRMCXX</b>, il est nécessaire de construire les structures de
+données <b> MAIL</b> et  <b> COOR</b> associées à la structure de données  <b> NOPO</b> du maillage Q2.
+<P>
+<P>
+<P>
+<b> Etape 1:</b> 
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMAXX</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Fichier de données:              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6COMA</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... de la bibliothèque <b> TESD</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   
+Structures de données de sortie: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<b> Etape 2:</b> 
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRMCXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structures de données d'entrée: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6VITE</b> </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=3266>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img251.gif">
+<BR><STRONG>Figure:</STRONG> <i> Vitesses (tracé dû à <b> TRMCXX</b>)</i><A NAME=fig21>&#160;</A><BR>
+<P>
+<P>
+<LI> <b> Dessin des lignes d'isopressions</b>
+<P>
+<P>
+<P>
+La pression Q2 est dans le fichier <b> T6PRQ2</b>.  
+Le dessin des isopressions est obtenu en utilisant le  préprocesseur <b> TRMCXX</b> [<A HREF="node65.html#mod_96"><A NAME=tex2html44 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>]
+ (figure <A HREF="node24.html#fig22">5.12</A>).
+Comme ci-dessus, les structures de données <b> MAIL</b> et <b> COOR</b> sont nécessaires en entrée
+ du  préprocesseur <b> TRMCXX</b>.
+<P>
+<P>
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRMCXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structures de données d'entrée:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6PRQ2</b> </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=3276>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img252.gif">
+<BR><STRONG>Figure:</STRONG> <i> Isopressions (tracé dû à <b> TRMCXX</b>)</i><A NAME=fig22>&#160;</A><BR>
+<P>
+<P>
+<LI> <b> Dessin des lignes d'isovitesses</b>
+<P>
+<P>
+<P>
+Les isovitesses sont calculées à partir des vitesses en résolvant le système:
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img253.gif"></DIV>
+<P>
+où
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img254.gif">
+<DD> est le champ des vitesses,
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img255.gif">
+<DD> est la vitesse, et
+   <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img256.gif">
+<DD> est la tangente.
+<P>
+ </DL>
+<P>
+<b> Remarque:</b> Dans le cas où <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img257.gif"> sur une portion <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img258.gif"> de la frontière, on
+doit imposer que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img259.gif"> sur <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img258.gif"> et la condition de Neumann précédente sur le reste de la frontière.
+<P>
+Un système mieux conditionné est obtenu qui admet une solution unique. Le système est résolu par les
+mêmes préprocesseurs que ceux d'un problème thermique avec l'élément <b> QUAD 2Q2D</b>:
+<P>
+<P>
+<P>
+<b> Etape 1:</b> Interpolation [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMAXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Elément fini:                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> QUAD 2Q2D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                                   
+Fichier de données:              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6COMA.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... de la bibliothèque <b> TESD</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structures de données de sortie: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Etape 2:</b> Description des données [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le  préprocesseur:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> FOMIXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                                   
+Fichier de données:                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6FOMI.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... de la bibliothèque <b> TESD</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structures de données de sortie:   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6FORC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MILI</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Etape 3:</b> Calcul des tableaux élémentaires [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Exécuter le programme:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6CAXX</b>    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... de la bibliothèque <b> TEST</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structures de données d'entrée:</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MILI</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6FORC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6VITE</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie:</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6TAE</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Etape 4:</b> Description des conditions de frontière [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COBDXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Fichier de données:             </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6BDCL.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... de la bibliothèque <b> TESD</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6BDCL</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<b> Etape 5:</b> Solution [<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> CHOLXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Fichier de données:             </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D6B.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... de la bibliothèque <b> TESD</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6B</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+Le tracé des isovitesses est obtenu via le préprocesseur <b> TRMCXX</b>:
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRMCXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structures de données d'entrée: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6COOR</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T6B</b> </TD></TR>
+</TABLE>
+</OL>
+<P>
+<P><A NAME=3285>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img260.gif">
+<BR><STRONG>Figure 5.13:</STRONG> <i> Isovitesses</i><A NAME=fig23>&#160;</A><BR>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html482 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html486 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html488 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html490 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node24.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node24.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node24.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html489 HREF="node25.html">Partie III: Installation</A>
+<B>Sup.: </B> <A NAME=tex2html487 HREF="node21.html">5 Tests batch</A>
+<B> Préc.: </B> <A NAME=tex2html483 HREF="node23.html"> Test 5: Problème d'élasticité</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

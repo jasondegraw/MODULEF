@@ -1,0 +1,154 @@
+      SUBROUTINE FLUXT1(M,XM,NFBE,IABELA,IACBE,NONEU,TAE6E,NOT,NTACE
+     +                ,NFTAE,NE,TAE6S,NFTAES,LTAE6)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CREATION D'UNE S.D TAE QUI CONTIENT LES CONTRAINTES CALCULEES
+C  ----  POUR TOUS LES ELEMENTS DU MAILLAGE
+C  LES PARAMETRES :
+C  ---------------
+C     M,XM   : SUPER TABLEAU DE TRAVAIL
+C     NDSM   : NOMBRE DE CAS DE CHARGE  (DE SECONDS MEMBRES) DE B
+C     NFBE   : NUMERO DE SUPPORT DE LA S.D. B ( DEPLACEMENTS )
+C     IABELA : TABLEAU B4 (  SI SEQUENTIEL OU M.C. )
+C     IACBE  : ADRESSE DE SAUVEGARDE ( ELASTICITE )
+C     NONEU  : TABLEAU QUI CONTIENT LES NUMEROS DES NOEUDS DE L'ELEMENT
+C               COURANT
+C     TAE6E  : TABLEAU DES CONTRAINTES ELEMENTAIRES
+C     NOT    : NUMERO DU TABLEAU ASSOCIE AUX CONTRAINTES PARMI LES
+C              TABLEAUX ASSOCIES AUX ELEMENTS
+C     NTACE  : NOMBRE DE TABLEAUX ASSOCIES AUX ELEMENTS
+C     NFTAE  : NUMERO DE SUPPORT DE LA S.D.E TAE
+C     TAE6S  : TABLEAU DES CONTRAINTES ASSOCIEES AUX ELEMENTS
+C     NFTAES : NUMERO DE SUPPORT DE LA S.D.S TAE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PROGRAMMEUR : B. MULLER AVRIL 88
+C ......................................................................
+      CHARACTER*4 CHAR4
+      INTEGER TAE6E,TAE6S
+      DIMENSION M(*),XM(*),NONEU(*),TAE6E(*),TAE6S(*),IMPRES(3)
+  200 FORMAT(5X,'AVERTISSEMENT:LES CONTRAINTES N ONT PAS ',
+     +             'ETE CALCULEES POUR L ELEMENT NO:',I6/'LA TAILLE ',
+     +             'NECESSAIRE DU TABLEAU EST:',I6,' LA TAILLE ',
+     +             'DISPONIBLE:',I6/)
+  300 FORMAT(/5X,'TAILLE REELLE DU TABLEAU DES CONTRAINTES:',I6/
+     +        5X,'TAILLE STOCKEE DANS LA SDS TAE:',I6)
+  400 FORMAT(' ** ERREUR FLUXT1 : LE CAS ACCES DIRECT N''EST PAS PREVU')
+C
+C   ----   INITIALISATIONS   ----
+C
+      IMPRIM = IINFO('I')
+   14      IF(NFBE .LT. 0) THEN
+C
+C  ----         LA S.D B EST EN ACCES DIRECT         ----
+C
+             WRITE(IMPRIM,400)
+             CALL ARRET(400)
+           ENDIF
+      IMPRE = IINFO('BAVARD')
+      NMAST = 0
+      IAB2  = M(IACBE+8)
+      NDSM  = M(IAB2+2)
+      NTYP = M(IAB2)
+C  ----    BOUCLE SUR LES  ELEMENTS    ------
+C
+      DO 19 NREL=1,NE
+C
+C ----     RECUPERER DANS MAIL LE NUMERO DU SOUS-DOMAINE      ----
+C
+C ----     LIRE LES NUMEROS DES NOEUDS DE L'ELEMENT     ----
+C
+         READ(NFTAE) LE,NTYPE,NOEUD,(NONEU(I),I=1,NOEUD)
+C
+C ----     IDENTIFIER LE TABLEAU DES CONTRAINTES     ----
+C
+         DO 18 ITAS=1,NTACE
+           IF(ITAS .EQ. NOT) GO TO 4
+           READ(NFTAE)
+           GOTO 18
+C
+C ----       TABLEAU DES CONTRAINTES      ----
+C
+    4      READ(NFTAE) LE,LE1,(TAE6E(I-1),I=2,LE)
+C
+C ----       CALCUL DE LA TAILLE NECESSAIRE      ----
+C
+           NMAST = MAX(LE,NMAST)
+    6      CONTINUE
+           NFAR      = TAE6E(6)
+C
+           NTY2    = TAE6E(7)
+           CALL TYPMOT(NTY2,NBRE2)
+C
+           IASI2    = TAE6E(2)
+           IASI3    = TAE6E(3)
+           NMAS1    = IASI3+NBRE2*NFAR*NDSM
+C
+C ----         LA TAILLE ESTIMEE CONVIENT      ----
+C
+           IF(NMAS1 .GT. LTAE6) THEN
+C
+C ----         L'ESTIMATION ETAIT INSUFFISANTE      ----
+C
+C
+C ----       LA TAILLE DU PLUS GRAND TABLEAU EST INSUFFISANTE     ----
+C
+            IF(IABS(IMPRE) .GE. 3) WRITE (IMPRIM,200) NREL,NMAS1,LTAE6
+            CALL ARRET(10)
+           ENDIF
+C
+C ----         ECRIRE TAE5         ----
+C
+           LE      = 1
+           WRITE(NFTAES) LE,NMAS1
+C
+C ----        CALCUL DES CONTRAINTES       ----
+C
+C  LES DEUX PREMIERES PARTIES DU TABLEAU DES CONTRAINTES
+C
+           ISIS2   = 10
+           ISIS3   = 10+IASI3-IASI2
+           TAE6S(1) = NREL
+           TAE6S(2) = ISIS2
+           TAE6S(3) = ISIS3
+           TAE6S(4) = 1
+C       CODE FLUX
+           TAE6S(5) = -3
+           TAE6S(6) = NFAR
+           TAE6S(7) = NTYP
+           TAE6S(8) = NDSM
+           TAE6S(9) = TAE6E(9)
+           TAE6S(10)= TAE6E(10)
+C
+           L        = NFAR*2
+C
+C ----         LA 2-EME PARTIE DE SIGMA EST INCHANGEE       ----
+C
+           CALL TRTATA(TAE6E(IASI2+1),TAE6S(ISIS2+1),L)
+C
+C ----         INITIALISATION DE LA TROISIEME PARTIE       ----
+C
+C
+C ----         LA S.D B EST EN M.C OU SUR FICHIER SEQUENTIEL      ----
+C
+             CALL FLUXT2(NOEUD,NONEU,NFAR,NDSM,NTYP,M(IABELA),
+     +            M(IABELA),TAE6E(IASI3+1),
+     +            TAE6E(IASI3+1),TAE6S(ISIS3+1),TAE6S(ISIS3+1))
+C
+C
+C ----     ECRIRE LE TABLEAU TAE6       ----
+C
+           LE    = NMAS1+1
+           NMAS1M =  NMAS1 / 2
+           IF(NTY2.EQ.2)NMAS1M = NMAS1
+           WRITE (NFTAES) LE,NMAS1M,(TAE6S(I),I=1,NMAS1)
+C
+C           IMPRESSION DES FLUX
+C
+C
+   18    CONTINUE
+   19 CONTINUE
+C
+C ----   IMPRESSION DE LA TAILLE NECESSAIRE      ----
+C
+      WRITE (IMPRIM,300) NMAST,LTAE6
+      LTAE6  = NMAST
+      END

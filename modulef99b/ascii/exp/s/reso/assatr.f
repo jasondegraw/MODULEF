@@ -1,0 +1,140 @@
+      SUBROUTINE ASSATR(M,NOT,NFTAE,NITAE,NFNDL1,NINDL1,NFATRI,NIATRI,
+     +                  NTATRI)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : ASSEMBLAGE DE LA MATRICE TRIANGULAIRE GLOBALE SYMETRIQUE
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C  M    : SUPER TABLEAU DE TRAVAIL
+C  NOT  : NO DU TABLEAU A ASSEMBLER PARMI CEUX ATTACHES AUX ELEMENTS
+C  NF(NI)SD : INDICATEUR DE SUPPORT ET NIVEAU DES SDE NDL1 TAE
+C             DE LA SDS ATRI
+C  NTATRI : NOMBRE DE TABLEAUX ASSOCIES A LA SDS ATRI
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : F.FORGES LAN189 PARIS DECEMBRE 1977
+C   ...................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),NZTAE(22),NZATRI(16)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NX(28),LONREE,IMPRE,IFILL(3)
+      COMMON/ALATRI/NEATRI,NATR0,IAATR0,LATR0,NATR1,IAATR1,LATR1
+     +                    ,NATR2,IAATR2,LATR2,NATR3,IAATR3,LATR3
+     +                    ,NATR4,IAATR4,LATR4
+      COMMON/ALNDL1/NENDL1,NNDL1,IANDL1,LNDL1,NNPSEG
+      COMMON/ALTAE/NETAE,NTAE0,IATAE0,LTAE0,
+     +  NTAE1,IATAE1,LTAE1,NTAE2,IATAE2,LTAE2,NTAE3,IATAE3,LTAE3,
+     +  NTAE4,IATAE4,LTAE4,NNONO,IANONO,LNONO,NTAE5,IATAE5,LTAE5
+      EQUIVALENCE (NETAE,NZTAE(1)),(NEATRI,NZATRI(1))
+   50 FORMAT(1X,78('&')/' MODULE ASSATR :',20A4/1X,78('&')/)
+   51 FORMAT(1X,78('&')/' FIN DU MODULE ASSATR '/1X,78('&')/)
+  110 FORMAT(' TABLEAU DE TAE A ASSEMBLER   (NOT) :',I6,/,
+     +       ' S.D.E. TAE      (NFTAE  ET NITAE ) : ',2I6,/,
+     +       ' S.D.E. NDL1     (NFNDL1 ET NINDL1) : ',2I6,/,
+     +       ' S.D.S. ATRI     (NFATRI ET NIATRI) : ',2I6,/)
+   55 FORMAT(' %% ERREUR ASSATR : NFTAE DOIT ETRE POSITIF '/)
+   21 FORMAT(' %% ERREUR ASSATR : NOMBRE D''INDICES DU TABLEAU DE',
+     +       ' TAE : ',I6,' AU LIEU DE 1'/)
+   24 FORMAT(' %% ERREUR ASSATR : LE TABLEAU',I6,' DU FICHIER',I6,
+     +       ' DOIT ETRE SYMETRIQUE ; CODE STOCKAGE :',I6/)
+C
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,50) (NX(I),I=1,20)
+      IF ( IMPRE .GE. 2 ) WRITE (IMPRIM,110) NOT,NFTAE,NITAE,
+     +                    NFNDL1,NINDL1,NFATRI,NIATRI
+C
+C     ADRESSAGE DE LA S.D TAE
+C     -----------------------
+      NEATRI=0
+      NMEATR=0
+      IF ( NFTAE .LE. 0 ) THEN
+         WRITE (IMPRIM,55)
+         STOP
+      END IF
+      CALL SDREST(M,'TAE ',NFTAE,NITAE,NZTAE,22,NCTAE,ICTAE)
+      NE    = M(IATAE2)
+      NOE   = M(IATAE2+1)
+      NOE1  = NOE+1
+      NTACE = M(IATAE2+2)
+      NNOMAX= M(IATAE2+3)
+      ND    = M(IATAE2+4)
+      NDLMAX= M(IATAE2+5)
+C      NTYELM= M(IATAE2+6)     OPTIM
+C      LNOET = M(IATAE2+7)    OPTIM
+C
+C     ADRESSAGE DE LA SDE NDL1
+C     ------------------------
+      NTDL  = LRNDL1(NOE1,M,ND,NOE1,NFNDL1)
+C
+C     ADRESSAGE DE TAE5 MATRICE ELEMENTAIRE
+C     -------------------------------------
+      I     = 4 * (NOT-1)
+C      NMNST = M(IATAE4+I)    OPTIM
+      NTYT  = M(IATAE4+I+1)
+      NINDI = M(IATAE4+I+2)
+      NCODE = M(IATAE4+I+3)
+      IF ( NINDI .NE. 1 .AND. NINDI .NE. 2 ) THEN
+         WRITE (IMPRIM,21) NINDI
+         STOP
+      END IF
+      IF ( NCODE .LE. 0 ) THEN
+         WRITE (IMPRIM,24) NOT,NFTAE,NCODE
+         STOP
+      END IF
+C
+C     ADRESSAGE DU TABLEAU AUXILLIAIRE
+C     --------------------------------
+      IANODL = 0
+      CALL READRE(1,':NOD',IANODL,NDLMAX*NNOMAX,M,NRET)
+C
+C     ADRESSAGE DE LA S.D ATRI
+C     ------------------------
+      CALL INICSD(M,'ATRI',NIATRI,NZATRI,16,NCATRI,ICATRI)
+      LATR0 = MAX(LATR0,32)
+      CALL ADRESS(1,CHAR4(NATR0),IAATR0,LATR0,M)
+      CALL INTAB0('ATRI',NIATRI,NTATRI,M(IAATR0))
+      IF ( NTATRI .GT. 0 ) CALL COTASD(M,NTATRI,NTATRI,NATR1,IAATR1,
+     +                                 LATR1)
+      LATR2 = MAX(LATR2,11)
+      CALL ADRESS(1,CHAR4(NATR2),IAATR2,LATR2,M)
+      M(IAATR2)   = NTYT
+      M(IAATR2+1) = 1
+      M(IAATR2+2) = NTDL*(NTDL+1)/2
+      M(IAATR2+3) = 1
+      M(IAATR2+4) = 1
+      M(IAATR2+5) = NTDL
+      M(IAATR2+6) = 1
+      M(IAATR2+7) = 1
+      M(IAATR2+8) = ND
+      M(IAATR2+9) = NOE
+      M(IAATR2+10)= NTDL
+      LATR3 = MAX(LATR3,M(IAATR2+4)+1)
+      CALL ADRESS(1,CHAR4(NATR3),IAATR3,LATR3,M)
+      M(IAATR3)   = 0
+      M(IAATR3+1) = NTDL
+      CALL TYPMOT(NTYT,NBREMO)
+      K = M(IAATR2+2) * NBREMO
+      LATR4 = MAX(LATR4,K)
+      CALL ADRESS(NTYT,CHAR4(NATR4),IAATR4,LATR4,M)
+C
+C     ASSEMBLAGE DE LA MATRICE A TRIANGULAIRE EN MEMOIRE CENTRALE
+C     ACCES SEQUENTIEL  -----------------------------------------
+      IF ( NTYT .EQ. 2 ) THEN
+         CALL ASTR1R(M(IANONO),M(IANODL),M(IATAE5),M(IAATR4),NFTAE,
+     +               NETAE,NOT,NE,NTDL,ND,NTACE,NINDI)
+      ELSE IF ( NTYT .EQ. 5 ) THEN
+         CALL ASTR1D(M(IANONO),M(IANODL),M(IATAE5),M(IAATR4),NFTAE,
+     +               NETAE,NOT,NE,NTDL,ND,NTACE,NINDI)
+      ELSE
+         STOP
+      END IF
+C
+      CALL SDSAUV(M,'ATRI',NFATRI,NIATRI,NZATRI,16,NCATRI,ICATRI,
+     +                     NMEATR)
+      CALL TUER(':NOD',M)
+      IF ( NFATRI .GT. 0 ) THEN
+         LE = K
+         WRITE(NFATRI) LE,(M(IAATR4+I-1),I=1,LE)
+         NEATRI = NEATRI + 1
+      END IF
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,51)
+      END

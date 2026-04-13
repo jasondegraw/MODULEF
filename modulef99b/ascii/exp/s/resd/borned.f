@@ -1,0 +1,73 @@
+      SUBROUTINE BORNED(M,NROOT,NC,N,V,W,NCODSA,MUA,IAAA,A,NFMUA1,
+     +                  NCODSB,MUB,IAAB,B,NFMUB1,EPS,EIGV,R,ERVL)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCULER LE DEMI INTERVALLE D ERREUR DE CHAQUE VALEUR PROPRE
+C ---   EIGV(I) DEJA CALCULEE A PARTIR DU VECTEUR PROPRE R(I,N)
+C       METHODE DECRITE DANS RAPPORT CALCUL DES VALEURS PROPRES
+C       CF METHODE DES SOUS-ESPACES
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D ENTREE : VOIR BORNER ( BIBLIOTHEQUE RESR )
+C --------------------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : BENAZETH-GOURDIN-PERRONNET  JANVIER 1979
+C ......................................................................
+      DOUBLE PRECISION A(*),B(*),ERVL(*),EIGV(*),V(*),W(*),R(N,NC),ERV
+      DIMENSION MUB(*),M(*),MUA(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NXX(29),IMPRE,IFILL(3)
+ 3000 FORMAT(' BORNE D''ERREUR DES VALEURS PROPRES'/1X,34('-')/
+     +      4(' ERVL(',I4,') : ',G14.6))
+ 1100 FORMAT(' %% ERREUR BORNED : B N''EST PAS DEFINIE POSITIVE'/
+     +       'ON NE PEUT PAS CALCULER LES BORNES D''ERREURS')
+C
+C     ON MET B A LA PLACE DE A ,  FACTORISATION DE B.
+C
+      BACKSPACE NFMUB1
+      READ(NFMUB1) LB,(M(IAAA-1+I),I=1,LB)
+      CALL CRMC1D(MUB,A,N,EPS,0,0,A,NRETOU)
+      IF(NRETOU.EQ.1) GOTO1000
+C
+C     ECRITURE DE LA FACTORISATION DE B SUR LE FICHIER NFMUB1.
+C
+      BACKSPACE NFMUB1
+      WRITE(NFMUB1) LB,(M(IAAA-1+I),I=1,LB)
+C
+C     CALCUL DES BORNES D'ERREURS.
+C
+      MEMEPR = 1
+      IF ( NCODSB .NE. NCODSA ) MEMEPR = 0
+      DO 2 L=1,NC
+         ERV=EIGV(L)
+         BACKSPACE NFMUA1
+         READ(NFMUA1) LE,(M(IAAA-1+I),I=1,LE)
+         CALL MUA2PD(N,MEMEPR,1.D00,NCODSA,MUA,A,-ERV,NCODSB,MUB,B,
+     +               MUA,A)
+         DO 3 I=1,N
+            V(I)=R(I,L)
+    3    CONTINUE
+         CALL APBEBD(NCODSA,MUA,A,V,1,N,W)
+         DO 4 I=1,N
+            V(I) = W(I)
+    4    CONTINUE
+         BACKSPACE NFMUB1
+         READ(NFMUB1) LE,(M(IAAA-1+I),I=1,LE)
+         CALL DRCR1D(MUB,A,W,N,1,3,W)
+         ERV=0.0
+         DO 6 I=1,N
+            ERV=ERV+V(I)*W(I)
+    6    CONTINUE
+         ERVL(L)=SQRT(ERV)
+    2 CONTINUE
+      IF(IABS(IMPRE).GE.4) WRITE (IMPRIM,3000) (L,ERVL(L),L=1,NC )
+C
+C     SAUVEGARDE DE LA MATRICE B
+C
+      BACKSPACE NFMUB1
+      WRITE(NFMUB1) LB,(M(IAAB-1+I),I=1,LB)
+      RETURN
+C
+ 1000 WRITE (IMPRIM,1100)
+      DO 11 I=1,NC
+         ERVL(I)=0.
+   11 CONTINUE
+      END

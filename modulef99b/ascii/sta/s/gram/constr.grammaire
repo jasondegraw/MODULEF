@@ -1,0 +1,319 @@
+                 { | }  /*   GRAMMAIRE CONSTRUCTION  */
+
+                    
+#<CONSTRUCTION>= *( <SENTENCE> | [PAS_COMPRIS;UMARK1]#);
+ <SENTENCE>    = (
+                   C_POINT[C_P;INIT;MARK1] *(
+                                 (   $COORD [PUSH_COORD;POINT_IMMEDIAT]
+                                 |   P[PUSH] ( <DROITE> [PJPD] | <CERCLE> [PJPC] | <SPLINE>[ITCC] )
+                                 |   <DROITE># 
+                                      ( <POINT>   [PJPD] /* PJ DE P SUR D +DIST*/
+                                      | <DROITE>  [ITCC] /* IT DROITE DROITE */
+                                      | <CERCLE>  [ITCC] /* IT CERCLE DROITE */
+                                      | <SPLINE>  [ITCC] 
+                                      )
+                                 |   <CERCLE># 
+                                      ( <CERCLE>  [ITCC] /* IT CERCLE CERCLE */
+                                      | <DROITE>  [ITCC] /* IT CERCLE DROITE */
+                                      | <POINT>   [PJPC] /* PJ DE P SUR C */
+                                      | <SPLINE>  [ITCC]
+                                      ) 
+                                 |   <SPLINE>#
+                                      ( <CERCLE> [ITCC]
+                                      | <DROITE> [ITCC]
+                                      | <SPLINE> [ITCC]
+                                      | <POINT>  [ITCC]
+                                      )
+                                 ) [AMBIGUITE_CR8;ALLOC;CREER;TRACER;INIT]#
+                                     )
+                  | C_DROITE [C_D;INIT;MARK1]
+                       *(   <UNE_CONTRAINTE_D># <UNE_CONTRAINTE_D>[CR8;AMBIGUITE_CR8;ALLOC;CREER;TRACER;INIT]#
+                         |  IDEM[INIT;MARK2] *($S[PUSH;D_IDEM_S;ALLOC;CREER;TRACER;INIT]#) /* DROITE SUR UN SEGMENT */
+                        )
+
+                 | C_SEGMENT [C_S;INIT;MARK1]
+                       *(<UNE_CONTRAINTE_D># <UNE_CONTRAINTE_D>[CR8;AMBIGUITE_CR8;SEGMENT;ALLOC;CREER;TRACER;INIT]#)
+                              
+                  | C_CERCLE [C_C;INIT;MARK1]*(
+                                ( 
+                                  <RAYON2>[INIT]# 
+                                     *(    ( CENTRE[MARK3] *( <POINT> [CRCNT;AMBIGUITE_CR8;ALLOC;CREER;TRACER;INIT1]#)
+                                           | <DEUX_CONTRAINTES_R>[CR8;AMBIGUITE_CR8;ALLOC;CREER;TRACER]#
+                                           )[INIT] 
+                                      )       
+                                 | <UNE_CONTRAINTE_C># 
+                                      (  <RAYON2># <UNE_CONTRAINTE_C> [CR8;AMBIGUITE_CR8;ALLOC;CREER;TRACER]#
+                                      | <UNE_CONTRAINTE_C># 
+                                           ( 
+                                              <RAYON2>[CR8;AMBIGUITE_CR8;ALLOC;CREER;TRACER]#
+                                           |  <UNE_CONTRAINTE_C> [CTGCCC;AMBIGUITE_CCC;ALLOC;CREER;TRACER]#
+                                           )
+                                      )
+                                 |  CENTRE[INIT;MARK2]  <POINT>[INIT1]# /* PSTACK = 1 */
+                                     *(    ( <RAYON3> [CRCNT;AMBIGUITE_CR8;ALLOC;CREER;TRACER]#
+                                           | <UNE_CONTRAINTE_C>[CCNTC;AMBIGUITE_CR8;ALLOC;CREER;TRACER]#
+                                           )[INIT1]
+                                      )
+                                 | IDEM[INIT;MARK2] *($A[PUSH;C_IDEM_A;ALLOC;CREER;TRACER;INIT]#) /*  CERCLE SUR UN ARC */
+                                )[INIT] 
+                                             )                         
+
+                 | C_ARC [C_A;INIT;MARK1] *( 
+                                 (  CENTRE[INIT;MARK2] <POINT>[INIT1]# 
+                                       *(   (  <ANGLE3># (<UNE_CONTRAINTE_C>[CCNTC;AMBIGUITE_CR8;ACACNT])
+                                            |  <RAYON3>[ARC_ROND] 
+                                            |  <UNE_CONTRAINTE_C># 
+                                                  (<ANGLE3> | <UNE_CONTRAINTE_C>)[CCNTC;AMBIGUITE_CR8;ACACNT]
+                                            )[ALLOC;CREER;TRACER;INIT1]#
+                                        )
+                                  |  <RAYON2># 
+                                       *( CENTRE[MARK2] <POINT>[ARC_ROND;ALLOC;CREER;TRACER;INIT]#
+                                        | <DEUX_CONTRAINTES_R> [CR8;AMBIGUITE_CR8;ACR8;ALLOC;CREER;TRACER;INIT]#
+                                        )
+                                  |  <UNE_CONTRAINTE_C># 
+                                      (   <RAYON2># <UNE_CONTRAINTE_C> [CR8;AMBIGUITE_CR8;ACR8;ALLOC;CREER;TRACER]#
+                                      |   <UNE_CONTRAINTE_C># 
+                                             ( <RAYON2>[CR8;AMBIGUITE_CR8;ACR8;ALLOC;CREER;TRACER]#
+                                             | <UNE_CONTRAINTE_C> [CTGCCC;AMBIGUITE_CCC;ACCC;ALLOC;CREER;TRACER]#
+                                             )
+                                      ) 
+                                  | IDEM[INIT;MARK2] *($C[PUSH;ARC_IDEM_C;ALLOC;CREER;TRACER;INIT]#) /* ARC SUR UN CERCLE */
+                                  )[INIT]
+                                            )
+                 | SPLINE[C_SP;INIT;MARK1] 
+                      ( ($P[PUSH;ALLOC;CREER_SPLINE] | $COORD[PUSH_COORD;ALLOC;CREER_SPLINE]) [ALLOC;ADD_POINT_SPLINE;INIT]#
+                      | ")
+                          *( ($P[PUSH] | $COORD[PUSH_COORD]) [ALLOC;ADD_POINT_SPLINE;INIT]#)
+
+                 | ARRONDI [C_A;INIT;MARK1]*(<DEUX_CONTRAINTES_R>[CR8;AMBIGUITE_CR8;ACR8;ARDCR8;ALLOC;CREER;TRACER;INIT]# )
+                 | ROTATION    [INIT;MARK1] (<PARAM_ROT>  <LOOP_ROT>  |"   )
+                 | TRANSLATION [INIT;MARK1] (<PARAM_TRSL> <LOOP_TRSL> |"   )
+                 | SYMETRIE    [INIT;MARK1] (<PARAM_SYM>  <LOOP_SYM>  |"   )
+                 | HOMOTHETIE  [INIT;MARK1] (<PARAM_HOMO> <LOOP_HOMO >|"   )
+                 | COMPLEMENTAIRE_ARC [INIT;MARK1] *(  <ARC>[EFFACER;COMPLE_ARC;DEGENERESCENCE;TRACER;INIT]# )
+                 | INVERSER[INIT;MARK1]*( ( <ARC>    [EFFACER;INVERSER;DEGENERESCENCE;TRACER]# 
+                                        | <SEGMENT>[EFFACER;INVERSER;DEGENERESCENCE;TRACER]#
+                                        | <SPLINE> [EFFACER;INVERSER;TRACER]#
+                                          )  [INIT])
+                 | RETOURNER[INIT;MARK1]  *( (<ARC>[EFFACER;RETOURNER;DEGENERESCENCE;TRACER]# | <SEGMENT>[EFFACER;RETOURNER;DEGENERESCENCE;TRACER]#)[INIT])
+                 | COUPER[INIT;MARK1]     *(   <POINT>#            *( (<ARC> | <SEGMENT> | <SPLINE>)[COUPER;ALLOC;CREER;TRACER;INIT1]# )[INIT]
+                                            | (<DROITE> | <CERCLE> | <ARC> | <SEGMENT> | <SPLINE>)#  
+                                              (<DROITE> | <CERCLE> | <ARC> | <SEGMENT> | <SPLINE>)    [ITCC_CUT;COUPER_XX;TRACER;INIT]#     
+                                           )
+
+                 | CONTOURAGE[C_P;INIT;MARK1](  (<DROITE># | <CERCLE>#)(<DROITE> | <CERCLE>)[ITCC;AMBIGUITE_CR8;SHIFT;INIT1]# 
+                   (<DROITE> | <CERCLE>)[ITCC;AMBIGUITE_CR8;CONTOURAGE;ALLOC;CREER;TRACER;SHIFT;INIT1]# 
+                     ( COMPLEMENTAIRE_ARC [MARK2;EFFACER;COMPLE_ARC;TRACER;UMARK2]  | ") | ")
+                  *( (<DROITE> | <CERCLE>)[ITCC;AMBIGUITE_CR8;CONTOURAGE;ALLOC;CREER;TRACER;SHIFT;INIT1]# 
+                     ( COMPLEMENTAIRE_ARC [MARK2;EFFACER;COMPLE_ARC;TRACER;UMARK2] | ")
+                   )
+                  
+                 | CHANGER [INIT;MARK1]
+                                  *( ANGLE[MARK2] <ARC>#    ( $NU [ANGLE]     | $IDEM  )[CHANGER_ANGLE;DEGENERESCENCE;TRACER;INIT]#
+                                   | RAYON[MARK2] <CERCLE># ( $NU [RAYON]     | $IDEM  )[CHANGER_RAYON;DEGENERESCENCE;TRACER;INIT]#
+/*                                    LE PREMIER <POINT> PEUT ETRE:
+                                        - UN POINT IMMEDIAT, C'EST A DIRE:
+                                            -CENTRE D'UN ARC OU D'UN CERCLE
+                                            -EXTREMITEE D'UN SEGMENT OU D'UN ARC
+                                        - UN POINT EXISTANT
+*/
+                                   | <POINT># <POINT>[CHANGER_POINT;DEGENERESCENCE;TRACER;INIT]#
+                                   )
+                 | AJOUTER    [INIT;MARK1] *<MODIF_ETAT>  /* UTILISE NOMBRE ET RAPPORT */
+                                *(    C_POINT   [MARK2;INIT]  *<MODIF_ETAT>
+                                                *( ( <ARC> | <SEGMENT> | <SPLINE> | <POINT># <POINT> )
+                                                      [AJOUTER_POINTS_INTERMEDIAIRES;INIT]#*<MODIF_ETAT>)
+                                  |   C_SEGMENT [MARK2;INIT] *<MODIF_ETAT>
+                                                *( <SEGMENT># <SEGMENT> [INTERPOLATION_SEGMENTS;INIT]#*<MODIF_ETAT>)
+                                  |   C_ARC     [MARK2;INIT] *<MODIF_ETAT>
+                                                *( <ARC># <ARC> [INTERPOLATION_ARCS;INIT]#*<MODIF_ETAT>)
+                                  |   SPLINE    [MARK2;INIT] *<MODIF_ETAT>
+                                                *( <SPLINE># (   <SPLINE> [INTERPOLATION_SPLINES;INIT]# 
+                                                               | *(   P    [PUSH            ;AJOUTER_P_SPLINE    ;TRACER;INIT1]# 
+                                                                    | COORD[PUSH_COORD;ALLOC;AJOUTER_COORD_SPLINE;TRACER;INIT1]#)
+                                                             )
+                                                 )
+                                 )
+                 | FONDRE    [INIT;MARK1] *(   <SEGMENT># <SEGMENT>[FONDRE_2_SEGMENTS;TRACER;INIT]# 
+                                             | <ARC>#     <ARC>    [FONDRE_2_ARCS    ;TRACER;INIT]# 
+                                             | <SPLINE>#  <SPLINE> [FONDRE_2_SPLINES ;TRACER;INIT]# 
+                                           )
+                 | <MODIF_ETAT>
+                 | [PAS_COMPRIS;UMARK1]# /* ON SCAN CAR ON N'A RIEN COMPRIS */
+            );
+
+<PARAM_ROT> = *<MODIF_ETAT> (CENTRE[MARK2] <POINT># | <POINT>#) *<MODIF_ETAT> ; /*  DEFINIR L'ANGLE S.V.P.  */
+<PARAM_TRSL>= <POINT># <POINT># ;    /*  VECTEUR DE TRANSLATION  */
+<PARAM_SYM> = <POINT># | <DROITE># ; /*  SYM / POINT OU DROITE  */
+<PARAM_HOMO>= *<MODIF_ETAT> (<POINT># | CENTRE[MARK2] <POINT>#) *<MODIF_ETAT> ;  /*  DEFINIR LE RAPPORT S.V.P. */
+
+<LOOP_ROT>=*(  <UNE_CONTRAINTE_T> (  -<COPIES>[EFFACER;ROT;TRACER;INIT1]# 
+                                  |  * ( <COPIES>[RES_EGAL_BD;ALLOC;CREER;ROT;TRACER] )  [INIT1]#
+                                  )
+            );
+<LOOP_TRSL>=*(  <UNE_CONTRAINTE_T> (  -<COPIES>[EFFACER;TRSL;TRACER;INIT2]#
+                                   |  *( <COPIES>[RES_EGAL_BD;ALLOC;CREER;TRSL;TRACER] )  [INIT2]#
+                                   )
+            );
+<LOOP_SYM>=*(  <UNE_CONTRAINTE_T> (  -<COPIES>[EFFACER;SYM;TRACER;INIT1]#
+                                  |  *( <COPIES>[RES_EGAL_BD;ALLOC;CREER;SYM;TRACER] )   [INIT1]#  
+                                  )
+            );
+<LOOP_HOMO>=*(  <UNE_CONTRAINTE_T> (  -<COPIES>[EFFACER;HOMO;TRACER;INIT1]#
+                                   |  *( <COPIES>[RES_EGAL_BD;ALLOC;CREER;HOMO;TRACER] ) [INIT1]#
+                                   )
+            );
+
+                                                     
+/*     ATTENTION IL FAUT TOUJOURS TESTER (DISTANCE, RAYON, ANGLE, RAPPORT, NOMBRE) AVANT 
+/*                                                                                 =====
+/*        <UNE_CONTRAINTE_D> OU <UNE_CONTRAINTE_C> OU <DEUX_CONTRAINTES_R>.
+*/
+<UNE_CONTRAINTE_D>  = :UNECD  ( <POINT>  | <DROITE>  | <CERCLE>              | <MODIF_ETAT> /UNECD/ );
+<UNE_CONTRAINTE_C>  = :UNECC  ( <POINT>  | <DROITE>  | <CERCLE>              | <MODIF_ETAT> /UNECC/ );
+<UNE_CONTRAINTE_T>  = :UNECT  ( <POINT>  | <DROITE>  | <CERCLE>  | <SPLINE>  | <MODIF_ETAT> /UNECT/ );
+<DEUX_CONTRAINTES_R>= :DEUXC1 ( <POINT># | <DROITE># | <CERCLE>#             | <MODIF_ETAT> /DEUXC1/)
+                      :DEUXC2 ( <POINT>  | <DROITE>  | <CERCLE>              | <MODIF_ETAT> /DEUXC2/);
+
+<MODIF_ETAT>= <DISTANCEX> | <RAYONX> | <ANGLEX> | <RAPPORTX> | <NOMBREX> ;
+
+<RAYON2>   = RAYON    [MARK2] ( $NU [RAYON]     | $IDEM  )[UMARK2]  ;
+<ANGLE2>   = ANGLE    [MARK2] ( $NU [ANGLE]     | $IDEM  )[UMARK2]  ;
+<RAPPORT2> = RAPPORT  [MARK2] ( $NU [RAPPORT]   | $IDEM  )[UMARK2]  ;
+<DISTANCE2>= DISTANCE [MARK2] ( $NU [DISTAN]    | $IDEM  )[UMARK2]  ;
+<NOMBRE2>  = NOMBRE   [MARK2] ( $NU [NOMBRE]    | $IDEM  )[UMARK2]  ;
+
+<RAYON3>   = RAYON    [MARK3] ( $NU [RAYON]     | $IDEM  )[UMARK3]  ;
+<ANGLE3>   = ANGLE    [MARK3] ( $NU [ANGLE]     | $IDEM  )[UMARK3]  ;
+<RAPPORT3> = RAPPORT  [MARK3] ( $NU [RAPPORT]   | $IDEM  )[UMARK3]  ;
+<DISTANCE3>= DISTANCE [MARK3] ( $NU [DISTAN]    | $IDEM  )[UMARK3]  ;
+<NOMBRE3>  = NOMBRE   [MARK3] ( $NU [NOMBRE]    | $IDEM  )[UMARK3]  ;
+
+<RAYONX>   = RAYON    [MARK3] ( $NU [RAYON]#     | IDEM  | ")[UMARK3]  ;
+<ANGLEX>   = ANGLE    [MARK3] ( $NU [ANGLE]#     | IDEM  | ")[UMARK3]  ;
+<RAPPORTX> = RAPPORT  [MARK3] ( $NU [RAPPORT]#   | IDEM  | ")[UMARK3]  ;
+<DISTANCEX>= DISTANCE [MARK3] ( $NU [DISTAN]#    | IDEM  | ")[UMARK3]  ;
+<NOMBREX>  = NOMBRE   [MARK3] ( $NU [NOMBRE]#    | IDEM  | ")[UMARK3]  ;
+
+<POINT>   = $P   [PUSH]   |   $COORD [PUSH_COORD];
+<DROITE>  = $D   [PUSH]   |   $S     [PUSH];
+<CERCLE>  = $C   [PUSH]   |   $A     [PUSH];
+<ARC>     = $A   [PUSH];
+<SEGMENT> = $S   [PUSH];
+<SPLINE>  = $SPL [PUSH];
+
+C_POINT     = 601;
+C_DROITE    = 602;
+C_CERCLE    = 603;
+C_ARC       = 604;
+C_SEGMENT   = 605;
+RAYON       = 606;
+CENTRE      = 607;
+DISTANCE    = 608;
+ANGLE       = 609;
+ARRONDI     = 610;
+ROTATION    = 611;
+TRANSLATION = 612;
+SYMETRIE    = 613;
+HOMOTHETIE  = 614;
+IDEM        = 615;
+NOMBRE      = 616;
+RAPPORT     = 617;
+RETOURNER   = 618; /* POUR ARC: ANGLE=-ANGLE; POUR SEGMENT: SYM /PREMIERE EXTREMITEE */
+COMPLEMENTAIRE_ARC = 619;
+INVERSER    = 620;  /* ARC OU SEGMENTS */
+COUPER      = 621;
+CONTOURAGE  = 622;
+CHANGER     = 623;
+SPLINE      = 624;
+AJOUTER     = 625;
+FONDRE      = 626;
+
+COORD = 300;
+P     = 301;
+D     = 302;
+C     = 303;
+A     = 304;
+S     = 305;
+NU    = 306;  
+SPL   = 312;
+                                    
+
+[INIT1]          = 1; /* PSTACK=1 */
+[INIT]           = 2; /* PSTACK=0 */
+[INIT2]          = 3; /* PSTACK=2 */
+[PUSH]           = 4;
+[PUSH_COORD]     = 5;
+[CREER]          = 6;
+[POINT_IMMEDIAT] = 7;
+[RES_EGAL_BD]    = 8;
+[ALLOC]          = 9;
+[PJPD]           =10;
+[PJPC]           =11;
+[ITCC]           =12;
+[CRCNT]          =13;
+[CCNTC]          =14;
+[ARC_ROND]       =15;
+[ACACNT]         =16;
+[ACR8]           =17;
+[ACCC]           =18;
+[CR8]            =19;
+[ARDCR8]         =20;
+[CTGCCC]         =21;
+[ITCC_CUT]       =22; /* IDEM ITCC MAIS POUR LES SPLINES ON LES COUPE */
+[DEGENERESCENCE] =23;
+[CREER_SPLINE]   =24;
+[ADD_POINT_SPLINE]=25;
+[COMPLE_ARC]     =26;
+[INVERSER]       =27;
+[RETOURNER]      =28;
+[COUPER]         =29;
+[COUPER_XX]      =30;
+[C_P]            =31;
+[C_D]            =32;
+[C_C]            =33;
+[C_S]            =34;
+[C_A]            =35;
+[C_SP]           =36;
+[READ_POINTS]    =37;
+[AJOUTER_POINTS_INTERMEDIAIRES]=38;
+[C_IDEM_A]       =39;
+<COPIES>         =40;
+[ROT]            =41;
+[TRSL]           =42;
+[SYM]            =43;
+[HOMO]           =44;
+[CONTOURAGE]     =45;
+[SHIFT]          =46;
+[CHANGER_ANGLE]  =47;
+[CHANGER_RAYON]  =48;
+[CHANGER_POINT]  =49;
+[DISTAN]         =50;
+[ANGLE]          =51;
+[RAYON]          =52;
+[EFFACER]        =53;
+[RAPPORT]        =54;
+[NOMBRE]         =55;
+[SEGMENT]        =56; /* PASSE DU RESULTAT (DROITE) AU SEGMENT)  */    
+[TRACER]         =57;
+[AMBIGUITE_CR8]  =58;
+[AMBIGUITE_CCC]  =59;
+[PAS_COMPRIS]           = 60;
+[AJOUTER_P_SPLINE]      = 61;
+[AJOUTER_COORD_SPLINE]  = 62;
+[FONDRE_2_SEGMENTS]     = 63;
+[FONDRE_2_ARCS]         = 64;
+[FONDRE_2_SPLINES]      = 65;
+[ARC_IDEM_C]            = 66;
+[MARK1]                 = 67;
+[UMARK1]                = 68;
+[MARK2]                 = 69;
+[UMARK2]                = 70;
+[MARK3]                 = 71;
+[UMARK3]                = 72;
+[INTERPOLATION_SEGMENTS]= 73;
+[INTERPOLATION_SPLINES] = 74;
+[INTERPOLATION_ARCS]    = 75;
+[D_IDEM_S]              = 76;
+.                                       
+

@@ -1,0 +1,88 @@
+C/MEMBR ADD NAME=SWATRI,
+      SUBROUTINE SWATRI(M,XM,NFNOPE,NINOPE,NFNOPS,NINOPS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : SUPPRESSION DES TRIANGLES DE MAUVAISE QUALITE PAR SWAPPING,
+C  ---   DANS UN MAILLAGE COMPOSE DE TRIANGLES ET QUADRANGLES.
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  IN :
+C  --
+C  M,XM       : LE SUPER TABLEAU
+C  NF(NI)NOPE : FICHIER ET NIVEAU DE LA S.D.E. NOPO
+C  NF(NI)NOPS : FICHIER ET NIVEAU DE LA S.D.S. NOPO
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR  :  JF. BOUGEL  - 1993
+C  ....................................................................
+      INTEGER NONO(20),NOPOI(4),NREF(8)
+      REAL COORP(8)
+      DIMENSION M(*),XM(*),NZNOPO(19)
+      COMMON/TRAVA1/NTITRE(20),IFIL1(9),IMPRE,IFIL(3)
+      COMMON/UNITES/LEC,IMP,UUUU(30)
+      COMMON/ALNOPO/NENOPO,NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,
+     +                     NNOP2,IANOP2,LNOP2,NNOP3,IANOP3,LNOP3,
+     +                     NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      EQUIVALENCE (NZNOPO(1),NENOPO)
+
+C-----------------------------------------------------------------------
+C     PREPARATION DES DONNEES EN VUE D'EFFECTUER DES RETOURNEMENTS 
+C     D'ARETES SUR DES TRIANGLES DE "MAUVAISE QUALITE", OBTENUS LE PLUS
+C     SOUVENT LORS DU DECOUPAGE DES QUADRANGLES NON CONVEXES.
+C-----------------------------------------------------------------------
+C
+C     RESTITUTION DE LA S.D. NOPO
+C     ---------------------------
+
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,19,NCNOPO,ICNOPO)
+      NE     = M(IANOP2+4)
+      NTRI   = M(IANOP2+7)
+      NQUA   = M(IANOP2+8)
+      NP     = M(IANOP2+21)
+C
+C     ADRESSAGE ET REMPLISSAGE DES TABLEAUX GEOM ET COOR
+C     --------------------------------------------------
+      CALL READRE(1,':GEO',IAGEOM,4*NE,M,IRET)
+      CALL READRE(1,':COP',IACOOR,2*NP,M,IRET)
+      CALL READRE(1,':NOE',IANOEL,10*NP,M,IRET)      
+      CALL AZEROI(1,10,NP,M(IANOEL))
+      IA = IANOP5
+      DO 10 I = 1,NE
+         CALL CLNOPO(M,XM,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,NONO,
+     +               NPO,NOPOI,COORP,NREF)
+         CALL COGECO(NE,NP,I,NCGE,NOPOI,COORP,
+     +               M(IAGEOM),M(IACOOR),M(IANOEL))
+ 10   CONTINUE
+C
+C     DETERMINATION DES TRIANGLES DE "MAUVAISE QUALITE", ET DE L'ELEMENT
+C     ADJACENT PAR LEQUEL ON EFFECTUERA LE RETOURNEMENT D'ARETE.
+C
+      IF (NTRI .EQ. 0) GOTO 20
+      CALL READRE(1,':ESW',IAELSW,2*NTRI,M,IRET)
+      CALL READRE(1,':MES',IAMELS,NE,M,IRET)      
+      CALL LELSWA(NE,NP,NTRI,M(IAGEOM),M(IACOOR),M(IANOEL),
+     +            M(IAELSW),NBELSW,M(IAMELS))      
+      CALL TUER(':GEO',M)
+      CALL TUER(':COP',M)
+      CALL TUER(':NOE',M)
+      CALL TUER(':MES',M)
+      
+      IF (NBELSW .EQ. 0) GOTO 20
+
+      CALL READRE(1,':ESW',IAELSW,2*NBELSW,M,IRET)
+C
+C     APPEL DE LA PROCEDURE DE SWAP
+C
+      CALL READRE (1,':ELM',IAELEM,14*NE,M,IRET)
+C     
+C     --- C EST ICI QUE L'ON SAUVE NFNOPO    ---
+C               OK DANS CE CAS 
+      CALL RETODI(M,XM,NINOPE,NFNOPS,NINOPS,
+     +            NBELSW,M(IAELEM),M(IAELSW),NE,NRET)
+
+      CALL TUER(':ESW',M)
+      RETURN
+
+ 20   CONTINUE  
+C     
+C     --- C EST ICI QUE L'ON SAUVE NFNOPO    ---
+C     A FAIRE  DANS CE CAS SI APPEL HORS APNOPO
+      IF ( NFNOPS .NE. 0 ) CALL TILT
+      END

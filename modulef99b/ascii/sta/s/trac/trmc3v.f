@@ -1,0 +1,137 @@
+      SUBROUTINE TRMC3V (M,GEO2,GEO3,GEO4,GEO5,GEO6,NAFF,COORNO,
+     +SOL,IOPT1,IOPT2,NNO,NUMFAC,NAF2,LISTPO,ITRAIT,
+     +TRANSP,TRTNOE,OPTION)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT  : TRACER DES VITESSES SUR UN OBJET 3D
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  ENTREE :
+C  ------
+C    NAFF  : TABLEAU DES ARETES VISIBLES (VOIR DEFARV)
+C    SOL   : SOLUTION POUR LE CAS DE CHARGE ET LE DEGRE DE
+C                       LIBERTE CHOISIS , INITIALISE DANS CHARB4
+C    IOPT1 : IOPTRA(1)
+C    IOPT2 : IOPTRA(2)
+C    NNO   : NOMBRE DE NOEUDS DU MAILLAGE
+C    NUMFAC: TABLEAU DES ELEMENTS ORDONNES SELON LEUR DISTANCE
+C    NAF2  : TABLEAU DES ARETES NON COPLANAIRES
+C    TRTFAC: TABLEAU DE TRAVAIL
+C    OPTION: OPTON DE MACHINE A EFFACEMENT SELECTIF
+C    ITRAIT: TYPE DE TRAIT POUR LES ISOVALEURS
+C    SOFTCO: .TRUE. SI SOFTCOPIE
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : ARDESHIR GOLGOLAB   INRIA-JUILLET 1987
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      DIMENSION M(*),NAFF(*),SOL(3,*),NUMFAC(*),NAF2(*),COORNO(3,*)
+      DIMENSION GEO6(*),LISTPO(*)
+      EXTERNAL COULRF
+      INTEGER GEO2(*),GEO3(*),GEO4(*),GEO5(*),OPTION,COULRF
+      LOGICAL FACFRO,FACVIS,LSHRNK,TRANSP,EXIST,EXISTM,VIS,VISI
+     + ,SOFTCO,FACSUS,CONANC,LCUT,MIXT
+      LOGICAL REMPLI,TRACFL,LVIDE
+      LOGICAL TRTNOE(*)
+      COMMON/CTRQNO/NUMNO,NUMB,NIMAIL(10),NFCOOR(10),NICOOR(10),NFB(10),
+     +              NIB(10),NOPXXX(8),NFICBE
+      COMMON/ COMCHA /IELEM,LINDIC,IEQUI,NEQUI,NDSMT,NDT,NTAB4,IFLEC,
+     +                VALMIN,VALMAX,SHRINK,RAPORT,FLECHE,VMIN,VMAX
+      COMMON/ COMLOG / EXIST,EXISTM,EXISTD,CONANC,LCUT,MIXT,SOFTCO,
+     +REMPLI,TRACFL,LVIDE(10)
+C
+  100 FORMAT(' %% ERREUR TRMC3V : LE POINTEUR DE LA FACE NUMGLO ='
+     +      ,I5,' N''A PAS ETE RETROUVE DANS LISTPO.')
+C
+      IMPRIM = IINFO('I')
+C ---- DETERMINATION DU RAPPORT DE MULTIPLICATION
+      NUMFEN = 0
+      NUMASQ = 0
+      CALL TRFENE(XFIN,XFAX,YFIN,YFAX,NUMFEN)
+      CALL TRMSQ3(XMIN,XMAX,YMIN,YMAX,ZMIN,ZMAX,NUMASQ)
+      SCALE = ( XFAX-XFIN ) / ( XMAX-XMIN )
+      FREEL = SCALE * VALMAX
+      RAP = FLECHE / FREEL
+C ------ INITIALISATION
+      IOPT = ABS(IOPT1)
+      IF ( IOPT.EQ.4 .OR. IOPT.EQ.5 .OR. IOPT.EQ.6 .OR. IOPT.EQ.8 )THEN
+         LSHRNK = .TRUE.
+      ELSE
+         LSHRNK = .FALSE.
+      ENDIF
+      IF ( TRANSP ) THEN
+         DO 200 I = 1 ,  NNO
+            TRTNOE(I) = .FALSE.
+  200    CONTINUE
+      ENDIF
+      NBVOL = GEO2(5)
+      NBFF  = GEO2(13)
+      NBF   = GEO2(4)
+C ----- CONSTRUCTION DE POINTEUR LE CAS ECHEANT
+      IF ( .NOT.EXISTM )  THEN
+         CALL COCARF(NBVOL,NBF,NBFF,GEO3,GEO4,GEO5,LISTPO)
+         EXISTM = .TRUE.
+      ENDIF
+C      INBFF = 0    OPTIM
+C      I=0
+C      IAGEO3 = 1
+      IF ( .NOT.EXIST .AND. .NOT.TRANSP ) THEN
+        EXIST = .TRUE.
+         DO 4 I = 1 ,NBFF
+            IPFN = NUMFAC(I)
+            DO 5 J = I , NBFF
+               IPFG = LISTPO(J)
+               IF ( IPFN .EQ. IPFG ) THEN
+                  IF ( I .NE. J ) THEN
+                     CALL SWAPI ( LISTPO(I),LISTPO(J) )
+                     GOTO 4
+                  ENDIF
+                  GOTO 4
+               ENDIF
+    5       CONTINUE
+            WRITE(IMPRIM,100) GEO4( IPFN -1 )
+            CALL ARRET(1)
+    4    CONTINUE
+      ENDIF
+      IF ( .NOT. TRACFL ) RETURN
+      IF ( IOPT.EQ.1 .OR. IOPT.EQ.7 .OR. IOPT.EQ.0 ) GOTO 600
+C ---- SENS DE PARCOURS DES TABLEAU
+      IF ( IOPT.EQ.2 .OR. IOPT.EQ.1 .OR. IOPT.EQ.5 .OR. IOPT.EQ.4
+     + .OR. IOPT.EQ.7 .OR. IOPT.EQ.8 ) THEN
+         IDEP = NBFF
+         IARIV = 1
+         IPAS = -1
+      ELSE
+         IDEP = 1
+         IARIV = NBFF
+         IPAS = 1
+      ENDIF
+C === APPEL DU TRACE
+      VIS  = .FALSE.
+      VISI = .TRUE.
+      IF ( IOPT.EQ.1 .OR. IOPT.EQ.7 .OR. IOPT.EQ.8 ) VIS=.TRUE.
+      IF ( IOPT.EQ.3 .OR. IOPT.EQ.6 ) VISI = .FALSE.
+      IF ( .NOT. TRANSP ) VIS = .TRUE.
+      DO 10 I = IDEP , IARIV , IPAS
+         IPF = LISTPO(I)
+         IPF = IPF - 1
+         IF ( VIS ) GOTO 11
+         CALL TSTFFV( IPF, GEO4 , NAFF , FACFRO , FACVIS , FACSUS )
+         IF ( FACVIS .AND. VISI ) GOTO 11
+         IF ( .NOT.FACVIS .AND. .NOT.VISI ) GOTO 11
+         GOTO 10
+   11    CONTINUE
+               CALL TRVI3D (M,IPF,GEO4,GEO5,GEO6,COORNO,SOL,
+     +                      OPTION,IOPT1,NAF2,RAP,ITRAIT,
+     +                      LSHRNK,TRANSP,TRTNOE,REMPLI,SOFTCO)
+   10 CONTINUE
+      RETURN
+C ====== TRACE RAPIDE DES VECTEURS SUR TOUS LES NOEUDS
+  600 CONTINUE
+      CALL LIGH3(-1,-1,COULRF(-2))
+      DO 601 I = 1,NNO
+         X1 = COORNO( 1 , I )
+         Y1 = COORNO( 2 , I )
+         Z1 = COORNO( 3 , I )
+         X2 = SOL( 1 , I ) * RAP
+         Y2 = SOL( 2 , I ) * RAP
+         Z2 = SOL( 3 , I ) * RAP
+         CALL FLECH3( X1,Y1,Z1 , X2,Y2,Z2 , IFLEC )
+  601 CONTINUE
+      END

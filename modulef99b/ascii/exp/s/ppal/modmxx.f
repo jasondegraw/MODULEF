@@ -1,0 +1,7 @@
+      PROGRAM MODMXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('MODMXX')
+      CALL INITIS(M,LM,0,0)
+      CALL MODMAW(M)
+      END

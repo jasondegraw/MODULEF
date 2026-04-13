@@ -1,0 +1,856 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.2 The modules</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.2 The modules">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html471 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html477 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html479 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html481 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide5-18/node14.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node14.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node14.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html480 HREF="node15.html">1.3 The algorithms</A>
+<B>Up: </B> <A NAME=tex2html478 HREF="node12.html">1 Direct methods</A>
+<B> Prev: </B> <A NAME=tex2html472 HREF="node13.html">1.1 Introduction</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04120000000000000000>1.2 The modules</A></H1>
+<P>
+<P>
+<P>
+This part gives a presentation of the different modules currently available in the code, along with their
+utilization context and parameters. Concrete computational examples are given in chapter 6.
+<P>
+<H2><A NAME=SECTION04121000000000000000>1.2.1 ASEMBV: assembly of B</A></H2>
+<P>
+<A NAME=asembv>&#160;</A>
+<P>
+<DL COMPACT><DT>Aim:
+<DD>  Assemble the element right-hand-sides 
+ (forces, pressures, stresses, flux,  <b>...</b>) by packets,
+ in order to use the computer's parallelization and vectorization possibilities to the best.
+<P>
+<DT>Utilization:
+<DD>     
+<P>
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,                                  
+<LI> create the input data structure, TAE (and eventually NDL1).   
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>      CALL ASEMBV(M,NOT,NDSM,NCODSB,NFTAE,NITAE,
+     +            NFNDL1,NINDL1,NFB,NIB,NTB)
+</PRE>
+<P>
+where:
+<UL><LI> M: the super array,
+<LI> NOT: the number of the array to assemble of the element arrays in structure TAE,
+<LI> NDSM: the number of RHSs,
+<LI> NCODSB: the storage code of the output  data structures B
+(always  non-symmetric, i.e. NCODSB = -1),
+<LI> NFTAE: the number of the support file of I.D.S. TAE,
+<LI> NITAE: its level number,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFB: the number of the support file of O.D.S.  B,
+<LI> NIB: its level number,
+<LI> NTB: the number of arrays associated  with O.D.S. B (to be input as data if NTB <b>&gt;</b> 0).
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION04122000000000000000>1.2.2 ASMAPS: assembly of MUA</A></H2>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Assemble the element symmetric or non-symmetric matrices, in the form of a 
+skyline matrix<A NAME=1501>&#160;</A>, <b>A</b> (stiffness matrix, mass matrix, <b>...</b>), in secondary
+memory.
+<P>
+<DT>Utilization:
+<DD>  
+<P>
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,                                   
+<LI> create the input data structure, TAE (and eventually  NDL1),
+<LI> execute module PREPAC to initialize structure MUA, and create  pointer MUA4.
+<P>
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>      CALL ASMAPS(M,NOT,NFTAE,NITAE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS)
+</PRE>
+<P>
+where
+<P>
+<UL><LI> M: the super array,
+<LI> NOT: the number of the array to assemble of the element arrays in structure TAE,
+<LI> NFTAE: the number of the support file of the I.D.S. TAE (always  <b>&gt;</b> 0),
+<LI> NITAE: its level number,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUAE: the number of the support file of I.D.S. MUA, 
+    direct access file (always <b>&lt;</b> 0),
+<LI> NIMUAE: its level number,
+<LI> NFMUAS: the number of the support file of O.D.S. MUA, 
+    direct access file (always <b>&lt;</b> 0),
+<LI> NIMUAS: its level number. The O.D.S. can be identical to the I.D.S. (NIMUAS = NIMUAE)
+or distinct (NIMUAS <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img3.gif"> NIMUAE).
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION04123000000000000000>1.2.3 ASMBMS: assembly of B</A></H2>
+<P>
+<DL COMPACT><DT>But:
+<DD> Assembly of the element RHSs
+(forces, pressures, stresses, flux, <b>...</b>) in secondary memory.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create input data structure  TAE (and eventually  NDL1).
+</UL>
+<P>
+Call the module:
+<PRE>      
+      CALL ASMBMS(M,NOT,NDSM,NCODSB,NFTAE,NITAE,
+     +            NFNDL1,NINDL1,NFB,NIB,NTB)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NOT: the number of the array to assemble of the element arrays in structure TAE,
+<LI> NDSM: the number of RHSs,
+<LI> NCODSB: the storage code for output data structure B
+(always non-symmetric,  NCODSB = -1),
+<LI> NFTAE:  the number of the support file of I.D.S. TAE,
+<LI> NITAE: its level number,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFB:  the number of the support file of O.D.S. B,
+    direct access file (always <b>&lt;</b> 0),
+<LI> NIB:  its level number,
+<LI> NTB: the number of arrays associated with O.D.S. B 
+ (to be input as data if NTB <b>&gt;</b> 0)
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION04124000000000000000>1.2.4 ASSMUA: assembly of MUA</A></H2>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Assemble the element matrices by packets, in the form of a
+ skyline  matrix, <b>A</b> <A NAME=1516>&#160;</A> (stiffness matrix, mass matrix, <b>...</b>), in order to
+use the computer's parallelization and vectorization possibilities to the best.
+<P>
+<DT>Utilization:
+<DD>  
+<P>
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structure TAE (and eventually  NDL1),
+<LI> execute module PREPAC to initialize  structure MUA, and create  pointer MUA4.
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>      CALL ASSMUA(M,NOT,NFTAE,NITAE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NOT: the number of the array to assemble of the element arrays in structure TAE,
+<LI> NFTAE: the number of the support file of I.D.S. TAE,
+<LI> NITAE: its level number,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUAE:  the number of the support file of I.D.S.  MUA (incomplete),
+<LI> NIMUAE: its level number,
+<LI> NFMUAS:  the number of the support file of O.D.S. MUA,
+<LI> NIMUAS: its level number. The O.D.S. can be identical to the I.D.S.
+ (NIMUAS = NIMUAE), or distinct (NIMUAS <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img3.gif"> NIMUAE).
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION04125000000000000000>1.2.5 CHOLPC: Cholesky factorization</A></H2>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Perform the Cholesky factorization<A NAME=1524>&#160;</A>, in main memory, of
+a positive definite symmetric matrix <b>A</b><A NAME=1525>&#160;</A>, already 
+assembled in structure MUA.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structure MUA (and eventually NDL1),
+<LI> execute module PREPAC, then module ASSMUA to create the input data structure MUA, and eventually
+module CLIMPC to impose the boundary conditions.
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL CHOLPC(M,EPS,NENTRE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS,NRETOU)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> EPS: the minimum value accepted for a pivot <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif"> according to the criterion
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img36.gif">,
+<LI> NENTRE: if NENTRE = 0 the module returns to the calling program as soon as a pivot is smaller than
+ EPS, or continue the computations if  NENTRE = 1,
+<LI> NFNDL1:  the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUAE:  the number of the support file of I.D.S.  MUA,
+<LI> NIMUAE: its level number,
+<LI> NFMUAS:  the number of the support file of O.D.S. MUA,
+<LI> NIMUAS: its level number (the O.D.S. can be  distinct from the I.D.S., for example if we want to assemble
+several element arrays of structure TAE in an independent manner),
+<LI> NRETOU: output parameter: NRETOU = 1 if at least one pivot was judged too small,
+ NRETOU = 0 if not.
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION04126000000000000000>1.2.6 CHOLPS: Cholesky factorization in secondary memory</A></H2>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Perform the Cholesky  factorization, in secondary memory in direct access<A NAME=1536>&#160;</A>,
+of a positive definite symmetric matrix <b>A</b><A NAME=1537>&#160;</A>, 
+already assembled in a MUA structure.
+<P>
+<DT>Utilization:
+<DD>  
+<P>
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structure MUA (and eventually NDL1),
+<LI> execute module PREPAC, then module ASMAPS to create the input data structure MUA, and
+eventually module CLIMPS to impose the boundary conditions.
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL CHOLPS(M,EPS,NENTRE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS,NRETOU)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> EPS: the minimum value accepted for a pivot <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif"> according to the criterion
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img36.gif">,
+<LI> NENTRE: if NENTRE = 0 the module returns to the calling program as soon as a pivot is smaller than
+ EPS, or continue the computations if  NENTRE = 1,
+<LI> NFNDL1:  the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUAE:  the number of the support file of I.D.S.  MUA,
+direct access file (always <b>&lt;</b> 0),
+<LI> NIMUAE: its level number,
+<LI> NFMUAS:  the number of the support file of O.D.S. MUA,
+  direct access file (always <b>&lt;</b> 0),
+<LI> NIMUAS: its level number. The O.D.S. can be identical to the I.D.S. (NIMUAS = NIMUAE), 
+or distinct (NIMUAS <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img3.gif"> NIMUAE).
+<P>
+<DL COMPACT><DT>Note:
+<DD> If  NFMUAE and NFMUAS  are distinct, the number of words in their pages must be equal!
+<P>
+ </DL>
+<LI> NRETOU: output parameter: NRETOU = 1 if at least one pivot was judged too small,
+ NRETOU = 0 if not.
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION04127000000000000000>1.2.7 CLIMPC: boundary conditions</A></H2>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Impose the boundary conditions<A NAME=1550>&#160;</A> of prescribed value or linear 
+relation  type.
+<P>
+<DT>Utilization:
+<DD>  
+<P>
+<UL><LI> dimension array M (in the blank common),
+<LI> call  INITI,
+<LI> create the input data structures MUA and B (and eventually NDL1).
+</UL>
+(e.g execute module PREPAC, then modules ASSMUA and ASEMBV, to create 
+structures MUA and B)
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL CLIMPC(M,NIVO,VTG,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFBE,NIBE,NFBDCL,NIBDCL,
+     +            NFMUAS,NIMUAS,NFBS,NIBS)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NIVO: the type of boundary conditions imposed:
+      <UL><LI>  if NIVO = 0, the boundary conditions 
+        affect matrix <b>A</b> only, and have the form <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">,
+       <LI> if NIVO = 1, the boundary conditions affect the RHS only, and have the form
+        <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif">,
+       <LI>  if NIVO = 2, the boundary conditions affect <b>A</b> and <b>B</b>, 
+     and have the form <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"> 
+    and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif">,
+    <LI> if NIVO = 3, the boundary conditions affect
+    <b>A</b> and <b>B</b>, and are applied as follows:
+    <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif"> for all prescribed degrees of freedom <b>i</b>, then for all  
+     <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img41.gif"> for <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif">, 
+     <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif">, and finally, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif">,
+    <LI> if NIVO = 4, the boundary conditions affect
+    only <b>A</b>, and have the form <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif">.
+    </UL>
+<LI> VTG: multiplication value for the diagonal coefficients with prescribed degrees of freedom,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUAE:  the number of the support file of I.D.S.  MUA,
+<LI> NIMUAE: its level number,
+<LI> NFBDCL: the number of the support file of I.D.S. BDCL,
+<LI> NIBDCL: its level number,
+<LI> NFBE: the number of the support file of I.D.S. B,
+<LI> NIBE: its level number,
+<LI> NFMUAS: the number of the support file of O.D.S. MUA,
+<LI> NIMUAS: its level number (the O.D.S. can be distinct from the I.D.S.).
+<P>
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION04128000000000000000>1.2.8 CLIMPS: boundary conditions</A></H2>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Impose the boundary conditions<A NAME=1570>&#160;</A> of prescribed value or linear relation type.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structures MUA and B (and eventually NDL1).
+</UL>
+(eg execute module PREPAC, then modules ASMAPS and ASMBMS, to create 
+structures MUA and B.)
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL CLIMPS(M,NIVO,VTG,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFBE,NIBE,NFBDCL,NIBDCL,
+     +            NFMUAS,NIMUAS,NFBS,NIBS)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M:  the super array,
+<LI> NIVO: the type of boundary conditions imposed:
+<UL><LI>  if NIVO = 0, the boundary conditions 
+        only affect matrix <b>A</b>, and have the form <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">,
+       <LI> if NIVO = 1, the boundary conditions only affect the RHS, and have the form
+        <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif">,
+       <LI>  if NIVO = 2, the boundary conditions affect <b>A</b> and <b>B</b>, 
+     and have the form <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"> 
+    and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif">,
+    <LI> if NIVO = 3, the boundary conditions affect
+    <b>A</b> and <b>B</b>, and are applied as follows:
+    <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif"> for all prescribed degrees of freedom <b>i</b>, then for all  
+     <b>k</b> such that <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif">, 
+     <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif">, and finally, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif">,
+    <LI> if NIVO = 4, the boundary conditions affect
+    only <b>A</b>, and have the form <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif">.
+</UL>
+<LI> VTG: multiplication value for the diagonal coefficients with prescribed degrees of freedom,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUAE:  the number of the support file of I.D.S.  MUA (always <b>&lt;</b> 0), 
+<LI> NIMUAE: its level number,
+<LI> NFBDCL: the number of the support file of I.D.S. BDCL,
+<LI> NIBDCL: its level number,
+<LI> NFBE: the number of the support file of I.D.S. B (always <b>&lt;</b> 0),
+<LI> NIBE: its level number,
+<LI> NFMUAS: the number of the support file of O.D.S. MUA (always <b>&lt;</b> 0),
+<LI> NIMUAS: its level number (the O.D.S. can be distinct from the I.D.S.).
+<DL COMPACT><DT>Note:
+<DD> If  NFMUAE and NFMUAS (resp. NFBE and NFBS) are  distinct, 
+the number of words in their pages must be equal!
+<P>
+ </DL></UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION04129000000000000000>1.2.9 CONDL1: construction of NDL1</A></H2>
+<P>
+<A NAME=condl1>&#160;</A>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Construct D.S. NDL1 using D.S. MAIL. The algorithms described in this guide perform a call
+to function NDL<A NAME=1593>&#160;</A>, to assign the number of the last degree of freedom
+associated with node I to NDL(I+1) (with NDL(1)=0). 
+To initialize this function, the module performs a call to  function LRNDL1, and then
+<UL><LI> if the number of degrees of freedom at each node ND is constant,
+    NDL(I+1) = I * ND
+   <LI> if not NDL(I+1), the number of the last degree of freedom associated with node I, is stored in
+    D.S.  NDL1
+</UL>
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL CONDL1(M,NNSEG,NFMAIL,NIMAIL,NFNDL1,NINDL1,LNOET,
+     +            NNOMAX,ND,NDLMAX)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NNSEG: the number of nodes per segment of NDL1 (if it is initialized to a very large number, it contains the
+number of nodes + 1 on exit),
+<LI> NFMAIL:  the number of the support file of I.D.S. MAIL,
+<LI> NIMAIL: its level number,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1:  its level number,
+</UL>
+<P>
+On exit the module returns:
+<UL><LI> LNOET: the total number of nodes of element types,
+<LI> NNOMAX: the maximum number of nodes among all the element types,
+<LI> ND: the number of degrees of freedom at each node, if constant (0 if not),
+<LI> NDLMAX: the maximum number of degrees of freedom at any node
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION041210000000000000000>1.2.10 CROUPC: Crout factorization</A></H2>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Performs the Crout factorization<A NAME=1605>&#160;</A>, in main memory,
+of a symmetric matrix <b>A</b><A NAME=1606>&#160;</A>, already assembled in a MUA structure.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structure MUA  (and eventually NDL1).
+</UL>
+(eg  execute module PREPAC, then module ASSMUA to create 
+the input data structure MUA)
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL CROUPC(M,EPS,NENTRE,NFNDL1,NINDL1,NFMUAE,
+     +            NIMUAE,NFMUAS,NIMUAS,NRETOU)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> EPS: <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img46.gif">, the minimum value accepted for a pivot <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"> according to the criterion
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif">,
+<LI> NENTRE: if NENTRE = 0 the module returns to the calling program as soon as a pivot is smaller that
+ the absolute value of EPS, or continue the computations if  NENTRE = 1,
+<LI> NFNDL1:  the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUAE:  the number of the support file of I.D.S.  MUA,
+<LI> NIMUAE: its level number,
+<LI> NFMUAS:  the number of the support file of O.D.S. MUA,
+<LI> NIMUAS: its level number (the O.D.S. can be identical to the I.D.S. (NIMUAS = NIMUAE), 
+or distinct (NIMUAS <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img3.gif"> NIMUAE)),
+<LI> NRETOU: output parameter: NRETOU = 1 if at least one pivot was judged too small,
+ NRETOU = 0 if not.
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION041211000000000000000>1.2.11 DRCHPC: Cholesky forward- and backsubstitution</A></H2>
+<P>
+<A NAME=1616>&#160;</A>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Performs  the solution of a linear system in main memory, using Cholesky factorization.
+The lower triangular matrix  <b>L</b>  is already stored in 
+structure MUA.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structures MUA and B (and eventually NDL1),
+<LI> execute module CHOLPC, to perform the Cholesky factorization of matrix <b>A</b>:
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"></UL>
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL DRCHPC(M,NIVEAU,NCLRL,NFNDL1,NINDL1,
+     +            NFMUA,NIMUA,NFBE,NIBE,
+     +            NFBDCL,NIBDCL,NFBS,NIBS)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NIVEAU: the type of solution chosen:
+<UL><LI>  if NIVEAU = 0, only the backward substitution  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif"> is performed,
+    <LI>  if NIVEAU = 1, only the forward substitution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img51.gif"> is performed,
+    <LI>  if NIVEAU <b>&gt;</b> 1, the complete solution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif"> is performed,
+</UL>
+<LI> NCLRL: the number of boundary conditions in linear relations,
+<LI> NFNDL1:  the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUA: the number of the support file of I.D.S.  MUA,
+<LI> NIMUA: its level number,
+<LI> NFBDCL: the number of the support file of I.D.S.   BDCL,
+<LI> NIBDCL:  its level number,
+<LI> NFBE: the number of the support file of I.D.S. B (containing the RHS),
+<LI> NIBE:  its level number,
+<LI> NFBS:  the number of the support file of O.D.S. B (containing the solution),
+<LI> NIBS:  its level number,
+<DL COMPACT><DT>Note:
+<DD> If NIBS = NIBE, the solution overwrites the RHS !
+<P>
+ </DL></UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION041212000000000000000>1.2.12 DRCRPC: Crout forward- and backsubstitution</A></H2>
+<P>
+<A NAME=1628>&#160;</A>
+<P>
+ <DL COMPACT><DT>Aim:
+<DD> Performs  the solution of a linear system in main memory, using Crout factorization.
+The lower triangular matrix  <b>L</b> and the diagonal <b>D</b> are already stored in 
+structure MUA.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structures MUA and B (and eventually NDL1),
+<LI> execute module CROUPC, to perform the Crout factorization of matrix <b>A</b>:
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img53.gif"></UL>
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL DRCRPC(M,NIVEAU,NCLRL,NFNDL1,NINDL1,
+     +            NFMUA,NIMUA,NFBE,NIBE,
+     +            NFBDCL,NIBDCL,NFBS,NIBS)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NIVEAU: the type of solution chosen:
+<UL><LI>  if NIVEAU = 0, only the backward substitution  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif"> is performed,
+    <LI>  if NIVEAU = 1, only the forward substitution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img51.gif"> is performed,
+    <LI>  if NIVEAU = 2, the forward substitution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img54.gif"> is performed,
+    <LI>  if NIVEAU = 3, the complete solution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"> 
+   is performed,
+   <LI>  if NIVEAU = 4, the backward substitution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif"> is performed,
+</UL>
+<LI> NCLRL: the number of boundary conditions in terms of linear relations,
+<LI> NFNDL1:  the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUA: the number of the support file of I.D.S.  MUA,
+<LI> NIMUA: its level number,
+<LI> NFBDCL: the number of the support file of I.D.S.   BDCL,
+<LI> NIBDCL:  its level number,
+<LI> NFBE: the number of the support file of I.D.S. B (containing the RHS),
+<LI> NIBE:  its level number,
+<LI> NFBS:  the number of the support file of O.D.S. B (containing the solution),
+<LI> NIBS:  its level number,
+<DL COMPACT><DT>Note:
+<DD> If NIBS = NIBE, the solution overwrites the RHS !
+<P>
+ </DL></UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION041213000000000000000>1.2.13 DRGAPC: Gauss forward- and backsubstitution</A></H2>
+<P>
+<A NAME=1640>&#160;</A>
+<P>
+ <DL COMPACT><DT>Aim:
+<DD> Performs  the solution of a linear system in main memory,
+using Gauss factorization<A NAME=1642>&#160;</A>.
+The lower triangular matrix  <b>L</b> and the upper triangular matrix <b>U</b> are already stored in 
+structure MUA.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structures MUA and B (and eventually NDL1),
+<LI> execute module GAUSPC, to perform the Gauss factorization of matrix <b>A</b>:
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img57.gif"></UL>
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL DRGAPC(M,NIVEAU,NCLRL,NFNDL1,NINDL1,
+     +            NFMUA,NIMUA,NFBE,NIBE,
+     +            NFBDCL,NIBDCL,NFBS,NIBS)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NIVEAU: the type of solution chosen:
+<UL><LI>  if NIVEAU = 0, only the backward substitution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img58.gif">  is performed,
+    <LI>  if NIVEAU = 1, only the forward substitution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img51.gif"> is performed,
+    <LI>  if NIVEAU = 2, the complete solution <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> 
+   is performed,
+</UL>
+<LI> NCLRL: the number of boundary conditions in terms of linear relations,
+<LI> NFNDL1:  the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUA: the number of the support file of I.D.S.  MUA,
+<LI> NIMUA: its level number,
+<LI> NFBDCL: the number of the support file of I.D.S.   BDCL,
+<LI> NIBDCL:  its level number,
+<LI> NFBE: the number of the support file of I.D.S. B (containing the RHS),
+<LI> NIBE:  its level number,
+<LI> NFBS:  the number of the support file of O.D.S. B (containing the solution),
+<LI> NIBS:  its level number,
+<DL COMPACT><DT>Note:
+<DD> If NIBS = NIBE, the solution overwrites the RHS !
+<P>
+ </DL></UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION041214000000000000000>1.2.14 FRONT: frontal method</A></H2>
+<P>
+<A NAME=1653>&#160;</A>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Assembles the linear system, imposes the boundary conditions, and
+performs the solution in main memory using the frontal method.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create file NFFRON using module PREPAF.
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL FRONT(M,NFFRON,NFTAEM,NITAEM,NFTAES,NITAES,
+     +           NFGAUS,NFBDCL,NIBDCL,NFB,NIB,NTB,
+     +           NFNDL1,NINDL1,NTYPFR,LF,
+     +           NOT1,NOT2,NDSM,EPS,VTG)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NFFRON: the number of the data support file for the frontal method
+(created by module PREPAF, always <b>&gt;0</b>),
+<LI> NFTAEM: the number of the support file of structure TAE containing the element matrices,
+<LI> NITAEM: its level number,
+<LI> NFTAES: the number of the support file of structure TAE containing the element RHSs
+ (can be equal to  NFTAEM)
+<LI> NITAES: its level number
+ (can be equal to NITAEM),
+<LI> NFGAUS: the number of the support file containing the results of the frontal method 
+(created by  module FRONT)
+<LI> NFBDCL: the number of the support file of I.D.S. BDCL,
+<LI> NIBDCL: its level number,
+<LI> NFB:  the number of the support file of I.D.S. B (containing the RHS),
+<LI> NIB: its level number,
+<LI> NTB: the number of associated arrays,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number, 
+<LI> NTYPFR: the number of frontal types,
+<LI> LF: integer array of length NTYPFR, (created by PREPAF)
+<LI> NOT1: the number of the element matrix array in structure  TAE,
+<LI> NOT2: the number of the element RHS array in structure TAE,
+<LI> NDSM: the RHSs,
+<LI> EPS: the minimum value allowed for an element in the frontal matrix
+(in absolute value),
+<LI> VTG:  multiplication value of the diagonal coefficients with prescribed degrees of freedom.
+<DL COMPACT><DT>Note:
+<DD> Parameters NTYPFR and LF (array of length NTYPFR) must be input by the user
+    if modules     <b> PREPAF</b> and <b> FRONT</b> are not executed during the same job.
+<P>
+ </DL></UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION041215000000000000000>1.2.15 GAUSPC:  Gauss factorization</A></H2>
+<P>
+<A NAME=1665>&#160;</A>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Perform the Gauss factorization,  in main memory, of
+a non-singular matrix <b>A</b>, already 
+assembled in structure MUA.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structure MUA (and eventually NDL1).
+</UL>
+(eg  execute module PREPAC, then module ASSMUA to create the input data structure MUA)
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL GAUSPC(M,EPS,NENTRE,NFNDL1,NINDL1,
+     +            NFMUAE,NIMUAE,NFMUAS,NIMUAS,NRETOU)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> EPS: <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img46.gif">, the minimum value accepted for a pivot <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif"> according to the criterion
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img60.gif">
+<LI> NENTRE: if NENTRE = 0 the module returns to the calling program as soon as a pivot is smaller that
+ EPS, or continue the computations if  NENTRE = 1,
+<LI> NFNDL1:  the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFMUAE:  the number of the support file of I.D.S.  MUA,
+<LI> NIMUAE: its level number,
+<LI> NFMUAS:  the number of the support file of O.D.S. MUA,
+<LI> NIMUAS: its level number (the O.D.S. can be  distinct from the I.D.S. (NIMUAS <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img3.gif"> NIMUAE), or overwrite it
+(NIMUAS = NIMUAE)),
+<LI> NRETOU: output parameter: NRETOU = 1 if at least one pivot was judged too small,
+ NRETOU = 0 if not.
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION041216000000000000000>1.2.16 PREPAC: computation of pointers for MUA</A></H2>
+<P>
+<A NAME=1676>&#160;</A>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Determine the pointers of matrix <b>A</b>,  and compute the sizes of data structures MUA and B.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structure MAIL and, eventually,  NDL1 and BDCL.
+<P>
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>  
+      CALL PREPAC(M,NNOMAX,ND,NDSM,NCLRL,NCODSA,NTY,
+     +            NFMAIL,NIMAIL,NFNDL1,NINDL1,
+     +            NFBDCL,NIBDCL,NFMUA,NIMUA,NTMUA,
+     +            LBDP,LBDPDL,MCNDL1,MCMUA,MCB)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M:  the super array,
+<LI> NNOMAX: the maximum number of nodes among all the element types,
+<LI> ND: the number of degrees of freedom at each node, if constant (0 if not)
+<LI> NDSM: the number of RHSs,
+<LI> NCLRL: the number of boundary conditions in terms of linear relations,
+<LI> NCODSA: the matrix storage code,
+<LI>NCODSA  <b>&gt;</b> 0: symmetric storage of the lower triangular part,
+<LI>NCODSA  = 0:  diagonal storage,
+<LI>NCODSA  <b>&lt;</b> 0: non-symmetric storage of the entire matrix,
+<LI> NTY: the type of arrays MUA5 and B4 to assemble,
+<LI> NFMAIL: the number of the support file of I.D.S. MAIL,
+<LI> NIMAIL: its level number,
+<LI> NFNDL1: the number of the support file of I.D.S. NDL1,
+<LI> NINDL1: its level number,
+<LI> NFBDCL: the number of the support file of I.D.S. BDCL,
+<LI> NIBDCL: its level number,
+<LI> NFMUA: the number of the support file of O.D.S.  MUA,
+<LI> NIMUA: its level number,
+<LI> NTMUA: the number of associated arrays,
+<LI> LBDP: output parameter: the largest difference between the node numbers of any element,
+<LI> LBDPL: output parameter: the largest difference between the
+degree of freedom numbers of any element,
+<LI> MCNDL1: the number of words in structure NDL1,
+<LI> MCMUA: the number of words in structure MUA,
+<LI> MCB: the number of words in structure B.
+</UL> 
+ </DL>
+<P>
+<H2><A NAME=SECTION041217000000000000000>1.2.17 PREPAF: computation of pointers for the frontal method</A></H2>
+<P>
+<A NAME=1684>&#160;</A>  <A NAME=1685>&#160;</A>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Determine the pointers of matrix <b>A</b> and RHSs <b>B</b>,  and compute the memory 
+space required for the solution of a linear system by the frontal method.
+<P>
+<DT>Utilization:
+<DD>  
+<UL><LI> dimension array M (in the blank common),
+<LI> call INITI,
+<LI> create the input data structure MAIL.
+<P>
+</UL>
+<P>
+Call the module:
+<P>
+<PRE>                                               
+      CALL PREPAF(M,NFMAIL,NIMAIL,NFFRON,LFRON,NTYPFR,LF)
+</PRE>
+<P>
+where:
+<P>
+<UL><LI> M: the super array,
+<LI> NFMAIL: the number of the support file of I.D.S.  MAIL
+<LI> NIMAIL: its level number,
+<LI> NFFRON: the number of the support file containing the results (always <b>&gt;</b> 0)
+<LI> LFRON: the  length of the front expected by the user,
+<LI> NTYFR: the number of front types (i.e. the type of nodes in the mesh),
+<LI> LF: integer array of length NTYFR,
+<UL><LI> LF(I) contains the length of the  Ith front. If, during execution,
+ one of these values exceed LFRON, the program stops and prints a message.
+</UL></UL> 
+ </DL>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html471 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html477 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html479 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html481 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide5-18/node14.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node14.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node14.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html480 HREF="node15.html">1.3 The algorithms</A>
+<B>Up: </B> <A NAME=tex2html478 HREF="node12.html">1 Direct methods</A>
+<B> Prev: </B> <A NAME=tex2html472 HREF="node13.html">1.1 Introduction</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

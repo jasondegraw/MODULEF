@@ -1,0 +1,25 @@
+      LOGICAL FUNCTION ZLINTM(R,V,B,NBCOLO)
+      INTEGER NBCOLO
+      REAL R(0:NBCOLO-1),V(0:NBCOLO-1),B(0:NBCOLO-1)
+C     RENVOIE TRUE SI LE TERMINAL EST LINEAIRE
+C     C'EST A DIRE EN NIVEAUX DE GRIS
+ 
+      INTEGER I
+      REAL D
+ 
+      ZLINTM=.FALSE.
+      IF(NBCOLO.LE.2)THEN
+        RETURN
+      ENDIF
+      DO 1 I=0,NBCOLO-1
+C       DISTANCE DE LA COULEUR R(I),V(I),B(I) A LA DROITE DES GRIS
+        D=((R(I)+V(I)+B(I))/3.-R(I))**2
+     +   +((R(I)+V(I)+B(I))/3.-V(I))**2
+     +   +((R(I)+V(I)+B(I))/3.-B(I))**2
+        IF(SQRT(D).GT.1./NBCOLO)THEN
+C         NON LINEAIR
+          RETURN
+        ENDIF
+1     CONTINUE
+      ZLINTM=.TRUE.
+      END

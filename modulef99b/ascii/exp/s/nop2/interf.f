@@ -1,0 +1,444 @@
+      SUBROUTINE INTERF(M,XM,NFNOPE,NFNOPS,NINOPE,NINOPS,NOCODE,
+     +                  IATREF,NINTER,IATASD,IATNSD,NREN)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : ROUTINE EFFECTUANT DANS UNE STRUCTURE DE DONNEES NOPO LA PRISE
+C ---   EN COMPTE D'INTERFACES A L'INTERIEUR D'UN DOMAINE ( CONTACT NON
+C       PARFAIT EN THERMIQUE OU ELECTRICITE PAR EXEMPLE ).
+C       ON AJOUTE UN DEGRE DE LIBERTE EN CHAQUE NOEUD EN DEFINISSANT SUR
+C       CES LIGNES DES BANDES DE QUADRANGLES PLATS.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D'ENTREE :
+C -------------------
+C  M      : SUPER-TABLEAU DE TYPE ENTIER.
+C  XM     : POINTEUR DE TYPE REEL SUR LE PREMIER ELEMENT DE M.
+C  NFNOPE,NFNOPS,NINOPE,NINOPS : NUMEROS DE FICHIER ET DE NIVEAU DES
+C                                S.D.E. NOPO ET S.D.S. NOPO.
+C  NOCODE : CODE DE RENUMEROTATION DU MAILLAGE ( 0 , 1 , 2 ).
+C  IATREF : ADRESSE DANS M DU TABLEAU DES NUMEROS DE REFERENCES
+C           DES INTERFACES.
+C  NINTER : NOMBRE DE NUMEROS DE REFERENCES D'INTERFACES.
+C  IATASD : ADRESSE DANS M DU TABLEAU DES NUMEROS DES SOUS-DOMAINES
+C           A RENUMEROTER.
+C  IATNSD : ADRESSE DANS M DU TABLEAU DES NOUVEAUX NUMEROS DES
+C           SOUS-DOMAINES A RENUMEROTER.
+C  NREN   : NOMBRE DE SOUS-DOMAINES A RENUMEROTER
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : J. BOURGEOIS   UNIVERSITE DE NEUCHATEL   MARS 1987
+C ......................................................................
+      COMMON/ALNOPO/NENOPO,NNOP0,IANOP0,LNOP0,
+     +                     NNOP1,IANOP1,LNOP1,
+     +                     NNOP2,IANOP2,LNOP2,
+     +                     NNOP3,IANOP3,LNOP3,
+     +                     NNOP4,IANOP4,LNOP4,
+     +                     NNOP5,IANOP5,LNOP5
+C
+      PARAMETER (LNOPO=19)
+      PARAMETER (INCRES=100)
+      INTEGER M(*),NZNOPO(LNOPO),NARE(4),IARE(4)
+      REAL XM(*)
+      EQUIVALENCE (NENOPO,NZNOPO(1))
+C
+      INTEGER NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,NNOP2,IANOP2,LNOP2
+      INTEGER NNOP3,IANOP3,LNOP3,NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      INTEGER LTPOIN,LTARET
+      INTEGER ADRCOO,ADRDEB,ESSTAT,I,IAARET,IACNOP,IACOO,IADR,IANDSD
+      INTEGER IANOE,IAPOI,IAPOIN,IAREF,IATASD,IATNEI,IATNSD,IATREF
+      INTEGER IMPRE,IMPRIM,INC,INDICE,MDIFF,N11,N12,N21,N22
+      INTEGER NARETI,NCGE,NCNOPO,NCOPNP,NDIM,NDSD,NDSDE,NDSDI,NENOPO
+      INTEGER NDSD1,NDSD2,NE,NESUP,NFNOPE,NFNOPS,NFTEMP,NINOPE,NINOPS
+      INTEGER NINTER,NMAE,NNO,NOE,NP,NPO,NPOINI,NPSUP,NREN,NREF
+      INTEGER NREF1,NREF2,NRET,NTYCOO,RECL,LONTAB,IANOUV,LONNEW
+      CHARACTER*4 CHAR4,NOMTAB,NOM
+      LOGICAL ATRAIT,INSERE,MEMBRE
+      DATA NARE/0,1,3,4/
+      DATA IARE/1,2,3,4/
+C
+C     MESSAGES POUR TOUT CODE D'IMPRESSION  --> FORMAT 1XXX
+C
+ 1000 FORMAT(/,
+     +' **********************************************************',/,
+     +' INTRODUCTION D''INTERFACES NON PARFAITES DANS UNE S.D. NOPO',/,
+     +' **********************************************************')
+ 1005 FORMAT(/)
+ 1010 FORMAT(' **** SOUS-DOMAINE ',I3,
+     +       ' GENERE SUR L''INTERFACE DE REFERENCE ',I3,' ****')
+ 1020 FORMAT(/,' **** AUCUNE ARETE SUR TOUTES LES INTERFACES ****')
+ 1030 FORMAT(' **** AUCUNE ARETE SUR L''INTERFACE ',I3,' ****')
+C
+C     MESSAGES POUR CODE D'IMPRESSION >0    --> FORMAT 3XXX
+C
+ 3010 FORMAT(/,
+     +' ** PHASE 1 : LECTURE DES ELEMENTS SUR LES INTERFACES')
+ 3020 FORMAT(' ** PHASE 2 : CREATION DES QUADRANGLES D''INTERFACE')
+ 3025 FORMAT(' *            ',I6,' QUADRANGLES GENERES')
+ 3030 FORMAT(' ** PHASE 3 : INTRODUCTION DES NOUVEAUX POINTS DANS NOP5')
+ 3040 FORMAT(' ** PHASE 4 : INTRODUCTION DES NOUVEAUX POINTS DANS NOP4')
+ 3045 FORMAT(' *            ',I6,' POINTS GENERES')
+ 3050 FORMAT(' ** PHASE 5 : MISE A JOUR DE NOP2')
+ 3060 FORMAT(' ** PHASE 6 : RENUMEROTATION DES SOUS-DOMAINES')
+ 3070 FORMAT(' ** PHASE 7 : RENUMEROTATION DES NOEUDS ET ELEMENTS')
+C
+C     MESSAGES POUR CODE D'IMPRESSION = 10  --> FORMAT 5XXX
+C
+ 5000 FORMAT(' POINTS SUR LES INTERFACES :  ',
+     +       '( ANC.NUM NOUV.NUM NDSDE REF)')
+ 5010 FORMAT(31X,I3,6X,I3,4X,I3,2X,I3)
+ 5020 FORMAT(' ARETES SUR LES INTERFACES :  ',
+     +       '( ORIGINE EXTREMITE NDSDE NREF FLAG )')
+ 5030 FORMAT(31X,I3,6X,I3,4X,I3,3X,I3,2X,I3)
+ 5040 FORMAT(' QUADRANGLES GENERES :')
+ 5050 FORMAT(5X,I3,2X,I3,2X,I3,2X,I3)
+C
+C     MESSAGES D'ERREURS                    --> FORMAT 9XXX
+C
+ 9000 FORMAT(/,' %% ERREUR INTERF : ROUTINE PREVUE POUR DIMENSION 2')
+ 9010 FORMAT(/,' %% ERREUR INTERF : NE PAS METTRE D''INTERFACE SUR LA ',
+     +         'FRONTIERE :',/,
+     +         '                    . ARETE ',I3,' -',I3,
+     +         '  DE REFERENCE ',I3)
+ 9020 FORMAT(/,' %% ERREUR INTERF : LES SOUS-DOMAINES AUTOUR D''UNE ',
+     +         'INTERFACE DOIVENT',/,
+     +         '                    ETRE DISTINCTS : ',/,
+     +         '                    . ARETE ',I3,' -',I3,
+     +         '  DE REFERENCE ',I3,/,
+     +         '                    . SOUS-DOMAINE ',I3)
+C
+C     INITIALISATION DES DIALOGUES ET DE LA S.D.E. NOPO
+C
+      IMPRIM=IINFO('I')
+      WRITE (IMPRIM,1000)
+      IMPRE=IINFO('BAVARD')
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,LNOPO,NCNOPO,IACNOP)
+C
+C     LA ROUTINE EST PREVUE POUR LA DIMENSION 2 UNIQUEMENT
+C
+      NDIM=M(IANOP2)
+      IF ( NDIM .NE. 2 ) THEN
+        WRITE (IMPRIM,9000)
+        CALL ARRET(9000)
+      END IF
+C
+C     MISE A JOUR DE NDSD = MAXIMUM DES NUMEROS DE SOUS-DOMAINES
+C
+      NDSD=M(IANOP2+2)
+      IF ( NREN .GT. 0 ) THEN
+        DO 10 I=0,NREN-1
+          IF ( M(IATNSD+I) .GT. NDSD ) THEN
+            NDSD=M(IATNSD+I)
+          END IF
+   10   CONTINUE
+      END IF
+      M(IANOP2+2)=NDSD
+C
+C     PREPARATION DES TABLEAUX UTILISES PAR LA ROUTINE CLNOPO
+C
+      IANOE=0
+      CALL READRE(1,':NOE',IANOE,20,M,NRET)
+      IAPOI=0
+      CALL READRE(1,':POI',IAPOI,20,M,NRET)
+      IAREF=0
+      CALL READRE(1,':REF',IAREF,26,M,NRET)
+      IACOO=0
+      CALL READRE(2,':COO',IACOO,60,M,NRET)
+C
+C     PREPARATION TABLEAUX POUR ARETES, POINTS, SOUS-DOMAINES SUR L'INTE
+C     ET NOMBRE D'ELEMENTS SUR UNE INTERFACE
+C
+      IAPOIN=0
+      LTPOIN=INCRES*4
+      CALL READRE(1,':TPI',IAPOIN,LTPOIN,M,NRET)
+      IAARET=0
+      LTARET=INCRES*5
+      CALL READRE(1,':TAI',IAARET,LTARET,M,NRET)
+      IANDSD=0
+      CALL READRE(1,':NSD',IANDSD,NDSD,M,NRET)
+      IATNEI=0
+      CALL READRE(1,':NEI',IATNEI,NINTER,M,NRET)
+      DO 15 I=0,NINTER-1
+        M(IATNEI+I)=0
+   15 CONTINUE
+C
+C     INITIALISATION DES VARIABLES ET COMPTEURS
+C
+      NDSDI=0
+      NPOINI=0
+      NPSUP=0
+      NESUP=0
+      NARETI=0
+      IADR=IANOP5
+      NCOPNP=M(IANOP2+3)
+      NE=M(IANOP2+4)
+      NP=M(IANOP2+21)
+C
+C     PHASE 1 : LECTURE DES ELEMENTS DE L'INTERFACE
+C
+      IF ( IMPRE .GT. 0 ) THEN
+        WRITE (IMPRIM,3010)
+      END IF
+      DO 30 I=1,NE
+        NMAE=M(IADR+1)
+        IF ( NMAE .GT. 0 ) THEN
+          CALL CLNOPO(M,M,IANOP2,IANOP4,IADR,NCGE,NDSDE,NNO,M(IANOE),
+     +                NPO,M(IAPOI),XM(IACOO),M(IAREF))
+          ATRAIT=.FALSE.
+          DO 20 J=0,NARE(NCGE)-1
+            NREF=M(IAREF+IARE(NCGE)+J)
+            INDICE=IINDEX(M,NINTER,IATREF,NREF)
+            IF ( INDICE .GT. 0 ) THEN
+              ATRAIT=.TRUE.
+              M(IATNEI+INDICE-1)=M(IATNEI+INDICE-1)+1
+              CALL INSPOI (M,M(IANOE+J),M(IANOE+MOD(J+1,NNO)),
+     +                     M(IAREF+J),M(IAREF+MOD(J+1,NNO)),
+     +                     NPOINI,IAPOIN,LTPOIN,INCRES,NP,NPSUP,NDSDE)
+              CALL INSARE (M,M(IANOE+J),M(IANOE+MOD(J+1,NNO)),
+     +                     NARETI,IAARET,LTARET,INCRES,NREF,NDSDE,0)
+            END IF
+   20     CONTINUE
+          IF ( ATRAIT ) THEN
+            CALL INSUNI (M,IANDSD,NDSDE,INSERE,NDSDI)
+          END IF
+        ELSE
+          NNO=M(IADR+3)
+          NPO=M(IADR+NNO+4)
+          IADR=IADR+NNO+(NPO+1)*ABS(NCOPNP-1)+4
+        END IF
+   30 CONTINUE
+      IF ( IMPRE .GE. 10 ) THEN
+        WRITE(IMPRIM,5000)
+        DO 35 I=1,4*NPOINI,4
+          WRITE(IMPRIM,5010) M(IAPOIN+I-1),M(IAPOIN+I),
+     +                       M(IAPOIN+I+1),M(IAPOIN+I+2)
+   35   CONTINUE
+        WRITE(IMPRIM,5020)
+        DO 40 I=1,5*NARETI,5
+          WRITE(IMPRIM,5030) M(IAARET+I-1),M(IAARET+I),M(IAARET+I+1),
+     +                       M(IAARET+I+2),M(IAARET+I+3)
+   40   CONTINUE
+      END IF
+      IF ( NARETI .GT. 0 ) THEN
+C
+C     PHASE 2 : CREATION DES QUADRANGLES SUR L'INTERFACE
+C
+        IF ( IMPRE .GT. 0 ) THEN
+          WRITE(IMPRIM,3020)
+          IF ( IMPRE .GE. 10 ) THEN
+            WRITE(IMPRIM,5040)
+          END IF
+        END IF
+C        IADR=IANOP5
+        LONNEW = LNOP5 +(NARETI/2)*(17+ABS(NCOPNP-1)*5)
+        NOM = CHAR4(NNOP5)
+        CALL DILATE(NOM,IANOP5,LONNEW,M)
+        IADR=IANOP5+LNOP5
+        DO 60 I=0,NARETI-2
+          IF ( M(IAARET+I*5+4) .EQ. 0 ) THEN
+            NDSD1=M(IAARET+I*5+2)
+            INDICE=0
+            DO 50 J=I+1,NARETI-1
+              IF ( INDICE .EQ. 0 ) THEN
+                IF ( ( M(IAARET+I*5) .EQ. M(IAARET+J*5) ) .AND.
+     +               ( M(IAARET+I*5+1) .EQ. M(IAARET+J*5+1) ) .AND.
+     +               ( M(IAARET+J*5+4) .EQ. 0 ) ) THEN
+                  NDSD2=M(IAARET+J*5+2)
+                  IF ( NDSD1 .EQ. NDSD2 ) THEN
+                    INDICE=-1
+                  ELSE
+                    CALL TRONOE(M,M(IAARET+I*5),M(IAARET+I*5+1),
+     +                          N11,N12,NDSD1,N21,N22,NDSD2,
+     +                          NREF1,NREF2,MDIFF,IAPOIN,NPOINI)
+                    IF ( MDIFF .GT. M(IANOP2+23) ) THEN
+                      M(IANOP2+23)=MDIFF
+                    END IF
+                    INDICE=J
+                    NESUP=NESUP+1
+                    M(IADR)=4
+                    M(IADR+1)=9
+                    M(IADR+2)=NDSD+
+     +                        IINDEX(M,NINTER,IATREF,M(IAARET+I*5+3))
+                    M(IADR+3)=4
+                    M(IADR+4)=N11
+                    M(IADR+5)=N21
+                    M(IADR+6)=N22
+                    M(IADR+7)=N12
+                    IADR=IADR+8
+                    IF ( NCOPNP .EQ. 0 ) THEN
+                      M(IADR)=4
+                      M(IADR+1)=N11
+                      M(IADR+2)=N21
+                      M(IADR+3)=N22
+                      M(IADR+4)=N12
+                      IADR=IADR+5
+                    END IF
+                    M(IADR)=2
+                    M(IADR+1)=0
+                    M(IADR+2)=M(IAARET+I*5+3)
+                    M(IADR+3)=0
+                    M(IADR+4)=M(IAARET+I*5+3)
+                    M(IADR+5)=NREF1
+                    M(IADR+6)=NREF1
+                    M(IADR+7)=NREF2
+                    M(IADR+8)=NREF2
+                    IADR=IADR+9
+                    M(IAARET+I*5+4)=1
+                    M(IAARET+J*5+4)=1
+                    IF ( IMPRE .GE. 10 ) THEN
+                      WRITE(IMPRIM,5050) N11,N21,N22,N12
+                    END IF
+                  END IF
+                END IF
+              END IF
+   50       CONTINUE
+            IF ( INDICE .EQ. 0 ) THEN
+              WRITE(IMPRIM,9010) M(IAARET+I*5),M(IAARET+I*5+1),
+     +                           M(IAARET+I*5+3)
+              CALL ARRET(9010)
+            ELSE IF ( INDICE .EQ. -1 ) THEN
+              WRITE(IMPRIM,9020) M(IAARET+I*5),M(IAARET+I*5+1),
+     +                           M(IAARET+I*5+3),NDSD1
+              CALL ARRET(9020)
+            END IF
+          END IF
+   60   CONTINUE
+        IF ( M(IAARET+NARETI*5-1) .EQ. 0 ) THEN
+          WRITE(IMPRIM,9010) M(IAARET+NARETI*5-5),M(IAARET+NARETI*5-4),
+     +                       M(IAARET+NARETI*5-2)
+          CALL ARRET(9030)
+        END IF
+        IF ( IMPRE .GT. 0 ) THEN
+          WRITE(IMPRIM,3025) NESUP
+        END IF
+C
+C     PHASE 3 : METTRE LES NOUVEAUX NUMEROS DE NOEUDS DANS NOP5
+C
+        IF ( IMPRE .GT. 0 ) THEN
+          WRITE(IMPRIM,3030)
+        END IF
+        IADR=IANOP5
+        DO 70 I=1,NE
+          NMAE=M(IADR+1)
+          NDSDE=M(IADR+2)
+          NNO=M(IADR+3)
+          NPO=M(IADR+NNO+4)
+          IF ( MEMBRE(M,IANDSD,NDSDE,NDSDI) ) THEN
+            CALL MODNUM(M,IAPOIN,NPOINI,IADR+4,M(IADR+3),NDSDE,MDIFF)
+            IF ( MDIFF .GT. M(IANOP2+23) ) THEN
+              M(IANOP2+23)=MDIFF
+            END IF
+            IF ( NCOPNP .EQ. 0 ) THEN
+              CALL MODNUM(M,IAPOIN,NPOINI,IADR+M(IADR+3)+5,
+     +                    M(IADR+M(IADR+3)+4),NDSDE,MDIFF)
+              IF ( MDIFF .GT. M(IANOP2+23) ) THEN
+                M(IANOP2+23)=MDIFF
+              END IF
+            END IF
+          END IF
+          IADR=IADR+NNO+NMAE+(NPO+1)*ABS(NCOPNP-1)+4
+   70   CONTINUE
+C
+C     PHASE 4 : CREATION DES NOUVEAUX NOEUDS DANS NOP4
+C
+        IF ( IMPRE .GT. 0 ) THEN
+          WRITE(IMPRIM,3040)
+        END IF
+C        IADR=IANOP5
+        NOM = CHAR4(NNOP4)
+        CALL DILATE(NOM,IANOP4,2*(NPSUP+NP),M)
+        DO 80 I=0,NPOINI-1
+          IF ( M(IAPOIN+4*I) .NE. M(IAPOIN+4*I+1) ) THEN
+            ADRCOO=IANOP4+M(IAPOIN+4*I)*2-2
+            ADRDEB=IANOP4+M(IAPOIN+4*I+1)*2-2
+            M(ADRDEB)=M(ADRCOO)
+            M(ADRDEB+1)=M(ADRCOO+1)
+          END IF
+   80   CONTINUE
+        IF ( IMPRE .GT. 0 ) THEN
+          WRITE(IMPRIM,3045) NPSUP
+        END IF
+C
+C     PHASE 5 : MISE A JOUR DU TABLEAU NOP2
+C
+        IF ( IMPRE .GT. 0 ) THEN
+          WRITE(IMPRIM,3050)
+        END IF
+        M(IANOP2+2)=NDSD+NINTER
+        M(IANOP2+4)=NE+NESUP
+        M(IANOP2+8)=M(IANOP2+8)+NESUP
+        M(IANOP2+14)=M(IANOP2+14)+NPSUP
+        M(IANOP2+21)=NP+NPSUP
+        M(IANOP2+25)=LNOP5+NESUP*(17+ABS(NCOPNP-1)*5)
+        LNOP4=(NP+NPSUP)*2
+        LNOP5=M(IANOP2+25)
+C
+C     PHASE 6 : RENUMEROTATION DES SOUS-DOMAINES
+C
+        IF ( IMPRE .GT. 0 ) THEN
+          WRITE(IMPRIM,3060)
+        END IF
+        NE=M(IANOP2+4)
+        DO 100 I=0,NREN-1
+          NDSD1=M(IATASD+I)
+          NDSD2=M(IATNSD+I)
+          IADR=IANOP5
+          DO 90 J=1,NE
+            IF ( M(IADR+2) .EQ. NDSD1 ) THEN
+              M(IADR+2)=NDSD2
+            END IF
+            NMAE=M(IADR+1)
+            NNO=M(IADR+3)
+            NPO=M(IADR+NNO+4)
+            IADR=IADR+NMAE+NNO+(NPO+1)*ABS(NCOPNP-1)+4
+   90     CONTINUE
+  100   CONTINUE
+C
+C     PHASE 7 : RENUMEROTATION DES NOEUDS ET ELEMENTS  (GIBBS)
+C               SI NOCODE=0 OU 1, SINON SAUVETAGE DE LA S.D.S. NOPO
+C
+        IF ( ( NOCODE .EQ. 0 ) .OR. ( NOCODE .EQ. 1 ) ) THEN
+          IF ( IMPRE .GT. 0 ) THEN
+            WRITE(IMPRIM,3070)
+          END IF
+          CALL TRUNIT(NFTEMP)
+          RECL=0
+          CALL OUVRIR(NFTEMP,' ','SCRATCH,UNFORMATTED',
+     +                RECL,ESSTAT)
+          IF ( ESSTAT .NE. 0 ) THEN
+            CALL ARRET(9040)
+          END IF
+          CALL SDSAUV(M,'NOPO',NFTEMP,NINOPE,NZNOPO,LNOPO,NCNOPO,
+     +                IACNOP,NMOSD)
+          REWIND NFTEMP
+          CALL GIBBS(M,NOCODE,NFTEMP,NINOPE,NFNOPS,NINOPS,NOMTAB,LONTAB,
+     +      IANOUV)
+          CLOSE (NFTEMP)
+        ELSE
+          M(IANOP0+29)=NINOPS
+          CALL SDSAUV(M,'NOPO',NFNOPS,NINOPE,NZNOPO,LNOPO,NCNOPO,
+     +                IACNOP,NMOSD)
+        END IF
+C
+C     IMPRESSION DES SOUS-DOMAINES GENERES SUR L'INTERFACE
+C
+        WRITE(IMPRIM,1005)
+        DO 110 I=0,NINTER-1
+          IF ( M(IATNEI+I) .GT. 0 ) THEN
+            WRITE(IMPRIM,1010) NDSD+I+1,M(IATREF+I)
+          ELSE
+            WRITE(IMPRIM,1030) M(IATREF+I)
+          END IF
+  110   CONTINUE
+        WRITE(IMPRIM,1005)
+C
+C     LIBERATION DES TABLEAUX LOCAUX
+C
+      ELSE
+        WRITE(IMPRIM,1020)
+      END IF
+      CALL TUER(':NSD',M)
+      CALL TUER(':TPI',M)
+      CALL TUER(':TAI',M)
+      CALL TUER(':NOE',M)
+      CALL TUER(':POI',M)
+      CALL TUER(':REF',M)
+      CALL TUER(':COO',M)
+C
+      END

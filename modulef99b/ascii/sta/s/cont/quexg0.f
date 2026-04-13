@@ -1,0 +1,53 @@
+      SUBROUTINE QUEXG0
+C
+C***********************************************************************
+C     BUT : QUESTIONS E EXPLICAS DE GYPTIW.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, DECEMBRE 1990                :
+C-----------------------------------------------------------------------
+C
+      CHARACTER       EXPLIC(20)*660,QUESTI(20)*132
+      COMMON /PARLAR/ QUESTI,EXPLIC
+C
+      QUESTI( 1) = '(''  PARLATZ OCCITAN ?''/''  PARLEZ-VOUS OCCITAN ?''
+     .)'
+      QUESTI( 2) = '('' --  CREACION DATAS  =-=  EXECUCION MODUL (DATAS 
+     .EXISTENTAS)  =-=  FIN  -- ?''/5X,''_'',20X,''_'',40X,''_'')'
+      QUESTI( 3) = '(5X,''NOM DEL FICHIER DE LAS DATAS DE CREAR ?'')'
+      QUESTI( 4) = '(''  EXISTIS : SE POT ESCAFAR SON CONTENGUT ?'')'
+      QUESTI( 5) = '(5X,''NOM DEL FICHIER DE LAS DATAS ?'')'
+*
+      QUESTI(11) = '(''  '')'
+      QUESTI(12) = '('' --  CREATION DU DATA  =-=  EXECUTION MODULE (DAT
+     .A EXISTANT)  =-=  FIN  -- ?''/5X,''_'',22X,''_'',38X,''_'')'
+      QUESTI(13) = '(5X,''NOM DU FICHIER DE DONNEES A CREER ?'')'
+      QUESTI(14) = '(''  EXISTE : PEUT-ON EFFACER SON CONTENU ?'')'
+      QUESTI(15) = '(5X,''NOM DU FICHIER DE DONNEES ?'')'
+C
+      EXPLIC( 1) = '(''  AVETZ LA POSSIBILITAT D''''UTILISAR L''''OCCITA
+     .N O LO FRANCES''/''  VOUS AVEZ LA POSSIBILITE D''''UTILISER L''''O
+     .CCITAN OU LE FRANCAIS'')'
+      EXPLIC( 2) = '(''  PODEZT AQUI :''/5X,''- CREAR LO FICHIER DE LAS 
+     .DATAS, EN RESPONDENT C,''/5X,''- EXECUTIR GYPTIS EN INTERACTIU, EN
+     . RESPONDENT E,''/5X,''- ACABAR, EN RESPONDENT F.'')'
+      EXPLIC( 3) = '(''  VOS ES DEMANDAT UN NOM DE FICHIER RECONEGUT PER
+     . LO SISTEMA,''/''  QU''''AQUEL FICHIER SERVIRA DE DATAS PER L''''E
+     .XECUCION (INTERACTIVA O REMANDADA).'')'
+      EXPLIC( 4) = '(''  UN FICHIER AMBE LO METEIS NOM EXISTIS DEJA : SE
+     . VOLETZ SERVAR SON CONTENGUT,''/''  RESPONDETZ DE NON. DONARETZ PU
+     .EI UN ALTRE NOM.'')'
+      EXPLIC( 5) = EXPLIC( 3)
+*
+      EXPLIC(11) = '(''  '')'
+      EXPLIC(12) = '(''  VOUS POUVEZ ICI :''/5X,''- CREER LE FICHIER DE 
+     .DONNEES, EN REPONDANT C,''/5X,''- EXECUTER GYPTIS EN INTERACTIF, E
+     .N REPONDANT E,''/5X,''- TERMINER, EN REPONDANT F.'')'
+      EXPLIC(13) = '(''  ON VOUS DEMANDE UN NOM DE FICHIER RECONNU PAR L
+     .E SYSTEME,''/'' CE FICHIER DEVANT SERVIR DE DONNEES POUR L''''EXEC
+     .UTION (INTERACTIVE OU BATCH).'')'
+      EXPLIC(14) = '(''  UN FICHIER DU MEME NOM EXISTE DEJA : SI VOUS DE
+     .SIREZ CONSERVER SON CONTENU,''/''  REPONDEZ NON. VOUS DONNEREZ ENS
+     .UITE UN AUTRE NOM.'')'
+      EXPLIC(15) = EXPLIC(13)
+C
+      END

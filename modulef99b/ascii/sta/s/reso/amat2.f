@@ -1,0 +1,220 @@
+       SUBROUTINE AMAT2(M,ALFA1D,NFAMA1,NIAMA1,ALFA2D,NFAMA2,NIAMA2,
+     +                  NFAMAS,NIAMAS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : FORMER LA S.D.S AMAT COMBINAISON LINEAIRE DE AMAT1 ET AMAT2
+C  ----  AMATS = ALFA1D * AMAT1 + ALFA2D * AMAT2
+C        AMAT1 ET AMAT2 SONT DIAGONALES OU SYMETRIQUES
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE :
+C  --------------------
+C  M      : SUPER-TABLEAU DE TRAVAIL
+C  ALFA1(2)D : COEFFICIENT REEL DOUBLE PRECISION DE AMAT1(2)
+C  NF(NI)AMA1(2) : FICHIER ET NIVEAU DES S.D.E. AMAT1 (NF >= 0)
+C  NF(NI)AMAS : FICHIER ET NIVEAU DE LA S.D.S. AMATS (ENTIER >= 0)
+C
+C  ATTENTION : SI NIAMA1=NIAMAS L ENSEMBLE DES COEFFICIENTS NON NULS
+C  ---------   DE AMAT2 DOIT ETRE UN SOUS ENSEMBLE DE CELUI DE AMAT1
+C             SI NIAMA2=NIAMAS L ENSEMBLE DES COEFFICIENTS NON NULS
+C             DE AMAT1 DOIT ETRE UN SOUS ENSEMBLE DE CELUI DE AMAT2
+C  SI NIAMA1=NIAMA2 ALORS OBLIGATOIREMENT NFAMA1 DOIT ETRE EGAL A NFAMA2
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A.PERRONNET LAN189 PARIS  ET IRIA   DECEMBRE 1979
+C  ...................................................................
+      CHARACTER*4 CHAR4
+      DOUBLE PRECISION ALFA1D,ALFA2D
+      DIMENSION M(*),KAMAT(22)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTITRE(20),NDAT(9),IMPRE,IFILL(3)
+      COMMON/ALAMAT/NEAMAT,NAMAT0,IAMAT0,LAMAT0,NAMAT1,IAMAT1,LAMAT1,
+     +                     NAMAT2,IAMAT2,LAMAT2,NAMAT3,IAMAT3,LAMAT3,
+     +                     NAMAT4,IAMAT4,LAMAT4,NAMAT5,IAMAT5,LAMAT5,
+     +                     NAMAT6,IAMAT6,LAMAT6
+      EQUIVALENCE (KAMAT(1),NEAMAT)
+  200 FORMAT(1X,78('&')/' MODULE AMAT2 : ',20A4/1X,78('&')/)
+  300 FORMAT(1X,78('&')/' FIN DU MODULE AMAT2 '/1X,78('&')/)
+  201 FORMAT(' ALFA1D : ',G20.12,' NFAMA1 : ',I6,' NIAMA1 : ',I6/
+     +       ' ALFA2D : ',G20.12,' NFAMA2 : ',I6,' NIAMA2 : ',I6/
+     +       ' S.D.S. AMAT  ( NFAMAS ET NIAMAS ) ',2I6)
+  101 FORMAT(' %% ERREUR AMAT2 : UN DES 3 FICHIERS NFAMAT EST <0.',
+     +       ' CES 3 VALEURS DOIVENT ETRE >= 0'/)
+   62 FORMAT(' %% ERREUR AMAT2 : AMAT',I1,' NON SYMETRIQUE INTERDIT'/)
+    5 FORMAT(' %% ERREUR AMAT2 : NIAMA1=NIAMA2 MAIS NFAMA1=',I5,
+     +       ' NON EGAL A NFAMA2=',I5/)
+    3 FORMAT(' %% ERREUR AMAT2 : LES CARACTERISTIQUES SUIVANTES
+     +DE LA MATRICE A ET DES VECTEURS B DOIVENT ETRE IDENTIQUES.'/
+     +' TYPE (NTY) =',2I5/
+     +' NBRE CONSTANT DE D.L PAR NOEUDS (ND)=',2I5/
+     +' NBRE DE NOEUDS (NOE) =',2I7/
+     +' NBRE TOTAL DE NOEUDS (NOE) =',2I7/
+     +' NBRE TOTAL DE D.L. (NTDL)  =',2I7/)
+C
+C     IMPRESSION DU TITRE
+C     -------------------
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,200) NTITRE
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,201) ALFA1D,NFAMA1,NIAMA1,
+     +                              ALFA2D,NFAMA2,NIAMA2,NFAMAS,NIAMAS
+C
+C     ETUDE DE COMPATIBILITE
+C     ----------------------
+      IF(NFAMA1 .GE. 0  .AND.  NFAMA2 .GE. 0  .AND. NFAMAS .GE. 0)
+     +  GOTO 10
+      WRITE (IMPRIM,101)
+      STOP
+C
+C     RESTAURATION DE LA S.D.E. AMAT1
+C     ------------------------------
+   10 CALL SDREST(M,'AMAT',NFAMA1,NIAMA1,KAMAT,22,              NCAMA1,
+     +            ICAMA1)
+      IF(NFAMA1.GT.0) READ(NFAMA1) LE,(M(IAMAT6-1+I),I=1,LE)
+      NTDL1  = M(IAMAT2   )
+      NTY1   = M(IAMAT2+ 1)
+      NCODS1 = M(IAMAT2+ 5)
+      ND1    = M(IAMAT2+ 6)
+      NOE1   = M(IAMAT2+ 7)
+      IA14   = IAMAT4
+      IA15   = IAMAT5
+      IA16   = IAMAT6
+      L15    = LAMAT5
+      IF (NCODS1.GE.0) GOTO 61
+      I      = 1
+   63 WRITE (IMPRIM,62) I
+      STOP
+C
+C     RESTAURATION DE LA S.D.E. AMAT2
+C     ------------------------------
+   61 IF(NIAMA1 .EQ. NIAMA2 .AND. NFAMA1 .EQ. NFAMA2) GOTO 11
+      IF(NIAMA1 .NE. NIAMA2) GOTO 4
+      WRITE (IMPRIM,5) NFAMA1,NFAMA2
+      STOP
+C
+    4 CALL SDREST(M,'AMAT',NFAMA2,NIAMA2,KAMAT,22,              NCAMA2,
+     +            ICAMA2)
+      IF(NFAMA2.GT.0) READ(NFAMA2) LE,(M(IAMAT6-1+I),I = 1,LE)
+   11 NTDL   = M(IAMAT2   )
+      NTY    = M(IAMAT2+ 1)
+      NCODS2 = M(IAMAT2+ 5)
+      ND     = M(IAMAT2+ 6)
+      NOE    = M(IAMAT2+ 7)
+      IA24   = IAMAT4
+      IA25   = IAMAT5
+      IA26   = IAMAT6
+      L25    = LAMAT5
+      I      = 2
+      IF(NCODS2.LT.0) GOTO 63
+C
+C     ETUDE DE COMPATIBILITE
+C     ----------------------
+      IF(NTY.EQ.NTY1
+     +.AND. ND.EQ.ND1 .AND. NOE.EQ.NOE1 .AND. NTDL.EQ.NTDL1)  GOTO 2
+      WRITE (IMPRIM,3) NTY,NTY1,ND,ND1,NOE,NOE1,NTDL,NTDL1
+      STOP
+C
+    2 CALL TYPMOT(NTY,NBREMO)
+      L = -1
+      IF(NIAMA1 .EQ. NIAMAS) L = 0
+      IF(NIAMA2 .EQ. NIAMAS) L = 1
+      IF(L) 18,22,20
+C
+C     GENERATION DE LA S.D.S. AMATS
+C     -----------------------------
+   18 CALL COPISD(M,'AMAT',5,NIAMA1,NCAMA1,ICAMA1,NIAMAS,NCAMAS,ICAMAS)
+      I = 0
+      GOTO 21
+C
+   22 NCAMAS = NCAMA1
+      ICAMAS = ICAMA1
+C      IAS4   = IA14   OPTIM
+C      IAS5   = IA15   OPTIM
+C      IAS6   = IA16   OPTIM
+      I      = L15
+      GOTO 21
+C
+   20 NCAMAS = NCAMA2
+      ICAMAS = ICAMA2
+C      IAS4   = IA24    OPTIM
+C      IAS5   = IA25   OPTIM
+C      IAS6   = IA26   OPTIM
+      I      = L25
+C
+   21 CALL INICSD(M,'AMAT',NIAMAS,KAMAT,22,NCAMAS,ICAMAS)
+C
+      LAMAT5 = I
+      LAMAT6 = I * NBREMO
+C
+      IF(L) 14,15,15
+C
+C     LA S.D.S. AMAT EST DIFFERENTE DES S.D.E. AMAT1 ET AMAT2
+C     -------------------------------------------------------
+   14 IF(NCODS1*NCODS2 .EQ. 0) GOTO 12
+C
+C     AMAT1 ET AMAT2 SONT SYMETRIQUES NON DIAGONALES
+C     ----------------------------------------------
+            DO 17 I=1,NTDL
+            IF(M(IA14+I) .EQ. M(IA24+I)) GOTO 17
+            CALL MAXTAM(M,IAMAT5,LAMAT5)
+            LAMAT5 = LAMAT5 / (1 + NBREMO)
+            LAMAT5 = MIN(LAMAT5 , L15 + L25 - NTDL)
+            IAMAT6 = IAMAT5 + LAMAT5
+            GOTO 13
+   17       CONTINUE
+      LAMAT5 = L15
+      GOTO 13
+C
+C     AMAT1 OU AMAT2 EST DIAGONALE
+C     ----------------------------
+   12 LAMAT5 = MAX(L15,L25)
+      IF(LAMAT5.GT.0) GOTO 13
+C
+C     AMAT1 ET AMAT2 SONT DIAGONALES
+C     ------------------------------
+      LAMAT6 = NTDL * NBREMO
+      GOTO 16
+C
+C     AMAT1 OU AMAT2 EST SYMETRIQUE ET L AUTRE DIAGONALE
+C     --------------------------------------------------
+   13 LAMAT6 = LAMAT5 * NBREMO
+      CALL READRE(1,CHAR4(NAMAT5),IAMAT5,LAMAT5,M,I)
+   16 CALL READRE(NTY,CHAR4(NAMAT6),IAMAT6,LAMAT6,M,I)
+C
+C     APPEL DE L ALGORITHME
+C     ---------------------
+   15 LE = LAMAT6 / NBREMO
+      IF(NCODS2.EQ.0) GOTO 19
+      IF(NTY .GE. 5) GOTO 110
+      CALL AMAT2R(NTDL,NCODS1,M(IA14),M(IA15),M(IA16),ALFA1D,
+     +                 NCODS2,M(IA24),M(IA25),M(IA26),ALFA2D,
+     +                 NCODSS,M(IAMAT4),M(IAMAT5),M(IAMAT6),LE)
+      GOTO 102
+  110 CALL AMAT2D(NTDL,NCODS1,M(IA14),M(IA15),M(IA16),ALFA1D,
+     +                 NCODS2,M(IA24),M(IA25),M(IA26),ALFA2D,
+     +                 NCODSS,M(IAMAT4),M(IAMAT5),M(IAMAT6),LE)
+      GOTO 102
+   19 IF(NTY .GE. 5) GOTO 111
+      CALL AMAT2R(NTDL,NCODS2,M(IA24),M(IA25),M(IA26),ALFA2D,
+     +                 NCODS1,M(IA14),M(IA15),M(IA16),ALFA1D,
+     +                 NCODSS,M(IAMAT4),M(IAMAT5),M(IAMAT6),LE)
+      GOTO 102
+  111 CALL AMAT2D(NTDL,NCODS2,M(IA24),M(IA25),M(IA26),ALFA2D,
+     +                 NCODS1,M(IA14),M(IA15),M(IA16),ALFA1D,
+     +                 NCODSS,M(IAMAT4),M(IAMAT5),M(IAMAT6),LE)
+C
+C     SAUVEGARDE DE LA S.D.S. AMAT APRES MISE A JOUR
+C     ----------------------------------------------
+  102 M(IAMAT2 + 2) = LE
+      M(IAMAT2 + 3) = LE * (1 + NBREMO)
+      M(IAMAT2 + 5) = NCODSS
+      M(IAMAT2 + 9) = 0
+C
+      IF(L.GE.0) GOTO 103
+      LAMAT5 = LE
+      IF(NCODSS.EQ.0) GOTO 104
+      CALL READRE(NTY1,CHAR4(NAMAT5),IAMAT5,LAMAT5,M,I)
+  104 LAMAT6 = LE * NBREMO
+      CALL READRE(NTY ,CHAR4(NAMAT6),IAMAT6,LAMAT6,M,I)
+C
+  103 CALL SDSAUV(M,'AMAT',NFAMAS,NIAMAS,KAMAT,22,NCAMAS,ICAMAS,
+     +                     I)
+      LE = LE * NBREMO
+      IF(NFAMAS .GT. 0) WRITE(NFAMAS) LE,(M(IAMAT6-1+I),I=1,LE)
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,300)
+      END

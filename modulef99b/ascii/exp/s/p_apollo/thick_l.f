@@ -1,0 +1,50 @@
+      SUBROUTINE THICK_L(X,Y,X1,Y1,IK)
+      INTEGER IK
+C
+      COMMON /BENSAPOLLO_ECRAN/ SIZE
+      INTEGER*2 SIZE(2)
+C
+      REAL X,Y,X1,Y1
+      REAL CX,CY,CX1,CY1,AY,AX,HH
+      INTEGER*2 IX(4),IY(4)
+C
+C        EPAISSISSEMENT  D UN TRAIT  IK=EPAISSEUR EN PIXELS
+C
+      AX=X1-X
+      AY=Y1-Y
+      HH=SQRT(AX*AX+AY*AY)
+      IF(HH.EQ.0.)RETURN
+      if(ik.le.1) then
+        IX(1)=INT2(MAX(-32766,MIN(32766,INT(X))))
+        IY(1)=INT2(MAX(-32766,MIN(32766,int(float(SIZE(2))-Y))))
+        IX(2)=INT2(MAX(-32766,MIN(32766,INT(X1))))
+        IY(2)=INT2(MAX(-32766,MIN(32766,INT(float(SIZE(2))-Y1))))
+c        CALL GPR_$START_PGON(IX(1),IY(1),IST)
+c        CALL GPR_$PGON_POLYLINE(IX(2),IY(2),INT2(1),IST)
+c        CALL GPR_$CLOSE_FILL_PGON(IST)
+         CALL GPR_$MULTILINE(IX,IY,INT2(2),IST)
+      else
+        HX=-AY/HH
+        HY=AX/HH
+        CX=X-IK*HX*.5
+        CY=Y-IK*HY*.5
+        IX(1)=INT2(MAX(-32766,MIN(32766,INT(CX))))
+        IY(1)=INT2(MAX(-32766,MIN(32766,INT(float(SIZE(2))-CY))))
+        CX1=CX+AX
+        CY1=CY+AY
+        IX(2)=INT2(MAX(-32766,MIN(32766,INT(CX1))))
+        IY(2)=INT2(MAX(-32766,MIN(32766,INT(float(SIZE(2))-CY1))))
+        CX=X+IK*HX*.5
+        CY=Y+IK*HY*.5
+        IX(4)=INT2(MAX(-32766,MIN(32766,INT(CX))))
+        IY(4)=INT2(MAX(-32766,MIN(32766,INT(float(SIZE(2))-CY))))
+        CX1=CX+AX
+        CY1=CY+AY
+        IX(3)=INT2(MAX(-32766,MIN(32766,INT(CX1))))
+        IY(3)=INT2(MAX(-32766,MIN(32766,INT(float(SIZE(2))-CY1))))
+        CALL GPR_$START_PGON(IX(1),IY(1),IST)
+        CALL GPR_$PGON_POLYLINE(IX(2),IY(2),INT2(3),IST)
+        CALL GPR_$CLOSE_FILL_PGON(IST)
+      endif
+      RETURN
+      END

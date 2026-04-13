@@ -1,0 +1,37 @@
+      SUBROUTINE COMPRW(M)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : COMPRESSER UNE S.D NOPO AFIN QUE NOEUDS ET POINTS COINCIDENT
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      DIMENSION M(*)
+      CHARACTER*72 NOMFIC
+  121 FORMAT(' --  NAME OF THE FILE OF I.D.S.  ?')
+  120 FORMAT(' --  NOM DU FICHIER DE LA S.D.E. ?')
+  130 FORMAT(' --  NOM DU FICHIER DE LA S.D.S. ? ')
+  131 FORMAT(' --  NAME OF THE FILE OF O.D.S.  ?')
+      IMPRIM = IINFO('I')
+      ILANG  = IINFO('LANGUE')
+   10 IF (ILANG .EQ. 0) THEN
+        WRITE (IMPRIM,120)
+      ELSE
+        WRITE (IMPRIM,121)
+      ENDIF
+      CALL LIBCAR(NOMFIC)
+      CALL TRUNIT (NFNOPE)
+      CALL OUVRIR(NFNOPE,NOMFIC,'SEQUENTIAL,UNFORMATTED,OLD',0,IOSTAT)
+      IF ( IOSTAT .NE . 0 ) GOTO 10
+   20 IF (ILANG .EQ. 0) THEN
+        WRITE (IMPRIM,130)
+      ELSE
+        WRITE (IMPRIM,131)
+      ENDIF
+      CALL LIBCAR(NOMFIC)
+      CALL TRUNIT (NFNOPS)
+      CALL OUVRIR(NFNOPS,NOMFIC,'SEQUENTIAL,UNFORMATTED',0,IOSTAT)
+      IF ( IOSTAT .NE . 0 ) GOTO 20
+      NINOPE = 0
+      NINOPS = 1
+      CALL COMPRE(M,NINOPE,NFNOPE,NINOPS,NFNOPS)
+      CLOSE(NFNOPE)
+      CLOSE(NFNOPS)
+      END

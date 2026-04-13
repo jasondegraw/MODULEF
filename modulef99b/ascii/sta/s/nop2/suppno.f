@@ -1,0 +1,37 @@
+      SUBROUTINE SUPPNO(NPMAX,NOEL,NPOINT,NQOLD)
+
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : SUPPRIME DANS LE TABLEAU NOEL L'ELEMENT NQOLD, DONT LE POINT 
+C ---   NPOINT EST SOMMET.
+C
+C IN :
+C --
+C NPMAX  : MAJORANT DU NOMBRE DE SOMMET A GENERER.
+C NPOINT : NUMERO DU POINT DONT ON VEUT MODIFIER UN DES ELEMENTS DONT IL
+C          EST SOMMET.
+C NQOLD  : NUMERO DE L'ELEMENT A SUPPRIMER.
+C
+C IN/OUT :
+C ------
+C NOEL   : TABLEAU RESTITUANT POUR CHAQUE POINT LES ELEMENTS DONT IL EST
+C          SOMMET.
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+      INTEGER NPMAX
+      INTEGER NOEL(10,NPMAX)
+      INTEGER NPOINT,NQOLD
+
+      K = 2
+ 10   CONTINUE
+      IF (NOEL(K,NPOINT).NE.NQOLD) THEN
+         K = K + 1
+         GOTO 10
+      ENDIF
+
+      DO 20 I = K,NOEL(1,NPOINT)
+         NOEL(I,NPOINT) = NOEL(I+1,NPOINT)
+ 20   CONTINUE
+
+      NOEL(1,NPOINT) = NOEL(1,NPOINT) - 1
+
+      END

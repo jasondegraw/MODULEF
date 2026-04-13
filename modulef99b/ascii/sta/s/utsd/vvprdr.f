@@ -1,0 +1,99 @@
+      SUBROUTINE VVPRDR(M,RM,DM,NFVVPE,NIVVPE,NFVVPS,NIVVPS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : TRANSFORMER UNE S.D. VVPR REELLE DOUBLE PRECISION EN
+C  ---   SIMPLE PRECISION
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  IN :
+C  --
+C  M RM DM : SUPER-TABLEAU DE TRAVAIL
+C  NFVVPE  : NUMERO FICHIER DE LA S.D.E. VVPR REELLE DOUBLE PRECISION
+C  NIVVPE  : NIVEAU DE LA S.D.E. VVPR
+C  NFVVPS  : NUMERO FICHIER DE LA S.D.S. VVPR REELLE SIMPLE PRECISION
+C  NIVVPS  : NIVEAU DE LA S.D.S. VVPR
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A.PERRONNET LAN 189 ET INRIA PARIS     MARS 1989
+C  .....................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),NZVVPR(16)
+      REAL      RM(*)
+      DOUBLE PRECISION DM(*)
+      COMMON/TRAVA1/NX(28),LONREE,IMPRE,IFILL(3)
+      COMMON/TRAVAI/IM,LM,NOMTAB,NNN,N1020(1020)
+      COMMON/ALVVPR/NEVVPR,NVVP0,IAVVP0,LVVP0,NVVP1,IAVVP1,LVVP1,
+     +                     NVVP2,IAVVP2,LVVP2,NVVP3,IAVVP3,LVVP3,
+     +                     NVVP4,IAVVP4,LVVP4
+      EQUIVALENCE (NEVVPR,NZVVPR(1))
+   50 FORMAT(1X,78('&')/' MODULE VVPRDR : ',20A4/1X,78('&')/)
+   81 FORMAT(' %% ERREUR VVPRDR : LES NIVEAUX DOIVENT ETRE DIFFERENTS'
+     + ,/)
+  103 FORMAT(' S.D.E VVPR SUR LE FICHIER  (NFVVPE)  :',I6,/,
+     +       '            DE NIVEAU       (NIVVPE)  :',I6,/,
+     +       '            DE TYPE         (NTYP)    :',I6,/,
+     +       ' S.D.S VVPR SUR LE FICHIER  (NFVVPES) :',I6,/,
+     +       '            DE NIVEAU       (NIVVPES) :',I6,/,
+     +       '            DE TYPE         (NTYP)    :',I6)
+   56 FORMAT(1X,78('&')/' FIN DU MODULE VVPRDR '/1X,78('&')/)
+C
+      IMPRIM = IINFO('I')
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,50) (NX(I),I=1,20)
+C
+C     INITIALISATIONS ET RECUPERATION DE LA S.D.E VVPR
+C     COPIE DE LA S.D.E VVPR EN S.D.S VVPR SI NIVEAUX DIFFERENTS
+C
+      IF ( NIVVPE .EQ. NIVVPS ) THEN
+         WRITE (IMPRIM,81)
+         STOP
+      END IF
+C
+      CALL SDREST(M,'VVPR',NFVVPE,NIVVPE,NZVVPR,16,NCVVPE,ICVVPE)
+      NTYE=M(IAVVP2)
+      IF( NTYE .NE. 5 ) THEN
+        WRITE(IMPRIM,*) ' ERREUR TYPE',NTYE,' INCORRECT'
+        STOP
+      ENDIF
+      NTYS=2
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,103) NFVVPE,NIVVPE,NTYE,
+     +                                       NFVVPS,NIVVPS,NTYS
+C
+      IF( NFVVPE .GT. 0 ) THEN
+C        LECTURE EVENTUELLE SUR LE FICHIER DU TABLEAU VVP3 VVP4
+         CALL LSVVPR(M,NFVVPE,ICVVPE)
+      ENDIF
+C
+      CALL COPISD(M,'VVPR',5,NIVVPE,NCVVPE,ICVVPE,NIVVPS,NCVVPS,ICVVPS)
+      CALL INICSD(M,'VVPR',NIVVPS,NZVVPR,16,NCVVPS,ICVVPS)
+C
+C     TRANSFORMATION REEL DOUBLE EN REEL SIMPLE
+C     VVP3
+      IF( LVVP3 .GT. 0 ) THEN
+         IAR = IAVVP3 - 1
+         IAD = (IAVVP3-1)/2
+         DO 20 I=1,LVVP3/2
+            RM(IAR+I) =  DM(IAD+I)
+ 20      CONTINUE
+         M(IAVVP2) = 2
+         LVVP3=LVVP3/2
+         CALL READRE(2,CHAR4(NVVP3),IAVVP3,LVVP3,M,NS)
+      ENDIF
+C
+C     VVP4
+      IF( LVVP4 .GT. 0 ) THEN
+         IAR = IAVVP4 - 1
+         IAD = (IAVVP4-1)/2
+         DO 40 I=1,LVVP4/2
+            RM(IAR+I) =  DM(IAD+I)
+ 40      CONTINUE
+         M(IAVVP2+2) = 2
+         LVVP4=LVVP4/2
+         CALL READRE(2,CHAR4(NVVP4),IAVVP4,LVVP4,M,NS)
+      ENDIF
+C
+      CALL SDSAUV(M,'VVPR',NFVVPS,NIVVPS,NZVVPR,16,NCVVPS,ICVVPS,
+     +                      NS)
+      IF( NFVVPS .GT. 0 ) THEN
+C        ECRITURE SUR LE FICHIER DES TABLEAUX VVP3 ET VVP4
+         CALL ESVVPR(M,NFVVPS,NS,ICVVPS)
+      ENDIF
+C
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,56)
+      END

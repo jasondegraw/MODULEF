@@ -1,0 +1,7 @@
+      PROGRAM MODNXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('MODNXX')
+      CALL INITIS(M,LM,0,0)
+      CALL MODNOW(M)
+      END

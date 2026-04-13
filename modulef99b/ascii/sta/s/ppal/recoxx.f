@@ -1,0 +1,7 @@
+      PROGRAM RECOXX
+      PARAMETER (LM = 5000000)
+      COMMON M(LM)
+      CALL ESPION('RECOXX')
+      CALL INITIS(M,LM,0,0)
+      CALL RECOLW(M,M)
+      END

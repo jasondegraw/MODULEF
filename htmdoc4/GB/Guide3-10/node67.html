@@ -1,0 +1,1687 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.3 Mesh modification modules</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.3 Mesh modification modules">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1676 HREF="node66.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1680 HREF="node64.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1682 HREF="node68.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1684 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1685 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node67.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node67.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node67.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1683 HREF="node68.html">5 Tutorial examples</A>
+<B>Up: </B> <A NAME=tex2html1681 HREF="node64.html">4 List of the modules</A>
+<B> Prev: </B> <A NAME=tex2html1677 HREF="node66.html">4.2 Mesh generation modules</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION00730000000000000000>4.3 Mesh modification modules</A></H1>
+<P>
+An alphabetic list  of the mesh modification modules is given below (we start with the utility 
+module <b> INITI</b>):
+<P>
+<DL COMPACT><DT>INITI:
+<DD>    <BR>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Initializes the variables used by all modules in the MODULEF library, in particular
+initialization of dynamic storage. Calling this utility is thus indispensable in all the
+main programs written by the user.
+<DT>Calling the utility:
+<DD>   <BR>
+<P>
+CALL INITI (M,LM,IMPRE,NNN)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> LM: the array length in number of words 
+<LI> IMPRE: the output parameter for execution (0 no output, ...., 10 maximum output)
+<LI> NNN: the print parameter for arrays (0 no output, ... 3 maximum output), i.e., each
+operation concerning the dynamic storage of an array in the super array M is indicated.
+</UL>
+<P>
+<P>
+<P>
+<DT>Data:
+<DD>   This subroutine reads a TITLE in free format.
+<DT>Remark:
+<DD> The subroutine <b> INITIS</b> has the same arguments as <b> INITI</b> and fulfills the same role,
+but does not require a title.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>ADPNOP:
+<DD>  I.D.S. NOPO <BR> 
+    O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Defines the element nodes when they differ from the element vertices. This module is used to
+add nodes on the edges, faces, or to the element interiors. It furthermore determines whether the vertices 
+coincide with the nodes.
+<P>
+From a  P1 (nodes = vertices) type   starting mesh<A NAME=5395>&#160;</A>, the module generates the nodes and 
+assigns a number to each one (the exact positions of the nodes are calculated by the interpolation module).
+ This operation is performed in order to allow for an optimal numbering of the nodes.
+<P>
+For compatibility reasons, the number of nodes in a triangle, or on a triangular face, must equal 1 or a multiple of
+3. Similarly, inside a quadrilateral, or on a quadrilateral face, the number of nodes must be 1 or a multiple of 4.
+<P>
+<DT>Calling the module:
+<DD> By keyword <b> ADPO</b> of <b> APNOPO</b> (2D case) or <BR>[4]
+<b> APNOP3</b> (3D case), or  by a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+  CALL ADPNOP (M,ISEG,ISET,ISEQ,ISETE,ISEPE,ISEHE,NOESOM,<BR> 
+.  NFNOPE,NINOPE,NFNOPS,NINOPS)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> ISEG:  the number of nodes on the edges (end-nodes excluded)
+<LI> ISET: the number of internal nodes in each triangle, or triangular face
+<LI> ISEQ: the number of internal nodes in each quadrilateral, or quadrilateral face
+<LI> ISETE: the number of internal nodes in each tetrahedron
+<LI> ISEPE: the number of internal nodes in each pentahedron
+<LI> ISEHE: the number of internal nodes in each hexahedron
+<LI> NOESOM:  1 if the vertices and nodes coincide, 0 if not
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>AFFNOP:
+<DD>  I.D.S. NOPO <BR> 
+      O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Refine a P1 type  mesh<A NAME=5408>&#160;</A> around vertices specified.  This module can perform 
+several successive refinements<A NAME=5409>&#160;</A> around the same vertex, by repeating it as many times as desired
+in the list of vertices serving as input data.
+<P>
+The method is only suitable for the two-dimensional case.
+<P>
+<P><A NAME=5948>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img190.gif">
+<BR><STRONG>Figure 4.4:</STRONG> <i> Refinement around vertices</i><A NAME=5944iRefinementaroundverticesi5944>&#160;</A><BR>
+<P>
+<P>
+Many situations are possible depending on the type of element, for which at least one point is given in the 
+list of points to treat, and  the position of the vertices under consideration (see 
+figure <A HREF="#figaff">4.4</A>). 
+<DT>Calling the module:
+<DD> By keyword <b> AFFL</b> of <b> APNOPO</b> (2D case), or 
+by a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common) and arrays NSAT and <BR> NNFRON, declare the logical FONINT, declare the 
+external <b> FFRONT</b>, call <b> INITI</b> <BR>
+<P>
+ CALL AFFNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,NQUAD, <BR> 
+.  LSAT,NSAT,NBFRON,NNFRON,FONINT,FFRONT)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> NQUAD:  1 if the creation of quadrilateral are authorized when treating a triangle, 1 if not
+<LI> LSAT: the number of vertices to consider (counted as many times as required)
+<LI> NSAT(.): an integer array (dimension LSAT) containing the numbers of the vertices to consider (appearing
+as many times as necessary)
+<LI> NBFRON: the number of curved boundaries
+<LI> NNFRON(.): an integer array (dimension NBFRON) containing  the reference numbers of these boundaries
+<LI> FONINT: a logical initialized to .FALSE.
+<LI> FFRONT: the name of the function for possible projections on the curved boundaries
+</UL>
+<P>
+<P>
+<P>
+<DT>Remark:
+<DD>
+Function <b> FFRONT</b> is defined in chapter <A HREF="node4.html#chap1">1</A>.
+<P>
+ </DL> 
+ </DL>
+<P>
+ affini.psfig:aff2Initial meshaffout.psfig:aff21After refinement
+<P>
+<DL COMPACT><DT>AIGUNO:
+<DD>  I.D.S. NOPO <BR> 
+      O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Remove the obtuse angles<A NAME=5435>&#160;</A> from a two-dimensional mesh<A NAME=5436>&#160;</A> composed
+of triangles.                                                  
+<DT>Calling the module:
+<DD> Keyword <b> AIGU</b> of <b> APNOPO</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+ CALL AIGUNO (M,NOPTION,NITER,NFNOPE,NINOPE, <BR> 
+.  NFNOPS,NINOPS)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NOPTION: processing option:
+<UL><LI> 1: execute the module
+<LI> 0: the module is not executed; the triangles with obtuse angles are marked by setting the
+sub-domain number to  the value -10 (for visualization purposes)
+</UL>                   
+<LI> NITER: the number of iterations to perform (2,3,...)
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+</UL>
+<P>
+<P>
+<P>
+<DT>Remark:
+<DD> 
+The following information is stored in an associated integer array, called IFRO, of length NP+1, where NP is the
+number of vertices in the mesh: 
+<UL><LI> IFRO(1) = MAX, where MAX is the maximum number of neighbors of a vertex
+<LI> IFRO(I+1) = 0 if vertex I is internal, <b>k</b> if not, where <b>k</b> is the number of the boundary on which vertex
+I is found.
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>AKHHAT:
+<DD>  I.D.S. NOPO <BR> 
+     O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Renumber<A NAME=5452>&#160;</A> the nodes, or nodes and elements, of a mesh. The Akhras and Gouri Dhatt
+method<A NAME=5453>&#160;</A> is used.
+<DT>Calling the module:
+<DD>  Classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+ CALL AKHHAT (M,NOCODE,NITER,NFNOPE,NINOPE,NFNOPS, <BR> 
+.  NINOPS)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NOCODE: renumbering option: 0 only the nodes, 1 the nodes and elements
+<LI> NITER: the number of iterations to perform (1 or 2 are generally enough)
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+</UL>
+<P>
+<P>
+<P>
+<DT>Remark:
+<DD>
+See also module <b> GIBBS</b>.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>CLNO** :
+<DD>     <BR>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> The utilities <b> CLNO5C</b><A NAME=5465>&#160;</A>, <b> CLNOIA</b><A NAME=5467>&#160;</A>, <b> CLNOIN</b><A NAME=5469>&#160;</A> 
+and <b> CLNOPO</b><A NAME=5471>&#160;</A> are used to read array NOP5 of a D.S. NOPO and extract certain 
+information from it without getting tangled up with the management of the element addresses contained in this array.
+<P>
+<P>
+<P>
+<DT>CLNO5C:
+<DD>
+This utility is used to obtain NCGE, NDSDE, NNO and NONO(.), the number and list of nodes of the element
+under consideration, NPO and NOPOI(.), the number and list of its points as well as their coordinates 
+by passing the input parameters: NDIM, NCOPNP, array NOP5, the address IA of an element, and array  NOP4.
+<P>
+<P>
+<P>
+Dimension the arrays  NONO, NOPOI, COORP and call <b> CLNO5C</b> as follows: <BR>
+<P>
+ CALL CLNO5C (NDIM,NCOPNP,NOP5,IA,NCGE,NDSDE,NNO, <BR> 
+.  NONO,NPO,NOPOI,NOP4,COORP)
+<P>
+where
+<P>
+<UL><LI> NDIM: the space dimension
+<LI> NCOPNP: the coincidence code nodes-points
+<LI> NOP5: array NOP5 of the D.S. to read
+<LI> IA [I]: the address of the element under consideration
+<LI> NOP4: array NOP4 (the coordinates) of the D.S.
+<LI> IA [O]: the address of the next element
+<LI> NCGE [O]: the geometric code of the element
+<LI> NDSDE [O]: its sub-domain number
+<LI> NNO and NONO(.) [O]: the number and list of nodes
+<LI> NPO and NOPOI(.) [O]: the number and list of points
+<LI> COORP(.) [O]: the coordinates of the  above points (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img191.gif">)
+</UL>
+<P>
+<P>
+<P>
+<DT>CLNOIA:
+<DD>
+This utility is used to obtain  NCGE, NPO and NOPOI(.), the number and list of points of the element, as well 
+as  IAS, IAR, IAF, the addresses in NOP5 of the point, edge and face references of this element, by passing
+the input parameters: NCOPNP, array NOP5 and the address IA of an element.
+<P>
+<P>
+<P>
+Dimension array NOPOI and call <b> CLNOIA</b> as follows:  <BR>
+<P>
+CALL CLNOIA (NCOPNP,NOP5,IA,NCGE,IAS,IAR,IAF,NPO,NOPOI)
+<P>
+where
+<P>
+<UL><LI> NCOPNP: the coincidence code nodes-points
+<LI> NOP5: array NOP5 of the D.S. to read
+<LI> IA [I]: the address of the element under consideration
+<LI> IA [O]: the address of the next element
+<LI> NCGE [O]: the geometric code of the element
+<LI> IAS [O]: the address in NOP5 of the reference of the first point of the element, if no point is referenced,
+ IAS = 0
+<LI> IAR [O]: the address in NOP5 of the reference of the first edge of the element, if no edge is referenced,
+ IAR = 0
+<LI> IAF [O]: the same for the element faces, if no face is referenced, <BR>
+ IAF = 0
+<LI> NPO and NOPOI(.) [O]: the number and list of points
+</UL>
+<P>
+<P>
+<P>
+<DT>CLNOIN:
+<DD>
+<P>
+Similar to <b> CLNOIA</b>, this utility is used to obtain  NNO and NONO(.), the number and list of the nodes
+of the element.
+<P>
+<P>
+<P>
+Dimension array NONO and call <b> CLNOIN</b> as follows:   <BR>
+<P>
+ CALL CLNOIN (NCOPNP,NOP5,IA,NCGE,IAS,IAR,IAF,NPO,NNO, <BR> 
+.  NONO)
+<P>
+where
+<P>
+<UL><LI> NCOPNP: the coincidence code nodes-points
+<LI> NOP5: array NOP5 of the D.S. to read
+<LI> IA [I]: the address of the element under consideration
+<LI> IA [O]: the address of the next element
+<LI> NCGE [O]: the geometric code of the element
+<LI> IAS [O]: the address in NOP5 of the reference of the first point of the element, if no point is referenced,
+ IAS = 0
+<LI> IAR [O]: the address in NOP5 of the reference of the first edge of the element, if no edge is referenced,
+ IAR = 0
+<LI> IAF [O]: the same for the element faces, if no face is referenced,
+ <BR> IAF = 0
+<LI> NPO [O]: the number of points
+<LI> NNO and NONO(.) [O]: the number and list of nodes
+</UL>
+<P>
+<P>
+<P>
+<DT>CLNOPO:
+<DD>
+This utility is similar to <b> CLNO5C</b>, but references the super array M  instead of array NOP5 directly. This 
+module is
+used to obtain NCGE, NDSDE,  NNO and NONO(.), the number and list of nodes of the element under consideration,
+ NPO and NOPOI(.), the number and list of its points, their coordinates and the references of the 
+vertices, edges and faces of this element.
+<P>
+<P>
+<P>
+Dimension arrays NONO, NOPOI, NREF and COORP, and call <b> CLNOPO</b> as follows: <BR>
+<P>
+ CALL CLNOPO (M,M,IA2,IA4,IA,NCGE,NDSDE,NNO,NONO, <BR> 
+.  NPO,NOPOI,COORP,NREF)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> IA [I]: the address in NOP5 of the element under consideration
+<LI> IA2 and IA4 [I]: the addresses of arrays NOP2 and NOP4 of the D.S.
+<LI> IA [O]: the address of the next element
+<LI> NCGE [O]: the geometric code of the element
+<LI> NDSDE [O]: its sub-domain number
+<LI> NNO and NONO(.) [O]: the number and list of nodes
+<LI> NPO and NOPOI(.) [O]: the number and list of points
+<LI> COORP(.) [O]: the coordinates of the points above (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img191.gif">)
+<LI> NREF(.) [O]: the vertex references, followed by the edge and, lastly, face references
+</UL>
+<P>
+<P>
+<P>
+<DT>Remarks:
+<DD>   <BR> 
+ The order of array NREF is the inverse order  of that of array NOP5.
+<P>
+ NREF is completed systematically, even if the references are all zero.
+<P>
+ Generally, and for all the <b> CLNO**</b> utilities, the arrays are declared by over-estimating their length.
+<P>
+<DT>An example:
+<DD>     <BR>
+<P>
+<PRE>      SUBROUTINE REFNOP(M,XM,DM,NFNOPE,NINOPE,NREFE,INDIC,LINDIC)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++  
+.
+C
+C     ------    ADDRESSING   ------
+C     OVER-ESTIMATE THE NUMBER OF NODES (I.E. OF POINTS) BY 20 ...
+C
+      NDIM  = M(IANOP2)
+      NOE23 = NDIM * 20
+      CALL READRE(2,'XCOO',IACOO,NOE23,M,NRET)
+      NOE2  = 2 * 20
+      CALL READRE(1,'AUX ',IANOE,NOE2,M,NRET)
+      IAPOI = IANOE + 20
+      LREF  = 26
+      CALL READRE(1,'NREF',IAREF,LREF,M,NRET)
+C
+      LINDIC = 0
+      IANOP5 = M( ICNOPO + 17 )
+      IA     = IANOP5
+      DO 10 J=1,NE
+         CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,M(IANOE),
+     +               NPO,M(IAPOI),XM(IACOO),M(IAREF))
+         LONG  = NTOT(NCGE)
+         ITEST = 0
+         DO 1 K=1,LONG
+            IF ( M(IAREF+K-1) .NE. 0 ) ITEST = 1
+    1    CONTINUE
+         IF ( ITEST .EQ. 0 ) GO TO 10
+         IDEB = LONG - NFAC(NCGE) + 1
+         IF ( NDIM .EQ. 2) IDEB = LONG - NARE(NCGE) + 1
+         DO 2 K=IDEB,LONG
+            IF ( M(IAREF+K-1) .NE. NREFE ) GO TO 2
+            LINDIC = LINDIC + 1
+            INDIC(LINDIC) = J
+            GO TO 3
+    2    CONTINUE
+    3    CONTINUE
+   10 CONTINUE 
+.
+      END
+</PRE>
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>COULE1:
+<DD>  I.D.S. NOPO <BR> 
+    O.D.S NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Renumber the elements<A NAME=5499>&#160;</A> of a mesh to form disjoint sets of elements. The method
+corresponds to coloring the elements carefully so that 2  neighboring elements do not have the
+same color<A NAME=5500>&#160;</A>.
+<P>
+The aim of this procedure is to allow for vector and/or parallel computing, for example at the element
+matrix calculation level.
+<P>
+<DT>Calling the module:
+<DD>
+By keyword <b> COUL</b> of <b> APNOPO</b> (2D case) or <b> APNOP3</b> (3D case), or  a call via 
+preprocessor <b> COULXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer array COURB of length NLC, call <b> INITI</b>  <BR>
+<P>
+ CALL COULE1 (M,M,NFNOPE,NINOPE,NFNOPS,NINOPS, <BR> 
+.  LVECT,NOMCOU,COURB,NLC)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> LVECT: maximum number of elements per color
+<LI> NOMCOU: name of the associated array
+<LI> COURB: the reference numbers of the curved lines
+<LI> NLC: the number of curved lines
+</UL>
+<P>
+<P>
+<P>
+<DT>Remark:
+<DD> 
+The associated array contains a pointer to the colors, indicating that elements  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> to
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> have color 1, etc.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>DEFNOP:
+<DD>  I.D.S. NOPO and B <BR> 
+     O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Construct the<A NAME=5514>&#160;</A> deformation of a mesh (I.D.S. NOPO) by adding the displacement values 
+(I.D.S. B) to the coordinates of the element vertices. It corresponds therefore to the postprocessing  of
+a 2D or 3D elasticity problem<A NAME=5515>&#160;</A>. The result is a D.S. NOPO that can be visualized.
+<P>
+The method works for Lagrange  type elements or elements for which the first 2 (in 2D) or 3 (in 3D) 
+d.o.f. correspond to the displacements.
+<P>
+<DT>Calling the module:
+<DD>
+Via preprocessor <b> DEFNXX</b> or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+ CALL DEFNOP (M,M,M,NFNOPE,NINOPE,NFB,NIB,RAPORT,NO, <BR> 
+.  NFNOPS,NINOPS,NFNDL1,NINDL1)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)B: the support number of the I.D.S. B and its level
+<LI> RAPORT: the  displacement amplification factor
+<LI> NO: the number of the load case to process
+<LI> NF(NI)NOPS: the same as above for the O.D.S. NOPO 
+<LI> NF(NI)NDL1: the support number of the I.D.S. NDLI and its level, D.S. necessary if 
+ ND = 0, if not set NFNDL1 to 0.
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>DILNOP:
+<DD>  I.D.S. NOPO <BR> 
+     O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Construct the<A NAME=5526>&#160;</A> deformation of a mesh (I.D.S. NOPO) by anisotropic
+dilation<A NAME=5527>&#160;</A>.
+<P>
+The method works for P1 Lagrange type elements.
+<P>
+<DT>Calling the module:
+<DD>
+By keyword <b> DILA</b> of <b> APNOPO</b> (2D) or <b> APNOP3</b> (3D), or a classical call:.
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer arrays NNF and NNDSD of length 2
+ (if not utilized) or  2 LNNF and 2 LNDSD (see below),   call <b> INITI</b> <BR>
+<P>
+ CALL DILNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,A,B,C,X0, <BR> 
+.  Y0,Z0,LNNF,NNF,LNDSD,NNDSD)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> A,B,C: the dilation factors in the  <b>OX,OY,OZ</b> directions
+<LI> X0,Y0,Z0: the coordinates of an invariant point
+<LI> LNNF: the number of references to modify
+<LI> NNF: the reference correspondence array: <BR> 
+If <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> = NNF(1,j) and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> = NNF(2,j) then the items with number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> (<b>j</b>-th number to modify)
+will have the number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif">  in the O.D.S.
+<LI> LNDSD: the number of sub-domain numbers to modify
+<LI> NNF: the array indicating the correspondence between these numbers (same logic as above)
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>DTRI3D:
+<DD>  I.D.S. NOPO <BR> 
+     O.D.S. NOPO 
+<DL COMPACT><DT>Aim:
+<DD> Split the elements<A NAME=5540>&#160;</A> of a 3D mesh composed of tetrahedra, pentahedra and 
+hexahedra into tetrahedra, without adding points<A NAME=5541>&#160;</A>.
+<P>
+The I.D.S. is a P1  Lagrange type data structure.
+<P>
+<DT>Calling the module:
+<DD> 
+Keyword <b> TETR</b> of <b> APNOP3</b> (3D), or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL DTRI3D (M,NFNOPE,NINOPE,NFNOPS,NINOPS,IOPT)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> IOPT: splitting option: 5 if the hexahedra are split preferentially into 5 tetrahedra, different from 5 if
+not
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>ELIMNO:
+<DD>  I.D.S. NOPO <BR> 
+   O.D.S. NOPO 
+<DL COMPACT><DT>Aim:
+<DD> Eliminate one or several elements<A NAME=5552>&#160;</A> from a <A NAME=5553>&#160;</A> NOPO type I.D.S. 
+ and create the corresponding NOPO type O.D.S.
+<P>
+<DT>Calling the module:
+<DD>
+Via  preprocessor <b> ELIMXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare array LISTE and call <b> INITI</b> <BR>
+<P>
+ CALL ELIMNO (M,NFNOPE,NINOPE,NBRE,LISTE,NFNOPS, <BR> 
+.  NINOPS,IAPOI)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE:  the support number of the I.D.S. NOPO and its level
+<LI> NBRE:  the number of elements to remove from the mesh
+<LI> LISTE: the array containing the list of its elements
+<LI> NF(NI)NOPS: the support number of the O.D.S. NOPO and its level
+<LI> IAPOI [O]: the address in M of the array containing the correspondence  between the old and new vertex 
+numbers
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>GEONOP:
+<DD>  I.D.S. GEOM <BR> 
+    O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Convert<A NAME=5564>&#160;</A> a <A NAME=5565>&#160;</A> GEOM type I.D.S. into a NOPO type O.D.S.
+<P>
+<DT>Calling the module:
+<DD>
+Via preprocessor <b> GEONXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL GEONOP (M,NFGEOM,NIGEOM,NFNOPS,NINOPS)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)GEOM: the support number of the I.D.S. GEOM and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>GIBBS:
+<DD>  I.D.S. NOPO <BR> 
+    O.D.S. NOPO
+<DL COMPACT><DT>Aim:
+<DD> Renumber <A NAME=5575>&#160;</A> the nodes, or the nodes and elements, of a mesh. The Gibbs method
+<A NAME=5576>&#160;</A> is employed.
+<P>
+<DT>Calling the module:
+<DD>
+Keyword <b> RENC</b> of <b> APNOPO</b>  (2D case), or <b> APNOP3</b> (3D case) to  renumber the nodes of
+a mesh, or keyword <b> RENE</b> to renumber the nodes and elements, or a call via preprocessor <b> GIBBXX</b>, or
+lastly a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+ CALL GIBBS (M,NOCODE,NFNOPE,NINOPE,NFNOPS,NINOPS,<BR> 
+.  NOMTAB,LONTAB,IANOUV)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NOCODE: renumbering option: 0 only the nodes, 1 the nodes and elements 
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> NOMTAB [O]: name of the correspondence array (see the remark below)
+<LI> LONTAB [O]: its length
+<LI> IANOUV [O]: its address in M
+</UL>
+<P>
+<DT>Remarks:
+<DD>   <BR> 
+See also module <b> AKHHAT</b>.
+<P>
+The array called NOMTAB, of length LONTAB and address IANOUV, is used to determine the correspondence 
+between the new and old node numbers:    
+<DIV ALIGN=center>M(IANOUV+I-1) = new number of old node I
+</DIV>
+<P>
+<DT>An example:
+<DD> example n° 1 of chapter <A HREF="node68.html#chap5">5</A>.
+<P>
+<PRE> &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE GIBBS : PART_OVEN                                                                     
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE RENUM1 : PART_OVEN                                                                     
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ PERMUTATION OF THE COORDINATES
+ ------------------------------
+
+ RENUMBERING OF THE NODES
+ -------------------------
+
+ NUMBER OF NODES :       166
+
+ ------------------------------------------------------------------
+ I CARACTERISTICS   I BEFORE RENUMBERING   I AFTER RENUMBERING    I
+ ------------------------------------------------------------------
+ I BAND WIDTH       I              120     I               16     I
+ ------------------------------------------------------------------
+ I TOTAL PROFILE    I             4247     I             2034     I
+ I MEAN PROFILE     I               25.584 I               12.253 I
+ ------------------------------------------------------------------
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ END OF MODULE RENUM1 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ END OF MODULE GIBBS 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+</PRE>
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>IMGEOM:
+<DD>  I.D.S. GEOM <BR>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Print the <A NAME=5595>&#160;</A> contents <A NAME=5596>&#160;</A> of a GEOM<A NAME=5597>&#160;</A> type  I.D.S. 
+<DT>Calling the module:
+<DD>
+Via preprocessor <b> IMAGXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL IMGEOM (M,NFGEOM,NIGEOM,IMPRE)
+<P>
+where
+<UL><LI> M: the super array
+<LI> NF(NI)GEOM: the support number of the I.D.S. GEOM and its level
+<LI> IMPRE: the output parameter from 0 to 10
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>IMNOPO:
+<DD>  I.D.S NOPO <BR>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Print the<A NAME=5606>&#160;</A> contents<A NAME=5607>&#160;</A> of a NOPO type D.S.
+<DT>Calling the module:
+<DD>
+Keyword <b> IMPR</b> of <b> APNOPO</b> or <b> APNOP3</b>, or via preprocessor <b> IMAGXX</b>,   or a classical call:
+<P>
+<P>
+<P>
+Dimension array M ( in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL IMNOPO (M,NFNOPO,NINOPO,IMPRE)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPO: the support number of the I.D.S. NOPO and its level
+<LI> IMPRE: the output parameter from 0 to 10
+</UL> 
+ </DL>
+<P>
+<P>
+<P>
+A complete description of the NOPO data structure will now be given.
+<P>
+Constructed along the same principles as the other data structures, it is composed of six arrays of 
+predefined organization.
+<P>
+<DT>Array NOP0:
+<DD> General information.
+<P>
+This integer array consists of 32 variables. It contains a general description of the job (title, date, name),
+the D.S.  NOPO (type, level, etc.), and indicates the presence of the array NOP1.
+<P>
+<UL><LI> 1..20 TITLE, the job title in 20 words of 4 characters,
+<LI> 21,22 DATE, the date of creation in 2 words of 4 characters,
+<LI> 23.28 NOMCRE, the name of the creator in 6 words of 4 characters,
+<LI> 29 'NOPO', the structure type,
+<LI> 30 NIVEAU, the D.S. level parameter,
+<LI> 31 ETAT, a reserved parameter,
+<LI> 32 NTACM, the number supplementary arrays associated with the structure (they are described in array NOP1).
+</UL>
+<P>
+<DT>Array NOP1:
+<DD> Descriptor of the supplementary arrays.
+<P>
+This integer array exists if NTACM (see NOP0) is non-zero. It contains 22 variables per array. In 
+general, there are no  arrays associated except for certain applications where it is necessary to conserve the values
+that do not enter in its standard definition in the data structure.
+<P>
+If the array NOP1 exist, it contains sequentially:
+<P>
+Loop I from 1 to NTACM
+<UL><LI> name of array I in 4 characters,
+<LI> address of array I in super array M,
+<LI> number of words in this array,
+<LI> array type (1 = integer, 2 = real simple precision, 4 = character, 5 = real 
+double precision, etc.) 
+<LI> comment on the contents of array I in 18 words of 4 characters.
+</UL> 
+End of loop.
+<P>
+<DT>Array NOP2:
+<DD> General description of the mesh.
+<P>
+This integer array contains 27 values.
+<P>
+<UL><LI> 1 NDIM, the space dimension (2 or 3),
+<LI> 2 NDSR, the maximum of the reference numbers,
+<LI> 3 NDSD, the maximum of the sub-domain numbers,
+<LI> 4 NCOPNP, the coincidence code of the nodes and vertices: 1 if there is coincidence throughout, 0 if not,
+<LI> 5 NE, the number of elements in the mesh,
+<LI> 6 NEPO, the number of elements reduced to a point,
+<LI> 7 NSEG, the number of segments,
+<LI> 8 NTRI, the number of triangles,
+<LI> 9 NQUA, the number of quadrilaterals,
+<LI> 10 NTET, the number of tetrahedra,
+<LI> 11 NPEN, the number of pentahedra,
+<LI> 12 NHEX, the number of hexahedra,
+<LI> 13 NSUP, the number of super-elements,
+<LI> 14 NEF, the number of boundary elements,
+<LI> 15 NOE, the number of nodes,
+<LI> 16 N1, the number of nodes on a segment or on an edge (excluding extremities),
+<LI> 17 ISET, the number of internal  nodes in a triangle or triangular face,
+<LI> 18 ISEQ, the number of internal  nodes in a quadrilateral or quadrilateral face, 
+<LI> 19 ISETE, the number of internal  nodes in a tetrahedron,
+<LI> 20 ISEPE, the number of internal  nodes in a pentahedron,
+<LI> 21 ISEHE, the number of internal  nodes in a hexahedron,
+<LI> 22 NP, the number of points,
+<LI> 23 NTYCOO, the type of coordinate values (2 here, see NOP1),
+<LI> 24 LPGDN, the biggest difference between the node numbers of an element +1,
+<LI> 25 NBEGM, the number of super-elements or descriptions in array NOP3,
+<LI> 26 LNOP5, the number of words of array NOP5,
+<LI> 27 NTACOO, the type of coordinate axis: 1 <b>x,y,z</b>;  2 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img192.gif">;  3  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img193.gif">.
+</UL>
+<P>
+<DT>Array NOP3:
+<DD> Eventual pointer.
+<P>
+If NBEGM (array NOP2) is non-zero, this integer array contains information which is relative to
+each super-element or description (this array is not  used currently).
+<P>
+<DT>Array NOP4:
+<DD> Vertex coordinates.
+<P>
+This NTYCOO type array contains the NDIM.NP  vertex coordinates:
+ X1, Y1, X2, Y2, ..., or X1, Y1, Z1, X2, ...
+<P>
+<DT>Array NOP5:
+<DD> Sequential description of the elements.
+<P>
+This integer array describes each element in the mesh sequentially. It contains:
+<P>
+  Loop I from 1 to NE
+  <UL><LI> NCGE, the element geometry code (1 = node, 2 = segment, 3 = triangle,
+      4 = quadrilateral, 5 = tetrahedron, 6 = pentahedron, 7 = hexahedron, 8 = super-element, etc.)
+     <LI> NMAE, the number of words required to store  the reference numbers of the faces, edges and vertices,
+     <LI> NDSDE, the element sub-domain number,
+     <LI> NNO, the number of nodes in the element,
+<P>
+     Loop J from 1 to NNO
+     <UL><LI> NONO(J), the number of node J of the element,
+     </UL> 
+     End of loop J.
+     <LI> if NCOPNP (see array NOP2) is zero: 
+     <UL><LI> NPO, the number of points in the element,
+        Loop J from 1 to NPO  
+        <OL><LI> NOPO(J), the number of point J of the element,
+        </OL> 
+        End of loop J.
+     </UL>
+     <LI> if NMAE is non-zero:
+        <UL><LI> INING, level indicator for information regarding the  reference numbers.
+<P>
+If INING = 3 only the vertex reference numbers are given, for INING = 2 the edge, followed by the 
+vertex reference numbers are given, and for <BR> INING = 1 the face, edge and vertex reference numbers are specified.
+<P>
+           Loop from 2 to NMAE
+           <OL><LI> if INING = 1, the face, followed by the edge and vertex, references.
+              <LI> if INING = 2, the edge, followed by the vertex, references,
+              <LI> if INING = 3, the vertex references,
+           </OL> 
+           End of loop.
+        </UL></UL> 
+  End of loop I.
+<P>
+ </DL>
+<P>
+<DL COMPACT><DT>INFOGE:
+<DD>  I.D.S. GEOM <BR>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Print certain items contained in a <A NAME=5638>&#160;</A> D.S. GEOM as a function of selection criteria.
+<P>
+<DT>Calling the module:
+<DD> Via preprocessor <b> INFOXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the common blank), call <b> INITI</b>, restore the D.S. GEOM to be processed into
+main memory (see SDREST [<A HREF="node76.html#bibnor">George et al. 1989d</A>]) in order to determine the addresses of the generic arrays, 
+GEO2, GEO3, ... GEO7, call the module:  <BR>
+<P>
+ CALL INFOGE (M,IOPT,TYPESD,NIVEAU,TAB2,TAB3,TAB4,<BR> 
+.  TAB5,TAB6,TAB7,NUMREC,XREC,YREC,ZREC)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> IOPT: selection option for printing items (see <b> INFONO</b> which proposes the same choices); here we may have:
+<UL><LI> 0: nothing
+<LI> -1: call <b> IMGEOM</b> where  NUMREC is the print parameter
+<LI> 1: print array GEO2
+<LI> 6: print point numbers with reference  NUMREC
+<LI> 10: print the elements of sub-domain number NUMREC
+<LI> 11: print the coordinates of point number NUMREC 
+</UL>
+<LI> TYPESD: the type of D.S., here 'GEOM'
+<LI> NIVEAU: the level of the D.S.
+<LI> TAB2,...,TAB7: arrays 'GEO2'...'GEO7'
+<LI> NUMREC: an integer parameter used in the selection process (see IOPT)
+<LI> XREC,YREC,ZREC: 3 real parameter values used in the selection process (see IOPT)
+<P>
+</UL>
+<P>
+<DT>Remark:
+<DD>
+As a result of the storage method used in this D.S., the choice governed by parameter  IOPT may induce delicate 
+and long computations. Consequently, only certain selections are possible. To access other options, we could:
+<P>
+<UL><LI> convert the D.S. GEOM into a D.S. NOPO
+<LI> and employ <b> INFONO</b> or <b> INFOXX</b> using this D.S. NOPO.
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>INFONO:
+<DD>  I.D.S. NOPO <BR>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Print certain items contained in a<A NAME=5657>&#160;</A>  D.S. NOPO as a function of selection criteria.
+<P>
+<DT>Calling the module:
+<DD> Via preprocessor <b> INFOXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b>, restore the appropriate D.S. NOPO into main memory
+(see <b> SDREST</b> [<A HREF="node76.html#bibnor">George et al. 1989d</A>]) in order to determine the addresses of the generic arrays NOP2, NOP4 and NOP5,
+call the module: <BR>
+<P>
+ CALL INFONO (M,IOPT,TYPESD,NIVEAU,TAB2,TAB4,<BR> 
+.  TAB5,NUMREC,XREC,YREC,ZREC) <BR>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> IOPT: selection option for items to be printed
+<UL><LI> 0: nothing
+<LI> -1: call <b> IMNOPO</b> with NUMREC as print parameter
+<LI> -2: mesh element verification (surface and volume test)
+<LI> 1: print array NOP2
+<LI> 2: print element number NUMREC
+<LI> 3: print elements containing point NUMREC
+<LI> 4: print the elements containing the point coordinates XREC, YREC, ZREC, or nearest
+<LI> 5: print the elements containing node NUMREC
+<LI> 6: print the numbers of the points with reference NUMREC
+<LI> 7: the same as above, but for nodes
+<LI> 8: print the elements that have an edge with reference NUMREC
+<LI> 9: print the elements that have an edge  or face with reference NUMREC
+<LI> 10: print the elements with sub-domain number NUMREC
+<LI> 11: print the coordinates of point number NUMREC
+<LI> 12: print the elements that have a face with reference NUMREC
+</UL>
+<LI> TYPESD: the type of D.S., here &quot;NOPO&quot;
+<LI> NIVEAU: the D.S.  level
+<LI> TAB2,...,TAB5: the arrays &quot;NOP2&quot;, ..., &quot;NOP5&quot;
+<LI> NUMREC: an integer used in the selection process (see IOPT)
+<LI> XREC,YREC,ZREC: 3 real numbers used in the selection process (see IOPT)
+<P>
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>INITI:
+<DD>    <BR> 
+<DL COMPACT><DT>Aim:
+<DD> Initialize the variables used in all the MODULEF library modules, in particular the initialization
+<A NAME=5673>&#160;</A> of the dynamic storage. 
+A call to this utility is therefore indispensable in all the main programs written by the user.
+<P>
+<DT>Calling the utility:
+<DD>     <BR>
+<P>
+CALL INITI (M,LM,IMPRE,NNN) <BR>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> LM: the number of words in this array
+<LI> IMPRE: the output parameter for execution (0: no printout, ..., 10: max printout)
+<LI> NNN: the print parameter for arrays (0: no printout, ..., 3 max printout), i.e. each
+operation concerned with dynamical storage of an array in the super array M is indicated.
+</UL>
+<P>
+<DT>Data:
+<DD> This subroutine reads a TITLE in free format.
+<P>
+<DT>Remark:
+<DD> The subroutine <b> INITIS</b><A NAME=5678>&#160;</A> has the same arguments as <b> INITI</b><A NAME=5680>&#160;</A> and 
+fulfills the same role, but does not require a title.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>MODNOP:
+<DD>  I.D.S. NOPO <BR> 
+   O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Construct a mesh<A NAME=5686>&#160;</A> from an existing mesh (I.D.S. NOPO) by translation, anisotropic 
+dilatation, rotation, symmetry, arbitrary linear transformation<A NAME=5687>&#160;</A>, or a combination 
+of these transformations.
+<P>
+This method applies to P1 Lagrange type elements.
+<P>
+<DT>Calling the module:
+<DD>
+Keywords <b> TRAN</b>, <b> DILA</b>, <b> ROTA</b> and <b> SYMD</b> of <BR>[4] <b> APNOPO</b> (2D) or <b> APNOP3</b> (3D), or 
+using preprocessor <b> MODNXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer arrays NNF and NNDSD of length 2 (if not used) or 
+2 LNNF and 2 LNDSD (see below), declare the integer array ITYPE of length NTRANS, declare the real 
+array TRANS with dimension 12 NTRANS, call <b> INITI</b>: <BR>
+<P>
+ CALL MODNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,NTRANS,<BR> 
+.  ITYPE,TRANS,INVER,LNNF,NNF,LNDSD,NNDSD) <BR>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> NTRANS: the number of successive transformations to apply to the mesh
+<LI> ITYPE(1:NTRANS): the type of NTRANS transformations:
+<UL><LI> 0: identity
+<LI> 1: translation of vector <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img194.gif">
+<LI> 2: symmetry with respect to a line with equation  <b>Ax+By+C=0</b>, or a plane
+with equation <b>Ax+By+Cz+D=0</b>
+<LI> 3: rotation by angle <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> around  a point (2D), or an axis (3D)
+<LI> 4: anisotropic dilatation with coefficients <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif">
+<LI> 10: arbitrary linear  transformation defined explicitly
+</UL> 
+<LI> TRANS(1:12,1:NTRANS): the values defining the transformations with, for transformation I:
+<UL><LI> identity: nothing
+<LI> translation: TRANS(1,I)=A, TRANS(2,I)=B and TRANS(3,I)=C the vector components
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img195.gif">
+<LI> 2D symmetry: TRANS(1,I)=A, TRANS(2,I)=B and TRANS(3,I)=C the parameters defining the symmetry
+<LI> 3D symmetry: TRANS(1,I)=A, TRANS(2,I)=B, TRANS(3,I)=C and 
+TRANS(4,I)=D the parameters defining the symmetry
+<LI> 2D rotation: TRANS(4,I)=X0, TRANS(5,I)=Y0, the center of rotation and TRANS(7,I)=<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">, its angle
+in degrees
+<LI> 3D rotation: TRANS(1,I)=A, TRANS(2,I)=B, TRANS(3,I)=C, the components of the rotational axis and
+TRANS(4,I)=X0, <BR>[4] TRANS(5,I)=Y0, TRANS(6,I)=Z0, TRANS(7,I)=<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">,
+ the coordinates of an invariant point and the rotation angle in degrees
+<LI> 2D dilatation: TRANS(1,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img196.gif">, TRANS(2,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img197.gif">, the dilation coefficients and
+ TRANS(4,I)=X0, TRANS(5,I)=Y0, an invariant point
+<LI> 3D dilatation: TRANS(1,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img196.gif">, TRANS(2,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img197.gif">, TRANS(3,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img198.gif">, the dilation
+coefficients and TRANS(4,I)=X0, TRANS(5,I)=Y0, <BR> 
+TRANS(6,I)=Z0, the coordinates of an invariant point
+<LI> linear transformation: A(1:3,1:3) and B(1:3), the matrix and RHS vector of the transformation
+defined by X' = AX + B.<BR> 
+The  9 terms of the matrix are input line per line in TRANS(1,I) to TRANS(9,I), the 3 terms
+of B are input in TRANS(10,I), ...
+</UL>
+<LI> INVER: element inversion if 1, 0 if not (see remark below)
+<LI> LNNF: the number of references to modify
+<LI> NNF: the reference correspondence array: <BR> 
+If  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> = NNF(1,j) and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> = NNF(2,j) then the items with number  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> (<b>j</b>-th number to modify)
+will have the number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> in the O.D.S.
+<LI> LNDSD: the number of sub-domain numbers to modify
+<LI> NNF: the array containing the correspondence between these numbers (same logic)
+</UL>
+<P>
+<DT>Remarks:
+<DD>   <BR> 
+In  the case of a negative isometry, it is necessary to inverse the direction of all the elements.
+This is left to the user: we will have inversion for the case where we perform a symmetry, a
+dilatation with  1 or 3 negative coefficients and for all
+linear transformations corresponding to a negative isometry.
+<P>
+The transformed mesh  can be equipped with other  physical attributes by associating new values to old reference or 
+sub-domain numbers.
+<P>
+This module can be used to change the physical numbers of the mesh by defining an identity as a geometric
+transformation.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>NOP2P1:
+<DD>  I.D.S. NOPO <BR> 
+   O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD>
+Transforms an I.D.S. NOPO<A NAME=5711>&#160;</A>, containing P2 type triangles, into an O.D.S. NOPO with P1 type
+triangles. Each P2 element is split into 3 P1 triangles. The node numbering remains unchanged.
+<P>
+This module permits post-processing. In fact, if a problem exhibits symmetries, it could be solved on
+one part of the domain only. It is, on the other hand, interesting to plot the results on the entire domain. 
+This is done by creating the symmetrical mesh of the part treated and the solution obtained by symmetry from 
+the solution actually calculated; the 2 meshes and 2 solutions obtained must then be added together (see
+RECOLC). These type of operations are only possible for P1 (or Q1) meshes. The initial data must thus be 
+converted to P1 (or Q1), which is the aim of this module.
+<P>
+<DT>Calling the module:
+<DD> Classical call:
+<P>
+<P>
+<P>
+Dimension  array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL NOP2P1 (M,NFNOPE,NINOPE,NFNOPS,NINOPS) <BR>
+<P>
+<P>
+<P>
+where
+<P>
+<UL><LI> M: is the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO.
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>NOPGEO:
+<DD>   I.D.S. NOPO <BR> 
+     O.D.S. GEOM
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Convert<A NAME=5720>&#160;</A> an I.D.S. of type NOPO<A NAME=5721>&#160;</A> into a O.D.S. of type GEOM.
+<DT>Calling the module:
+<DD> Via preprocessor <b> NOPGXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array m (in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL NOPGEO (M,NFNOPO,NINOPO,NFGEOM,NIGEOM) <BR>
+<P>
+<P>
+<P>
+where
+<P>
+<UL><LI> M: is the super array
+<LI> NF(NI)NOPO: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)GEOM: the same for the O.D.S. GEOM.
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>QUA4TR:
+<DD>  I.D.S.  NOPO <BR> 
+     O.D.S. NOPO <BR> 
+<DL COMPACT><DT>Aim:
+<DD> Transform a<A NAME=5731>&#160;</A> I.D.S. NOPO containing triangles and quadrilaterals into a O.D.S. NOPO 
+containing only triangles. Each quadrilateral element is split<A NAME=5732>&#160;</A> into 4 triangles.
+<DT>Calling the module:
+<DD> Keyword
+ <b> Q4T</b> of <b> APNOPO</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL QUA4TR (M,NFNOPE,NINOPE,NFNOPS,NINOPS) <BR>
+<P>
+<P>
+<P>
+where
+<P>
+<UL><LI> M: is the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO.
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>QUADRA:
+<DD>  I.D.S. NOPO <BR> 
+     O.D.S. NOPO <BR> 
+<DL COMPACT><DT>Aim:
+<DD>  create a mesh consisting of 
+quadrangles from mesh <A NAME=5743>&#160;</A> consisting of triangles (some 
+triangles  can be kept in the mesh)
+<DT>Calling the module:
+<DD> Classical call
+<P>
+<P>
+Dimension  array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL QUADRA (M,NFNOPE,NINOPE,NFNOPS,NINOPS)
+<P>
+<P>
+<P>
+where
+<P>
+<UL><LI> M: is the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO.
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<P>
+<P>
+<DL COMPACT><DT>QUALNO:
+<DD>  I.D.S. NOPO <BR>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> measure <A NAME=5754>&#160;</A> the quality of mesh. See [<A HREF="node76.html#guide6"><A NAME=tex2html633 HREF="../Guide6/welcome.html">Modulef User Guide -6</A></A>]
+<DT>Calling the module:
+<DD> Via the preprocessor QUALXX
+<P>
+ </DL> 
+ </DL>
+<P>
+<P>
+<P>
+<DL COMPACT><DT>RECOLC:
+<DD>  I.D.S. NOPO and B <BR> 
+    O.D.S. NOPO and B 
+<DL COMPACT><DT>Aim:
+<DD> Add<A NAME=5761>&#160;</A> together 2 meshes (the 2 I.D.S. NOPO) in order to form one single mesh (O.D.S. NOPO). <P>
+<P>
+Furthermore, this module can be used to add<A NAME=5762>&#160;</A> 2 D.S. B, containing the solution corresponding to 
+the 2 initial meshes in order to form the D.S. B corresponding to the mesh resulting from pasting together 
+the 2 initial meshes.
+<P>
+Meshes and solutions are of type P1.
+<P>
+The method used to allocate the common items (points, edges and faces) in the 2 initial meshes is based on encoding
+the  point positions by a hashing process. The common points are of two types:
+<P>
+<UL><LI> geometrical identity: 2 points are said to be identical if they have the same coordinates,
+<LI> total identity: 2 points are said to be totally identical if their positions are the same and if, furthermore,
+their reference numbers are the same.
+</UL>
+<P>
+The edges and faces are said to be identical if their extremities (in terms of points) are the same; we also have 
+the distinction seen above where the reference number is either taken into account, or not, in the item
+under consideration.
+<P>
+The parameter <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img199.gif"> defines the precision of the &quot;gluing&quot; operation.
+<P>
+<DT>Calling the module:
+<DD> Keyword <b> RECO</b> of <b> APNOPO</b> or <b> APNOP3</b>, or via preprocessor <b> RECOXX</b>, or
+by a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+ CALL RECOLC (M,M,EPS,NFNOP1,NINOP1,NFNOP2,NINOP2,<BR> 
+.  IOPT,IEB,NFB1,NIB1,NFB2,NIB2,NFNOPS,NINOPS,NTNOPS,<BR> 
+.  NFBS,NIBS,NTBS) <BR>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> EPS: the precision of the &quot;gluing&quot; together of the meshes
+<LI> NF(NI)NOP1: the support number of the I.D.S. NOPO number 1 and its level
+<LI> NF(NI)NOP2: the support number of the I.D.S. NOPO number 2 and its level
+<LI> IOPT:  &quot;gluing&quot; option
+<UL><LI> 0: geometric &quot;gluing&quot;
+<LI> 1: total &quot;gluing&quot;, i.e. taking the physical attributes into account
+</UL> 
+<LI> IEB: &quot;gluing&quot; together of 2 meshes if 0, of 2 meshes and their solutions if 1
+<LI> NF(NI)B1:  the support number of the I.D.S. B number 1 and its level
+<LI> NF(NI)B2:  the support number of the I.D.S. B number 2 and its level
+<LI> NF(NI)NOPS:  the support number of the O.D.S. NOPO and its level
+<LI> NF(NI)BS: the support number of the O.D.S. B and its level
+<LI> NT(NOPS)BS: the number of arrays associated to the O.D.S. (generally 0)
+</UL>
+<P>
+<DT>Remarks:
+<DD>    <BR> 
+In order to &quot;glue&quot; together large meshes, two super arrays, M1 and M2, could be used and the module can then be
+called by <BR>[4] CALL RECOLC(M1,M2,...)
+<P>
+If NTNOPS or NTBS is non-zero, it is necessary to input the following information on data cards 
+(free format): <BR>
+<P>
+Loop I from 1 to NTNOPS (NTBS)
+<UL><LI>  name of array I in 4 characters
+<LI> type of array (1 = integer, 2 = real simple precision, 4 = character, 5 = real 
+double precision, ...)
+<LI> number of words in this array
+<LI> the variables of this array
+<LI> comments on array I in 18 words of 4 characters.
+</UL> 
+End of loop.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>REFNOP:
+<DD>  I.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Find the elements of a face referenced by a given number (3D case), or an edge referenced by a given 
+number (2D case), in a mesh<A NAME=5784>&#160;</A>.
+<P>
+The element numbers are output to an array for later use.
+<P>
+<DT>Calling the module:
+<DD> Via preprocessor <b> REFNXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer array, TABNUM, of LTAB words, call <b> INITI</b> <BR>
+<P>
+CALL REFNOP (M,M,M,NFNOPE,NINOPE,NREF,TABNUM,LONG)
+<P>
+<P>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NREF:  the reference number sought
+<LI> TABNUM [O]: the numbers of the elements located
+<LI> LONG [O]: the total number of these elements
+</UL>
+<P>
+<DT>Remark:
+<DD>
+On entry, LTAB is set to a maximum as LONG is only known after computation.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>REFPOI:
+<DD>  I.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Find the points with reference numbers given in a mesh<A NAME=5793>&#160;</A>.
+<P>
+Output the numbers of these points to an array for later use.
+<P>
+<DT>Calling the module:
+<DD> Via preprocessor <b> REFPXX</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer array, TABNUM, of LTAB words long, call <b> INITI</b> <BR>
+<P>
+ CALL REFPOI (M,M,M,IACOOR,NP,NFNOPE,NINOPE,NREF,<BR> 
+.  TABNUM,LONG)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NREF:  the reference number sought
+<LI> TABNUM [O]: the numbers of the points located
+<LI> LONG [O]: the total number of these points
+<LI> IACOOR [O]: address in M of array NOP4
+<LI> NP [O]: number of points in the mesh
+</UL>
+<P>
+<DT>Remark:
+<DD> 
+On entry, LTAB is set to a maximum as LONG is only known after computation.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>REGMA2:
+<DD>  I.D.S. NOPO <BR> 
+   O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Regularize a 2D mesh<A NAME=5805>&#160;</A> by displacing each non-boundary vertex or vertex not specified by
+barycentering<A NAME=5806>&#160;</A>.
+<P>
+Certain points are not affected by this transformation:
+<UL><LI> the points situated on the boundary of the domain
+<LI> all points belonging to 2 elements with different  sub-domain numbers
+<LI> all points specified by the user
+<LI> all non-zero reference points.
+</UL>
+<P>
+<DT>Calling the module:
+<DD> Keyword <b> REGU</b> of <b> APNOPO</b>, or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer array, NPFIX, of NBFIX words, call <b> INITI</b> <BR>
+<P>
+ CALL REGMA2 (M,NFNOPE,NINOPE,NFNOPS,NINOPS,<BR> 
+.  NBI,NPFIX,NBFIX)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the support number of the O.D.S. NOPO and its level
+<LI> NBI:  the number of iterations to perform 
+<LI> NPFIX: the set of points fixed by the user
+<LI> NBFIX: the total number of fixed points
+</UL> 
+ </DL> 
+ </DL>
+<P>
+ inter.psfig:regu2Initial meshinterregu.psfig:regu21Regularized
+<P>
+<DL COMPACT><DT>RETRIN:
+<DD>  I.D.S. NOPO <BR> 
+    O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Split<A NAME=5826>&#160;</A> the<A NAME=5827>&#160;</A> elements of a mesh into sub-elements of the same type.
+<DT>Calling the module:
+<DD> Keyword <b> RETR</b> of <b> APNOPO</b> or <b> APNOP3</b>, or via preprocessor <b> RETRXX</b>, or
+by a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer array NNFRON of 1 or NBFRON words, declare the 
+logical FONINT and the external <b> FFRONT</b>, call <b> INITI</b> <BR>
+<P>
+ CALL RETRIN (M,NFNOPE,NINOPE,NFNOPS,NINOPS,NAUXI,N,<BR> 
+.  NBFRON,NNFRON,FONINT,FFRONT) <BR>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the support number of the O.D.S. NOPO and its level
+<LI> NAUXI: not used
+<LI> N: the number of subdivisions, each element resulting in N² or N³ elements per splitting. If N=-1 and
+for a mesh composed of triangles only, each triangle is split into three sub-triangles using the barycentre.
+<LI> NBFRON: the number of reference numbers defining the curved boundaries (2D case), or 0 (3D case)
+<LI> NNFRON: the set of reference numbers to describe in function <BR>[4] <b> FFRONT</b>
+<LI> FONINT: initialized to .FALSE.
+<LI> FFRONT: the name of the subroutine used for eventual projections
+</UL>
+<P>
+<DT>Remark:
+<DD> Function <b> FFRONT</b> is described in chapter <A HREF="node4.html#chap1">1</A>.
+<P>
+ </DL> 
+ </DL>
+<P>
+ afffin.psfig:retrInitial meshretr.psfig:retr1After splitting
+<P>
+<DL COMPACT><DT>ROTNOP:
+<DD>  I.D.S. NOPO <BR> 
+     O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Deform<A NAME=5852>&#160;</A> a mesh (I.D.S. NOPO) by rotation<A NAME=5853>&#160;</A>.
+<P>
+The method applies to P1 Lagrange type elements.
+<P>
+<DT>Calling the module:
+<DD> Keyword <b> ROTA</b> of <b> APNOPO</b> (2D), or <b> APNOP3</b> (3D), or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer arrays, NNF and NNDSD, of length 2 (if not used), or
+2 LNNF and 2 LNDSD (see below), call <b> INITI</b> <BR>
+<P>
+ CALL ROTNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,A,B,C,X0,<BR> 
+.  Y0,Z0,TETA,LNNF,NNF,LNDSD,NNDSD) <P>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO 
+<LI> A,B,C: the components of the rotational axis
+<LI> X0,Y0,Z0: the coordinates of a point on this axis, center of rotation 
+<LI> TETA: the rotational angle, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">, in degrees
+<LI> LNNF: the number of references to modify
+<LI> NNF: the array signifying the correspondence between  the references: <BR> 
+If  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> = NNF(1,j) and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> = NNF(2,j) then the items with  number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> (<b>j</b>-th number to modify)
+will have the number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> in the O.D.S.
+<LI> LNDSD: the number of sub-domain numbers to modify
+<LI> NNF: the array containing the correspondence between these numbers (same logic as above)
+</UL>
+<P>
+<DT>Remark:
+<DD> In 2D, A, B, C and Z0 are not used.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>SYMNOP:
+<DD>  I.D.S. NOPO <BR> 
+      O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Deform<A NAME=5866>&#160;</A> a mesh (I.D.S. NOPO) by symmetry<A NAME=5867>&#160;</A>.
+<P>
+The method applies to P1 Lagrange type elements.
+<P>
+<DT>Calling the module:
+<DD> Keyword <b> SYMD</b> of <b> APNOPO</b> (2D), or <b> SYMP</b> of <b> APNOP3</b> (3D), or a 
+classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), 
+declare the integer arrays, NNF and NNDSD, of length 2 
+(if not used), or 2 LNNF and 2 LNDSD (see below), call <b> INITI</b> <BR>
+<P>
+ CALL SYMNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,A,B,C,D,<BR> 
+.  LNNF,NNF,LNDSD,NNDSD) <BR>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> A,B,C,D: the coefficients of the equation of the line or plane of symmetry
+<LI> LNNF: the number of references to modify
+<LI> NNF: the array containing the correspondence between the references: <BR> 
+If <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> = NNF(1,j) and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> = NNF(2,j) then the items with number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> (<b>j</b>-th number to modify)
+will have the number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> in the O.D.S.
+<LI> LNDSD: the number of sub-domain numbers to modify
+<LI> NNF: the array containing the correspondence between these numbers (same logic as above)
+</UL>
+<P>
+<DT>Remark:
+<DD> In 2D, D is not used.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>TN3D2D:
+<DD>  I.D.S.  NOPO <BR> 
+    O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Transform a<A NAME=5881>&#160;</A> 3D mesh (I.D.S. NOPO) into a 2D mesh by setting the z-components to zero.
+<P>
+The method applies to P1 Lagrange type elements.
+<P>
+<DT>Calling the module:
+<DD> Classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+CALL TN3D2D (M,NFNOPE,NINOPE,NFNOPS,NINOPS) <BR>
+<P>
+<P>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+</UL>
+<P>
+<DT>Remark:
+<DD> No verification is performed.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>TRANOP:
+<DD>   I.D.S. NOPO <BR> 
+      O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Deform a mesh<A NAME=5890>&#160;</A> (I.D.S. NOPO) by translation<A NAME=5891>&#160;</A>.
+<P>
+The method applies to P1 Lagrange type elements.
+<P>
+<DT>Calling the module:
+<DD> Keyword <b> TRAN</b> of <b> APNOPO</b> (2D) or <b> APNOP3</b> (3D), or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer arrays, NNF and NNDSD, of length 2 
+(if not used), or 2 LNNF and 2 LNDSD (see below), call <b> INITI</b> <BR>
+<P>
+ CALL TRANOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,A,B,C,<BR> 
+.  LNNF,NNF,LNDSD,NNDSD) <BR>
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> A,B,C: the coefficients of the translation vector
+<LI> LNNF: the number of references to modify
+<LI> NNF: the array containing the correspondence between the references: <BR> 
+If <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> = NNF(1,j) and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> = NNF(2,j) then the items with number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> (<b>j</b>-th number to modify)
+will have the number <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif"> in the O.D.S.
+<LI> LNDSD: the number of sub-domain numbers to modify
+<LI> NNF: the array containing the correspondence between these numbers (same logic as above)
+</UL>
+<P>
+<DT>Remark:
+<DD> In 2D, C is not used.
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>TRCOAC:
+<DD>  I.D.S. NOPO <BR> 
+    O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Construct a mesh<A NAME=5904>&#160;</A>  (O.D.S. NOPO) containing the faces (3D) or edges (2D) in the initial 
+mesh, with given references numbers,  as elements.
+<P>
+<DT>Calling the module:
+<DD> keyword <b> EXTR</b> of <b> APNOPO</b> (2D) or <b> APNOP3</b> (3D), or a classical call:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the integer array, REF, of length NBREF, call <b> INITI</b> <BR>
+<P>
+ CALL TRCOAC (M,M,M,REF,NBREF,NFNOPE,NINOPE,NFNOPS, <BR> 
+.  NINOPS)
+<P>
+where
+<P>
+<UL><LI> M: is the super array
+<LI> REF: the set of reference numbers to consider<A NAME=5911>&#160;</A>
+<LI> NBREF: the total number of reference numbers to extract
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S  NOPO 
+</UL> 
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>TRNOPO:
+<DD>  I.D.S. NOPO or GEOM <BR>
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Plot<A NAME=5917>&#160;</A> a 2D or 3D mesh<A NAME=5918>&#160;</A> (I.D.S. NOPO or I.D.S. GEOM).
+<DT>Calling the module:
+<DD> Keyword <b> DESS</b> of <b> APNOPO</b> (2D) or <b> APNOP3</b> (3D) (see the remark relating
+to this keyword), or via preprocessor <b> TRNOXX</b><A NAME=5923>&#160;</A>.
+<P>
+ </DL>
+<P>
+For more detail, consult the MODULEF report [<A HREF="node76.html#bibtra">George et al. 1987</A>].
+<P>
+ </DL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1676 HREF="node66.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1680 HREF="node64.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1682 HREF="node68.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1684 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1685 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node67.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node67.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node67.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1683 HREF="node68.html">5 Tutorial examples</A>
+<B>Up: </B> <A NAME=tex2html1681 HREF="node64.html">4 List of the modules</A>
+<B> Prev: </B> <A NAME=tex2html1677 HREF="node66.html">4.2 Mesh generation modules</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

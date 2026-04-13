@@ -1,0 +1,241 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Création de la base des procédures</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Création de la base des procédures">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html658 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html664 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html666 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html668 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node39.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node39.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node39.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html667 HREF="node40.html"> Génération du fichier  POBA</A>
+<B>Sup.: </B> <A NAME=tex2html665 HREF="node34.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html659 HREF="node38.html"> Compilation et édition de liens</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05550000000000000000> Création de la base des procédures</A></H1>
+  <A NAME=seccreate_db>&#160;</A>
+<P>
+L'utilisateur a souvent besoin d'obtenir une réponse aux questions suivantes :  
+<UL><LI> quelles procédures appartiennent à la bibliothèque B ?
+<LI> la procédure P appelle quelles procédures ?
+<LI> le commun C se trouve dans quelles procédures ?
+<LI> quelles sont les bibliothèques nécessaires à l'exécution
+des procédures P1, P2, P3 ?
+<LI> etc ...
+</UL>
+<P>
+Pour cela, un système de base de données de type réseau a été développé. Pour
+créer cette base de données, il suffit d'exécuter le programme 
+<tt> PROCAT</tt> de la
+bibliothèque <b> ppal</b>. Ce programme appelle les sous-programmes suivants :
+<P>
+<PRE> UTII     ARRET    SYMO     CATA     SYMO     CATALL   SYMO     CATBFE   
+ SYMO     CATBFL   SYMO     CATCHC   SYMO     CATCRE   SYMO     CATDEC   
+ SYMO     CATERR   SYMO     CATFER   SYMO     CATLON   SYMO     CATOUN   
+ SYMO     CATRAM   SYMO     CATREC   SYMO     CATVDL   SYMO     CATX     
+ SYMO     CATXL    U_SUN    DINFO    UTII     ESPION   U_SUN    EXEC     
+ UTII     ICHAR4   U_SUN    IINFO    UTII     INITIS   U_SUN    KINFO    
+ UTII     LECTEU   UTII     LIBACT   UTII     LIBANA   UTII     LIBARG   
+ UTII     LIBCAL   UTII     LIBCOM   UTII     LIBDCL   UTII     LIBENT   
+ UTII     LIBHCD   UTII     LIBLEC   UTII     LIBMAJ   UTII     LIBNMB   
+ UTII     LIBRGL   UTII     LIBSCN   UTII     LIBTBK   U_SUN    MAJUSC   
+ U_SUN    OUVRIR   UTII     OUVRIS   UTII     PRALDY   PPAL     PROCAT   
+ SYMO     PROCAW   SYMO     PROCB    SYMO     PROCB1   SYMO     PRORES   
+ U_SUN    RETPAG   U_SUN    RINFO    U_SUN    TILT     U_SUN    TRUNIT
+</PRE>
+<P>
+Pour les machines ayant un éditeur de liens statique,
+il faut donc référencer les <BR> bibliothèques <b> ppal</b>, <b> symo</b>, 
+<b> util</b>
+et enfin la bibliothèque (ou les bibliothèques) d'utilitaires non portables
+(par exemple, sur IBM, IBMUTIA et IBMUTIF).<BR>
+<P>
+Par ailleurs, le programme <tt> PROCAT</tt> :
+<UL><LI> lit les données qui se trouvent dans le membre PPAD
+de la bibliothèque PPAD,
+<LI> crée un fichier en accès direct par un appel à OUVRIR dans le 
+sous-programme <BR>[4] CATOUV (RECL = 1024 mots = 4096 octets sur IBM).
+Le nom de ce fichier est retourné par la fonction PROFIC et peut être modifié
+(cf. &#167; <A HREF="node36.html#secnonport">9.2</A>).
+</UL>
+<P>
+Le listing obtenu sur UNIX est le suivant :
+<P>
+<PRE>$ head -3 symd
+A GENE C 9503 8 153521 ; A NMPR C _XTINHERIT A2DPD A2DPR A2HRD A2NSPD
+A2NSPR A2NSSD A2NSSR A2SPD A2SPR AAPB AB0D AB0R AB1D AB1R AB2D AB2R AB3D
+AB3R AB4D AB4R AB5D ABD ABTAWD ABTAXD ABTAYD ABTAZD ACABAM ACAP1D ACAP1R
+
+$ tail -3 symd
+21 4 1 14 52 1 4 42 42 42 1024 4 488 12 10005 18 32 33 1024 120 10 8
+2054 1 32 60 59 2 4 8 31 6663 6 3 10 40 104 13 9 12514 612 6 2 17 101 3
+2 4 8 8 5 2 351 1 13 2 7 20 2 1 104 17 48 3 36 ; F F
+
+$ procat
+
+ FICHIER DE DONNEES :
+ /u/pate/MODULEF/ascii/sta/s/ppad/symd.d                                         
+
+ BASE DES PROCEDURES :
+ /u/pate/MODULEF/hp700/sta/etc/proc.direct                                       
+ NOMBRE DE MOTS DANS GENE :  6
+ NOMBRE DE MOTS DANS NMPR :  9702
+ NOMBRE DE MOTS DANS NMBI :  102
+ NOMBRE DE MOTS DANS NMCO :  722
+ NOMBRE DE MOTS DANS PRBI :  4851
+ NOMBRE DE MOTS DANS PRAP :  51424
+ NOMBRE DE MOTS DANS PRCO :  40502
+ NOMBRE DE MOTS DANS LGCO :  361
+ NOMBRE DE MOTS DANS BIBI :  2601
+</PRE>
+<P>
+Une fois le fichier en accès direct créé, on interroge la base de données à
+l'aide du programme PROIMP. Ce programme appelle les sous-programmes suivants:
+<P>
+<PRE> UTII     ARRET    SYMO     CATBFL   SYMO     CATCHC   SYMO     CATDEC   
+ SYMO     CATERR   SYMO     CATFER   SYMO     CATLON   SYMO     CATOUA   
+ SYMO     CATREC   SYMO     CATX     SYMO     CATXL    U_SUN    DINFO    
+ UTII     ESPION   U_SUN    EXEC     UTII     ICHAR4   U_SUN    IINFO    
+ UTII     INITIS   U_SUN    KINFO    UTII     LECTEU   UTII     LIBACT   
+ UTII     LIBARG   UTII     LIBCOM   UTII     LIBDCL   UTII     LIBTBK   
+ U_SUN    OUVRIR   UTII     OUVRIS   UTII     PRALDY   SYMO     PROBB    
+ SYMO     PROBBA   SYMO     PROBBC   SYMO     PROBBM   SYMO     PROBBP   
+ SYMO     PROBBT   SYMO     PROFER   SYMO     PROIMA   SYMO     PROIMN   
+ PPAL     PROIMP   SYMO     PROIMT   SYMO     PROIMW   SYMO     PROLC    
+ SYMO     PROPB    SYMO     PROPC    SYMO     PROPC1   SYMO     PROPC2   
+ SYMO     PROREC   U_SUN    TILT     U_SUN    TRUNIT
+</PRE>
+<P>
+A l'exécution, le programme PROIMP lit le fichier créé par le programme <BR> 
+PROCAT, et dont le nom est retourné par la fonction KINFO.
+L'utilisateur est guidé en permanence par
+des menus, comme le montre l'exemple suivant
+(le signe &quot;--&quot; précède les explications ajoutées ici) :
+<P>
+<PRE>B$
+ **** COMMANDE   ( OU ? = AIDE ) ? 
+?
+
+ BB   : RELATIONS BIBLIOTHEQUES &lt;--&gt; BIBLIOTHEQUES
+ F    : FINIR (IDENTIQUE A Q)
+ G    : GENERALITES
+ LC   : LONGUEUR D'UN COMMON
+ NB   : NOMS DES BIBLIOTHEQUES
+ NC   : NOMS DES COMMONS
+ NP   : NOMS DES PROCEDURES
+ PA   : RELATIONS ENTRE PROCEDURES ET PROCEDURES
+ PB   : RELATIONS ENTRE PROCEDURES ET BIBLIOTHEQUES
+ PC   : RELATIONS ENTRE PROCEDURES ET COMMONS
+ P*   : FERMETURE TRANSITIVE DES PROCEDURES APPELEES
+ Q    : QUITTER LE PROGRAMME (IDENTIQUE A F)
+
+ **** COMMANDE   ( OU ? = AIDE ) ? 
+P*
+
+ OPTION CHOISIE : 
+    A          ARBRE DES PROCEDURES
+    B          TABLEAU DES BIBLIOTHEQUES
+    P          TABLEAU DES PROCEDURES
+    BP         TABLEAU DES BIBLIOTHEQUES + PROCEDURES
+    F          FICHIER DES BIBLIOTHEQUES + PROCEDURES
+    (RETURN)   QUITTER
+A
+
+ PROCEDURE ?   (OU RETURN=QUITTER)
+IMALDY                   -- Arbre des sous-programmes appelés par IMALDY
+    1 ARRET    IINFO     -- IMALDY appelle ARRET, IINFO, ZALDY6
+    2 '        TILT      -- ARRET  appelle IINFO, TILT
+    3 IINFO    (   1)    -- Chaque numéro entre parenthèses renvoie à
+                            la ligne où le s.p. a déjà été mentionné
+    4 ZALDY6   INTCHA    -- etc..
+    5 '        NBMCHA
+
+ PROCEDURE ?   (OU RETURN=QUITTER)
+
+
+ OPTION CHOISIE : 
+    A          ARBRE DES PROCEDURES
+    B          TABLEAU DES BIBLIOTHEQUES
+    P          TABLEAU DES PROCEDURES
+    BP         TABLEAU DES BIBLIOTHEQUES + PROCEDURES
+    F          FICHIER DES BIBLIOTHEQUES + PROCEDURES
+    (RETURN)   QUITTER
+BP
+
+ PROCEDURE ?   (OU RETURN=QUITTER)
+SDREST
+
+ PROCEDURE ?   (OU RETURN=QUITTER)
+SDSAUV
+
+ PROCEDURE ?   (OU RETURN=QUITTER)
+
+
+ BIBLIOTHEQUES + PROCEDURES :
+
+ UTII     ARRET    UTII     CHAINT   UTII     CHAR4    UTII     ECPDIR   
+ UTII     ECRDIR   UTSD     ECTASD   UTSD     ESTASF   UTII     ICHAR4   
+ U_SUN    IINFO    UTII     IMALDY   UTII     IMATAB   UTII     INCANO   
+ UTII     INCAPA   UTSD     INICSD   UTII     INTCHA   UTII     LECDIR   
+ UTII     LEPDIR   UTSD     LETASD   UTII     LIBINQ   UTII     MESDIR   
+ UTII     NBMCHA   UTII     NOM      UTII     NUMALP   UTII     OUVDIR   
+ U_SUN    OUVRIR   UTII     OUVRIS   UTII     READRE   UTSD     RETASD   
+ U_SUN    RETPAG   UTSD     SAUCSD   UTSD     SDDESC   UTSD     SDECRI   
+ UTSD     SDLECT   UTSD     SDRECH   UTSD     SDREST   UTSD     SDSAUV   
+ U_SUN    TILT     UTII     TROUVE   UTII     TRTATA   UTII     TUER     
+ UTII     ZALDY1   UTII     ZALDY2   UTII     ZALDY3   UTII     ZALDY4   
+ UTII     ZALDY6   
+
+ NOMBRE D'ELEMENTS DU TABLEAU PRECEDENT :      90
+
+ OPTION CHOISIE : 
+    A          ARBRE DES PROCEDURES
+    B          TABLEAU DES BIBLIOTHEQUES
+    P          TABLEAU DES PROCEDURES
+    BP         TABLEAU DES BIBLIOTHEQUES + PROCEDURES
+    F          FICHIER DES BIBLIOTHEQUES + PROCEDURES
+    (RETURN)   QUITTER
+
+
+ **** COMMANDE   ( OU ? = AIDE ) ? 
+Q
+ NOMBRE DE MOTS UTILISES :  70956 /     2000000
+</PRE>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html658 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html664 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html666 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html668 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node39.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node39.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node39.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html667 HREF="node40.html"> Génération du fichier  POBA</A>
+<B>Sup.: </B> <A NAME=tex2html665 HREF="node34.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html659 HREF="node38.html"> Compilation et édition de liens</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

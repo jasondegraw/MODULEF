@@ -1,0 +1,63 @@
+      SUBROUTINE TS3Q2D(M,NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,NDSDE,
+     +           X,Y,Z,VOL,LVOL,SURF,LSURF,NOREF,NDSM,NFPOBA,LCPT,BE)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DES SECONDS MEMBRES DE L ELEMENT HEXA3Q2D THERMIQUE
+C ---
+C PARAMETRES D'ENTREE :  VOIR TS2P1D
+C -------------------
+C NFPOBA : NO DU FICHIER DIRECT DES TABLEAUX AUXILIAIRES DE L HEXAEDRE
+C PARAMETRES RESULTATS :
+C ----------------------
+C BE     : TABLEAUX DES SECONDS MEMBRES ELEMENTAIRES
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PROGRAMMEUR  :J.N.RICHET    LAN189   1979   PL.GEORGE
+C  ..................................................................
+      DIMENSION M(*),X(*),Y(*),Z(*),VOL(*),SURF(*),BE(NDSM,*)
+      INTEGER NOREF(*),NOTEL(*)
+      DATA IAPOID,IAVP,IVDPQ1,IVDPS1,IAVPS/0,0,0,0,0/
+C
+      NPOID  = ICHAR4('3T2I')
+      NVP    = ICHAR4('3T2V')
+      NVDPQ1 = ICHAR4('3T1D')
+      NVDPS1 = ICHAR4('2T1D')
+      NVPS   = ICHAR4('2T2V')
+      NMMAST = 20 * NDSM
+      NSTOC = -1
+      IF ( NOCAL .LE. 1 ) THEN
+         NINDI  = 2
+         NTYTA  = 2
+         NPI    = 27
+         LVOL   = NDSM * NPI
+         NPIS   = 9
+         LSURF  = NDSM * NPIS
+         CALL FINDEL(M,2,NPOID ,IAPOID,NFPOBA)
+         CALL FINDEL(M,2,NVP   ,IAVP  ,NFPOBA)
+         CALL FINDEL(M,2,NVDPQ1 ,IVDPQ1,NFPOBA)
+         CALL FINDEL(M,2,NVDPS1 ,IVDPS1,NFPOBA)
+         CALL FINDEL(M,2,NVPS  ,IAVPS ,NFPOBA)
+         RETURN
+      END IF
+C
+      CALL FINDIA(NPOID,IAPOID)
+      CALL FINDIA(NVP  ,IAVP  )
+      CALL FINDIA(NVDPQ1,IVDPQ1)
+      CALL FINDIA(NVDPS1,IVDPS1)
+      CALL FINDIA(NVPS ,IAVPS )
+      IF(IAPOID.LE.0 .OR. IAVP.LE.0 .OR. IVDPQ1.LE.0 .OR.
+     +   IVDPS1.LE.0 .OR. IAVPS.LE.0 ) THEN
+         CALL FINDEL(M,2,NPOID ,IAPOID,NFPOBA)
+         CALL FINDEL(M,2,NVP   ,IAVP  ,NFPOBA)
+         CALL FINDEL(M,2,NVDPQ1 ,IVDPQ1,NFPOBA)
+         CALL FINDEL(M,2,NVDPS1 ,IVDPS1,NFPOBA)
+         CALL FINDEL(M,2,NVPS  ,IAVPS ,NFPOBA)
+      END IF
+C
+      NPI    = M(IAPOID )
+      NPIS   = M(IAPOID+1)
+      NTYP   = 0
+      NPE    = 8
+      NPFACE = 4
+      CALL TS3Q2X(NTYP,NPE,NPFACE,NOTEL,NOREF,NDSM,NPI,M(IAPOID+2),
+     +            NPIS,M(IAPOID+2+NPI),NDSDE,X,Y,Z,VOL,SURF,
+     +            M(IAVP),M,M(IVDPQ1),M,M(IVDPS1),M(IAVPS),BE)
+      END

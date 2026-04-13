@@ -1,0 +1,103 @@
+      SUBROUTINE STOKER(U,P,IIP,IFP,JBP,ADIP,LBAP,ADFP,LBFP,
+     +MINP,IBU1,IBU2,ADIU,LBAU,ASTO,LBST,J21,ITRI,IQUA,
+     +JBU,AJAI,VAR,NSU,X,Y,UD,UL,PL)
+C ----------------------------------------------------------------------
+C PROGRAMMEUR : CONCA
+C               D. STEER  INRIA
+C               C. BOURGOIN  -  STAGE  SNCF  -
+C ----------------------------------------------------------------------
+C
+C     RESOLUTION DU PROBLEME DE TYPE STOKES
+C
+C     EN ENTREE :
+C              P   SECOND  MEMBRE  DE  1.STO
+C              U   SECOND  MEMBRE  DE  2.STO
+C                   CONTRIBUTION DE  - INT( GRAD(P) . V ) NON PRISE
+C                   EN COMPTE
+C
+C
+C     EN SORTIE :
+C              U  SOLUTION DU PROBLEME  DE STOKES
+C              P  SOLUTION DU PROBLEME  DE STOKES
+C
+C VECTEURS AUXILIAIRES DE CALCUL :
+C              UD,UL  VECTEURS VITESSE
+C              PL     VECTEUR PRESSION
+C
+C ----------------------------------------------------------------------
+C
+      DOUBLE PRECISION U(*),P(*),UD(*),UL(*),PL(*)
+      DOUBLE PRECISION ADIP(*),ADFP(*),ADIU(*),ASTO(*),
+     +AJAI(2,2,*),VAR(2,*),AUX,COEGPV
+      DIMENSION IIP(*),IFP(*),JBP(*),LBAP(*),LBFP(*),IBU1(*),LBAU(*),
+     +LBST(*),ITRI(6,*),JBU(*),NSU(6,*),MINP(*),IBU2(*),X(*),Y(*),
+     +J21(*),IQUA(8,*)
+      COMMON/NSC002/NSTP,NSTU,NSTU2,NTRI,NSIU,NSFU,NSIP,NSFP
+C
+C
+C     CALCUL DE PO  UO  QIO
+C
+C     PO=P(O,F)
+C
+      CALL DESREB(P,IIP,ADIP,LBAP,NSIP)
+C
+C     UO=U(O,F)
+C
+      COEGPV=1.
+      CALL STIPDU(P,U,COEGPV,J21,ITRI,IQUA,JBU,X,Y,UD)
+      CALL DESREB(U,IBU1,ADIU,LBAU,NSIU)
+      CALL DESREB(U,IBU2,ADIU,LBAU,NSIU)
+C
+C     QIO=QI(O,F)
+C
+      CALL STIDUP(U,PL,J21,ITRI,IQUA,AJAI,VAR,NSU,X,Y)
+      CALL DESREB(PL,IIP,ADIP,LBAP,NSIP)
+C
+C     CALCUL DE LAMBDA
+C
+      CALL STIUQM(PL,IIP,IFP,ADFP,LBFP,MINP,UL)
+      NI=IFP(NSFP)
+      PL(NI)=0.
+      CALL DESREB(PL,IFP,ASTO,LBST,NSFP)
+C
+C     CALCUL DE PLAMBDA ULAMBDA
+C
+C     PLAMBDA=P(LAMBDA,O)
+C
+      DO 10 I=1,NSIP
+      NI=IIP(I)
+      PL(NI)=0.
+   10 CONTINUE
+      DO 30 J=1,NSFP
+      LIMI=LBFP(J)+1
+      LIMS=LBFP(J+1)
+      NI=MINP(J)-1
+      NJ=IFP(J)
+      AUX=PL(NJ)
+      DO 20 I=LIMI,LIMS
+      NI=NI+1
+      IF(JBP(NI).LE.0) GO TO 20
+      PL(NI)=PL(NI)-ADFP(I)*AUX
+   20 CONTINUE
+   30 CONTINUE
+      CALL DESREB(PL,IIP,ADIP,LBAP,NSIP)
+C
+C     ULAMBDA=U(LAMBDA,0)
+C
+      DO 40 I=1,NSTU2
+      UL(I)=0.
+   40 CONTINUE
+      CALL STIPDU(PL,UL,COEGPV,J21,ITRI,IQUA,JBU,X,Y,UD)
+      CALL DESREB(UL,IBU1,ADIU,LBAU,NSIU)
+      CALL DESREB(UL,IBU2,ADIU,LBAU,NSIU)
+C
+C     SOLUTION FINALE  U=UO+UL
+C                      P=PO+PL
+C
+      DO 50 I=1,NSTU2
+      U(I)=U(I)+UL(I)
+   50 CONTINUE
+      DO 60 I=1,NSTP
+      P(I)=P(I)+PL(I)
+   60 CONTINUE
+      END

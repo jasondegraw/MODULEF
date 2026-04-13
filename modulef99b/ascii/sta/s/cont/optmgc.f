@@ -1,0 +1,73 @@
+      SUBROUTINE OPTMGC (M,MUA5,MUA4,LIMLIG,LIMCOL,UNT,SM,SMCL,RES,
+     .                     NTYP,TVCU,IDNF,XMU,G,GI,A1,F1,U2,U3,TU3,
+     .                     IC,C1,W)
+C
+C***********************************************************************
+C     BUT : RECHERCHE DE LA VALEUR OPTIMALE DE OMEGA POUR LA METHODE DE
+C           GAUSS-SEIDEL SURRELAXEE AVEC CONDENSATION.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, FEVRIER 1990                 :
+C-----------------------------------------------------------------------
+C
+      LOGICAL          ACTGFR,ETURES
+      INTEGER          IC(NBNS,2),IDNF(2,*),LIMCOL(NTDL),LIMLIG(NTDL),
+     .                 M(*),MUA4(NTDL+1),NTYP(NTDL,2)
+      REAL             A1(NBNS,NBNS),TU3(NBNS),U3(NBNS)
+      DOUBLE PRECISION C1(NTDL,NBNS),DOMEG,F1(NBNS),G(*),GI(*),MUA5(*),
+     .                 OMEGA,OMEGA1,OMEGA2,RES(NTDL),SM(NTDL),
+     .                 SMCL(NTDL),SUM,S1,TVCU(*),UNT(NTDL),U2(NTDL),
+     .                 W(NTDL),X,XMU(*),X1
+      COMMON /CTFPAR/  NTDL,CTFPA1(7),NBNF,CTFPA2,NBNS,CTFPA3(4)
+      COMMON /CTFRES/  IBID0,ITERAT,IREACT,CTFRE1,MAXITR,MINITR,ISR,
+     .                 CTFRE2,OMEGA,OMEGA1,OMEGA2,SUM,CTFRE3(5)
+      COMMON /CTFLOG/  CTFLO1(5),ACTGFR,CTFLO2(9)
+      COMMON /CTFINT/  IBID1,CTFIN1(3),S1,CTFIN2(5)
+C
+C - - INITIALISATION DE LA RECHERCHE DE OMEGA OPTIMUM
+C
+      IW    = IINFO ('I')
+      IMPRE = IINFO ('BAVARD')
+      IF (IMPRE.GT.1)  THEN
+         IMPRE = 1
+         CALL BAVARD (IMPRE)
+      END IF
+      X1    = OMEGA1
+      OMEGA = OMEGA1
+      X     = DFLOAT (ISR-1)
+      IF (X.LE.0.D0)  X = 1.D0
+      DOMEG = (OMEGA2-OMEGA1)/X
+C
+      IF (IMPRE.GT.0)  WRITE (IW,'(//8X,72(1H+)/8X,''* PROCEDURE DE RECH
+     .ERCHE DU COEFFICIENT DE SURRELAXATION OPTIMAL''/47X,''OMEGA1  (DEP
+     .ART) :'',E15.6/47X,''OMEGA2 (ARRIVEE) :'',E15.6/48X,''NOMBRE D''''
+     .ESSAIS :'',I15)')  SNGL (OMEGA1),SNGL (OMEGA2),ISR
+C
+C - - RESOLUTION
+C
+    1 CALL   GSRPCD (M,MUA5,MUA4,LIMLIG,LIMCOL,UNT,SM,SMCL,RES,NTYP,
+     .                 TVCU,IDNF,XMU,G,GI,A1,F1,U2,U3,TU3,IC,C1,W)
+C
+C - - IMPRESSIONS
+C
+      IF (IMPRE.GT.0)  THEN
+         WRITE (IW,'(//10X,''OMEGA :'',E16.7,5X,20(1H-))')  SNGL (OMEGA)
+         IF (ITERAT.GE.MAXITR)  WRITE (IW,'(10X,''IL N''''Y A PAS EU CON
+     .VERGENCE SUR LE NOMBRE MAXIMUM D''''ITERATIONS FIXE...'')')
+         WRITE (IW,'(10X,''NOMBRE D''''ITERATIONS      :'',I15/10X,''VAL
+     .EUR MOYENNE DU RESIDU :'',D15.7/10X,''TEST DE CONVERGENCE S1   :''
+     .,D15.7/10X,36(1H-))')   ITERAT,SUM,S1
+         IF (ACTGFR)  WRITE (IW,'(10X,''NOMBRE DE REACTUALISATIONS DES S
+     .EUILS DE GLISSEMENT :'',I10)')  IREACT
+      END IF
+C
+C - - AJUSTEMENT DU COEFFICIENT DE SURRELAXATION
+C
+      IF (DABS (OMEGA-OMEGA2).GT.1.D-6)  THEN
+         CALL VTZERO (NBNS,U3)
+         IF (ACTGFR)  CALL VTZERO (2*NBNF,G)
+         X1    = X1+DOMEG
+         OMEGA = X1
+         GO TO 1
+      END IF
+C
+      END

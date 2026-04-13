@@ -1,0 +1,755 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Généralités</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Généralités">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html516 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html522 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html524 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html526 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html527 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node12.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node12.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node12.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html525 HREF="node13.html">2.2 Les modules COMAC2COMAC3 et </A>
+<B>Sup.: </B> <A NAME=tex2html523 HREF="node11.html">2 Interpolation</A>
+<B> Préc.: </B> <A NAME=tex2html517 HREF="node11.html">2 Interpolation</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04210000000000000000> Généralités</A></H1>
+<P>
+Dans la bibliothèque Modulef, l'étape d'interpolation consiste
+en :
+<UL><LI> choix du type de problème (thermique - élastique - ...)
+<LI> choix de l'interpolation physique
+<LI> choix de l'interpolation géométrique
+</UL>
+<P>
+Nous donnons maintenant quelques informations sur chacune de ces
+trois étapes, ainsi que quelques principes généraux sur
+l'utilisation des modules d'interpolation.
+
+<P>
+<H2><A NAME=SECTION04211000000000000000> Choix du type de problème</A></H2>
+<P>
+Le type de problème à résoudre est donné par l'intermédiaire
+du <b> nom de la bibliothèque</b> (<tt> NOMBIB</tt>) et du <b> nom du ou des
+éléments finis</b> utilisés (tableau <tt> ICODEL</tt>).
+Deux possibilités se présentent,
+<OL><LI> l'utilisateur appelle une ou des bibliothèques existantes
+(ELAS, THER, FLUI ou une bibliothèque personnelle)
+<LI> l'utilisateur utilise des cartes de données (cette dernière
+possibilité est possible uniquement si l'on utilise le module
+COMACO).
+</OL> 
+L'utilisation standard correspond au premier cas. Le nom de la
+bibliothèque est THER pour un problème thermique, ELAS pour un
+problème élastique, ... Le nom de l'élément fournit des
+renseignements supplémentaires sur le problème à traiter : 2D,
+3D ou axisymétrique, élasticité plane, plaques ou coques et
+indique aussi la formulation variationnelle choisie.
+<P>
+<H2><A NAME=SECTION04212000000000000000>2.1.2 Interpolation physique</A></H2>
+<P>
+La formulation variationnelle d'un problème nous donne les inconnues
+variationnelles 
+ou fonctionnelles
+de ce problème <i> continu</i> (par opposition au problème <i>
+discret</i>).
+<P>
+Chacune des inconnues variationnelles est, par définition de la
+méthode des éléments finis, interpolée sur tout ou une partie
+d'un élément par une fonction simple, généralement un
+polynôme, qui fait partie d'un espace vectoriel de dimension finie.
+Un choix de base particulièrement intéressant fait intervenir comme
+coefficient, la valeur de l'inconnue, de ses dérivées ou
+..., en certains noeuds de l'élément.
+<P>
+La connaissance des inconnues en chaque noeuds de l'élément
+entraîne celle de la solution sur tout l'élément. Ces valeurs
+discrètes une fois regroupées pour tous les éléments qui
+recouvrent le domaine, constituent les inconnues du système
+linéaire global. L'étude des structures mécaniques ayant été
+la source de la méthode des éléments finis, Zienkiewicz a
+nommé une telle inconnue <b> degré de liberté
+généralisé</b><A NAME=872>&#160;</A>.
+<P>
+La signification d'un degré de liberté (en abrégé d.l.)
+peut être diverse. Afin de fournir des résultats clairs, un <b>
+mnémonique</b><A NAME=874>&#160;</A>, repéré par un numéro de code,
+  est associé à chacun d'eux :
+<DL COMPACT><DT>1 : VN 
+<DD>  valeur au noeud
+<DT>2 : DX 
+<DD>  dérivée en X au noeud
+<DT><DD> ...
+<DT>15 : DDTN 
+<DD> dérivée seconde tangente-normale au noeud
+<P>
+ </DL> 
+(pour plus de détails consultez  [<A HREF="node49.html#bibguide2"><A NAME=tex2html128 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>] et, plus
+particulièrement  le tableau MAI8 de la S.D. MAIL)
+<P>
+Généralement, le d.l. exprime une valeur de l'inconnue
+variationnelle ou de ses dérivées en un point. Ce point qui
+supporte les degrés de liberté d'au moins une inconnue
+variationnelle sera appelé désormais un <b> noeud</b><A NAME=903>&#160;</A>.
+<P>
+Un noeud peut supporter un ou plusieurs d.l. de une
+ou plusieurs inconnues variationnelles et, pour une inconnue existe une
+hiérarchie. <BR>
+<P>
+<b> Exemple 1 :</b><BR> 
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+inconnue variationnelle 1 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> DX </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> DY </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> DZ </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+inconnue variationnelle 2 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> DN </TD></TR>
+</TABLE>
+<P>
+Les numéros locaux des d.l. de ce noeud sont respectivement 1, 2,
+3, 4, 5, 6.
+<P>
+ Un élément fini comprend plusieurs noeuds (sauf s'il simule un ressort).
+<P>
+ La numérotation locale des noeuds de l'élément est, quant
+à elle, fixée suivant la probabilité de plus grande utilisation
+c'est-à-dire :
+<UL><LI> les sommets,
+<LI> les noeuds des arêtes,
+<LI> les noeuds des faces,
+<LI> les noeuds des internes.
+</UL>
+<P>
+ La numérotation locale de l'ensemble des d.l. des noeuds d'un
+élément se déduit de celle des noeuds :
+les d.l. du premier noeud d'abord, ceux du second ensuite ...<BR>
+<P>
+<b> Exemple 2 :</b> <BR> 
+<TABLE COLS=2 BORDER RULES=GROUPS>
+<COLGROUP><COL ALIGN=JUSTIFY WIDTH="5cm"><COLGROUP><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="142">
+<P>
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif"><P>
+  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=4 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif"> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> inconnue 1 : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> valeur au noeud  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> DX </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> dérivée en X        </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> DY </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> dérivée en Y        </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> inconnue 2 : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> valeur au noeud  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif"> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> inconnue 2 : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> valeur au noeud  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> inconnue 1 : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> valeur au noeud
+</TD></TR>
+</TABLE>
+</TD></TR>
+</TABLE>
+<P>
+ soit une interpolation
+<UL><LI> P3-Hermite pour la 1ère inconnue
+variationnelle 
+<LI> P2-Lagrange pour la 2ème inconnue
+variationnelle 
+</UL> 
+La numérotation locale, des d.l. de l'élément,
+utilisée lors de la présentation des matrices et seconds membres
+élémentaires est la suivante :<BR> 
+
+<TABLE COLS=9 BORDER FRAME=VSIDES RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+numéro du d.l. </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 2 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>3 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 4 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 5 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 6 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 7 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 8 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+noeud       </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=4> 1</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=4>2</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+mnémonique     </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> VN(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> DX(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> DY(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> VN(2) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> VN(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> DX(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> DY(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> VN(2)</TD></TR>
+</TABLE>
+<P>
+<TABLE COLS=9 BORDER FRAME=VSIDES RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+numéro de d.l. </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>9 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 10 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 11 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 12 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 13 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 14 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 15 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 16 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+noeud        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=4>3</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 4 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 5 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 6 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 7</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+mnémonique     </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> VN(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> DX(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> DY(1) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> VN(2) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>VN(2) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>VN(2) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>VN(2) </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>VN(1) </TD></TR>
+</TABLE>
+ 
+<P>
+ où VN(i) désigne la valeur au noeud de la i-ème inconnue variationnelle.
+<P>
+ Un maillage comprend de nombreux éléments. Certains
+noeuds sont communs à plusieurs éléments. Par suite, les d.l.
+de ces noeuds sont généralement communs à ces éléments.
+<P>
+<b> Exemple 3 :</b> <BR> 
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P>
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img40.gif"><P>
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Le noeud <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img41.gif"> est commun aux 5 éléments mais fournit au
+système global à résoudre, dans le cadre de l'exemple 2
+seulement 4
+d.l. :
+</TD></TR>
+</TABLE>
+<P>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif"></DIV>
+<P>
+ Afin de décrire sans ambiguïté les noeuds d'un
+élément du maillage une méthode consiste à les numéroter
+globalement de 1 à NOE.
+<P>
+ Un élément est topologiquement décrit par la liste de ses
+noeuds dans cette numérotation globale. Cette numérotation
+globale des noeuds induit celle, globale, des degrés de liberté,
+cette numérotation varie de 1 à NTDL, où NTDL est la dimension du
+système à résoudre.
+<P>
+<b> Exemple 4 :</b> <BR> 
+Si l'on reprend le même type d'interpolation que dans l'exemple 2,
+la numérotation des d.l. des noeuds décrits en
+figure <A HREF="#figcoma3">2.1</A>
+est donnée dans le tableau <A HREF="node12.html#tabcoma3">2.1</A>.
+<P><A NAME=1406>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img45.gif">
+<BR><STRONG>Figure:</STRONG> <i> </i><A NAME=1402ii1402>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1409>&#160;</A>
+<P>
+
+<TABLE COLS=17 BORDER FRAME=VSIDES RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=12> Sommets</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=3>Milieux</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1>Barycentre</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ noeud</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=4> 1</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=4>10</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=4> 12</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 2 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 11 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 3 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 13</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ n°d.l. </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 2 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>3 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 4 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 30 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 31 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 32 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 33 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 35 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 36 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 37 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 38 
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 5 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 34 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 6 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 44 </TD></TR>
+</TABLE>
+ 
+<P>
+<BR><STRONG>Table:</STRONG> Numérotation des degrés de liberté des noeuds<A NAME=tabcoma3>&#160;</A><BR>
+<P>
+<P>
+ Comment s'y retrouver parmi toutes ces numérotations ?
+<UL><LI>  La présentation des noeuds (respectivement d.l.) est celle de la
+numérotation locale des noeuds (respectivement d.l.). Le module
+COMACO construit la S.D. MAIL et présente les numéros globaux des
+noeuds dans l'ordre de la numérotation locale des noeuds.
+<LI> La  S.D. NDL1, construite par le module CONDL1, exploitée à l'aide
+des fonctions LRNDL1 et NDL retourne pour chaque noeud du maillage
+le numéro global du dernier degré de liberté associé à ce
+noeud. Pour plus de détails sur le module CONDL1 et les fonctions
+LRNDL1 et NDL, consultez le paragraphe <A HREF="node15.html#parcondl1">2.4</A>
+page <A HREF="node15.html#parcondl1"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>.
+</UL> 
+Maintenant, si l'on regarde l'ensemble des noeuds du maillage,
+conditions limites non prises en compte, il existe un très petit
+nombre de <b> type de noeud</b><A NAME=1363>&#160;</A> qui servent de
+référence pour décrire chaque noeud du maillage. Un type de
+noeud est caractérisé par :
+<UL><LI> le nombre de ses inconnues variationnelles
+<LI> le nombre et le numéro du mnémonique associé à chacun de
+ses degrés de liberté.
+</UL> 
+Pour caractériser chaque noeud, il suffit alors de donner le
+numéro de son type, cela minimise le nombre d'informations à
+stocker.
+<P>
+<b> Exemple :</b> <BR> 
+Soit un domaine recouvert par des triangles de type identique à ceux
+défini dans l'exemple 1: il est composé de trois types de
+noeuds : <BR>
+<P>
+<TABLE COLS=5 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Type 1 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> les sommets           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> inconnue variationnelle 1 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> DX </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> DY </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> inconnue variationnelle 2 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Type 2 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> les milieux des côtés </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> inconnue variationnelle 2 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Type 3 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> les barycentres       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> inconnue variationnelle 1 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> VN </TD></TR>
+</TABLE>
+<H2><A NAME=SECTION04213000000000000000> Interpolation géométrique</A></H2>
+<P>
+ Généralement, les matrices et seconds membres associés à
+un élément fini <b>T</b> sont calculés à partir d'un changement de
+variables c'est à dire d'une transformation notée <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> qui
+envoie l'élément de référence <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img47.gif"> sur l'élément
+réel <b>T</b>. Cette application est définie à partir de données
+telles que les coordonnées de certains points ou les tangentes en
+ces mêmes points.
+<P>
+ Nous dirons qu'un <b> point </b><A NAME=1088>&#160;</A> sert à définir la
+transformation <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif">, appelée encore  métrique ou géométrie
+de l'élément.
+<P>
+ Il convient de se rappeler qu'un noeud est un support de
+degrés de liberté. Un point est défini par ses coordonnées
+mais aussi parfois par des directions tangentes aux arêtes courbes
+... Ces autres coordonnées sont appelées caractéristiques
+associées au point.
+<P>
+ Afin de les caractériser, à chacune d'elles est associé un
+mnémonique qui pour simplifier les données est identique
+dans sa présentation à celui des d.l. des noeuds. C'est logique
+car les coordonnées et caractéristiques des points sont les
+degrés de liberté de l'application <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif">.
+<P>
+ Par suite, <BR> 
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+VN </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de numéro de code 1 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> désigne les coordonnées</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+DTG </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de numéro de code 5 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> désigne une tangente première</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+DDTG </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de numéro de code 13 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> désigne une tangente seconde</TD></TR>
+</TABLE>
+<P>
+ Bien entendu, à chaque mnémonique d'un point correspondent
+NDIM composantes donc NDIM valeurs (où NDIM est la dimension de
+l'espace).
+<P>
+  Etant donné qu'il peut y avoir plusieurs tangentes au même
+point, leur présentation devra être synchrone avec leur
+utilisation. La fiche technique d'un tel élément est explicite sur
+ce sujet.
+<P>
+ De façon analogue aux noeuds, un maillage comprend
+plusieurs points mais un faible nombre d'entre eux suffit à les
+caractériser, ce sont les <b> types de points</b><A NAME=1098>&#160;</A>.
+<P>
+ Les coordonnées et caractéristiques des points sont
+rangées dans le tableau COO4 de la S.D. COOR. Si les coordonnées
+d'un point sont stockées d'après le numéro global de ce point,
+les composantes des caractéristiques sont rangées par
+élément.
+<P>
+ Les numéros des points n'ont aucune raison
+particulière d'être  consécutif. En effet, ils servent seulement
+à retrouver les coordonnées dans le tableau COO4. Par suite, un
+point peut même avoir plusieurs numéros dont les coordonnées
+identiques apparaîtront plusieurs fois dans le stockage.
+<P>
+ Ainsi, un point peut avoir plusieurs types mais, dans un
+élément, il n'en a qu'un seul. Comme le travail s'effectue
+élément par élément, il n'y a pas d'ambiguïté.
+<P>
+ Si l'on utilise  des éléments finis de la bibliothèque,
+par sous-domaine, les types d'éléments possibles sont : 
+<UL><LI> au plus un triangle droit ou courbe
+<LI> et/ou au plus un quadrangle droit ou courbe
+<LI> ...
+</UL>
+<P>
+ La métrique et la topologie ont été totalement
+dissociées : les noeuds d'une part, les points d'autre part, la
+S.D. MAIL d'une part la S.D. COOR d'autre part. Ainsi le passage
+d'éléments droits à éléments courbes peut être effectué
+sans modifier les noeuds ; des perturbations d'un maillage sans
+dégénérescence d'éléments peuvent être gérées en ne
+modifiant que les valeurs du tableau COO4.
+<P>
+ A chaque élément constituant le maillage sont associés des
+attributs physiques :
+<UL><LI> un numéro de sous-domaine :
+il permet de distinguer deux mêmes milieux soumis à des conditions
+différentes, les sous-domaines droits des sous-domaines courbes.<BR> 
+Lors de l'appel des modules d'interpolation COMACO, COMAC2 ou COMAC3,
+un paramètre d'entrée, le tableau NOSDC, permet de décrire tous
+les sous-domaines courbes ;
+<P>
+<LI> les numéros de références : ils permettent de situer tel
+élément par rapport à certaines surfaces ou lignes courbes ou
+brisées du domaine caractérisées par l'utilisateur. Ces surfaces
+ou lignes seront spécifiées dans la mesure où certaines
+variables et/ou tableaux leur seront attachées.<BR> Un élément est
+dit interne si à aucune de ses faces, arêtes ou sommets est
+associé un numéro de référence non nul.<BR> 
+Un numéro de référence non nul correspond à une surface ou une
+ligne droite ou courbe que l'on désire caractériser, par exemple,
+il peut permettre de forcer un élément à s'appuyer sur une courbe
+donnée.<BR> 
+Lors de l'appel des modules d'interpolation COMACO, COMAC2 ou COMAC3,
+deux paramètres d'entrée permettent de décrire les surfaces et
+lignes courbes :
+<UL><LI> le tableau NOSC contient les numéros de références des
+surfaces courbes (uniquement utilisé en 3D)
+<LI> le tableau NOFC contient les numéros de références des
+lignes courbes 
+</UL></UL>
+<P>
+ Un maillage, s'il comprend plusieurs dizaines, centaines ou
+milliers d'éléments en contient en fait un grand nombre du même
+type.
+<P>
+ Si un type d'élément est totalement caractérisé et si le
+type de chaque élément du maillage est stocké, alors d'une part
+aucune ambiguïté n'est à craindre, d'autre part, le nombre
+d'informations à conserver pour un élément courant est
+minimisé et les risques d'erreurs sont réduits d'autant.
+Un <b> type d'élément</b><A NAME=1108>&#160;</A> caractérise
+qualitativement un grand nombre d'éléments du maillage. Chaque
+<b> type d'élément</b> est défini lorsque sont fixées :
+<UL><LI> la formulation variationnelle
+<LI> l'interpolation de chaque inconnue variationnelle
+<LI> la transformation <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif">
+<LI> les formules d'intégration numérique éventuelles
+</UL>
+<P>
+ Une modification de l'un de ces termes (quelqu'il soit), conduit à
+la création de deux types d'éléments distincts.
+Les informations nécessaires pour la description d'un type
+d'élément sont :
+<UL><LI> le nom de la bibliothèque et le nom du type d'élément
+<LI> le numéro de code
+<LI> le code de géométrie
+<LI> le nombre de noeuds, les coordonnées de chaque noeud dans
+l'élément de référence correspondant à sa géométrie, le
+type de chaque noeud
+<LI> le nombre de points, les coordonnées de chacun dans
+ l'élément de référence correspondant à sa géométrie, le
+type de chaque point
+<LI> le nombre maximum  de ses tableaux joints dans le maillage
+</UL>
+<P>
+ Les tableaux joints à un type d'élément permettent de
+stocker un grand nombre d'informations sur cet élément :<BR> 
+Pour chaque élément frontalier, nous stockons le numéro de
+référence de ses sommets et/ou de ses arêtes et/ou de ses
+faces.<BR> 
+Comme un noeud est soit un sommet, soit sur une arête, soit sur une
+face, soit interne à l'élément, le numéro de référence
+de la géométrie sur laquelle il s'appuie détermine son numéro
+de référence.<BR> 
+Si l'élément est frontalier ou référé, le numéro de
+référence de chaque noeud est immédiatement déduit, sinon,
+si il est interne, aucun numéro n'est utilisé.<BR> 
+Ainsi on peut retrouver aisément le coefficient d'échange de telle
+face, les types des conditions aux limites de telle arête ...
+<P>
+ Il est nécessaire de décrire le nombre maximum des tableaux
+qui peuvent être joints à un type d'élément mais, un
+élément pourra en supporter moins. C'est le cas, par exemple, des
+éléments internes pour lesquels il n'est pas nécessaire de
+stocker des zéros (convention d'une position interne). C'est la
+raison pour laquelle, pour chaque élément on mentionne le nombre
+de tableaux à lire.
+Cependant, ces tableaux absents doivent être les derniers et, par
+exemple, l'avant  dernier ne peut être absent si le dernier ne l'est
+pas.<BR> 
+L'adjonction du tableau des numéros de frontières des arêtes
+puis des sommets des éléments frontaliers issus de la S.D. NOPO
+est automatique lors de l'exécution de COMACO (COMAC2 et COMAC3) ;
+l'utilisateur n'a pas à s'en occuper.
+<P>
+ Selon toutes ces notions et leur mode de stockage respectif, un
+élément courant est décrit très précisément par :
+<UL><LI> son numéro global de 1 à NE
+<LI> son numéro de type d'élément
+<LI> son code de situation :
+<UL><LI> 0 si il est interne
+<LI> <b>&gt; 0</b> si il est frontalier, et cette valeur correspond au nombre
+de mots nécessaires au stockage de ses numéros de référence
+</UL> 
+<LI> son numéro de sous-domaine
+<LI> le nombre de ses tableaux joints présents
+<LI> l'adresse des caractéristiques de ses points quand elles ne se
+réduisent pas à ses seules coordonnées
+<LI> le numéro de ses noeuds 
+<LI> le numéro de ses points
+<LI> les valeurs des coefficients de ses tableaux joints
+</UL>
+<P>
+ Lorsque la bibliothèque d'éléments finis est
+utilisée pour définir les types d'éléments finis construits
+sur le maillage, la notion d'élément courbe apparaît.<BR> 
+ Un élément courbe est 
+<UL><LI> soit un élément dont le numéro de sous-domaine est courbe,
+<LI> soit un élément frontalier dont le numéro de référence
+d'une face, d'une arête ou d'un sommet correspond à un numéro de
+surface ou ligne courbe,
+<LI> soit encore un élément dont les points sont les sommets plus
+d'autres caractéristiques ; c'est en particulier le cas des
+éléments finis isoparamétriques (exception faite du
+quadrilatère à 4 noeuds et de l'hexaèdre a 8 noeuds qui sont
+des éléments finis isoparamétriques mais dans la terminologie
+Modulef des éléments droits).
+</UL> 
+
+<P>
+
+<P>
+Nous avons vu qu'il est possible de travailler avec des
+éléments courbes, dans ce cas, 
+les points
+non sommets sont obtenus par transformation  de leurs
+coordonnées sur l'élément de référence, projetés sur le
+sous-domaine, la face ou la ligne courbe ; cette transformation est
+affine  pour un triangle
+et pour un tétraèdre (P1), quadratique pour un quadrilatère et
+un hexaèdre (Q1), mixte  pour un pentaèdre. La fonction FFRONT et le
+sous-programme CALFC permettent de décrire les équations des
+lignes et surfaces courbes.<BR> 
+Nous précisons maintenant l'utilisation de ces deux sous-programmes.
+<DL COMPACT><DT>Dans le cas bidimensionnel,
+<DD> la projection est faite,
+perpendiculairement à l'arête, sur la ligne courbe définie par
+l'équation FFRONT(I,X,Y,Z) = 0
+<DT>Dans le cas tridimensionnel,
+<DD> deux cas se présentent :
+<UL><LI> l'élément est un triangle ou un quadrangle :
+si le point est sur une arête, et si le numéro de référence
+correspond à un numéro de ligne courbe, la projection sera faite
+sur la ligne courbe,<BR> 
+la ligne courbe est décrite dans  le sous-programme
+CALFC, en tant qu'intersection de deux surfaces.
+<P>
+Si le numéro de référence ne correspond pas à un numéro de
+ligne courbe, ou si le point est interne, le numéro de référence
+I du sous-domaine courbe est recherché ; si un tel numéro existe,
+la projection est faite sur le sous-domaine courbe dont l'équation
+est donné par le sous-programme <BR> CALFC(I,X,Y,Z,F).
+<LI> l'élément est un tétraèdre, pentaèdre ou hexaèdre :
+dans ce cas la notion de frontière courbe n'a de sens que pour les
+faces.<BR> 
+La projection du point est effectuée si son numéro de référence
+correspond à une surface courbe, la projection est alors faite,  perpendiculairement
+à la face, sur
+la surface courbe dont l'équation est donnée par le
+sous-programme CALFC(I,X,Y,Z,F).<BR> 
+Les projections d'un même point <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif">, appartenant à deux faces,
+ou de deux points identiques appartenant à deux éléments
+différents, peuvent être distinctes (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img51.gif">). Dans ce
+cas, le point projeté sera le point de la surface courbe,
+appartenant à la bissectrice de l'angle
+(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif">).
+Lorsque l'ensemble des points de l'ensemble des éléments sont
+traités, on recherche si les points stockés correspondent à des
+points identiques (de même coordonnées) qui ont été
+projetés. Dans ce cas, les coordonnées du point stocké sont
+égales à celles de la projection.
+<P>
+
+<P>
+</UL> 
+ </DL><H2><A NAME=SECTION04214000000000000000>2.1.4 Principes d'utilisation des modules COMAC2, COMAC3 et COMACO</A></H2>
+ <A NAME=parcom_princ>&#160;</A>
+<UL><LI> Dans ce paragraphe, nous précisons l'utilisation des éléments
+courbes<A NAME=1144>&#160;</A>.<BR> 
+Nous rappelons tout d'abord la notion d'élément
+droit<A NAME=1145>&#160;</A>  et courbe :
+<P>
+<b> Définition :</b> <BR>  <BR> 
+<DL COMPACT><DT>élément droit : 
+<DD> les points sont les sommets,
+il n'y a donc pas de calcul de coordonnées lors de l'étape
+d'interpolation, donc pas de projection ni de frontières courbes,
+<DT>élément courbe :
+<DD> les points sont les sommets plus
+d'autres caractéristiques, il y a des calculs de coordonnées, et
+donc éventuellement des projections et des définitions de surfaces
+courbes.
+<P>
+ </DL>
+<P>
+Lors de l'appel de chacun des modules d'interpolation, l'utilisateur
+précise le nombre et le nom des éléments droits et courbes
+utilisés. Si deux éléments de type différent mais de même
+géométrie apparaissent, l'un en élément droit l'autre en
+élément courbe, le programme affecte
+<P>
+<UL><LI> le type droit aux
+éléments qui n'ont pas de frontières courbes et,
+<LI>  le type courbe à ceux dont une arête ou une face est
+référencée à un numéro de ligne courbe.
+</UL> 
+Par contre, la classification des éléments en éléments de type
+droit ou courbe correspond à la définition <A HREF="#defdtco"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A> donnée
+ci-dessus. Les deux exemples ci-dessous précisent ces notions.
+<P>
+ <DL COMPACT><DT>Exemple 1 : 
+<DD> 
+ On désire discrétiser le domaine présenté sur la
+  figure <A HREF="#figintdom1">2.2</A>, à l'aide de élément fini droit
+ TRIA 2P2D et de l'élément fini courbe TRIA 2P2C.
+ 
+ 
+<P>
+ Le tableau <A HREF="node12.html#repartdtco">2.2</A> nous donne les différentes
+ possibilités de répartition de ces
+ éléments dans le  domaine <A HREF="#figintdom1">2.2</A>.
+ 
+ <P><A NAME=1419>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img53.gif">
+<BR><STRONG>Figure:</STRONG> <i> Domaine d'étude 1</i><A NAME=1415iDomainedtude1i1415>&#160;</A><BR>
+<P>
+<P>
+ <P><A NAME=1421>&#160;</A> 
+ <TABLE COLS=5 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COL ALIGN=LEFT><COLGROUP><COL ALIGN=LEFT><COLGROUP><COL ALIGN=LEFT><COLGROUP><COL ALIGN=LEFT>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> Cas 1</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> Cas 2</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> Cas 3</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> Cas 4</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <b> Données :</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ élément droit  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA 2P2D     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA 2P2D </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA 2P2D </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ élément courbe </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA 2P2C     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA 2P2C </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA 2P2C </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ lignes courbes </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 1 : ligne 2-3 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 0         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> a) 0             </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 1 : ligne 2-3</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> b) 1 : ligne 2-3 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+ <b> Résultats :</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+ élément droit </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 1, 2 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  1, 2, 3, 4 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> données 
+ </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ élément courbe </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 3, 4 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 1, 2, 3, 4 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> incohérentes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ (noeuds projetés) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 7, 9 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> a) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> b) 7, 9 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+ Le cas 4 est incohérent car les éléments 1 et 2 sont de type
+ droit alors qu'aucun élément de ce type n'a été déclaré.
+<P>
+<BR><STRONG>Table:</STRONG> Répartition des éléments droits et courbes<A NAME=repartdtco>&#160;</A><BR>
+<P>
+<P>
+ <b> Remarque :</b>
+ Dès qu'un élément n'a pas un numéro de référence
+ correspondant à une frontière courbe, il faut définir des
+ éléments droits.
+<P>
+ <DT>Exemple 2 :
+<DD>
+<P>
+ 
+ 
+ <P><A NAME=1431>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img54.gif">
+<BR><STRONG>Figure:</STRONG> <i> Domaine d'étude 2</i><A NAME=1427iDomainedtude2i1427>&#160;</A><BR>
+<P>
+<P>
+ On désire discrétiser le domaine défini sur la figure <A HREF="#figintdom2">2.3</A>,
+ à l'aide de l'élément fini courbe TRIA 2P2C (le nombre de lignes courbes est nul).<BR>
+<P>
+ <TABLE COLS=4 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+                </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> Cas 1      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> Cas 2     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> Cas 3 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ élément droit  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA 2P2C  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA2P2C </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ élément courbe </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA 2P2C </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> TRIA2P2C </TD></TR>
+</TABLE>
+<P>
+ Parmi ces trois jeux de données un seul  le troisième est correct.
+ En effet, le cas 2 est faux (cf Remarque précédente) ; le cas 1
+ également puisque l'élément TRIA 2P2C est de type courbe et que
+ cette caractéristique n'a pas été introduite.
+<P>
+ </DL>
+<P>
+<LI> Dans la S.D. COOR, seules les coordonnées des points sont stockées
+or, lorsque noeuds et points ne coïncident pas partout, par
+exemple l'élément P2 Lagrange droit TRIA 2P2D, il est
+parfois  nécessaire de connaître les coordonnées des
+noeuds des éléments, (lorsque l'on décrit les
+conditions aux limites forcées), le module CORNOE décrit au
+chapitre <A HREF="node14.html#parcornoe">2.3</A> page <A HREF="node14.html#parcornoe"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A> effectue ce calcul.
+<LI> Lorsque l'on utilise des éléments finis dont l'interpolation
+est de type P2 ou Q2 Lagrange, ou plus généralement lorsque les
+noeuds ne sont pas les sommets il est nécessaire, lors de la
+réalisation du maillage, de faire appel au mot clé <b> ADPO</b>
+afin de définir les noeuds du maillage.
+<P>
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html516 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html522 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html524 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html526 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html527 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node12.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node12.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node12.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html525 HREF="node13.html">2.2 Les modules COMAC2COMAC3 et </A>
+<B>Sup.: </B> <A NAME=tex2html523 HREF="node11.html">2 Interpolation</A>
+<B> Préc.: </B> <A NAME=tex2html517 HREF="node11.html">2 Interpolation</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

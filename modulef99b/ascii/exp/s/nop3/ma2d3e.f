@@ -1,0 +1,198 @@
+      SUBROUTINE MA2D3E(M,XM,NUNF2D,NIVF2D,NUNF3D,NIVF3D,NBCOU,EPS,
+     +                  NBFONC,NUCOU,MAT,COLLER,RAPIDE,
+     +                  DESREF,NBDES,ZINT,BFONC,XYZ23,XYZ33)
+C ======================================================================
+C BUT: MAILLAGE 3D PAR COUCHE : MODULE GENERAL (NOUVELLE VERSION)
+C ======================================================================
+C ENTREE :
+C     M,XM : LE SUPER TABLEAU
+C     NUNF2D : NUMERO D'UNITE LOGIQUE DU FICHIER DE MAILLAGE 2D
+C     NUNF3D : NUMERO D'UNITE LOGIQUE DU FICHIER DE MAILLAGE 3D
+C     NBCOU  : NOMBRE DE COUCHES
+C     EPS    : RAPPORT DE DEGENERESCENCE
+C     COLLER : = .TRUE. --> ON COLLE LA DERNIERE COUCHE A LA PREMIERE
+C     RAPIDE : = .TRUE. --> ALGORITHME RAPIDE: PAS DE VERIF DE VOLUME
+C                SINON VERIFICATION DE VOLUME DES ELEMENTS GENERES
+C     DESREF: DESCRIPTION DES TRANSFERTS DE REFERENCE (VOIR REFCOW)
+C     NBDES : NOMBRE DE DESCRIPTIONS DIFFERENTES
+C     ZINT(0)  : COTE DE LA BASE INFERIEURE
+C     ZINT(*)  : TABLEAU DES ADRESSAGES MANUELS
+C     BFONC : TRUE SI LA BASE INFERIEURE EST DONNEE PAR XYZ23
+C     XYZ23 : FONCTION GLOBALE UTILISATEUR
+C     XYZ33 : FONCTION LOCALE  UTILISATEUR
+C ======================================================================
+C     A.GOLGOLAB INRIA JUILLET 1988
+C ======================================================================
+C
+      COMMON /TRAVA1/ NTITRE(20),IFILL1(9),IMPRE,IFILL(3)
+      INTEGER M(*)
+      INTEGER NUCOU(3,*),NELEM(8)
+      REAL    MAT(4,4,*),ZINT(0:NBCOU)
+      REAL    XM (*)
+      INTEGER NCNOP2(19),NCNOP3(19),DESREF(5,*),NUPO(20)
+      CHARACTER*4 NOMCO2,NOMCO3,CHAR4,NOTA
+      LOGICAL COLLER,RAPIDE,BFONC
+      EXTERNAL XYZ23,XYZ33
+C
+C
+      IMPRIM = IINFO('I')
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,200) NTITRE
+C
+C       ===   RESTITUTION NOPO 2D   ====
+C
+      CALL SDREST(M,'NOPO',NUNF2D,NIVF2D,NCNOP2,19,NCNOPE,IACOM2)
+      INOP22 = NCNOP2(9)
+      NDIM2  = M(INOP22)
+      NNOE2D = M(INOP22 + 14)
+      NE2    = M(INOP22+4)
+      NPOI2  = M(INOP22+5)
+      NSEG2  = M(INOP22+6)
+      NTRI2  = M(INOP22+7)
+      NQUA2  = M(INOP22+8)
+      NCOPNP = M(INOP22+3)
+      IF ( NCOPNP .NE. 1 ) THEN
+          WRITE (IMPRIM,320) NCOPNP
+          CALL TILT
+      END IF
+C
+C      ===   TABLEAU DES REFERENCES DES POINTS 2D   ===
+C
+      CALL READRE(1,'REFP',IAREFP,NNOE2D,M,NRET)
+      IA = 1
+      IANO52 = NCNOP2(18)
+      DO 3 I = 1 , NE2
+         CALL CLNOIA(NCOPNP,M(IANO52),IA,NCGE,IAS,IAR,IAF,NPO,NUPO)
+         IF ( IAS .NE. 0 ) THEN
+            DO 1 J = 1 , NPO
+               M(IAREFP+NUPO(J)-1) = M(IANO52+IAS+J-1)
+    1       CONTINUE
+         ELSE
+            DO 2 J = 1 , NPO
+               M(IAREFP+NUPO(J)-1) = 0
+    2       CONTINUE
+         ENDIF
+    3 CONTINUE
+C
+C      ===   MAJORANT POUR  LA TAILLE DES TABLEAUX A CREER   ===
+C            TABLEAU DES POINT NOP4:
+      LNOP43 = NNOE2D * (NBCOU+1) * 3
+C            TABLEAU DES ELEMENTS NOP5:
+      LNOP53 = (NPOI2*10 + NSEG2*17 + NTRI2*31 + NQUA2*41) * NBCOU
+C
+C       ===   INITIALISATION DE LA SDS ET DE SES TABLEAUX   ===
+C
+      CALL INICSD(M,'NOPO',NIVF3D,NCNOP3,19,NCNOPS,IACOM3)
+      CALL COPISD(M,'NOPO',4,NIVF2D,NCNOPE,IACOM2,NIVF3D,NCNOPS,IACOM3)
+      NOTA = CHAR4( M( IACOM3 + 13 ) )
+      CALL READRE(2,NOTA,IANO43,LNOP43,M,NRET)
+      NOTA = CHAR4( M( IACOM3 + 16 ) )
+      CALL READRE(1,NOTA,IANO53,LNOP53,M,NRET)
+C
+C      ===   APPEL DU MAILLEUR   ===
+C
+      IF ( IMPRE .GE. 5 ) THEN
+         IF ( BFONC ) THEN
+            WRITE (IMPRIM,110)
+         ELSE
+            IF ( NDIM2 .EQ. 2 ) WRITE (IMPRIM,100) ZINT(0)
+         END IF
+         IF ( COLLER ) WRITE (IMPRIM,120)
+         IF ( .NOT. RAPIDE ) WRITE (IMPRIM,130)
+         WRITE (IMPRIM,220) NBFONC
+         WRITE (IMPRIM,230)
+         DO 40 I=1,NBFONC
+            WRITE (IMPRIM,240) NUCOU(1,I),NUCOU(2,I),NUCOU(3,I)
+   40    CONTINUE
+         WRITE (IMPRIM,250) NBDES
+         IF ( NBDES .GT. 0 ) WRITE (IMPRIM,260)
+         DO 41 I=1,NBDES
+            WRITE (IMPRIM,270) DESREF(1,I),DESREF(2,I),DESREF(3,I),
+     +                         DESREF(4,I),DESREF(5,I)
+   41    CONTINUE
+      END IF
+C
+      CALL MA23MA(M,M,M(NCNOP2(15)),M(NCNOP2(18)),M(IANO43),M(IANO53),
+     +            NBCOU,NELEM,NE2,NNOE2D,LPGDN3,LNOP4S,LNOP5S,EPS,
+     +            NBFONC,NUCOU,MAT,COLLER,RAPIDE,DESREF,NBDES,
+     +            ZINT,MXREF,MXSD,BFONC,M(IAREFP),XYZ23,XYZ33,NDIM2)
+C
+C      ===   SAUVEGARDE DE LA SD NOPO 3D   ===
+C
+      NOTA = CHAR4( M( IACOM3 + 13 ) )
+      CALL READRE(2,NOTA,IANO43,LNOP4S,M,NRET)
+      NOTA = CHAR4( M( IACOM3 + 16 ) )
+      CALL READRE(1,NOTA,IANO53,LNOP5S,M,NRET)
+C
+      IF ( IMPRE .GT. 1 ) WRITE(IMPRIM,310)
+C
+      INOP23 = M(IACOM3+8)
+      M(INOP23) = 3
+      M(INOP23+1) = MXREF
+      M(INOP23+2) = MXSD
+      M(INOP23+3) = 1
+      M(INOP23+4) = NELEM(1) + NELEM(2) + NELEM(3) + NELEM(4) +
+     +              NELEM(5) + NELEM(6) + NELEM(7) + NELEM(8)
+      M(INOP23+5) = NELEM(1)
+      M(INOP23+6) = NELEM(2)
+      M(INOP23+7) = NELEM(3)
+      M(INOP23+8) = NELEM(4)
+      M(INOP23+9) = NELEM(5)
+      M(INOP23+10) = NELEM(6)
+      M(INOP23+11) = NELEM(7)
+      M(INOP23+12) = NELEM(8)
+C     *** NEF EST FAUX !!!!!!
+      M(INOP23+14) = LNOP4S / 3
+      M(INOP23+21) = LNOP4S / 3
+      M(INOP23+23) = LPGDN3 + 1
+      M(INOP23+25) = LNOP5S
+C
+      M(IACOM3+14) = IANO43
+      M(IACOM3+17) = IANO53
+      M(IACOM3+15) = LNOP4S
+      M(IACOM3+18) = LNOP5S
+C
+      IF ( IMPRE .GE. 2 ) CALL IMNOP2(M(INOP23))
+      CALL SDSAUV(M,'NOPO',NUNF3D,NIVF3D,M(IACOM3),19,NCNOPS,IACOM3,
+     +            NMOSDS)
+      CALL TUER('PNEL',M)
+      CALL TUER('PNPO',M)
+      CALL TUER('PNPN',M)
+      CALL TUER('VIRT',M)
+      CALL TUER('TABZ',M)
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,210) 
+C 
+C 200 FORMAT(1X,78('&')/' MODULE MA2D3E : ',20A4/1X,78('&'))            #GB
+C 210 FORMAT(/1X,78('&')/' END OF MODULE MA2D3E '/1X,78('&'))           #GB
+C 100 FORMAT(/' HEIGHT OF THE BOTTOM BASIS : ',E15.7)                   #GB
+C 110 FORMAT(/' BOTTOM BASIS DEFINED BY XYZ23 ')                        #GB
+C 120 FORMAT(/' GLUE TOGETHER OF THE EXTREME SECTIONS')                 #GB
+C 130 FORMAT(/' VERIFICATION OF THE VOLUMES')                           #GB
+C 220 FORMAT(/' NUMBER OF GEOMETRIC TRANSFORMATIONS : ',I6)             #GB
+C 230 FORMAT(' LIST OF TRANSFORMATIONS : ')                             #GB
+C 240 FORMAT('    SECTION ',I6,' TO ',I6,' TYPE OF TRANSFORMATION ',I6) #GB
+C 250 FORMAT(/' NUMBER OF NUMBER TRANSFERS           : ',I6)            #GB
+C 260 FORMAT(' LIST OF TRANSFERS      : ')                              #GB
+C 270 FORMAT('    SECTION ',I6,' TO ',I6,' TYPE OF TRANSFER      ',I6,  #GB
+C    +       ' : ',I6,' GIVES ',I6)                                     #GB
+C 310 FORMAT(/' MESH OBTAINED : SAVE THE D.S.'/)                        #GB
+C 320 FORMAT(' %% ERROR MA2D3E : NCOPNP  = ',I6,                        #GB
+C    +       ' MESH CANNOT BE PROCESSED ')                              #GB
+C
+  200 FORMAT(1X,78('&')/' MODULE MA2D3E : ',20A4/1X,78('&'))            #F
+  210 FORMAT(/1X,78('&')/' FIN DU MODULE MA2D3E '/1X,78('&'))           #F
+  100 FORMAT(/' COTE DE LA BASE INFERIEURE : ',E15.7)                   #F
+  110 FORMAT(/' BASE INFERIEURE DEFINIE PAR XYZ23 ')                    #F
+  120 FORMAT(/' RECOLLEMENT DES SECTIONS EXTREMES')                     #F
+  130 FORMAT(/' VERIFICATION DES VOLUMES')                              #F
+  220 FORMAT(/' NOMBRE DE TRANSFORMATIONS GEOMETRIQUES : ',I6)          #F
+  230 FORMAT(' LISTE DES TRANSFORMATIONS : ')                           #F
+  240 FORMAT('    SECTION ',I6,' A ',I6,' TYPE DE TRANSFORMATION ',I6)  #F
+  250 FORMAT(/' NOMBRE DE TRANSFERTS DE NUMEROS        : ',I6)          #F
+  260 FORMAT(' LISTE DES TRANSFERTS      : ')                           #F
+  270 FORMAT('    SECTION ',I6,' A ',I6,' TYPE DU TRANSFERT      ',I6,  #F
+     +       ' : ',I6,' DONNE ',I6)                                     #F
+  310 FORMAT(/' MAILLAGE EFFECTUE : SAUVEGARDE DE LA SD'/)              #F
+  320 FORMAT(' %% ERREUR MA2D3E : NCOPNP  = ',I6,                       #F
+     +       ' MAILLAGE NON TRAITABLE ')                                #F
+C
+      END

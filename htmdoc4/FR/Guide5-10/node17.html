@@ -1,0 +1,483 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.1 Les modules</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.1 Les modules">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html533 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html539 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html541 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html543 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html544 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node17.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node17.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node17.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html542 HREF="node18.html">2.2 Les algorithmes</A>
+<B>Sup.: </B> <A NAME=tex2html540 HREF="node16.html"> Liste des méthodes itératives</A>
+<B> Préc.: </B> <A NAME=tex2html534 HREF="node16.html"> Liste des méthodes itératives</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04210000000000000000>2.1 Les modules</A></H1>
+<P>
+Cette partie est une présentation des différents modules
+ actuellement disponibles dans le code, avec le cadre de leur utilisation
+et leurs paramètres. Des exemples concrets de calcul sont rassemblés au chapitre 6.
+<P>
+<H2><A NAME=SECTION04211000000000000000>2.1.1 ASEMBV : assemblage de B</A></H2>
+ <A NAME=1786>&#160;</A>
+<A NAME=1787>&#160;</A>
+<P>
+ <b> But :</b> assemble les seconds membres élémentaires
+(efforts, pressions, contraintes, flux, ...) par paquets,
+ pour utiliser au mieux les
+possibilités de parallélisation ou de vectorisation de l'ordinateur.  
+Le même module est utilisé pour les méthodes directes, il est décrit au paragraphe <A HREF="node14.html#asembv">1.2.1</A>.
+<P>
+<H2><A NAME=SECTION04212000000000000000>2.1.2 ASSAMA : assemblage de AMAT</A></H2>
+<A NAME=1792>&#160;</A><A NAME=1793>&#160;</A> 
+<A NAME=1794>&#160;</A>
+<P>
+<b> But :</b> assemble les matrices élémentaires symétriques ou
+non, sous la forme d'une matrice <b>A</b> en stockage compact
+(matrice de raideur, matrice de masse, ...) en mémoire centrale.
+<P><P><b> Utilisation :</b>
+<P>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI                                  
+<LI> créer la structure de données d'entrée TAE (et éventuellement NDL1)
+<LI> exécuter le module PREPGC qui initialise la structure AMAT, et crée les pointeurs
+ AMAT4 et AMAT5
+<P><P> Appel du module :
+<PRE>         CALL ASSAMA(M,NOT,NFTAE,NITAE,NFNDL1,NINDL1,NFAMAE,NIAMAE,
+     +                 NFAMAS,NIAMAS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NOT : le numéro du tableau à assembler parmi les tableaux élémentaires
+de la structure TAE
+<LI> NFAMAE : le numéro du fichier support de la SDE AMAT (incomplète, contient uniquement des pointeurs)
+<LI> NIAMAE : son numéro de niveau
+<LI> NFTAE : le numéro du fichier support de la SDE TAE
+<LI> NITAE : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFAMAS : le numéro du fichier support de la SDS AMAT
+<LI> NIAMAS : son numéro de niveau (la SDS peut être distincte de la SDE,
+par exemple  si on veut
+assembler de manière indépendante plusieurs tableaux élémentaires de la structure TAE)
+</UL><H2><A NAME=SECTION04213000000000000000>2.1.3 CLIMGC : conditions aux limites</A></H2>
+<A NAME=1801>&#160;</A>
+<P>
+<b> But :</b> prend en compte les conditions aux
+limites<A NAME=1803>&#160;</A>
+ de type valeur imposée, ou relation linéaire. 
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée AMAT et B (et éventuellement NDL1)
+(exécuter le module PREPGC, puis les modules ASSAMA et ASEMBV, qui créent les
+structures AMAT et B)
+<P><P> Appel du module :
+<PRE>  
+      CALL CLIMGC(M,NIVO,VTG,NFNDL1,NINDL1,
+     +            NFAMAE,NIAMAE,NFBE,NIBE,
+     +            NFBDCL,NIBDCL,NFAMAS,NIAMAS,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> NIVO : le type de conditions aux limites imposées :
+<UL><LI>  si NIVO = 0, les conditions aux limites
+    portent sur la matrice A uniquement, et sont de la forme <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"> <b>= VTG</b>
+    <LI> si NIVO <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> 0, les conditions aux limites
+    portent sur A et B, et sont effectuées suivant 
+    <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"><b> = VTG</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"><b>=VTG *  V</b> pour tout degré 
+    de liberté <b>i</b> bloqué, puis pour tout <b>k</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"><b>i</b> tel que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> 0, 
+    <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif"><b> V</b> et enfin <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"><b>= 0</b></UL>
+<LI> VTG : valeur de multiplication des coefficients diagonaux des degrés de liberté bloqués
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFAMAE : le numéro du fichier support de la SDE AMAT
+<LI> NIAMAE : son numéro de niveau
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B
+<LI> NIBE : son numéro de niveau
+<LI> NFAMAS : le numéro du fichier support de la SDS AMAT
+<LI> NIAMAS : son numéro de niveau (la SDS peut être distincte de la SDE ou confondue)
+</UL><H2><A NAME=SECTION04214000000000000000> CONDLU : factorisation incomplète de Gauss</A></H2>
+<A NAME=1818>&#160;</A>
+<A NAME=1819>&#160;</A>
+<P>
+ <b> But :</b> effectue la factorisation incomplète de Gauss,
+en mémoire centrale, d'une matrice  <b>A</b>,
+déjà assemblée dans la structure AMAT. La matrice doit être
+non symétrique. Pour stabiliser éventuellement la factorisation incomplète en
+renforçant la dominante diagonale, le module factorise la matrice 
+<b>A +</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img60.gif"> <b>diagonale(A)</b>
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée AMAT
+<P><P> Appel du module :
+<PRE>                       
+      CALL CONDLU(M,SIGMA,NIVEAU,NFAMAT,NIAMAT,NFAMAC,NIAMAC)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> SIGMA :  paramètre pour renforcer la dominante diagonale
+<LI> NIVEAU : le niveau de factorisation incomplète (toujours <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img61.gif">0)
+<LI> NFAMAT : le numéro du fichier support de la SDE AMAT (la matrice du système)
+<LI> NIAMAT : son numéro de niveau
+<LI> NFAMAC : le numéro du fichier support de la SDS AMAT (la matrice de préconditionnement)
+<LI> NIAMAC : son numéro de niveau
+</UL><H2><A NAME=SECTION04215000000000000000>2.1.5 CONDL1 : construction de NDL1</A></H2>
+<A NAME=1825>&#160;</A>
+<P>
+<b> But :</b> construit la SD NDL1 à partir de la SD MAIL. Les algorithmes décrits
+dans ce guide font appel à la fonction NDL, qui affecte à NDL(I+1)
+ le numéro du dernier degrés de liberté associé au noeud I (avec la convention NDL(1)=0). 
+Pour initialiser cette fonction, le module fait un appel à la fonction LRNDL1, et ensuite
+<UL><LI> si le nombre de degré de liberté en chaque noeud ND est constant, NDL(I+1) = I * ND
+   <LI> sinon NDL(I+1) = le numéro du dernier degrés de liberté associé au noeud I est lu dans NDL1
+</UL>
+<P>
+Ce module est utilisé aussi pour les méthodes directes, il est décrit au paragraphe <A HREF="node14.html#condl1">1.2.9</A>
+<P>
+<H2><A NAME=SECTION04216000000000000000> CSAMAT : construction de AMAT à partir de MUA</A></H2>
+<A NAME=1834>&#160;</A>
+<A NAME=csamat>&#160;</A>
+<P>
+<b> But :</b> détermine une matrice de préconditionnement <A NAME=1837>&#160;</A> par sélection des coefficients
+dans une  matrice <b>A</b> déjà factorisée stockée dans une structure de données MUA.
+ La matrice de
+préconditionnement résultante est stockée  dans une structure AMAT. Il
+s'agit d'extraire les coefficients significatifs, suivant le
+critère : <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img62.gif"></DIV>  <P> Cette procédure permet de calculer une matrice de
+préconditionnement de manière très efficace, mais nécessite
+l'assemblage  en mémoire secondaire de la matrice <b>A</b> sous forme profil.
+Cette technique est intéressante lorsqu'il faut résoudre de nombreux
+systèmes linéaires avec la même matrice.<BR> 
+Si <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img63.gif"> ce module transforme une structure de données MUA 
+ en mémoire secondaire en une structure de données AMAT.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée MUA, et factoriser la matrice
+à l'aide des modules ASMAPS et CHOLPS
+<P><P> Appel du module :
+<PRE>           
+      CALL CSAMAT(M,RAPORT,NFACTO,NFMUA,NIMUA,
+     +            NFAMAT,NIAMAT,NTAMAT)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> RAPORT : la valeur du paramètre <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif">
+<LI> NFACTO : l'option de factorisation de la matrice de la SDE MUA
+<UL><LI>  si NFACTO = 0, la matrice n'a pas encore été factorisée
+   <LI>  si NFACTO = 1, factorisation de Cholesky
+   <LI>  si NFACTO = 2, factorisation de Crout
+</UL>
+<LI> NFMUA : le numéro du fichier support de la SDE MUA
+<LI> NIMUA : son numéro de niveau
+<LI> NFAMAT : le numéro du fichier support de la SDS AMAT
+<LI> NIAMAT : son numéro de niveau
+<LI> NTAMAT : le nombre de tableaux associés
+</UL><H2><A NAME=SECTION04217000000000000000> DGRADA : double gradient conjugué</A></H2>
+<A NAME=1846>&#160;</A>
+<A NAME=1847>&#160;</A>
+<P>
+<b> But :</b> effectue la
+résolution du système linéaire par itérations de double gradient
+conjugué <A NAME=1849>&#160;</A> accéléré, avec préconditionnement lorsque la matrice <b>A</b> n'est
+pas symétrique définie positive. La  matrice du système linéaire, et la
+matrice de préconditionnement sont  déjà stockées dans des structures
+AMAT. 
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée AMAT, B (et éventuellement BDCL et NDL1)
+<LI> exécuter le module CONDLU qui crée la structure de données AMAC, 
+contenant la matrice de préconditionnement
+<P><P> Appel du module :
+<PRE>      CALL DGRADA(M,EPS,NOMTA0,NCLRL,
+     +            NFBDCL,NIBDCL,NFNDL1,NINDL1,
+     +            NFAMAT,NIAMAT,NFBE,NIBE,
+     +            NFAMAC,NIAMAC,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> EPS : <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif"> le seuil de convergence, suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img65.gif">
+
+<LI> NOMTA0 : le nom du tableau contenant le vecteur X0, pour l'initialisation  de l'algorithme
+du double gradient conjugué accéléré               
+<LI> NCLRL : nombre de conditions aux limites en relation linéaire
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFAMAT : le numéro du fichier support de la SDE AMAT (la matrice du système)
+<LI> NIAMAT : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (le second membre)
+<LI> NIBE : son numéro de niveau
+<LI> NFAMAC : le numéro du fichier support de la SDE AMAC (la matrice de préconditionnement)
+<LI> NIAMAC : son numéro de niveau
+<LI> NFBS : le numéro du fichier support de la SDS B (la solution)
+<LI> NIBS : son numéro de niveau
+</UL><H2><A NAME=SECTION04218000000000000000> FANIGC : factorisation incomplète de Cholesky-Crout</A></H2>
+<A NAME=1854>&#160;</A>
+<P>
+<b> But :</b> effectue la factorisation incomplète de Cholesky,
+ou de Crout <A NAME=1856>&#160;</A> <A NAME=1857>&#160;</A>, en mémoire centrale, d'une matrice  <b>A</b> symétrique,
+déjà assemblée dans la structure MUA.
+ Suivant l'option choisie par l'utilisateur, le module effectue une factorisation incomplète
+ de Cholesky, de Crout. 
+
+<P>
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée AMAT, B (et éventuellement BDCL et NDL1)
+<P><P> Appel du module :
+<PRE> 
+            CALL FANIGC(M,NIVEAU,NFACTO,
+     +                  NFAMAT,NIAMAT,NFAMAP,NIAMAP,NBPIVO)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau                                           
+
+<LI> NIVEAU : le niveau de factorisation incomplète (toujours <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img61.gif">0) (plus le niveau croît, 
+plus il y a remplissage de la matrice) ; si le niveau est suffisamment élevé une factorisation exacte est obtenue,
+<LI> NFACTO : l'option de factorisation de la matrice de la SDE AMAT
+<UL><LI>  si NFACTO = 1, factorisation de Cholesky incomplète
+<LI>  si NFACTO = 2, factorisation de Crout incomplète
+</UL>
+<LI> NFAMAT : le numéro du fichier support de la SDE AMAT (la matrice du système)
+<LI> NIAMAT : son numéro de niveau
+<LI> NFAMAC : le numéro du fichier support de la SDS AMAT (la matrice de préconditionnement)
+<LI> NIAMAC : son numéro de niveau
+<LI> NBPIVO : le nombre de pivots incorrects (remplacés par leur prédécesseur)
+</UL>
+<P>
+<b> Remarque :</b> Ce module remplace FAINGC. Attention,il y des paramètres de plus. L'ancienne version, 
+FANIGC correspond à   <b> NIVEAU=0 </b><H2><A NAME=SECTION04219000000000000000> GCDIAG : gradient conjugué préconditionné</A></H2>
+<A NAME=1865>&#160;</A>
+<P>
+ <b> But :</b>   effectue la
+résolution du système linéaire par itérations de gradient conjugué
+avec préconditionnement par la diagonale <A NAME=1867>&#160;</A>, lorsque la matrice <b>A</b> est symétrique définie
+positive. Seule la matrice du système linéaire doit être
+stockée dans une structure  AMAT, la matrice de
+préconditionnement étant déterminée par le programme.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée AMAT, B (et éventuellement BDCL et NDL1)
+<P><P> Appel du module :
+<PRE> 
+      CALL GCDIAG(M,EPS,NOMTA0,NFNDL1,NINDL1,
+     +            NFBE,NIBE,NFAMAT,NIAMAT,NFBS,NIBS)
+</PRE>      
+<P><P> avec
+<LI> M : le super-tableau
+<LI> EPS : le seuil de convergence <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">, suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img65.gif">
+
+<LI> NOMTA0 : le nom du tableau contenant le vecteur X0, pour l'initialisation  de l'algorithme
+du gradient conjugué préconditionné, si ce tableau n'existe pas X0 est initialisé à 0
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (le second membre)
+<LI> NIBE : son numéro de niveau
+<LI> NFAMAT : le numéro du fichier support de la SDE AMAT (la matrice du système)
+<LI> NIAMAT : son numéro de niveau
+<LI> NFBS : le numéro du fichier support de la SDS B (la solution)
+<LI> NIBS : son numéro de niveau
+</UL><H2><A NAME=SECTION042110000000000000000> ICHRGC : gradient conjugué préconditionné</A></H2>
+<A NAME=1872>&#160;</A>
+<P>
+ <b> But :</b>  effectue la
+résolution du système linéaire par itérations de gradient conjugué
+avec préconditionnement lorsque la matrice <b>A</b> est symétrique définie
+positive. La  matrice du système linéaire, et la matrice de
+préconditionnement sont  déjà stockées dans des structures AMAT.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer la structure de données d'entrée AMAT de la matrice 
+ du système linéaire (avec le module ASSAMA) et celle du  préconditionneur
+ (avec le module FANIGC), puis la structure de données B (et éventuellement BDCL et NDL1)
+<P><P> Appel du module :
+<PRE> 
+      CALL ICHRGC(M,EPS,NOMTA0,NCLRL,
+     +            NFBDCL,NIBDCL,NFNDL1,NINDL1,
+     +            NFBE,NIBE,NFAMAC,NIAMAC,
+     +            NFAMAT,NIAMAT,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> EPS : le seuil de convergence <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">, suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img66.gif">
+
+<LI> NOMTA0 : le nom du tableau contenant le vecteur X0, pour l'initialisation  de l'algorithme
+du gradient conjugué préconditionné, si ce tableau n'existe pas X0 est initialisé à 0
+<LI> NCLRL : nombre de conditions aux limites en relation linéaire
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (le second membre)
+<LI> NIBE : son numéro de niveau
+<LI> NFAMAC : le numéro du fichier support de la SDE AMAC (la matrice de préconditionnement)
+<LI> NIAMAC : son numéro de niveau
+<LI> NFAMAT : le numéro du fichier support de la SDE AMAT (la matrice du système)
+<LI> NIAMAT : son numéro de niveau
+<LI> NFBS : le numéro du fichier support de la SDS B (la solution)
+<LI> NIBS : son numéro de niveau
+</UL><H2><A NAME=SECTION042111000000000000000>2.1.11 PREPGC : calcul des pointeurs de AMAT</A></H2>
+<P>
+<A NAME=1879>&#160;</A>
+<P>
+ <b> But :</b> détermine les pointeurs AMAT3, AMAT4 et 
+AMAT5  de la  structure  de données AMAT,  et 
+calcule la place mémoire nécessaire au stockage  de la matrice <b>A</b>.
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée NOPO et éventuellement
+NDL1 et BDCL
+<P><P> Appel du module :
+<PRE>  
+      CALL PREPGC(M,ND,NCODSA,NTY,NCLRL,NFBDCL,NIBDCL,
+     +            NFNDL1,NINDL1,NFNOPO,NINOPO,
+     +            NFAMAT,NIAMAT,NTAMAT,MCAMAT)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> ND : le nombre de degré de liberté en chaque noeud, s'il est constant (0 sinon)
+<LI> NCODSA : le code de stockage de la matrice
+<LI>NCODSA  <b>&gt;</b> 0 : stockage symétrique de la partie triangulaire inférieure
+<LI>NCODSA  = 0 : stockage diagonal de la matrice supposée diagonale
+<LI>NCODSA  <b>&lt;</b> 0 : stockage non symétrique de la matrice complète
+<LI> NTY : le type des tableaux AMAT6 et B4 à assembler
+<LI> NCLRL : le nombre de conditions aux limites en relation linéaire
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFNOPO : le numéro du fichier support de la SDE NOPO
+<LI> NINOPO : son numéro de niveau
+<LI> NFAMAT : le numéro du fichier support de la SDS AMAT
+<LI> NIAMAT : son numéro de niveau
+<LI> NTAMAT : le nombre de tableaux associés
+<LI> MCAMAT : le nombre de mots de la structure AMAT
+</UL><H2><A NAME=SECTION042112000000000000000> SIMPGC : gradient conjugué non préconditionné</A></H2>
+<A NAME=1886>&#160;</A>
+<P>
+ <b> But :</b>   effectue la
+résolution du système linéaire par itérations de gradient conjugué
+ <b> sans</b> préconditionnement, lorsque la matrice <b>A</b> est symétrique
+définie positive. La matrice du système linéaire doit être
+stockée dans une structure  AMAT symétrique. 
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée AMAT et B (et éventuellement BDCL et NDL1)
+<P><P> Appel du module :
+<PRE>     
+      CALL SIMPGC(M,EPS,NOMTA0,NCLRL,
+     +            NFBDCL,NIBDCL,NFNDL1,NINDL1,
+     +            NFBE,NIBE,NFAMAT,NIAMAT,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> EPS : le seuil de convergence <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">, suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img65.gif">
+<LI> NOMTA0 : le nom du tableau contenant le vecteur X0, pour l'initialisation  de l'algorithme
+du gradient conjugué, si ce tableau n'existe pas X0 est initialisé à 0 
+<LI> NCLRL : nombre de conditions aux limites en relation linéaire
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (le second membre)
+<LI> NIBE : son numéro de niveau
+<LI> NFAMAT : le numéro du fichier support de la SDE AMAT (la matrice du système)
+<LI> NIAMAT : son numéro de niveau
+<LI> NFBS : le numéro du fichier support de la SDS B (la solution)
+<LI> NIBS : son numéro de niveau
+</UL><H2><A NAME=SECTION042113000000000000000> SSORGC  : gradient conjugué préconditionné</A></H2>
+<A NAME=1893>&#160;</A>
+<P>
+ <b> But :</b>   effectue la
+résolution du système linéaire par itérations de gradient conjugué
+avec préconditionnement SSO R<A NAME=1895>&#160;</A>, lorsque la matrice <b>A</b> est symétrique définie
+positive. Seule la matrice du système linéaire doit être
+stockées dans une structure  AMAT, la matrice de
+préconditionnement étant déterminée par le programme, sans augmentation
+de place mémoire. 
+<P><P><b> Utilisation :</b>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> appeler INITI
+<LI> créer les structures de données d'entrée AMAT et B (et éventuellement BDCL et NDL1)
+<P><P> Appel du module :
+<PRE> 
+      CALL SSORGC(M,OMEGA,EPS,NOMTA0,NCLRL,
+     +            NFBDCL,NIBDCL,NFNDL1,NINDL1,
+     +            NFBE,NIBE,NFAMAT,NIAMAT,NFBS,NIBS)
+</PRE>     
+<P><P> avec
+<LI> M : le super-tableau
+<LI> OMEGA : le paramètre de relaxation
+<b> 0 </b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img67.gif"> 2
+<LI> EPS : le seuil de convergence <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">, suivant le critère
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img65.gif">
+<LI> NOMTA0 : le nom du tableau contenant le vecteur X0, pour l'initialisation  de l'algorithme
+du gradient conjugué préconditionné, si ce tableau n'existe pas X0 est initialisé à 0
+<LI> NCLRL : nombre de conditions aux limites en relation linéaire
+<LI> NFBDCL : le numéro du fichier support de la SDE BDCL
+<LI> NIBDCL : son numéro de niveau
+<LI> NFNDL1 : le numéro du fichier support de la SDE NDL1
+<LI> NINDL1 : son numéro de niveau
+<LI> NFBE : le numéro du fichier support de la SDE B (le second membre)
+<LI> NIBE : son numéro de niveau
+<LI> NFAMAT : le numéro du fichier support de la SDE AMAT (la matrice du système)
+<LI> NIAMAT : son numéro de niveau
+<LI> NFBS : le numéro du fichier support de la SDS B (la solution)
+<LI> NIBS : son numéro de niveau
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html533 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html539 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html541 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html543 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html544 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node17.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node17.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node17.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html542 HREF="node18.html">2.2 Les algorithmes</A>
+<B>Sup.: </B> <A NAME=tex2html540 HREF="node16.html"> Liste des méthodes itératives</A>
+<B> Préc.: </B> <A NAME=tex2html534 HREF="node16.html"> Liste des méthodes itératives</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

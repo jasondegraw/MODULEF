@@ -1,0 +1,35 @@
+      SUBROUTINE MODHSV(H,S,V,IACT,STEP)
+      REAL H,S,V,STEP
+      INTEGER IACT
+
+      GOTO(1,2,3,4,5,6,7),IACT
+1     CONTINUE
+C       R-->V-->B-->R  EN HVS
+        H=MOD(H+0.33333333,1.)
+        RETURN
+2     CONTINUE
+C       DEPLACEMENT INCREMENTAL DE H SENS +
+        H=MOD(H+STEP,1.)
+        RETURN
+3     CONTINUE
+C       DEPLACEMENT INCREMENTAL DE H SENS -
+        H=H-STEP
+        IF(H.LT.0.) H=H+1.
+        RETURN
+4     CONTINUE
+C       AUGMENTATION DE S
+        S=MIN(S*1.05,1.)
+        RETURN
+5     CONTINUE
+C       DIMINUTION DE S
+        S=MAX(S*.95,0.)
+        RETURN
+6     CONTINUE
+C       AUGMENTATION DE V
+        V=MIN(V*1.05,1.)
+        RETURN
+7     CONTINUE
+C       DIMINUTION DE V
+        V=MAX(V*.95,0.)
+        RETURN
+      END

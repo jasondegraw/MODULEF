@@ -1,0 +1,93 @@
+      SUBROUTINE DEFDEV(DEVV,PAROUT,PARIN,CPARAM)
+      INTEGER DEVV,PAROUT(*),PARIN(*)
+      CHARACTER *(*) CPARAM
+C
+C     PERMET DE DEFINIR INTERACTIVEMENT UN DEVICE
+C       SI DEVV =0 ON DEMANDE DE CHOISIR UN DEVICE
+C       SI DEVV >0 ON CHOISI LE DEVICE DEVV ET ON PAUSE LES  
+C                  AUTRES QUESTIONS
+C              ON RENVOIE DANS PAROUT ET PARIN LES PARAMETRES 
+C              D'INITIALISATION
+C                 ( SI PAROUT(I) EST UNE CHAINE : PAROUT(I) EST LE 
+C                   NOMBRE DE CARACTERES DE LA CHAINE LA CHAINE EST 
+C                   DANS CPARAM,SI IL Y A PLUSIEURS CHAINES
+C                   ELLES SONT CONCATENNEES DANS STRING )
+C       SI DEVV <0 ON CHOISI LE DEVICE |DEVV| ET ON NE PAUSE PAS 
+C              D'AUTRES QUESTIONS 
+C              ON RENVOIE DANS PAROUT ET PARIN LES PARAMETRES 
+C              D'INITIALISATION
+C       
+      include 'data_f3d.ins'
+
+      LOGICAL FLAG
+C     TYPE DES PARAMETRES SUPLEMENTAIRES
+      INTEGER INT,REEL,CHARAC,CHAINE
+      PARAMETER(INT=0, REEL=1, CHARAC=2, CHAINE=3)
+      INTEGER J,DEVIC
+      INTEGER NN(2),N
+      REAL BIDON
+      CHARACTER*72 STRING
+C----------------------------------------------------------------------
+      CALL ESPION('DEFDEV')
+      IF(DEVV.EQ.0)THEN      
+        CALL WCHARS(
+     + '%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%')
+        CALL WCHARS(
+     + '%%%%%%%   F3D:   CHOIX DU TERMINAL DE SORTIE GRAPHIQUE  %%%%%%')#FR
+C    + '%%%%%%%   F3D:   CHOOSE YOUR GRAPHIC OUTPUT DEVICE  %%%%%%')    #GB
+        CALL WCHARS(
+     + '%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%')
+C       LISTE DES POSSIBLITEES
+        DEVIC=0
+        STRING=' '
+        CALL DEVICE(DEVIC,NN,STRING)
+        N=NN(1)
+        DEVIC=-1
+        CALL WCHARS(
+     +'**** POUR F3D, CHOISISSEZ LE NUMERO DE VOTRE TERMINAL DE SORTIE')#FR
+C    +'**** FOR F3D, CHOOSE THE NUMBER OF YOUR OUTPUT DEVICE')          #GB
+       CALL RINTG(
+     +'SI VOUS ENTREZ LE NUMERO_TERMINAL PRECEDE PAR LE SIGNE MOINS (-)'#FR
+     + //' ON NE VOUS POSERA PAS D''AUTRES QUESTIONS'                   #FR
+c    +'IF YOU ENTER THE TERMINAL NUMBER PRECEDED BY THE MINUS SIGNE (-)'#GB
+c    + //' NO MORE QUESTIONS WILL BE ASKED'                             #GB
+     +             ,DEVIC,-N,N+1)
+        IF(DEVIC.EQ.0)THEN
+          STOP 'DEFDEV: ARRET DU PROGRAMME DEMANDE'                     #FR
+C         STOP 'DEFDEV: PROGRAM EXIT'                                   #GB
+        ENDIF
+        DEVV=ABS(DEVIC)
+      ELSE
+        DEVIC=DEVV
+      ENDIF
+      CALL WCHARI(ABS(DEVIC),
+     + ' EST LE NUMERO DU DEVICE QUE VOUS AVEZ CHOISI')                 #FR
+C    + ' IS THE DEVICE NUMBER')                                         #GB
+C     ON AFFECTE LA VARIABLE IDEVIC EN COMMON POUR PERFGN
+      IDEVIC=ABS(DEVIC)
+C     ON AFFECTE LA VARIABLE IDEVIC EN COMMON POUR ITRCTG
+      IDEVIN=ABS(DEVIC)
+C     INIT DES PARAMETRES EN OUT
+      IF(DEVIC.LT.0)THEN
+        CALL PERFGN(-3,BIDON,BIDON,BIDON,DEVIC,0,0,PAROUT,CPARAM)
+      ELSE
+        CALL PERFGN(-2,BIDON,BIDON,BIDON,DEVIC,0,0,PAROUT,CPARAM)
+      ENDIF
+C     INIT DES PARAMETRES EN IN
+      CALL INQCUR(FLAG)
+      IF(FLAG)THEN
+        IF(DEVIC.LT.0)THEN
+          CALL ITRCTG(-3,BIDON,BIDON,BIDON,0,PARIN,0,CPARAM)
+        ELSE
+          CALL ITRCTG(-2,BIDON,BIDON,BIDON,0,PARIN,0,CPARAM)
+        ENDIF
+      ENDIF
+      CALL DEVICE(ABS(DEVIC),PAROUT,CPARAM)
+      IF(FLAG)THEN
+        CALL WCHARS(
+     +       '**** VOTRE TERMINAL A DES'                                #FR
+     $     //' ENTREES ASSOCIEES. ON LES ACTIVE AUTOMATIQUEMENT!')      #FR
+C    +       '**** YOUR DEVICE HAVE SOME INPUTS: WE USE THEM!')         #GB
+        CALL DEVICI(ABS(DEVIC),PARIN)
+      ENDIF
+      END  

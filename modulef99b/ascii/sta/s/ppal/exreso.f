@@ -1,0 +1,7 @@
+      PROGRAM EXRESO
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('EXRESO')
+      CALL INITIS(M,LM,0,0)
+      CALL EXRESW(M,M,M)
+      END

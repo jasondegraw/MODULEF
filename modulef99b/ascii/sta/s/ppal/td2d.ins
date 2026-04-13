@@ -1,0 +1,380 @@
+      include 'td2d_params.ins'  
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+c                      INTERFACE AVEC LE SCANNER
+      common/ident/rval,ptbuf,typval,ival,sizden,listing,infile,houman
+          integer ptbuf,ival,typval,sizden,infile
+          double precision rval 
+          logical listing
+          logical houman   ! si houman on ecrit les msh2 et leurs voisins
+      common/identc/ident
+          character ident*80
+
+c                       ETIQ DE LECTURE ET DE TRACE ET D'IMPRESSION
+      common/nuetiq/nuetiq,tracet,outfil,debug,nu_ligne
+          integer tracet,nuetiq,outfil,nu_ligne
+          logical debug
+
+c                       DATA DES COULEURS
+      common/dcolor/colors
+      real colors(3,datacolor)
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+c     VARIABLES GENERALES
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+      common/xtd2d/devic,pari,paro,ecran,ptout,ptin,ptecran,pxy,xxc,yyc
+     +      ,nlev,levl,lev,xx,yy,tecran,norple,infini
+     +      ,stere,xxcm,yycm,gstbut,pstktx,lstktx
+     +      ,ptoutbd,ptoutocc,ltext,stkxyz,pskxyz
+     +      ,r,v,b,nbcolo,mask,nmask,affichage,g_sect,in_soft,nulsol
+     +      ,lprefix,existc,nbbout,tbout,tmodif,tete_liste,size_liste
+      integer devic               ! terminal de sortie de l'image                    
+     &     ,pari(10),paro(10)     ! parametres suplementaires du terminal de sortie  
+      real  ecran(4)              ! taille de l'ecran (le bouton )  
+      real  tecran(4)             ! taille de l'ecran du device
+      integer ptout,ptin,ptecran  ! pointeurs sur boutons: padout, padin, ecran  
+      real xxc(0:1),yyc(0:1)      ! coordonnees entrees au curseur   cm.  
+      real xx(0:1),yy(0:1)        ! coordonnees entrees au curseur   relatif 
+      real xxcm,yycm              ! coordonnees cm. du dernier clique
+      integer pxy                 ! pointeur sur xxc,yyc 
+      integer nlev,levl(maxfen)   ! pile de designation des fenetres (leurs adresses) 
+      integer lev                 ! adresse de la fenetre designee 
+      logical norple              ! affichage normal ou plein ecran 
+      logical gstbut              ! gestion de l'ecran sur boutons ou sur touches 
+      logical stere               ! affichage en stereo 
+      real infini                 ! plus grand nombre flottant de la machine 
+      integer lstktx(0:mxsktx-1)  ! pile des longueurs des textes de stktxt 
+      integer pstktx              ! pointeur sur pile des textes 
+      integer ptoutbd             ! pointeur sur outxt des noms lu en BD 
+      integer ptoutocc            ! pointeur sur outxt des noms des occurences  
+                                  ! pour la fenetre marquee 
+      integer ltext               ! nombre de caracteres de text 
+      real stkxyz(3,mxsktx)       ! pile de coordonnees xyx 
+      integer pskxyz              ! pointeur sur pile coordonnees xyz  
+      real r(0:maxcol),v(0:maxcol),b(0:maxcol) ! table de couleur 
+      integer nbcolo              ! nombre de couleurs du terminal
+      integer mask(0:31)          ! masqs valant 2**i ( pour setbit) 
+      integer nmask(0:31)         ! masqs valant not(mask) ( pour setbit) 
+      integer affichage           ! (oui,proximite,designation,generation) interpretations a faire pendant l'affichage 
+      integer g_sect              ! generation section=0 | coupe=1 si affichage=generation 
+      logical in_soft             ! si on est dans un soft_copy ou pas
+      integer nulsol              ! numero de lecture des solutions
+      integer lprefix             ! longueur du prefix
+      logical existc              ! si il existe un curseur au device
+      integer nbbout              ! nombre de boutons de la souris ou 0
+      integer tbout(16)           ! tableau des valeurs des nbbout boutons
+      logical tmodif              ! true si table de couleur modifiable      
+      integer tete_liste          ! tete liste de valeurs pour ( sub_domains at ratio density)
+      integer size_liste          ! nombre d'elements de la liste
+
+      common/xtd2dc/carhit,stktxt,text,prefix,strdev
+      character*1 carhit            ! caracter du clique  
+      character*127 stktxt(0:mxsktx-1) ! pile de texte  de longeur lsktxt
+      character*255 text            ! texte entre sur intxt
+      character*80 prefix           ! prefixe des nom de menus et boutons
+      character*80 strdev           ! string pour defdev
+       
+c     VARIABLES POUR VISU3D
+      common/pointe/ptlat,ptlon,ptdis,ptouv,ptvert
+     +        ,ptobsx,ptobsy,ptobsz,ptpvux,ptpvuy,ptpvuz,ptauto
+      integer ptlat               ! pointeur sur bouton latitude 
+      integer ptlon               ! pointeur sur bouton longitude 
+      integer ptdis               ! pointeur sur bouton distance pvu/pobs 
+      integer ptouv               ! pointeur sur bouton ouverture 
+      integer ptvert              ! pointeur sur bouton verticale 
+      integer ptobsx              ! pointeur sur bouton X de l'observateur
+      integer ptobsy              ! pointeur sur bouton Y de l'observateur
+      integer ptobsz              ! pointeur sur bouton Z de l'observateur
+      integer ptpvux              ! pointeur sur bouton X du point vu 
+      integer ptpvuy              ! pointeur sur bouton Y du point vu 
+      integer ptpvuz              ! pointeur sur bouton Z du point vu 
+      integer ptauto              ! pointeur sur bouton visu AUTOmatique 
+
+c     VARIABLES POUR L'EDITION DES ISOVALEURS
+      common/cmedis/ptbiso,stkiso,ptiso,spciso
+      integer ptbiso        ! pointeur sur le bouton d'edition
+      real stkiso(2,mxsktx) !stack des coordonnees pour edition des iso
+      integer ptiso         ! pointeur dans stack des iso 
+      integer spciso        ! type du spectre initial des iso 
+
+
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+c     VARIABLES POUR L'ENSEMBLE DES FENETRES ( ELLES S'APPLIQUENT A CHAQUE FENETRE )
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+              
+      common/fentr/stkfen,level,fmark,f,rf,ptocc,etafen,adcomm
+     + ,masque,pobs,pvu,alpha,verti
+     + ,shrink,qvoir,coplan,drwtra,colfac,itrsdb,typtra,numtra,filtref
+     + ,drwdef,cofdef,echdef,drwvct,cofvct,echvct,typvct,crivct
+     + ,drwiso,nbiso,vmiso,vmaso,filiso,sviso,cutbd,planco,modcut
+     + ,nbbase,colbas,valbas,ncobas,nbvals,denbas,raibas,rvbiso
+     + ,tciso,tviso,nbciso,dimfen,odrbas
+     + ,nuvue,savmsq,savobs,savpvu,savalf,savert
+     + ,savshr,savqvr,savcop,savdra,savcof,savitr,savtyp,savnum
+     + ,savdri,savnbi,savvmi,savvma,savfil,savsvi,savcut,savpla,savmod
+     + ,savnbb,savcob,savval,savnco,savnbv,savden,savrai,savrvb
+     + ,savtci,savtvi,savnbc,savdim,saveta
+     + ,coftsr,echtsr,typtsr,drwtsr,critsr
+     + ,vshrnk,savvsh,surnd,savsrn
+     + ,vlgcur,vnblgc,tlgcur,tnblgc
+     + ,echlgv,coflgv,echlgt,coflgt
+     + ,coltrt,savcot
+
+c         pile des fenetres
+      integer stkfen(maxfen)    !pile des adresses des fenetres 
+      integer level             ! Niveau courant dans la pile des adresses des fenetres   
+c         ensemble des fenetres
+      integer fmark             ! adresse de la fenetre marquee : celle sur la quelle 
+                                ! les ordres de visualisations s'appliqueront 
+      real f(4,maxfen)          ! fenetres en c.m.    
+      real rf(4,maxfen)         ! fenetres en relatif 
+      integer ptocc(maxfen)     ! pointeur sur occurence (topologie et solutions)
+      integer etafen(maxfen)    ! etat de la fenetre (detruite,allumee, eteinte,...)
+c     variables des decorations associes a chaque fenetre
+      integer adcomm(maxfen)    ! pointeur debut de liste des decorations associes
+c     definitions de visualisation associees a chaque fenetre qui sont sauvees
+      integer dimfen(maxfen)    ! dimension de l'espace des objets affiches dans la fenetre 
+      real masque(6,maxfen)     ! masque pour objets en 2D ou 3D si alpha=0
+      real pobs(3,maxfen)       ! observateur cartesien 
+      real pvu(3,maxfen)        ! point regarde cartesien 
+      real alpha(maxfen)        ! angle de regard 
+      integer verti(maxfen)     ! vertical 
+c            variables definissants les differentes facons de visualiser une topologie et une solution d'objet
+      logical surnd(maxfen)    ! trace du cube englobant l'objet
+      real shrink(maxfen)      ! valeur du shrink: 0. => no shrink  / bary facette
+      real vshrnk(maxfen)      ! valeur du shrink: 0. => no shrink  / bary objet
+      integer qvoir(maxfen)    ! trace: (peau au trait | tout au trait | faces cachees | faces vues)
+      real coplan(maxfen)      ! coef de coplanarite 0=> trace des aretes coplanaires 
+      integer drwtra(maxfen)   ! type de trace des traits objet principal
+      integer colfac(maxfen)   ! couleur remplissage des faces ( auto ou fixee )
+      integer coltrt(maxfen)   ! couleur des aretes   ( auto ou fixee )
+      integer filtref(maxref,maxfen) !filtre des references de sous-domaine a visualiser (0=toutes,-1=fin de la liste)        
+      integer typtra(maxfen)   ! que trace: aucun |numero | references 
+      integer numtra(2,maxfen) ! aucun | sous dom | noeuds | aretes | element | toutes | faces
+                               !  | -numero_particulier
+      integer itrsdb(3,maxfen) ! interpretation de chacune des solution
+                               ! si l'indice =
+                               !     1: no_interprete | isovaleurs 
+                               !     2: no_interprete | deforme | vitesse  
+                               !     3: no_interprete | tensoriel
+      integer cutbd(maxfen)    ! coupe ou pas coupe 
+      integer modcut(maxfen)   ! mode d'affichage de la coupe (opaque,transparente,section) 
+c     cas des deformees
+      integer drwdef(maxfen)   ! type de trace des traits des deformees
+      real cofdef(maxfen)      ! coef de deformation des deformees 
+      integer echdef(maxfen)   ! echelle de deformation des deformees  exposant de 10**n n={-30... +30}
+c     cas des vecteur
+      integer drwvct(maxfen)   ! type de trace des traits des vecteurs
+      real cofvct(maxfen)      ! coef de longueur de trace des vecteurs (0...1)
+      integer echvct(maxfen)   ! echelle de longueur de trace des vecteurs exposant de 10**n n={-30... +30}
+      integer typvct(maxfen)   ! type de la pointe de la fleche des vecteurs 
+      logical crivct(maxfen)   ! trace des points et lignes critiques
+      real vlgcur(3,maxlgc,maxfen) ! tableau des points de depart des lignes de courant
+      integer vnblgc(maxfen)   ! nombre de lignes de courants memorisees
+      real coflgv(maxfen)      ! coef de longueur de trace des fleches des lignes de courant (0...1)
+      integer echlgv(maxfen)   ! echelle de longueur de trace des fleches des lignes de courant :exposant de 10**n n={-30... +30}
+c     cas des tenseurs
+      integer drwtsr(maxfen)   ! type de trace des traits des tenseurs
+      real coftsr(maxfen)      ! coef de longueur de trace des tenseurs
+      integer echtsr(maxfen)   ! echelle de longueur de trace des tenseurs exposant de 10**n n={-30... +30}
+      integer typtsr(maxfen)   ! type de la pointe de la fleche des tenseurs
+      logical critsr(maxfen)   ! trace des points et lignes critiques des tenseurs
+      real tlgcur(3,maxlgc,maxfen) ! tableau des points de depart des lignes de courant
+      integer tnblgc(maxfen)   ! nombre de lignes de courants memorisees
+      real coflgt(maxfen)      ! coef de longueur de trace des fleches des lignes de forces (0...1)
+      integer echlgt(maxfen)   ! echelle de longueur de trace des fleches des lignes de forces :exposant de 10**n n={-30... +30}
+c     cas des isovaleurs:
+      integer drwiso(maxfen)   ! type de trace des traits des iso      
+      integer nbiso(maxfen)    ! nombre d'intervals d'iso a tracer 
+      real vmiso(maxfen)       ! valeur mini des iso 
+      real vmaso(maxfen)       ! valeur maxi des iso 
+      integer nbbase(maxfen)   ! nombre de couleur de bases pour les iso 
+      real colbas(3,maxbas,maxfen)    !  rvb des couleurs de base des iso 
+      integer odrbas(maxbas,maxfen)   ! numero dans colors de la couleur de base
+      integer rvbiso(maxfen)          ! interpretation de l'interpolation des couleurs 
+      integer ncobas(2,maxbas,maxfen) ! doublet de numeros de couleur pour chaque valeur de base des iso 
+c                                     ncobas(1,i,ptoc)= numero couleur AVANT la valeur valbas(i,ptoc)
+c                                     ncobas(2,i,ptoc)= numero couleur APRES la valeur valbas(i,ptoc)
+      real valbas(maxbas,maxfen) ! valeurs de bases pour les iso 
+      real denbas(maxbas,maxfen) ! Densite des iso entre les valeurs valbas(i,*) et valbas(i+1,*) 
+      real raibas(maxbas,maxfen) ! Raison  des iso entre les valeurs valbas(i,*) et valbas(i+1,*) 
+      integer nbvals(maxfen)     ! nombre de valeurs de base des iso 
+      integer tciso(maxiso+maxbas,maxfen) ! table des numero de couleur des iso 
+      real tviso(maxiso+maxbas,maxfen)    ! table des valeurs des iso
+      integer nbciso(maxfen)     ! nombre d'elements dans les tables tciso et tviso 
+      integer filiso(maxfen)     ! remplissage iso ( traits | remplissage ) 
+      integer sviso (maxfen)     ! trace des iso en surface | volume 
+c     variables pour les coupes
+      real    planco(4,maxfen) ! equation du plan de coupe 
+
+c       SAUVETAGES POUR VUE PRECEDANTE ET SUIVANTE
+      integer nuvue(maxfen)            ! numero de la vue pour sauvetage circulaire 
+      integer savdim(0:nbfsav-1,maxfen)  ! sauvetage de dimfen 
+      real savmsq(6,0:nbfsav-1,maxfen) ! sauvetage de masque 
+      real savobs(3,0:nbfsav-1,maxfen) ! sauvetage de obs 
+      real savpvu(3,0:nbfsav-1,maxfen) ! sauvetage de pvu 
+      real savalf(0:nbfsav-1,maxfen)   ! sauvetage de alpha 
+      integer savert(0:nbfsav-1,maxfen)! sauvetage de verti 
+
+      real savshr(0:nbfsav-1,maxfen)   ! sauvetage de shrink / facette
+      real savvsh(0:nbfsav-1,maxfen)   ! sauvetage de vshrnk  shrink / objet
+      integer savqvr(0:nbfsav-1,maxfen)! sauvetage de qvoir 
+      real savcop(0:nbfsav-1,maxfen)   ! sauvetage de coplan 
+      integer savdra(0:nbfsav-1,maxfen)! sauvetage de drwtra 
+      integer savcof(0:nbfsav-1,maxfen)! sauvetage de colfac 
+      integer savcot(0:nbfsav-1,maxfen)! sauvetage de coltrt 
+      integer savitr(3,0:nbfsav-1,maxfen)! sauvetage de itrsdb 
+      integer savtyp(0:nbfsav-1,maxfen)! sauvetage de typtra 
+      real savnum(2,0:nbfsav-1,maxfen) ! sauvetage de numtra 
+      integer savdri(0:nbfsav-1,maxfen)! sauvetage de drwiso 
+      integer savnbi(0:nbfsav-1,maxfen)! sauvetage de nbiso 
+      real savvmi(0:nbfsav-1,maxfen)   ! sauvetage de vmiso 
+      real savvma(0:nbfsav-1,maxfen)   ! sauvetage de vmaso 
+      integer savfil(0:nbfsav-1,maxfen)! sauvetage de filiso 
+      integer savsvi(0:nbfsav-1,maxfen)! sauvetage de sviso 
+      integer savcut(0:nbfsav-1,maxfen)! sauvetage de cutbd 
+      real savpla(4,0:nbfsav-1,maxfen) ! sauvetage de planco 
+      integer savmod(0:nbfsav-1,maxfen)! sauvetage de modcut 
+      integer savnbb(0:nbfsav-1,maxfen)! sauvetage de nbbase 
+      integer savcob(3,maxbas,0:nbfsav-1,maxfen)! sauvetage de colbas 
+      real savval(maxbas,0:nbfsav-1,maxfen)     ! sauvetage de valbas 
+      integer savnco(2,maxbas,0:nbfsav-1,maxfen)! sauvetage de ncobas 
+      integer savnbv(0:nbfsav-1,maxfen)         ! sauvetage de nbvals 
+      real savden(maxbas,0:nbfsav-1,maxfen)     ! sauvetage de denbas 
+      real savrai(maxbas,0:nbfsav-1,maxfen)     ! sauvetage de raibas 
+      integer savrvb(0:nbfsav-1,maxfen)         ! sauvetage de rvbiso 
+      integer savtci(maxiso+maxbas,0:nbfsav-1,maxfen)! sauvetage de tciso 
+      real savtvi(maxiso+maxbas,0:nbfsav-1,maxfen)! sauvetage de tviso 
+      integer savnbc(0:nbfsav-1,maxfen)         ! sauvetage de nbciso 
+      integer saveta(0:nbfsav-1,maxfen)         ! sauvetag de etafen 
+      logical savsrn(0:nbfsav-1,maxfen)         ! sauvetag de surnd
+ccc  MANQUE SAUVETAGE DE: drwdef, cofdef, echdef, drwvct, cofvct, echvct, typvct    
+c     ne pas sauver les tetes de listes c'est trop dangereux.....
+       
+c     GESTION DES DECORATIONS
+      common/vcomm/frcomm,lcomm,p1comm,p2comm,szcomm,ctcomm,cocomm
+     +            ,sscomm,lkcomm,cpxy,cxxc,cyyc,tycomm,value,chcomm
+     +            ,thcomm,tccomm,gdcomm
+      integer frcomm             ! tete de free liste des decorations
+      integer chcomm(mxcomm)     ! choix de la decoration ( texte, traits, cadre)
+      integer lcomm(mxcomm)      ! longueure de la decoration
+      real p1comm(3,mxcomm),p2comm(3,mxcomm) ! positions en relatif de la decoration
+      real gdcomm(2,3,mxcomm)    ! extrema graduations sur les 3 axes
+      real szcomm(mxcomm)        ! taille du texte de la decoration
+      real ctcomm(2,mxcomm)      ! centrage de la decoration
+      real cocomm(3,mxcomm)      ! numero de couleur de la decoration
+      real sscomm(mxcomm)        ! sens de trace de la decoration en radians
+      integer tycomm(mxcomm)     ! type du trace de la decoration
+      real thcomm(mxcomm)        ! epaisseur du trace de la decoration
+      integer lkcomm(mxcomm)     ! liste des chainages des decorations
+      real cxxc(0:1),cyyc(0:1)   ! pile des coordonnees dans la fenetre
+      integer cpxy               ! pointeur courant dans la pile des coordonnees
+      real value                 ! derniere valeur entree: centrage, taille,...)
+      integer tccomm(0:1,mxcomm)   ! typ des coordonnees 0--> %fenetre, 1--> coord utilisateur
+
+      common/ccomm/comm
+      character*80 comm(mxcomm)  ! tableau des textes des decorations
+
+
+c     GESTION DES FONCTIONS
+      common/cofonc/dimf,typf,choixf,lnamf,lequa,affect,minp,maxp,stepp
+     +      ,ptofon
+      integer dimf   ! nombre de dimension de l'espace 
+      integer typf   ! courbe_fonc | surface_fonc 
+      integer choixf ! cartesienne | spherique | cylindrique 
+      integer lnamf  ! nombre de caracters du nom de la fonction 
+      integer lequa(3) ! nombre de caracteres des equations 
+      integer affect   ! equa1 | equa 2 | equa 3 | nom 
+      real minp(2),maxp(2),stepp(2)   ! min, max, step des parametres 
+      integer ptofon ! pointeur sur l'objet fonction 
+
+      common/ccfonc/namf,equa
+      character*255 namf      ! nom de la fonction 
+      character*255 equa(3)   ! equations 
+
+
+c     GESTION DES SOLUTIONS CREES ET DE LA GENERATION DE SECTION
+      common/crsolu/crtopo,crnbso,crsolu
+      integer crtopo             ! pointeur sur objet topologie 
+      integer crnbso             ! nombre de solutions utilisee 
+      integer crsolu(mxsktx)     ! pointeur sur des solutions   
+
+                                
+c     VARIABLES POUR L'EDITION DES DECORATIONS
+      common/cmedec/ptbcom,chxcom,typcom,sizcom,angcom,ctxcom,ctycom
+     +             ,coucom,thicom,tyccom,grdcom
+      integer ptbcom             ! pointeur sur le bouton d'edition
+      integer chxcom             ! choix courant d'edition 
+      integer typcom             ! type trace courant d'edition 
+      integer tyccom(0:1)        ! type coord des decorations
+      real    thicom             ! epaisseur courante d'edition 
+      real    sizcom             ! taille courante d'edition 
+      real    angcom             ! angle courante d'edition 
+      real    ctxcom             ! centrage x courant d'edition 
+      real    ctycom             ! centrage y courant d'edition 
+      real    coucom(3)          ! r,v,b couleur courante d'edition 
+      real    grdcom(2,3)        ! extrema des graduations en x,y,z
+
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+c     OCCURENCES ( topologie et solution) DES  OBJETS
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+      common/occur/freocc,ptobj,nxtocc,ptsolu,ptlcur
+c     ensemble des occurences  des objets
+      integer freocc           ! tete de liste des occurences libres 
+      integer ptobj(maxocc)    ! pointeur sur l'objet ( topologie )           
+      integer ptsolu(3,maxocc) ! pointeur sur solutions associees
+                               !  1  scalaire
+                               !  2  vectorielle
+                               !  1  tensorielle
+      integer nxtocc(maxocc)   ! occurence suivante 
+      integer ptlcur(maxocc)   !  pointeur sur tableau  anelm anfac
+                               !  ne sert que pour l'affichage des vecteurs
+      
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+c     OBJETS  (solutions et topologies )
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+      common/objets/nbobj,lnamobj,dimobj,extrem
+     + ,typage,nbeobj,nbsobj,nbcobj
+     + ,adtyp,adsom,advoi,adflg,adorig,adnume,adrefe,adreff
+     + ,adcoor,adrefs,adnum
+     + ,adsol
+     + ,tyfobj,chfobj,leqobj,mipobj,mapobj,stpobj
+      integer nbobj            !nombre d'objets
+      integer lnamobj(maxobj)  ! nombre de caracteres de namobj ( =0 si l'objet est libre)
+      integer dimobj(maxobj)   ! dimension de l'espace de l'objet 1|2|3 
+      real extrem(2,3,maxobj)  ! encombrement de l'objet. Si solution scalaire extremas de la solution 
+      integer typage(maxobj)   ! type des donnees: topologie | solu_som | solu_elm | fonc
+                               !  car une solution peut se mettre en parallele 
+                               !  soit sur les NBEOBJ elements soit sur les NBSOBJ points
+      integer nbeobj(maxobj)   ! nombre d'elements de l'objet 
+      integer nbsobj(maxobj)   ! nombre de points de l'objet 
+      integer nbcobj(maxobj)   ! nombre de champs de la solution si objet solution
+
+      integer adtyp(maxobj)    ! adresse dans M du tableau des types des elements de l'objet
+      integer adsom(maxobj)    ! adresse dans M du tableau des sommets des elements de l'objet
+      integer advoi(maxobj)    ! adresse dans M du tableau des voisins des elements de l'objet
+      integer adflg(maxobj)    ! adresse dans M du tableau des flags des (aretes,faces) tracables de l'objet
+      integer adorig(maxobj)   ! adresse dans M du tableau des elements originaux de l'objet
+      integer adnume(maxobj)   ! adresse dans M du tableau des numeros originaux des elements
+      integer adrefe(maxobj)   ! adresse dans M du tableau des numeros de reference des elements de l'objet
+                               !      ( numeros de sous domaine ) 
+      integer adreff(maxobj)   ! adresse dans M du tableau des numeros de reference des faces et aretes des elements de l'objet
+      integer adcoor(maxobj)   ! adresse dans M du tableau des coordonnees des points
+      integer adrefs(maxobj)   ! adresse dans M du tableau des references des points
+      integer adnum(maxobj)    ! adresse dans M du tableau des numeros originaux des points
+      integer adsol(maxobj)    ! adresse dans M du tableau de la solution
+      integer tyfobj(maxobj)   ! courbe_fonc | surface_fonc 
+      integer chfobj(maxobj)   ! cartesienne | spherique | cylindrique 
+      integer leqobj(3,maxobj) ! nombre de caracteres des equations 
+      real mipobj(2,maxobj)    ! min des parametres de la fonction 
+      real mapobj(2,maxobj)    ! max des parametres de la fonction 
+      real stpobj(2,maxobj)    ! step des parametres de la fonction 
+
+      common/cobjet/namobj,typobj,equobj
+      character*64  namobj(maxobj)  ! nom des objets 
+      character*4 typobj(maxobj)    ! Type de l'objet: provenance
+                                    !   Topologie: NOPO, MAIL-COOR, GEOM, MSH3, MSH2, MESH, ... FONC 
+                                    !   Solution : SCAL, VECT, TENS
+      character*128 equobj(3,maxobj)! equations 
+
+
+
+

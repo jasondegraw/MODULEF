@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Problèmes des réels double précision</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Problèmes des réels double précision">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html727 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html731 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html733 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html735 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html736 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node25.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node25.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node25.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html734 HREF="node26.html"> Structures de Données</A>
+<B>Sup.: </B> <A NAME=tex2html732 HREF="node20.html">3 Tableaux dynamiques</A>
+<B> Préc.: </B> <A NAME=tex2html728 HREF="node24.html">3.4 Programmation avec les tableaux dynamiques</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04350000000000000000> Problèmes des réels double précision</A></H1>
+
+<A NAME=1731>&#160;</A>
+<A NAME=part2dyndouble>&#160;</A>
+<P>
+Les <em> adresses</em> et les <em> longueurs</em> des tableaux sont
+données en <em> mots</em>,
+ce qui pose quelques problèmes avec les réels double
+précision.
+<P>
+<H2><A NAME=SECTION04351000000000000000>3.5.1 Les adresses</A></H2>
+<P>
+Supposons que, selon les notation habituelles (annexe <A HREF="node54.html#notations">A</A>),
+<tt> M</tt>,
+<tt> XM</tt>, <tt> DM</tt> représentent le même super-tableau de type
+<tt> INTEGER</tt>, <tt> REAL</tt>, <tt> DOUBLE PRECISION</tt>.
+<P>
+Après l'allocation d'un tableau dynamique
+en double précision, l'utilitaire
+<tt> READRE</tt> retourne toujours un indice <tt> IATAB</tt> impair.
+<P>
+Le premier élément de ce tableau est repéré par
+<tt> M(IATAB)</tt>, <tt> XM(IATAB)</tt>, ou <tt> DM((IATAB+1)/2)</tt>.
+<P>
+L'élément <tt> I</tt> de ce tableau est repéré par
+<tt> M(IATAB-1+I)</tt>, <tt> XM(IATAB-1+I)</tt>, ou <tt> DM((IATAB-1)/2+I)</tt>.
+<P>
+Cette dernière écriture est assez lourde.
+Rappelons qu'une solution plus élégante 
+consiste à passer <tt> M(IATAB)</tt>
+en paramètre (section <A HREF="node24.html#part2dynut">3.4</A>).
+<P>
+<H2><A NAME=SECTION04352000000000000000>3.5.2 Les longueurs</A></H2>
+<P>
+Le programmeur doit penser à allouer un tableau de longueur
+<tt> LTAB = NBELEM*NBREMO</tt>, où
+<tt> NBELEM</tt> est le nombre d'éléments du tableau
+(qui apparaît dans les déclarations Fortran) et
+<tt> NBREMO</tt> le nombre de mots occupés par un
+scalaire réel double précision
+(en général 2).
+<P>
+Par ailleurs, certains compilateurs permettent d'inhiber le type
+<tt> DOUBLE</tt> <tt> PRECISION</tt>, en le remplaçant automatiquement
+par le type <tt> REAL</tt>
+(notamment sur les ``super-ordinateurs'' à mots de 64 bits).
+<P>
+L'instruction :
+<P>
+<tt> CALL READRE(5, TAB, IATAB, LTAB, M, ICODE)</tt>
+<P>
+<P>
+doit alors être remplacée par :
+<P>
+<tt> CALL READRE(2, TAB, IATAB, LTAB/2, M, ICODE)</tt>
+<P>
+<P>
+La séquence suivante permet d'éviter les modifications :
+<P>
+<tt> NTYTAB = IINFO('REEL2')</tt>
+<P>
+<tt> CALL TYPMOT(NTYTAB, NBREMO)</tt>
+<P>
+<tt> CALL READRE(NTYTAB, TAB, IATAB, NBELEM*NBREMO, M, ICODE)</tt>
+<P>
+<P>
+Dans cette séquence :
+<P>
+<DL COMPACT><DT><tt> IINFO('REEL2')</tt>
+<DD>
+retourne le type effectivement utilisé :
+5 (<tt> DOUBLE PRECISION</tt>) sur une machine classique,
+2 (<tt> REAL</tt>) sur un ``super-ordinateur''.
+<P>
+<DT><tt> TYPMOT</tt>
+<DD>
+retourne <tt> NBREMO</tt>, nombre de mots occupés par un scalaire de
+type donné <tt> NTYTAB</tt>.
+<P>
+<DT><tt> NBELEM</tt>
+<DD>
+est le nombre d'éléments du tableau.
+<P>
+ </DL>
+<P>
+Cette séquence est plus longue que la simple instruction
+précédente, mais plus lisible et plus portable !
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html727 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html731 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html733 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html735 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html736 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node25.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node25.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node25.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html734 HREF="node26.html"> Structures de Données</A>
+<B>Sup.: </B> <A NAME=tex2html732 HREF="node20.html">3 Tableaux dynamiques</A>
+<B> Préc.: </B> <A NAME=tex2html728 HREF="node24.html">3.4 Programmation avec les tableaux dynamiques</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

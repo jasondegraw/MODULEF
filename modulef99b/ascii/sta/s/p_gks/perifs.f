@@ -1,0 +1,387 @@
+      SUBROUTINE PERIFS(ICODOP,V1,V2,V3,I1,I2,I3,ICH,STRING)
+      REAL V1(*),V2(*),V3(*)
+      INTEGER ICH(*),ICODOP,I1,I2,I3
+      CHARACTER *(*)STRING
+C       GKS POUR SUN EN SORTIE
+C
+      SAVE
+C
+      INTEGER MAXX
+      PARAMETER(MAXX=500)
+      REAL VT1(10),VT2(10)
+      REAL R(0:15),V(0:15),B(0:15)
+      REAL X(MAXX),Y(MAXX)
+      INTEGER WKID, CONID,WTYPE,ERRFIL,TNR1,ERRIND
+      INTEGER TYPE,COLOR,NPCI,NBCOLO,I,K,ICOLA,INDEX
+      REAL EPAIS ,HEIGHT,THICK,BB,DD,AX,AY,RR,COEF,VV,XX,YY
+      LOGICAL FAC
+      INTEGER ZFNDTC
+      EXTERNAL ZFNDTC
+C
+      DATA WKID/1/, CONID/5/, WTYPE/4/, ERRFIL/7/
+      GOTO(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,
+     +     23,24,25,26,27,28,29,30,31,32,33,34,35,36),ICODOP
+c                                {interrogation du device}
+      if(icodop.lt.0)then
+c                                       { impression dans i1= numero d'o
+        if(    icodop.eq.-1)then
+          call wchari(i1,'GKS SUN       (entrees possibles)')
+          return
+c                                       { definition des parametre d'app
+        elseif(icodop.eq.-2)then
+          return
+c                                       { parametres par defauts ( sans
+        elseif(icodop.eq.-3)then
+          return
+        endif
+      endif
+      PRINT*,'ERREUR PERIFS SUN. CODOP INCONNU',ICODOP
+      RETURN
+    1 CONTINUE
+C     INITIALISATION
+C     ICH(1)=NUMERO DE FICHIER
+      PRINT*,'INITIALISATION PERIFS SUN'
+        CALL WSCFG(200,0,700,INT(0.75*700))
+      CALL GOPKS(0,1)
+      CALL GOPWK(WKID,CONID,WTYPE)
+      CALL GACWK(WKID)
+      COEF=40./30.
+      TNR1=1
+      TYPE=1
+      HEIGHT=.3
+      EPAIS=1.
+      THICK=0.1
+       CALL GSWN(TNR1,0.,40.,0.,30.)
+       CALL GSVP(TNR1,0.,1.,0.,0.75)
+       CALL GSELNT(TNR1)
+         CALL GSCLIP(1)
+       CALL GSFAIS(1)
+C TEXTE
+      CALL GSTXFP(1,0)
+      CALL GSCHH(HEIGHT)
+      CALL GSCHXP(1.)
+      CALL GSCHSP(1.)
+      CALL GSCHUP(0.,1.)
+      CALL GSLN(TYPE)
+      CALL GSLWSC(EPAIS)
+         CALL GQCF(WTYPE,ERRIND,NBCOLO,ICOLA,NPCI)
+         DO 1000 I=0,NBCOLO-1
+          CALL GQCR(WKID,I,0,ERRIND,R(I),V(I),B(I))
+1000    CONTINUE
+C       RECHERCHE D'UNE COULEUR PAS FOND
+         RR=1.-R(0)
+         VV=1.-V(0)
+         BB=1.-B(0)
+        DD=1.E+30
+      DO 1001 I=1,NBCOLO-1
+        IF((RR-R(I))**2+(VV-V(I))**2+(BB-B(I))**2.LT.DD)THEN
+         COLOR=I
+         DD=(RR-R(I))**2+(VV-V(I))**2+(BB-B(I))**2
+         ENDIF
+1001    CONTINUE
+      FAC=.FALSE.
+      CALL GSTXCI(COLOR)
+      CALL GSPMCI(COLOR)
+       CALL GSFACI(COLOR)
+      CALL GSPLCI(COLOR)
+      RETURN
+C
+    2 CONTINUE
+C     CARACTERISTIQUES GRAPHIQUES
+C      POSITIONNEMENT DE LA COULEUR SEULEMENT
+C     I1=INTENSITE
+C     I2=CLIGNOTEMENT
+C     I3=COULEUR
+      IF(I3.LT.0)RETURN
+       COLOR=MOD(I3,NBCOLO)
+      CALL GSTXCI(COLOR)
+      CALL GSPLCI(COLOR)
+      CALL GSPMCI(COLOR)
+      CALL GSFACI(COLOR)
+      RETURN
+C
+    3 CONTINUE
+C     TYPE TRACE DES LIGNES
+C     I1=TYPE TRACE
+      IF(I1.NE.TYPE)THEN
+        TYPE=I1
+        IF(TYPE.GE.0)THEN
+          CALL GSLN(MOD(I1,4)+1)
+        ENDIF
+      ENDIF
+C     V1(1) = EPAISSEUR DU TRAIT EN MILLIMETRES
+      IF(V1(1).NE.THICK.AND.V1(1).GE.0.)THEN
+        THICK=V1(1)
+        EPAIS=MAX(1,INT(THICK*COEF/40.))
+        CALL GSLWSC(EPAIS)
+      ENDIF
+      RETURN
+C
+    4 CONTINUE
+C    LIGNE
+C     V1,V2  EXTREMITES DE LA LIGNE (REAL)
+      IF(TYPE.LT.0)RETURN
+      IF (.NOT.FAC) THEN
+        VT1(1)=V1(1)
+        VT1(2)=V2(1)
+        VT2(1)=V1(2)
+        VT2(2)=V2(2)
+C       DEBUT DU TRAIT
+      CALL GPL(2,VT1,VT2)
+      ELSE
+      IF(INDEX.EQ.0) THEN
+              INDEX=INDEX+1
+       X(INDEX)=V1(1)
+       Y(INDEX)=V1(2)
+        ENDIF
+      INDEX=INDEX+1
+      X(INDEX)=V2(1)
+      Y(INDEX)=V2(2)
+      END IF
+C          FIN DU TRAIT
+      RETURN
+C
+    5 CONTINUE
+C      PRINT*,I1,V1(1),V1(2),STRING
+C     TEXTE
+C     I1=NOMBRE DE CARACS
+C     V1=POSITION DU TEXTE
+C     STRING=TEXT
+      IF(TYPE.LT.0)RETURN
+      XX=V1(1)*COEF
+      YY=V1(2)*COEF
+C
+      IF(I1.EQ.1)THEN
+C        AFFICHAGE DE POLYMARQUE
+      IF (I1.EQ.1.AND.STRING(1:1).EQ.'.')THEN
+      CALL GSMK(1)
+      CALL GPM(1,V1(1),V1( 2))
+      ENDIF
+      IF (I1.EQ.1.AND.STRING(1:1).EQ.'+')THEN
+      CALL GSMK(2)
+      CALL GPM(1,V1(1),V1( 2))
+      ENDIF
+      IF (I1.EQ.1.AND.STRING(1:1).EQ.'*')THEN
+      CALL GSMK(3)
+      CALL GPM(1,V1(1),V1( 2))
+      ENDIF
+      IF (I1.EQ.1.AND.STRING(1:1).EQ.'O')THEN
+      CALL GSMK(4)
+      CALL GPM(1,V1(1),V1( 2))
+      ENDIF
+C       AFFICHAGE DU TEXTE
+      CALL GTX(V1(1),V1(2),STRING)
+      ELSE
+C       AFFICHAGE DU TEXTE
+      CALL GTX(V1(1),V1(2),STRING)
+      ENDIF
+      RETURN
+    6 CONTINUE
+C     DEBUT AS
+C     I1=NOM
+      RETURN
+    7 CONTINUE
+C     FIN AS
+      RETURN
+    8 CONTINUE
+C     CARACTERISTIQUE DE TRACE DU TEXTE
+C     V1(1)=TAILLE DU TEXTE EN CENTIMETRES
+C     V2(1)=SENS TRACE DU TEXTE  EN FRACTION DE PI/2.
+C     I1=JEUX
+C     ON CHERCHE LA POLICE QUI A LA TAILLE LA PLUS
+C           PROCHE DE CELLE DEMANDEE
+      IF(V1(1).LT.0)RETURN
+      CALL GSCHXP(1.0)
+      CALL GSCHH(1.5*V1(1))
+C      PRINT*,V1(1)
+      AX=COS(V2(1))
+      AY=SIN(V2(1))
+      CALL GSCHUP(AX,AY)
+      RETURN
+C
+    9 CONTINUE
+C     DEBUT DE FACETTE
+      FAC=.TRUE.
+      INDEX=0
+      RETURN
+C
+   10 CONTINUE
+C     FIN DE FACETTE
+      FAC=.FALSE.
+      IF(INDEX.LE.2)RETURN
+      CALL GFA(INDEX,X,Y)
+      RETURN
+C
+   11 CONTINUE
+C     CLEAN DE L'ECRAN
+      CALL GCLRWK(1,0)
+C     ON ATTENT UNE SECONDE
+      RETURN
+   12 CONTINUE
+C     DISPLAY DU SEGMENT
+C     ICH=NOM DU SEGMENT ICH(1)
+      RETURN
+   13 CONTINUE
+C     OPEN DU SEGMENT
+C     ICH=NOM DU SEGMENT ICH(1)
+C      CALL GCRSG(ICH(1))
+      RETURN
+   14 CONTINUE
+C     CLOSE  DU SEGMENT
+C      CALL GCLSG
+      RETURN
+   15 CONTINUE
+C     KILL DU SEGMENT
+C     ICH=NOM DU SEGMENT ICH(1)
+C      CALL GDSG(ICH(1))
+      RETURN
+   16 CONTINUE
+C     REMOVE DU SEGMENT
+C     ICH=NOM DU SEGMENT ICH(1)
+C      CALL GSVIS(ICH(1))
+      RETURN
+   17 CONTINUE
+C     RENVOIE LES VALEURS DU ONTO DANS V1
+C     ONTO= TAILLE DE L'ECRAN EN CENTIMETRES (XMIN,XMAX,YMIN,YMAX)
+      V1(1)=0.
+      V1(2)=40.
+      V1(3)=0.
+      V1(4)=30.
+      RETURN
+C
+   18 CONTINUE
+C     TESTE SI LE SEGMENT EXISTE
+C     ICH=NOM DU SEGMENT ICH(1),ICH(2),ICH(3)
+C     RENVOIE DANS I2 :
+C            0 SI NOM EXISTE
+C0 SI NOM N'EXISTE PAS
+      RETURN
+C
+   19 CONTINUE
+C     RENVOIE LE NOM DU SEGMENT SUIVANT
+C     EN ENTREE:
+C       I1=1 INITIALISATION DE LA RECHERCHE DES NOMS
+C       I1=0 NOM SUIVANT
+C     EN SORTIE:
+C       I2=0 SI LA CLE SUIVANTE EXISTE
+C       I2=1 S'IL N|Y A PLUS DE CLE
+C       ICH(1)..(3) =NOM DE LA CLE
+   20 CONTINUE
+C     UPDATE DES MODIFICATIONS
+      CALL GRSGWK(1)
+      RETURN
+C
+   21 CONTINUE
+C     FIN   ( ON NETTOIE L'ECRAN)
+      CALL GDAWK(1)
+      CALL GCLWK(1)
+      CALL GCLKS
+      RETURN
+C
+   22 CONTINUE
+C     STEREO  I1=1 (OUI) I1=0 (NON)
+      RETURN
+   23 CONTINUE
+C      INQCOL: RENVOIE DANS V1(1),V2(1),V3(1) [0...1] LE R,V,B COURANT
+       V1(1)=R(COLOR)
+       V2(1)=V(COLOR)
+       V3(1)=B(COLOR)
+       RETURN
+   24 CONTINUE
+C     SETCOL: FORCE V1(1),V2(1),V3(1) [0...1] COMME COULEUR COURANTE
+      RR=V1(1)
+      VV=V2(1)
+      BB=V3(1)
+      IF(NBCOLO.LE.8)THEN
+        IF(RR.EQ.R(0).AND.VV.EQ.V(0).AND.BB.EQ.B(0))THEN
+          COLOR=0
+        ELSE
+          COLOR=1
+        ENDIF
+      ELSE
+        COLOR=ZFNDTC(RR,VV,BB,R,V,B,NBCOLO)
+      ENDIF
+      RETURN
+   25 CONTINUE
+C     INBCOL: RENVOIE DANS I1 LE NOMBRE DE COULEURS POSSIBLES
+       I1=NBCOLO
+      RETURN
+   26 CONTINUE
+C     SETTBC: FORCE V1(1:),V2(1:),V3(1:) [0...1]
+C              DANS LA TABLE DE COULEUR
+C                   ENTRE LES INDICES I1 ET I2 INCLUS
+C             RENVOIE I3=0 SI TABLE MODIFIABLE SINON I3=-1
+C             LES INDICES I1 ET I2 VARIENT ENTRE 0 ET NBCOLO-1
+C        PRINT*,'PERIFS TABLE DE COULEUR MODIFIABLE'
+        I3=0
+        K=K+1
+        DO 2600 I=I1,I2
+          CALL GSCR(WKID,I,V1(I),V2(I),V3(I))
+          R(I)=V1(K)
+          V(I)=V2(K)
+          B(I)=V3(K)
+2600    CONTINUE
+      RETURN
+   27 CONTINUE
+C     INQTBC: RENVOIE DANS V1(1:),V2(1:),V3(1:) [0...1]
+C             LA TABLE DE COULEUR COURANTE ENTRE LES INDICES
+C             I1 ET I2 INCLUS
+C             LES INDICES I1 ET I2 VARIENT ENTRE 0 ET NBCOLO-1
+       K=0
+       DO 2700 I=I1,I2
+         K=K+1
+         V1(K)=R(I)
+         V2(K)=V(I)
+         V3(K)=B(I)
+ 2700  CONTINUE
+      RETURN
+   28 CONTINUE
+C--------  CLIP HARD ------------
+C     V1(1:4)
+      RETURN
+   29 CONTINUE
+C     INQFAC: I1=0 SI EFFACEMENT SELECTIF
+      I1=0
+      RETURN
+   30 CONTINUE
+C     INQCUR: I1=0 SI EXISTE DES ENTREES
+      I1=0
+      RETURN
+   31 CONTINUE
+C     INQMQT: I1=0 SI QUALITEE MAX DU TEXT EST HARD_WARE
+C             I1=1 SI QUALITEE MAX DU TEXT EST SOFT_WARE
+      I1=1
+      RETURN
+   32 CONTINUE
+C     CTRTXT CENTRAGE DES TXTC V1(1) => DELTAX,  V(2)=DELTAY
+C      DELTAX = V1(1)
+C      DELTAY = V1(2)
+      RETURN
+33    CONTINUE
+C      INQUIRE DU NOMBRE MAXI DE SEGMENTS GERES---------- ( S.P. INQSGM)
+C         OUT: I1=NOMBRE MAXI DE SEGMENTS GERES ( 0= AUCUN )
+C     SI I1 >0 CELA SIGNIFIE QUE L'ON GERE CORRECTEMENT TOUTES LES INSTR
+C                                                       ======
+C                   12   DSPLAY HIGHLT
+C                   13   OPENG
+C                   14   CLOSEG
+C                   15   KILL
+C                   16   REMOVG
+C                   18   INQEXS
+C                   19   INQNXS
+       I1=0
+      RETURN
+34    CONTINUE
+C     INQNCO : RENVOIE DANS I1 LE NUMERO DE LA COULEUR COURANTE
+      I1=COLOR
+      RETURN
+ 
+35    continue
+c     hardcopy ( i1 =choix  1 | 2 )
+      print*,'PAS DE HARD-COPY POUR PERIFS!'
+      return
+
+36    continue
+c     commentaire dans string(1:i1)
+      return
+      END

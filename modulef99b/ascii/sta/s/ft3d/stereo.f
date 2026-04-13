@@ -1,0 +1,42 @@
+      INTEGER FUNCTION STEREO(FLAG,E)
+      LOGICAL FLAG
+      REAL E
+C     INPUT:
+C       SI FLAG=TRUE  STEREO , SINON NORMALE
+C       E=ECART PUPILAIRE DANS L'ESPACE UTILISATEUR
+C    OUTPUT:
+C       STEREO=0 SI ON PEUT LA FAIRE
+C             #0 SI ON NE PEUT PAS LA FAIRE
+      INTEGER IBID(1),I1,I2
+      REAL BIDON(1)
+      include 'data_f3d.ins'
+C
+      IF(FLAG)THEN
+C       ON DEMANDE LA STEREO
+        ECART=ABS(E)
+        IF(FSTERE)THEN
+C         ON ETAIT DEJA EN MODE STEREO
+          STEREO=0
+          RETURN
+        ENDIF
+        I1=1
+        CALL PERFGN(22,BIDON,BIDON,BIDON,I1,I2,0,IBID,' ')
+        STEREO=I2
+        IF(I2.EQ.0)THEN
+          FSTERE=FLAG
+        ELSE
+          FSTERE=.FALSE.
+        ENDIF
+      ELSE
+C       ON DEMANDE LE MODE NORMAL
+        IF(.NOT.FSTERE)THEN
+C         ON ETAIT DEJA EN MODE NORMAL
+          STEREO=0
+          RETURN
+        ENDIF
+        I1=0
+        CALL PERFGN(22,BIDON,BIDON,BIDON,I1,I2,0,IBID,' ')
+        STEREO=0
+        FSTERE=FLAG
+      ENDIF
+      END

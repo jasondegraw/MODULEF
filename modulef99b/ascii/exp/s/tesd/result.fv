@@ -1,0 +1,51 @@
+  listing            ! demande listing du compile
+  integer i,lprefix,dim,nbs,nbe
+  real shr
+  character*64 nom
+  character*64 prefix
+        
+  print*,'NOM DU FICHIER?'
+  read(*,*)prefix
+
+  do i=64,1,-1
+c   on recherche le premier caractere non-blanc
+    if(prefix(i:i).ne.' ')then 
+      lprefix=i
+      goto 1
+    endif
+  enddo
+1     continue
+  supress all   !  detruit tout les objets deja charges en B.D.
+
+  mark 1    ! on veut travailler dans la fenetre 1 : on la marque
+  print*,'LECTURE DE L''OBJET :  ',prefix(1:lprefix)
+
+c lecture des 24 objets de type "nopo"
+c dans cet exemple les objets sont:
+c   moha0001.nopo  moha0002.nopo  moha0003.nopo  moha0004.nopo  moha0005.nopo
+c   moha0006.nopo  moha0007.nopo  moha0008.nopo  moha0009.nopo  moha0010.nopo
+c   moha0011.nopo  moha0012.nopo  moha0013.nopo  moha0014.nopo  moha0015.nopo
+c   moha0016.nopo  moha0017.nopo  moha0018.nopo  moha0019.nopo  moha0020.nopo
+c   moha0021.nopo  moha0022.nopo  moha0023.nopo  moha0024.nopo
+
+  readg nopo prefix(1:lprefix)//'%d4;1:24'   
+c voir les 24 objets lus
+  voir       prefix(1:lprefix)//'%d4;1:24'   
+   
+c demande dim nbs nbe pour le 1er objet lu
+  sizeof nopo prefix(1:lprefix)//'0001'  dim,nbs,nbe     
+  print*,' dim=',dim,' nbs=',nbs,' nbe=',nbe
+  if(dim.eq.3)then
+    shr=0.4
+  else
+    shr=0.1
+  endif
+
+c         DEFINITION DE LA FACON DONT ON VEUT VOIR LES OBJETS
+c demande un "shrink" volumique et une coplanaritee
+  how2look  v_shrink shr   coplanarity 4.  
+
+  refresh    ! rafraichi la fenetre marquee
+ exec('rm /udd/modulef/doc/visu/result.ps')
+ soft_copy ' bw v x14 y10 ncadre nlogo np f/udd/modulef/doc/visu/result '
+ end;

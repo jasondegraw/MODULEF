@@ -1,0 +1,159 @@
+      SUBROUTINE ESQ13D(NOCAL,NOTELM,NOTELF,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  NDSDE,X,Y,SURM,LSURM,SURF,LSURF,NDSM,BE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DES SECONDS MEMBRES ELEMENTAIRES DE L ELEMENT QUADQ13D
+C ---   (QUAD Q1 DROIT 3 INCONNUES PLAQUE)
+C PARAMETRES D ENTREE :
+C ---------------------
+C NOCAL  : 1 POUR LE PREMIER PASSAGE , 2 ENSUITE
+C NOTELM : OPTION DE TRAITEMENT DE L ELEMENT
+C NOTELF         |NOTEL|>20 TRAITEMENT PAR S.P. UTILISATEURS
+C NMMAST : NBRE DE MOTS DU TABLEAU
+C NTYTA  : TYPE DU TABLEAU (5:REEL DOUBLE PRECISION)
+C NINDI  : NBRE D INDICES (2)
+C NSTOC  : CODE DE STOCKAGE (-1 NON SYMETRIQUE)
+C NDSDE  : NO DU SOUS-DOMAINE DE L ELEMENT
+C X,Y    : COORDONNEES DES POINTS DE L ELEMENT
+C SURF   : VALEURS DES EFFORTS AUX POINTS D INTEGRATION
+C LSURF  : NBRE DE MOTS DU TABLEAU SURF
+C SURM   : DONNEES POUR LE MILIEU
+C LSURM  : NBRE DE MOTS DU TABLEAU SURM
+C NDSM   : NBRE DE SECONDS MEMBRES
+C PARAMETRES RESULTATS :
+C ----------------------
+C BE     : TABLEAUX DES SECONDS MEMBRES ELEMENTAIRES
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : F.TUPINIER    LYON1    MAI 84
+C ......................................................................
+      DOUBLE PRECISION BE(NDSM,*),SURM(*),DELTA(5),DF(2,2,5),VPQ1,DPQ1,
+     +                 DFINV(2,2,5),T,SURF(NDSM,*),XG(5),YG(5),XL,YL
+      INTEGER IJT
+      DIMENSION X(*),Y(*)
+      COMMON/THELA0/INV,INDICS,INL,INP,DELTA,DFINV,NWW(970)
+      COMMON/CARACT/VPQ1(4,5),DPQ1(2,4,5),IJT(12)
+C
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST=12*NBREMO*NDSM
+      NSTOC=-1
+      IF (NOCAL-1) 1,1,15
+    1 NINDI=2
+      LSURF=4*NBREMO*NDSM
+      LSURM=7*NBREMO
+      AL=0.5D+00*(1.D+00-1.D+00/DSQRT(3.D+00))
+      BT=0.5D+00*(1.D+00+1.D+00/DSQRT(3.D+00))
+      VPQ1(1,1)=BT*BT
+      VPQ1(1,2)=1.D+00/6.D+00
+      VPQ1(1,3)=AL*AL
+      VPQ1(1,4)=1.D+00/6.D+00
+      DO 5 I=2,4
+         VPQ1(I,1)=VPQ1(I-1,4)
+         DO 3 J=2,4
+            VPQ1(I,J)=VPQ1(I-1,J-1)
+    3    CONTINUE
+    5 CONTINUE
+      DO 7 I=1,4
+         VPQ1(I,5)=0.25D+00
+    7 CONTINUE
+      DPQ1(1,2,1)=BT
+      DPQ1(1,2,2)=BT
+      DPQ1(1,2,3)=AL
+      DPQ1(1,2,4)=AL
+      DPQ1(1,2,5)=0.5D+00
+      DPQ1(1,3,1)=AL
+      DPQ1(1,3,2)=AL
+      DPQ1(1,3,3)=BT
+      DPQ1(1,3,4)=BT
+      DPQ1(1,3,5)=0.5D+00
+      DPQ1(2,3,1)=AL
+      DPQ1(2,3,2)=BT
+      DPQ1(2,3,3)=BT
+      DPQ1(2,3,4)=AL
+      DPQ1(2,3,5)=0.5D+00
+      DPQ1(2,4,1)=BT
+      DPQ1(2,4,2)=AL
+      DPQ1(2,4,3)=AL
+      DPQ1(2,4,4)=BT
+      DPQ1(2,4,5)=0.5D+00
+      DO 10 I=1,5
+         DPQ1(1,1,I)=-DPQ1(1,2,I)
+         DPQ1(1,4,I)=-DPQ1(1,3,I)
+         DPQ1(2,1,I)=-DPQ1(2,4,I)
+         DPQ1(2,2,I)=-DPQ1(2,3,I)
+   10 CONTINUE
+      DO 12 I=1,4
+         I1=3*(I-1)
+         IJT(I)=1+I1
+         IJT(I+4)=2+I1
+         IJT(I+8)=3+I1
+   12 CONTINUE
+      RETURN
+C
+C CALCUL DU JACOBIEN DE LA TRANSFORMATION
+   15 IF (INDICS) 20,20,50
+   20 CALL AZEROD(2,2,5,DF)
+      DO 40 L=1,5
+         DO 35 I=1,2
+            DO 30 N=1,4
+               DF(I,1,L)=DF(I,1,L)+DPQ1(I,N,L)*X(N)
+               DF(I,2,L)=DF(I,2,L)+DPQ1(I,N,L)*Y(N)
+   30       CONTINUE
+   35    CONTINUE
+   40 CONTINUE
+      DO 45 L=1,5
+         DELTA(L)=DF(1,1,L)*DF(2,2,L)-DF(1,2,L)*DF(2,1,L)
+         DFINV(1,1,L)=DF(2,2,L)
+         DFINV(1,2,L)=-DF(1,2,L)
+         DFINV(2,1,L)=-DF(2,1,L)
+         DFINV(2,2,L)=DF(1,1,L)
+   45 CONTINUE
+      INDICS=1
+   50 LOP1=IABS(NOTELM)
+      IF(LOP1.LT.20.AND.NOTELF.LT.20) GOTO 80
+C
+C CALCUL DES POINTS D INTEGRATION
+      DO 55 I=1,5
+         XG(I)=0.D+00
+         YG(I)=0.D+00
+   55 CONTINUE
+      DO 65 I=1,5
+         DO 60 J=1,4
+            XG(I)=XG(I)+X(J)*VPQ1(J,I)
+            YG(I)=YG(I)+Y(J)*VPQ1(J,I)
+   60    CONTINUE
+   65 CONTINUE
+      IF(NOTELF.LT.20) GOTO 75
+      Z=0.
+      NCOMP=1
+      LONG=NDSM
+      DO 70 L=1,4
+         XL=XG(L)
+         YL=YG(L)
+         CALL SPEFOO(NDSDE,XL,YL,Z,LONG,NCOMP,SURF(1,L))
+   70 CONTINUE
+   75 IF (LOP1.LT.20) GOTO 80
+      XL=XG(5)
+      YL=YG(5)
+      Z=0.
+      NCOMP=1
+      LVAL=3
+      IF(NOTELM.LT.0) LVAL=7
+      CALL SPELAS(NDSDE,XL,YL,Z,LVAL,NCOMP,SURM)
+C
+C CALCUL DES SECONDS MEMBRES DE SURFACE
+   80 H=SURM(3)
+      IF(NOTELM.LT.0) H=SURM(7)
+      CALL AZEROD(1,NDSM,12,BE)
+      DO 95 L=1,4
+C         L1=L-1
+         DO 90 J=1,4
+            T=VPQ1(J,L)*DELTA(L)*H*0.25D+00
+            DO 85 N=1,NDSM
+               I=IJT(J+8)
+               BE(N,I)=BE(N,I)+T*SURF(N,L)
+   85       CONTINUE
+   90    CONTINUE
+   95 CONTINUE
+      END

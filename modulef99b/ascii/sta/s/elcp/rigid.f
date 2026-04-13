@@ -1,0 +1,153 @@
+      SUBROUTINE RIGID(CONTR,XN,YN,SIGMA)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PURPOSE : TO EVALUATE THE STIFFNESS MATRIX ON THE CURRENT ELEMENT
+C            FOR THE CLOUGH-TOCHER ELEMENT
+C  INPUT PARAMETERS
+C        X,Y-   X,Y-COORDINATES OF THE POINTS OF THE CURRENT ELEMENT
+C        SIGMA - POISSON RATIO
+C  OUTPUT PARAMETERS
+C        CONTR- DOUBLE PRECISION WORK VECTOR OF LENGHT (NTOT*(NTOT+1))/2
+C        NTOT = NUMBER OF D.O.F. OF CLOUGH-TOCHER ELEMENT
+C        CONTAINING THE COEFFICIENTS OF THE STIFFNESS MATRIX ON THE
+C        CURRENT ELEMENT
+C  SUBROUTINES AND FUNCTION SUBPROGRAM REQUIRED : INTEG
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMER - ** C. CHINOSI ** - LAN- PAVIA -DECEMBER 1979
+C ....................................................................
+      DOUBLE PRECISION CONTR,SLN
+      DOUBLE PRECISION SIGMA
+      DOUBLE PRECISION A11,A12,A13,A21,A22,A23,DETER
+      DIMENSION CONTR(*),XN(*),YN(*)
+      DIMENSION AXX(78),AXY(78),AYY(78),AXXYY(78),AYYXX(78)
+      DIMENSION X1(3,3),X2(3,3)
+      DIMENSION P1(3),P2(3),DXX(9,12),DXY(9,12),DYY(9,12)
+      COMMON/THELA0/I1,I2,I3,I4,A11,A12,A13,A21,A22,A23,DETER,SLN(30,12)
+     +,N(286)
+C
+C     CALCOLO DELLA MATRICE DI RIGIDITA RELATIVA A K
+C
+      NTOT=12
+      DO 6001 J=1,NTOT
+      K1=4
+      DO 2026 I=1,7,3
+      DXX(I,J)=2.*SLN(K1,J)
+      DXX(I+1,J)=6.*SLN(K1+3,J)
+      DXX(I+2,J)=2.*SLN(K1+5,J)
+      K1=K1+10
+ 2026 CONTINUE
+      K1=5
+      DO 2027 I=1,7,3
+      DXY(I,J)=SLN(K1,J)
+      DXY(I+1,J)=2.*SLN(K1+4,J)
+      DXY(I+2,J)=2.*SLN(K1+5,J)
+      K1=K1+10
+ 2027 CONTINUE
+      K1=6
+      DO 2028 I=1,7,3
+      DYY(I,J)=2.*SLN(K1,J)
+      DYY(I+1,J)=2.*SLN(K1+4,J)
+      DYY(I+2,J)=6.*SLN(K1+2,J)
+      K1=K1+10
+ 2028 CONTINUE
+ 6001 CONTINUE
+      XB=(XN(1)+XN(2)+XN(3))/3
+      YB=(YN(1)+YN(2)+YN(3))/3
+      X1(1,1)=(XN(2)+XB)/2.
+      X1(2,1)=(XN(2)+XN(3))/2.
+      X1(3,1)=(XN(3)+XB)/2.
+      X2(1,1)=(YN(2)+YB)/2.
+      X2(2,1)=(YN(2)+YN(3))/2.
+      X2(3,1)=(YN(3)+YB)/2.
+      X1(1,2)=(XN(3)+XB)/2.
+      X1(2,2)=(XN(3)+XN(1))/2.
+      X1(3,2)=(XN(1)+XB)/2.
+      X2(1,2)=(YN(3)+YB)/2.
+      X2(2,2)=(YN(3)+YN(1))/2.
+      X2(3,2)=(YN(1)+YB)/2.
+      X1(1,3)=(XB+XN(1))/2.
+      X1(2,3)=(XN(1)+XN(2))/2.
+      X1(3,3)=(XN(2)+XB)/2.
+      X2(1,3)=(YB+YN(1))/2.
+      X2(2,3)=(YN(1)+YN(2))/2.
+      X2(3,3)=(YN(2)+YB)/2.
+      IJ=0
+      DO 5002 J=1,NTOT
+      DO 5011 I=1,J
+      IJ=IJ+1
+      AXX(IJ)=0.
+      AXY(IJ)=0.
+      AYY(IJ)=0.
+      DO 8402 KK=1,3
+      KI=1
+      DO 5003 IND=1,3
+      IND1=IND
+      IF(KK.EQ.1) GO TO 8403
+      IF(KK.EQ.2) GO TO 8404
+      L=1
+      KI2=KI+2
+      DO 5004 K=KI,KI2
+      P1(L)=DYY(K,I)
+      P2(L)=DYY(K,J)
+      L=L+1
+ 5004 CONTINUE
+      CALL INTEG(P1,P2,IND1,X1,X2,RIS3)
+      AYY(IJ)=AYY(IJ)+RIS3
+      GO TO 8405
+ 8403 L=1
+      KI2=KI+2
+      DO 8406 K=KI,KI2
+      P1(L)=DXX(K,I)
+      P2(L)=DXX(K,J)
+      L=L+1
+ 8406 CONTINUE
+      CALL INTEG(P1,P2,IND1,X1,X2,RIS1)
+      AXX(IJ)=AXX(IJ)+RIS1
+      GO TO 8405
+ 8404 L=1
+      KI2=KI+2
+      DO 8407 K=KI,KI2
+      P1(L)=DXY(K,I)
+      P2(L)=DXY(K,J)
+      L=L+1
+ 8407 CONTINUE
+      CALL INTEG(P1,P2,IND1,X1,X2,RIS2)
+      AXY(IJ)=AXY(IJ)+RIS2
+ 8405 KI=KI+3
+ 5003 CONTINUE
+ 8402 CONTINUE
+      AXXYY(IJ)=0.
+      AYYXX(IJ)=0.
+      DO 8702 KK=1,2
+      KI=1
+      DO 8703 IND=1,3
+      IND1=IND
+      GO TO (11,8502),KK
+   11 L=1
+      KI2=KI+2
+      DO 8503 K=KI,KI2
+      P1(L)=DXX(K,I)
+      P2(L)=DYY(K,J)
+      L=L+1
+ 8503 CONTINUE
+      CALL INTEG(P1,P2,IND1,X1,X2,RIS4)
+      AXXYY(IJ)=AXXYY(IJ)+RIS4
+      GO TO 8704
+ 8502 L=1
+      KI2=KI+2
+      DO 8504 K=KI,KI2
+      P1(L)=DYY(K,I)
+      P2(L)=DXX(K,J)
+      L=L+1
+ 8504 CONTINUE
+      CALL INTEG(P1,P2,IND1,X1,X2,RIS5)
+      AYYXX(IJ)=AYYXX(IJ)+RIS5
+ 8704 KI=KI+3
+ 8703 CONTINUE
+ 8702 CONTINUE
+ 5011 CONTINUE
+ 5002 CONTINUE
+      DO 8610 L=1,78
+      CONTR(L)=AXX(L)+AYY(L)+2.*(1.-SIGMA)*AXY(L)+SIGMA*(AXXYY(L)+AYYXX(
+     +L))
+ 8610 CONTINUE
+      END

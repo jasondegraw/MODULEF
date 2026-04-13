@@ -1,0 +1,103 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.12 La SD NDL1</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.12 La SD NDL1">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1017 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1023 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1025 HREF="node49.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1027 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1028 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node48.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node48.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node48.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1026 HREF="node49.html">1.13 La SD NOPO</A>
+<B>Sup.: </B> <A NAME=tex2html1024 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html1018 HREF="node47.html">1.11 La SD MUA</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION051130000000000000000>1.12 La SD NDL1</A></H1>
+<A NAME=6563>&#160;</A>
+<P>
+<H2><A NAME=SECTION051131000000000000000>1.12.1 Contenu</A></H2>
+<P>
+Cette SD décrit les numéros des degrés de liberté associés à chaque noeud. Au niveau des
+modules, cette information est exploitée à travers la fonction <b> NDL</b> : <P>
+<P>
+<P>
+<P>
+NDL(i+1) est le numéro du dernier degré associé au noeud i. <P>
+<P>
+<P>
+<P>
+La SD <b> NDL1</b> est différente des autres SD. Trois cas se présentent :
+<P>
+<UL><LI> ND <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img116.gif"> 0, i.e. le nombre de degrés de liberté par
+noeuds est constant ; alors on a :
+<DIV ALIGN=center><b> NDL(i+1) = i . ND </b></DIV> 
+<LI> ND = 0, i.e. le nombre de degrés de liberté diffère en au
+      moins 2 noeuds ; un tableau NNDL1 (d'adresse IANDL dans M) est
+alors nécessaire et réside totalement en mémoire centrale, on a alors :
+<DIV ALIGN=center><b> NDL(i+1) = M(IANDL+i) </b></DIV> 
+<LI> le tableau  NNDL1 est paginé et stocké en mémoire secondaire. Une page seulement réside 
+en mémoire centrale. Il y a recherche de la bonne page, la page <b>k</b>, lecture et restitution de :
+<DIV ALIGN=center><b> NDL(i+1) = M( IANDL1 + i + NNPSEG (k-1)) </b></DIV>   
+où NNPSEG est le nombre de noeuds par page.
+</UL>
+<P>
+<P>
+<P>
+En pratique, la SD <b> NDL1</b> existe uniquement dans les cas 2 et 3. Afin que son existence soit transparente
+pour l'utilisateur elle est couplée avec une fonction LRNDL1. Pour tout module qui utilise la
+SD <b> NDL1</b>, il faut, avant l'appel de NDL, initialiser le processus
+par <b> i = LRNDL1(..)</b>.
+<P>
+<H2><A NAME=SECTION051132000000000000000> Outils associés</A></H2>
+<P>
+<H3><A NAME=SECTION051132100000000000000> Module de création d'une SD NDL1</A></H3>
+<P>
+La SD <b> NDL1</b> est créée à partir d'une SD <b> MAIL</b> par 
+le module <b> CONDL1</b>. <P>
+<P>
+<PRE>      SUBROUTINE CONDL1(M,NNSEG,NFMAIL,NIMAIL,NFNDL1,NINDL1,
+     +                  LNOET,NNOMAX,ND,NDLMAX)
+C BUT :  CONSTRUIRE LA SD NDL1
+</PRE>
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1017 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1023 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1025 HREF="node49.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1027 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1028 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node48.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node48.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node48.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1026 HREF="node49.html">1.13 La SD NOPO</A>
+<B>Sup.: </B> <A NAME=tex2html1024 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html1018 HREF="node47.html">1.11 La SD MUA</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

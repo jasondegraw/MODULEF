@@ -1,0 +1,379 @@
+      SUBROUTINE ERHP12(NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,
+     +SURFAC,LSURFA,LCPT,AE)
+C **************************************************
+C             SOUS PROGRAMME ERHP12
+C **************************************************
+C   BUT:CALCUL DE LA MATRICE ELEMENTAIRE DE RAIDEUR
+C       DE L'ELEMENT TRIAHP12 ELASTIQUE
+C **************************************************
+C   PARAMETRES D'ENTREE :
+C   --------------------
+C NOCAL:NO APPEL DU SP
+C NOTEL:OPTION DE TRAITEMENT DE L'ELEMENT :
+C        NOTEL(1) > 0  : MATERIAU ISOTROPE
+C        NOTEL(1) < 0  : MATERIAU ANISOTROPE
+C NMMAST:NOMBRE DE MOTS DE LA MATRICE
+C NTYTA:CODE DE VARIABLE(REELLE OU DOUBLE PRECISION)
+C NINDI:NOMBRE D INDICE DU TABLEAU DE SORTIE
+C NSTOC:CODE DE SYMETRIE POUR LE TABLEAU DE SORTIE
+C   X,Y:TABLEAUX DES ABCISSES ET DES ORDONNEES DES
+C       SOMMETS DU TRIANGLE
+C SURFAC:MATRICE DE L'ELASTICITE SI NOTEL(1)<0
+C        SURFAC(1)=MODULE D'YOUNG
+C        SURFAC(2)=COEFFICIENT DE POISSON   SI NOTEL(1)>0
+C LSURFA:NBRE DE MOTS DU TABLEAU SURFAC
+C  LCPT:COMPTEUR DES ELEMENTS FINIS (POUR NOCAL=2)
+C **************************************************
+C    PARAMETRES RESULTATS :
+C    ---------------------
+C    AE:TABLEAU DE SORTIE OU EST STOCKEE LA PARTIE
+C       TRIANGULAIRE INFERIEURE DE LA MATRICE ELEMENTAIRE
+C       DE RAIDEUR DE HAUT EN BAS ET DE GAUCHE A DROITE
+C **************************************************
+C    PROGRAMMEUR : X.DESROCHES  LAN189 PARIS DECEMBRE 80
+C    P(9,2,2,3) REMPLACE PAR P(9,2,6) ET
+C    R(9,2,3,3) REMPLACE PAR R(9,2,9) : PATRICK LAUG INRIA 24/05/83
+C **************************************************
+      DOUBLE PRECISION AE,E,SURFAC,CO2,CI,A,B,TB,AINV,
+     +C,T1,T2,TT,UU,T,U,W,P,V,R,S,ST,XX,BB,T11,T12,T21,T22,
+     +T31,T32,SE2
+      DIMENSION AE( *),E(3,3),SURFAC(*),X(*),Y(*),BB(9),
+     +CO2(45,4,4),CI(45,4,4),A(21),B(6,12),TB(12,6),
+     +T1(3),T2(3),TT(3),UU(2),T(10),U(12),W(8),
+     +P(9,2,6),V(9,2,2),R(9,2,9),SE2(9,2,4)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/THELA0/IV,IS,IL,IP,X21,Y21,X31,Y31,X32,Y32,DELTA,
+     +D1,D2,D3,T11,T12,T21,T22,T31,T32,C(12,6),AINV(21),
+     +SE2,SENS(3),NW(665)
+  254 FORMAT('ERREUR DE MAILLAGE')
+  101 FORMAT('0ERREUR TRIAHP12:NOTEL(1)=0 AU LIEU DE #0'/)
+C **************************************************
+C   AIGUILLAGE SUIVANT LA VALEUR DE NOCAL:
+C      SI NOCAL=1,LE SOUS PROGRAMME RETOURNE
+C      LA GRANDEUR DES TABLEAUX A GERER
+C      SI NOCAL=2,LE SOUS PROGRAMME CALCULE EFFECTIVEMENT
+C      LA MATRICE ELEMENTAIRE DE RAIDEUR
+C **************************************************
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NSTOC=1
+      NMMAST=78*NBREMO
+C   AIGUILLAGE NOCAL
+      IF(NOCAL-1) 1,1,2
+C
+C   INITIALISATIONS DES CARACTERISTIQUES DE LA MATRICE DE RAIDEUR
+C
+    1  NINDI=1
+       LSURFA=6*NBREMO
+       RETURN
+C **************************************************
+C   CALCUL DU JACOBIEN DELTA ET DES LONGUEURS DES COTES
+C   D1,D2,D3 DU TRIANGLE
+C **************************************************
+    2 CONTINUE
+      IF(IS) 70,70,71
+   70 X21=X(2)-X(1)
+      Y21=Y(2)-Y(1)
+      X31=X(3)-X(1)
+      Y31=Y(3)-Y(1)
+      X32=X(3)-X(2)
+      Y32=Y(3)-Y(2)
+      DELTA=X21*Y31-X31*Y21
+      DELTA=ABS(DELTA)
+      D1=SQRT(X21*X21+Y21*Y21)
+      D2=SQRT(X32*X32+Y32*Y32)
+      D3=SQRT(X31*X31+Y31*Y31)
+C
+C   CALCUL DES 3 VECTEURS UNITAIRES TANGENTS AUX ARETES
+C
+      T11=X21/D1
+      T12=Y21/D1
+      T21=X32/D2
+      T22=Y32/D2
+      T31=-X31/D3
+      T32=-Y31/D3
+      IS=1
+C **************************************************
+C   CALCUL DU SENS DU FLUX
+C **************************************************
+   71 DO 150 I=1,2
+      IF(X(I)-X(I+1)) 250,251,252
+  251 IF(Y(I)-Y(I+1)) 250,253,252
+  253 WRITE (IMPRIM,254)
+  250 SENS(I)=1.
+      GOTO 150
+  252 SENS(I)=-1.
+  150 CONTINUE
+      IF(X(3)-X(1)) 260,261,262
+  261 IF(Y(3)-Y(1)) 260,263,262
+  263 WRITE (IMPRIM,254)
+  260 SENS(3)=1.
+      GOTO 160
+  262 SENS(3)=-1.
+  160 CONTINUE
+C **************************************************
+C   INITIALISATION DES COEFFICIENTS DES FONCTIONS DE BASE
+C ****************************************************
+C
+C   TABLEAUX T,U,W : TABLEAUX INTERMEDIAIRES
+C
+      CALL INIT(T11,T12,T21,T22,T31,T32,T,U,W)
+C
+C   TABLEAU P : COEFFICIENTS DES DERIVEES DES FCTS DE BASE
+C         P(I,J,K,L) :        I : FCT DE BASE (1 A 9)
+C                             J : COMPOSANTE (1 A 2)
+C                             K : DX OU DY (1 A 2)
+C                             L : COEF DE X,Y,CTE (1 A 3)
+      CALL INITP(T,U,W,P)
+C
+C   TABLEAU R : COEF DES RESTRICTIONS AUX ARETES DES FCTS DE BASE
+C         R(I,J,K,L) :        I : FCT DE BASE (1 A 9)
+C                             J : COMPOSANTE (1 A 2)
+C                             K : RESTRICTION DE WIJ AU COTE K
+C                             L : COEF DE S*S,S,CTE (1 A 3)
+      CALL INITR(T,U,W,R)
+C
+C   TABLEAU V : COEF DES FCTS DE BASE DES CONTRAINTES
+C         V(I,J,K)   :        I : FCT DE BASE (1 A 9)
+C                             J : COMPOSANTE (1 A 2)
+C                             K : COEF DE S,CTE (1 A 2)
+       CALL INITV(T11,T12,T21,T22,T31,T32,V)
+C
+C   CALCUL DES INTEGRALES SUR CHAQUE TRIANGLE DU PRODUIT DE
+C   LA DERIVEE PAR RAPPORT A X OU Y DE LA COMPOSANTE K DE LA
+C   FCT DE BASE NUMERO I PAR LA DERIVEE PAR RAPPORT A X OU Y
+C   DE LA COMPOSANTE K' DE LA FCT DE BASE NUMERO J
+C   CES VALEURS SONT STOCKEES DANS LE TABLEAU CI(45,4,4)
+C   ON SE RAMENE D'ABORD AU CALCUL SUR LE TRIANGLE DE REFERENCE
+C   TABLEAU CO2(45,4,4)
+C
+      DO 3 I=1,9
+      DO 4 J=1,I
+      K1=I*(I-1)/2+J
+      DO 5 II=1,2
+      DO 6 JJ=1,2
+      K2=2*(II-1)+JJ
+      DO 7 KK=1,2
+      DO 8 LL=1,2
+      K3=2*(KK-1)+LL
+      DO 9 IJ=1,3
+      T1(IJ)=P(I,II,KK+(IJ-1)*2)
+      T2(IJ)=P(J,JJ,LL+(IJ-1)*2)
+    9 CONTINUE
+      CALL CALIN1(T1,T2,XX)
+      CO2(K1,K2,K3)=XX
+    8 CONTINUE
+    7 CONTINUE
+      CI(K1,K2,1)=(Y31*Y31*CO2(K1,K2,1)-Y21*Y31*CO2(K1,K2,2)-Y21
+     +*Y31*CO2(K1,K2,3)+Y21*Y21*CO2(K1,K2,4))/DELTA
+      CI(K1,K2,2)=(-X31*Y31*CO2(K1,K2,1)+Y31*X21*CO2(K1,K2,2)+Y21
+     +*X31*CO2(K1,K2,3)-Y21*X21*CO2(K1,K2,4))/DELTA
+      CI(K1,K2,3)=(-X31*Y31*CO2(K1,K2,1)+X31*Y21*CO2(K1,K2,2)+
+     +X21*Y31*CO2(K1,K2,3)-Y21*X21*CO2(K1,K2,4))/DELTA
+      CI(K1,K2,4)=(X31*X31*CO2(K1,K2,1)-X21*X31*(CO2(K1,K2,2)
+     ++CO2(K1,K2,3))+X21*X21*CO2(K1,K2,4))/DELTA
+    6 CONTINUE
+    5 CONTINUE
+    4 CONTINUE
+    3 CONTINUE
+C
+C   CALCUL DES INTEGRALES DE BORD MIXTES : TABLEAU B(6,9)
+C
+      DO 10 I=1,6
+      DO 10 J=1,9
+   10 B(I,J)=0.
+C
+C   ARETE 1
+C
+      DO 11 I=1,7
+      IF(I.EQ.5.OR.I.EQ.6) GOTO11
+      DO 12 J=1,3
+      DO 13 K=1,2
+      DO 14 II=1,3
+   14 TT(II)=R(I,K,1+(II-1)*3)
+      DO 15 JJ=1,2
+   15 UU(JJ)=V(J,K,JJ)
+      CALL MUPLI1(UU,TT,XX)
+      IF(K.EQ.1) S=XX
+   13 CONTINUE
+      IF(I.EQ.7) GOTO35
+      B(I,J)=-(XX+S)*D1*SENS(1)
+      GOTO12
+   35 BB(J)=-(XX+S)*D1*SENS(1)
+   12 CONTINUE
+   11 CONTINUE
+C
+C   ARETE 2
+C
+      DO 16 I=3,8
+      IF(I.EQ.7) GOTO16
+      DO 17 J=4,6
+      DO 18 K=1,2
+      DO 19 II=1,3
+   19 TT(II)=R(I,K,2+(II-1)*3)
+      DO 20 JJ=1,2
+   20 UU(JJ)=V(J,K,JJ)
+      CALL MUPLI1(UU,TT,XX)
+      IF(K.EQ.1) S=XX
+   18 CONTINUE
+      IF(I.EQ.8) GOTO36
+      B(I,J)=-(XX+S)*D2*SENS(2)
+      GOTO17
+   36 BB(J)=-(XX+S)*D2*SENS(2)
+   17 CONTINUE
+   16 CONTINUE
+C
+C   ARETE 3
+C
+      DO 21 I=1,9
+      IF(I.EQ.3.OR.I.EQ.4) GOTO21
+      IF(I.EQ.7.OR.I.EQ.8) GOTO21
+      DO 22 J=7,9
+      DO 23 K=1,2
+      DO 24 II=1,3
+   24 TT(II)=R(I,K,3+(II-1)*3)
+      DO 25 JJ=1,2
+   25 UU(JJ)=V(J,K,JJ)
+      CALL MUPLI1(UU,TT,XX)
+      IF(K.EQ.1) S=XX
+   23 CONTINUE
+      IF(I.EQ.9) GOTO37
+      B(I,J)=-(XX+S)*D3*SENS(3)
+      GOTO22
+   37 BB(J)=-(XX+S)*D3*SENS(3)
+   22 CONTINUE
+   21 CONTINUE
+C
+C  CALCUL DE LA MATRICE D'ELASTICITE
+C
+      IF(NOTEL) 26,100,27
+  100 WRITE (IMPRIM,101)
+      STOP
+C
+C   CAS ISOTROPE
+C
+   27 YOUNG=SURFAC(1)
+      POISON=SURFAC(2)
+      IF(NOTEL.EQ.2) GOTO28
+C
+C   CONTRAINTES PLANES
+C
+      E(1,1)=YOUNG/(1-POISON*POISON)
+      E(2,2)=E(1,1)
+      E(3,3)=YOUNG/(2*(1+POISON))
+      E(1,2)=POISON*E(1,1)
+      E(1,3)=0.
+      E(2,3)=0.
+      GOTO31
+   28 CONTINUE
+C
+C   DEFORMATIONS PLANES
+C
+      E(1,1)=YOUNG*(1.D0-POISON)/(1.D0+POISON)/(1.D0-2.D0*POISON)
+      E(2,2)=E(1,1)
+      E(3,3)=YOUNG/(2.D0*(1.D0+POISON))
+      E(1,2)=YOUNG*POISON/(1.D0+POISON)/(1.D0-2.D0*POISON)
+      E(1,3)=0.
+      E(2,3)=0.
+      E(2,1)=E(1,2)
+      E(3,1)=0.D0
+      E(3,2)=0.D0
+      GOTO31
+C
+C   CAS ANISOTROPE
+C
+   26 LL=0
+      DO 29 J=1,3
+      DO 30 I=1,J
+      LL=LL+1
+      E(I,J)=SURFAC(LL)
+      E(J,I)=SURFAC(LL)
+   30 CONTINUE
+   29 CONTINUE
+   31 CONTINUE
+C **********************************************************
+C  CALCUL DE LA MATRICE ELEMENTAIRE DE RAIDEUR
+C **********************************************************
+C
+C    CALCUL DE A
+C
+      DO 32 I=1,21
+      A(I)=E(1,1)*CI(I,1,1)+E(2,2)*CI(I,4,4)+E(3,3)*(CI(I,1,4)
+     ++CI(I,4,1)+CI(I,3,2)+CI(I,2,3))+E(1,2)*(CI(I,3,3)+CI(I,2,2))
+     ++E(2,3)*(CI(I,4,3)+CI(I,4,2)+CI(I,3,4)+CI(I,2,4))
+     ++E(1,3)*(CI(I,1,2)+CI(I,1,3)+CI(I,3,1)+CI(I,2,1))
+   32 CONTINUE
+C
+C   CALCUL DE L'INVERSE DE A
+C
+      NN=6
+      NL=21
+      CALL CROLOC(A,NL,NN)
+      CALL INVCRO(A,AINV,NL,NN)
+C
+C   CALCUL DE B
+C
+      DO 33 I=1,6
+      DO 34 J=1,3
+      JJ=9+J
+      II=15+I+6*J+J*(J-1)/2
+      B(I,JJ)=E(1,1)*CI(II,1,1)+E(2,2)*CI(II,4,4)+E(3,3)*(CI(II,1,4)
+     ++CI(II,4,1)+CI(II,3,2)+CI(II,2,3))+E(1,2)*(CI(II,3,3)+
+     +CI(II,2,2))
+     ++E(2,3)*(CI(II,4,3)+CI(II,4,2)+CI(II,3,4)+CI(II,2,4))
+     ++E(1,3)*(CI(II,1,2)+CI(II,1,3)+CI(II,3,1)+CI(II,2,1))
+   34 CONTINUE
+   33 CONTINUE
+C
+C     INITIALISATION DE AE A 0
+C
+      DO 47 I=1,78
+   47 AE(I)=0.D0
+C
+C   CALCUL DE TB*AINV*B
+C
+      I1=12
+      I2=6
+      CALL TABA0D(I1,I2,B,AINV,AE)
+C
+C  CALCUL DE AE=TB*AINV*B-C
+C
+      AE(46)=AE(46)-BB(1)
+      AE(47)=AE(47)-BB(2)
+      AE(48)=AE(48)-BB(3)
+      AE(59)=AE(59)-BB(4)
+      AE(60)=AE(60)-BB(5)
+      AE(61)=AE(61)-BB(6)
+      AE(73)=AE(73)-BB(7)
+      AE(74)=AE(74)-BB(8)
+      AE(75)=AE(75)-BB(9)
+C
+      DO 40 I=1,3
+      DO 41 J=1,I
+      I1=45+9*I+I*(I-1)/2+J
+      I2=I1-27-3*(I-1)
+      AE(I1)=AE(I1)-(E(1,1)*CI(I2,1,1)+E(2,2)*CI(I2,4,4)+E(3,3)*
+     +(CI(I2,1,4)+CI(I2,4,1)
+     ++CI(I2,3,2)+CI(I2,2,3))+E(1,2)*(CI(I2,3,3)+CI(I2,2,2))
+     ++E(2,3)*(CI(I2,4,3)+CI(I2,4,2)+CI(I2,3,4)+CI(I2,2,4))
+     ++E(1,3)*(CI(I2,1,2)+CI(I2,1,3)+CI(I2,3,1)+CI(I2,2,1)))
+   41 CONTINUE
+   40 CONTINUE
+C
+C   CALCUL DE LA TRANSPOSEE DE B (TB)
+C
+      DO 42 I=1,6
+      DO 43 J=1,12
+      TB(J,I)=B(I,J)
+   43 CONTINUE
+   42 CONTINUE
+C
+C   CALCUL DE TB*AINV
+C
+      I=12
+      J=6
+      K=21
+      CALL BASYMD(I,J,K,TB,AINV,C)
+C
+      END

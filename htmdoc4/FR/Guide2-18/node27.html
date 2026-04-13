@@ -1,0 +1,410 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.1 Utilisation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.1 Utilisation">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html751 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html757 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html759 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html761 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html762 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node27.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node27.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node27.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html760 HREF="node28.html">4.2 Programmation</A>
+<B>Sup.: </B> <A NAME=tex2html758 HREF="node26.html"> Structures de Données</A>
+<B> Préc.: </B> <A NAME=tex2html752 HREF="node26.html"> Structures de Données</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04410000000000000000>4.1 Utilisation</A></H1>
+
+<A NAME=1900>&#160;</A>
+<A NAME=part2sdutn>&#160;</A>
+<P>
+L'appel d'un module est généralement de la forme :
+<P>
+<tt>       CALL MODULE(M, NF1, NI1, NF2, NI2, ...)</tt>
+<P>
+<P>
+Ainsi, chaque SD est désignée par deux entiers
+<tt> NF</tt>, <tt> NI</tt> :
+<P>
+<DL COMPACT><DT><tt> NF</tt>
+<DD>
+est le <em> numéro de fichier</em> :
+numéro d'unité d'un fichier ouvert,
+ou 0 si la SD est en mémoire centrale.
+<DT><tt> NI</tt>
+<DD>
+est le <em> numéro de niveau</em>,
+qui permet de distinguer deux SD en mémoire centrale.
+<P>
+ </DL>
+<P>
+Par ailleurs, certains utilitaires peuvent être appelés
+à l'extérieur
+des modules : <tt> IMtysd</tt>, <tt> NOFOSD</tt>, <tt> TUERSD</tt>.
+<P>
+<P>
+Cette section précise ces différentes notions.
+<P>
+<H2><A NAME=SECTION04411000000000000000> Numéro de fichier </A></H2>
+
+<A NAME=1915>&#160;</A>
+<P>
+Cette section décrit
+les cas <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img57.gif"> et
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img58.gif">,
+puis donne des indications sur l'option à choisir.
+<P>
+<H3><A NAME=SECTION04411100000000000000> Cas  (mémoire centrale)</A></H3>
+<P>
+Par convention, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img57.gif"> signifie que la SD est en mémoire
+centrale.
+<P>
+Plus précisément :
+<P>
+<UL><LI>
+S'il s'agit d'une SD d'<em> entrée</em> (SDE),
+elle doit être déjà présente en mémoire centrale
+(exemple : SD produite précédemment par un autre module).
+<LI>
+S'il s'agit d'une SD de <em> sortie</em> (SDS),
+elle n'est pas sauvegardée sur disque
+(mais reste en mémoire centrale).
+</UL><H3><A NAME=SECTION04411200000000000000> Cas  (mémoire secondaire)</A></H3>
+<P>
+Par convention, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img58.gif"> signifie que la SD est en mémoire
+secondaire (fichier disque).
+<P>
+Plus précisément :
+<P>
+<UL><LI>
+S'il s'agit d'une SD d'<em> entrée</em> (SDE),
+le module lit (entièrement ou partiellement) la SD
+sur un fichier existant.
+<LI>
+S'il s'agit d'une SD de <em> sortie</em> (SDS),
+le module sauvegarde la SD sur disque,
+créant ainsi un nouveau fichier.
+</UL>
+<P>
+Le signe de <tt> NF</tt> spécifie le mode d'accès :
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> pour un fichier en accès séquentiel,
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img60.gif"> pour un fichier en accès direct.
+<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Pour une SDS en accès direct, appeler auparavant
+l'utilitaire <tt> DEFDIR</tt> (p. <A HREF="node33.html#UTDEFDIR"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).)</I></FONT>
+Certains modules offrent ainsi le choix entre ces deux modes
+d'accès, mais la plupart ne traitent que l'accès séquentiel.
+<P>
+Dans tous les cas, la valeur absolue <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img61.gif"> donne le numéro
+d'unité du fichier. Le fichier doit être préalablement ouvert
+par un appel à <tt> OUVRIR</tt> ou <tt> OUVRIS</tt> (section <A HREF="node11.html#part1sd">1.6</A>).
+<H3><A NAME=SECTION04411300000000000000> Choix entre  et </A></H3>
+<P>
+<DL COMPACT><DT>L'option <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img57.gif">
+<DD>
+est recommandée quand, dans un même programme,
+un module crée une SD intermédiaire
+qui est ensuite lue par un autre module. En effet :
+<P>
+<UL><LI> L'exécution est plus rapide
+      (absence d'écritures sur disque pour le module de création,
+      absence d'allocations de tableaux dynamiques et de
+      lectures sur disque pour le module suivant).
+<LI> Aucun fichier n'est créé, ce qui économise l'espace-disque
+      et évite de gérer des fichiers (trouver un nouveau nom,
+      détruire après usage, ...).
+</UL>
+<P>
+<DT>L'option <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img58.gif">
+<DD>
+est à utiliser dans les cas suivants :
+<P>
+<UL><LI> Communication entre deux programmes qui s'exécutent
+      séparément (écriture au cours d'un premier passage,
+      puis lecture ultérieure, par exemple pour un post-traitement).
+<LI> Sauvegarde intermédiaire en cas d'erreur (humaine, logicielle
+      ou matérielle).
+<LI> Récupération d'espace en mémoire centrale,
+      à condition d'appeler aussi
+      l'utilitaire <tt> TUERSD</tt> (p. <A HREF="node27.html#UTTUERSD"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+</UL> 
+ </DL><H2><A NAME=SECTION04412000000000000000> Numéro de niveau </A></H2>
+
+<A NAME=1954>&#160;</A>
+<P>
+Quel que soit le numéro de fichier <tt> NF</tt>, une SD doit être
+présente en mémoire centrale pour être manipulée.
+Elle est alors identifiée par son
+numéro de niveau, qui est un entier compris entre 0 et 36.
+<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Cette limitation est due à l'utilitaire
+<tt> NUMALP</tt> (p. <A HREF="node31.html#UTNUMALP"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).)</I></FONT>
+<P>
+<H3><A NAME=SECTION04412100000000000000> Exemple</A></H3>
+<P>
+Le but est d'obtenir
+le maillage d'un disque D par ``recollement''
+de trois secteurs A, B, C
+(figure <A HREF="node27.html#part2sddisque">4.1</A>).
+<P>
+<P><A NAME=2030>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img63.gif">
+<BR><STRONG>Figure:</STRONG> Disque D formé de trois secteurs A, B, C<A NAME=part2sddisque>&#160;</A><BR>
+<P>
+<P>
+Les trois secteurs A, B, C et le disque D à créer sont décrits
+par des SD de type <tt> NOPO</tt>.
+Supposons que les fichiers correspondants soient déjà ouverts
+avec les numéros respectifs <tt> NFA</tt>, <tt> NFB</tt>, <tt> NFC</tt>,
+<tt> NFD</tt>.
+Supposons aussi qu'un module appelé <tt> RECOL</tt><FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Le
+véritable module de recollement de Modulef
+a pour nom <tt> RECOLC</tt> et nécessite un plus grand nombre de
+paramètres.)</I></FONT>
+recolle les maillages contenus dans <em> deux</em> SDE <tt> X</tt> et <tt> Y</tt>,
+et crée une SDS <tt> Z</tt> :
+<P>
+<tt>       SUBROUTINE RECOL(M, NFX, NIX, NFY, NIY, NFZ, NIZ)</tt>
+<P>
+Une première solution est
+de lire la SD A avec le niveau 1,
+de lire la SD B avec le niveau 2,
+et de créer par recollement une SD de niveau 3.
+Cette dernière est recollée avec la SD C de niveau 4,
+créant ainsi la SD D cherchée, de niveau 5 :
+<P>
+<tt>       ...</tt>
+<P>
+<tt>       CALL RECOL(M, NFA, 1, NFB, 2, 0, 3)</tt>
+<P>
+<tt>       CALL RECOL(M, 0, 3, NFC, 4, NFD, 5)</tt>
+<P>
+<tt>       ...</tt>
+<P>
+Après ces deux appels, cinq SD résident simultanément
+en mémoire centrale, repérées par leurs numéros de niveaux
+1, 2, 3, 4, 5.
+Si la taille du super-tableau est insuffisante, il est préférable
+de détruire les SD devenues inutiles
+(utilitaire <tt> TUERSD</tt>, p. <A HREF="node27.html#UTTUERSD"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>) :
+<P>
+<tt>       ...</tt>
+<P>
+<tt>       CALL RECOL(M, NFA, 1, NFB, 2, 0, 3)</tt>
+<P>
+<tt>       CALL TUERSD(..., 1, ...)</tt>
+<P>
+<tt>       CALL TUERSD(..., 2, ...)</tt>
+<P>
+<tt>       CALL RECOL(M, 0, 3, NFC, 4, NFD, 5)</tt>
+<P>
+<tt>       ...</tt>
+<P>
+En fait, le numéro de niveau ne sert qu'à distinguer deux SD de
+même type : si
+deux SD de <em> types différents</em> résident simultanément en
+mémoire centrale, elles peuvent avoir le <em> même niveau</em>.
+<P>
+Ainsi, dans l'exemple précédent, les SD sont du
+même type <tt> NOPO</tt>.
+Il serait possible d'utiliser dans le même programme une
+SD <tt> MAIL</tt> de même niveau (1 à 5).
+<P>
+<H3><A NAME=SECTION04412200000000000000> Convention concernant les modules</A></H3>
+<P>
+De nombreux modules permettent de donner le <b> même numéro de niveau</b>
+pour une SDE et une SDS de même type. Dans ce cas, la SDE est
+écrasée et remplacée par la SDS.
+<P>
+<H2><A NAME=SECTION04413000000000000000> Utilitaires nécessaires à l'utilisateur</A></H2>
+
+<A NAME=2008>&#160;</A>
+<A NAME=2009>&#160;</A>
+<A NAME=part2sdutut>&#160;</A>
+<P>
+L'utilisateur peut
+imprimer une SD (<tt> IMtysd</tt>),
+formater une SD (<tt> NOFOSD</tt>),
+ou libérer de l'espace-mémoire (<tt> TUERSD</tt>).
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1 RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Les <b> notations</b> utilisées pour les utilitaires ci-dessous</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+sont les notations habituelles   (cf. Annexe <A HREF="node54.html#notations">A</A>).</TD></TR>
+</TABLE>
+ </TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<H3><A NAME=SECTION04413100000000000000> Utilitaire  IMtysd</A></H3>
+<A NAME=2201>&#160;</A><A NAME=UTIMtysd>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE IMtysd(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img66.gif">
+)
+<P>
+      INTEGER M(*), NF, NI, IMPRE
+</tt>
+<P>
+<P>
+Cet utilitaire imprime le contenu des tableaux d'une SD.
+<P>
+<tt> IMPRE</tt> est un taux d'impression compris entre 0 et 10 :
+<P>
+<b> <tt> IMPRE</tt> = 0</b> n'imprime aucun tableau,
+<P>
+<b> <tt> IMPRE</tt> = 1</b> imprime le tableau 2,
+<P>
+<b> <tt> IMPRE</tt> = 2</b> imprime en plus le tableau 0,
+<P>
+<b> <tt> IMPRE</tt> = 3</b> imprime en plus le tableau 1 et les ``petits''
+tableaux,
+<P>
+<b> <tt> IMPRE</tt> = 4</b> imprime en plus les tableaux associés,
+<P>
+<b> <tt> IMPRE</tt> = 5 à 8</b> imprime en plus les 10 premières
+variables des ``gros'' tableaux,
+<P>
+<b> <tt> IMPRE</tt> = 9 à 10</b> imprime entièrement tous les tableaux,
+<P>
+Le processeur <tt> IMAGXX</tt> détermine le type de la SD et appelle
+l'utilitaire d'impression adéquat (<tt> IMNOPO</tt>, <tt> IMMUA</tt>,
+<tt> IMB</tt>, ...).
+<P>
+<H3><A NAME=SECTION04413200000000000000> Utilitaire  NOFOSD</A></H3>
+<A NAME=2215>&#160;</A><A NAME=UTNOFOSD>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE NOFOSD(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img67.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img68.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img70.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img71.gif">
+)
+<P>
+      INTEGER M(*)
+<P>
+      REAL XM(*)
+<P>
+      DOUBLE PRECISION DM(*)
+<P>
+      INTEGER NF1, NF2, NI, NOPT
+</tt>
+<P>
+<P>
+En règle générale, les SD sont sauvegardées sur des fichiers
+``non formatés''<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Mot-clé Fortran <tt> UNFORMATTED</tt>,
+c'est-à-dire binaire.)</I></FONT>
+plutôt que
+``formatés''<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Mot-clé Fortran <tt> FORMATTED</tt>,
+c'est-à-dire <tt> ASCII</tt>.)</I></FONT>.
+Ce choix est plus performant, mais peut poser
+des problèmes lorsque le même fichier est utilisé par des
+ordinateurs différents (exemple : poste de travail pour le pré-
+et post-traitement, et super-ordinateur pour les calculs).
+<P>
+La solution adoptée consiste à utiliser des fichiers
+intermédiaires formatés. Plus précisément, pour transférer
+des SD d'un ordinateur A vers un ordinateur B incompatible avec le
+premier, la marche à suivre est la suivante :
+<P>
+1. Formater les SD de l'ordinateur A.
+<P>
+2. Transférer les SD formatées de l'ordinateur A vers
+l'ordinateur B.
+<P>
+3. Déformater les SD sur l'ordinateur B.
+<P>
+Les opérations de formatage et de déformatage sont réalisées
+par le préprocesseur <tt> NOFOXX</tt>, qui appelle l'utilitaire
+<tt> NOFOSD</tt> :
+<P>
+<DL COMPACT><DT>Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img72.gif"> (formatage)
+<DD>,
+      cet utilitaire transforme la SD non formatée <tt> NF1</tt>
+      en une SD formatée <tt> NF2</tt>.
+<DT>Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img73.gif"> (déformatage)
+<DD>,
+      cet utilitaire transforme la SD formatée <tt> NF1</tt>
+      en une SD non formatée <tt> NF2</tt>.
+<P>
+ </DL><H3><A NAME=SECTION04413300000000000000> Utilitaire  TUERSD</A></H3>
+<A NAME=2235>&#160;</A><A NAME=UTTUERSD>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE TUERSD(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img71.gif">
+)
+<P>
+      INTEGER M(*), NI, NOPT
+<P>
+      CHARACTER*4 TYSD
+</tt>
+<P>
+<P>
+Cet utilitaire libère la place-mémoire occupée par une SD.
+<P>
+Si <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">, les tableaux associés sont gardés.
+<P>
+Si <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img76.gif">, les tableaux associés sont détruits.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html751 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html757 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html759 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html761 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html762 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node27.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node27.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node27.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html760 HREF="node28.html">4.2 Programmation</A>
+<B>Sup.: </B> <A NAME=tex2html758 HREF="node26.html"> Structures de Données</A>
+<B> Préc.: </B> <A NAME=tex2html752 HREF="node26.html"> Structures de Données</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

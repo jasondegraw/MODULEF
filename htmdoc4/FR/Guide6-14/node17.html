@@ -1,0 +1,134 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Remontée  aux flux ou aux températures (S.D.  TAE)</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Remontée  aux flux ou aux températures (S.D.  TAE)">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html704 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html710 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html712 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html714 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html715 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node17.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node17.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node17.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html713 HREF="node18.html">2.8 Interrogations sur une S.D.</A>
+<B>Sup.: </B> <A NAME=tex2html711 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html705 HREF="node16.html"> Remontée  aux contraintes (S.D.  TAE)</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03370000000000000000> Remontée  aux flux ou aux températures (S.D.  TAE)</A></H1>
+<P>
+ Le préprocesseur <b> FLUXXX</b> 
+permet de construire la S.D. <b> TAE</b> des flux ou températures obtenue en remontant les tableaux des 
+flux ou températures
+élémentaires de la S.D. <b> TAE</b>, établie au moment où l'on calcule matrices et seconds membres 
+élémentaires, par la S.D. <b> B</b> contenant les températures ou flux, S.D.  obtenue lors du calcul
+ de la solution du  problème thermique  considéré. <P>
+<P>
+<P>
+<P>
+Les éléments finis possibles sont ceux pour lesquels, en formulation en températures, on calcule un
+tableau élémentaire de flux et ceux, en formulation en flux, pour lesquels on calcule un tableau
+élémentaire de température.<P>
+<P>
+<P>
+<P>
+Le module FLUXTH, appelé par <b> FLUXXX</b>, calcule les flux ou températures dans chaque élément.
+Dans le cas d'un problème
+ bidimensionnel (la visualisation du cas 3D n'étant pas implémentée), la structure <b> TAE</b> issue de FLUXTH est
+ utilisée pour visualiser  les flux ou températures
+(cf. <b> TRSTXX</b> dans la partie 2 de ce guide). <P>
+<P>
+<P>
+<P>
+Le programme FLUXTH se présente sous la forme:
+<P>
+<PRE>      SUBROUTINE FLUXTH(M,XM,NFBE,NIBE,NFTAE,NITAE,NFNDL1,NINDL1,
+     +                  NFTAES,NITAES,NTTAES,INDICA)
+C   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   MODULE  FLUXTH : CALCUL DES FLUX OU TEMPERATURES LORS DE LA 
+C   --------------   RESOLUTION D UN PROBLEME THERMIQUE A PARTIR DES 
+C                    FLUX OU TEMPERATURES ELEMENTAIRES ET DE LA SOLUTION
+C   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M et XM représentent  le tableau de travail,
+<LI> NFBE, NIBE sont le numéro de fichier et le niveau de la S.D. <b> B</b> contenant les 
+températures (NFBE <b>&gt;</b> 0: le  fichier est séquentiel, NFBE = 0, la S.D. est en mémoire
+ centrale),
+<LI> NFTAE, NITAE sont le numéro de fichier et le niveau de la S.D. <b> TAE</b> contenant les tableaux 
+élémentaires (dont celui des flux élémentaires). NFTAE <b>&gt;</b> 0.
+<LI> NFNDL1, NINDL1, utiles si ND = 0, sont le numéro de fichier et le niveau de la S.D. <b> NDL1</b>
+ thermique (ND = 0 indique que le nombre de degrés de liberté par noeud n'est pas constant),
+<LI> NFTAES, NITAES, NTTAES sont le numéro de fichier, le niveau et le nombre de tableaux à associer 
+de la S.D.S.  <b> TAE</b> qui contiendra les résultats élément par élément (NFTAES <b>&gt;</b> 0),
+<LI> INDICA vaut 0 pour une remontée aux flux et 1 pour une remontée aux températures.
+</UL>
+<P>
+Les fichiers d'entrée nécessaires sont NFBE, NFTAE et éventuellement  NFNDL1.
+Le fichier de sortie est NFTAES. <P>
+Il n'y a pas de données à fournir spécifiquement pour ce module sauf dans le cas où NTTAES est non nul. 
+Alors, il faudra fournir:  <P>
+<P>
+<P>
+<P>
+Boucle I de 1 à NTTAES
+<UL><LI> nom du tableau I sur 4 caractères,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...)
+<LI> nombre de mots de ce tableau
+<LI> les variables de ce tableau 
+<LI> commentaire sur le contenu du tableau I sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.  <P>
+<P>
+<P>
+<P>
+La structure de sortie <b> TAE</b> est décrite dans le [<A HREF="node106.html#guide2"><A NAME=tex2html337 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>].  <P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<b> REMTXX</b> permet la remontée aux températures des éléments mixtes. <b> REHPXX</b> permet la remontée aux
+températures des éléments hybrides primaux (seul TRIA HP12 est traité). <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html704 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html710 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html712 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html714 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html715 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node17.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node17.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node17.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html713 HREF="node18.html">2.8 Interrogations sur une S.D.</A>
+<B>Sup.: </B> <A NAME=tex2html711 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html705 HREF="node16.html"> Remontée  aux contraintes (S.D.  TAE)</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

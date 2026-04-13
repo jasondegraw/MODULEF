@@ -1,0 +1,98 @@
+      SUBROUTINE MODE11(A,B,C,D,U0,F,MUA,N4,NDL,NVALPR,NPT,NDSM,NBSM,
+     +                 DT,SOS,T1,NFBS)
+C **************************************************
+C             SOUS PROGRAMME MODE11
+C **************************************************
+C   BUT:RESOLUTION D UN PROBLEME D EVOLUTION PARABOLIQUE
+C       PAR LA METHODE DE SUPERPOSITION DES MODES DE
+C       FREQUENCE PROPRES
+C       INTEGRATION NUMERIQUE PAR LA FORMULE DES TRAPEZES
+C       SECOND MEMBRES QUELCONQUES
+C **************************************************
+C   PROGRAMMEUR:HERMELINE
+C **************************************************
+C     A:MATRICE DE MASSE STOCKEE SOUS FORME PROFIL
+C     B:TABLEAU A DOUBLE ENTREE OU SONT STOCKES LES SECONDS
+C       MEMBRES
+C     C:TABLEAU DES VALEURS PROPRES
+C     D:TABLEAU A DOUBLE ENTREE OU SONT STOCKEES LES
+C       COMPOSANTES DES VECTEURS PROPRES SUR LA BASE DES
+C       ELEMENTS FINIS
+C    U0:TABLEAU A DOUBLE ENTREE OU SONT STOCKEES LES SOLUTIONS
+C       AU TEMPS T=0 POUR CHAQUE CAS DE CHARGE
+C     F:VALEURS DE LA FONCTION DU TEMPS (CAS OU N1=0)
+C   MUA:TABLEAU POINTEUR SUR LES COEFFICIENTS DIAGONAUX DE
+C       LA MATRICE DE MASSE
+C    N4:OPTION POUR LE NOMBRE DE SOLUTIONS
+C   NDL:NOMBRE DE DEGRES DE LIBERTE
+C NVALPR:NOMBRE DE VALEURS PROPRES PRISES EN COMPTE
+C   NPT:NOMBRE DE PAS DE TEMPS
+C  NDSM:NOMBRE DE CAS DE CHARGE
+C  NBSM:NOMBRE DE SECONDS MEMBRES
+C    DT:VALEUR DU PAS DE TEMPS
+C   SOS:TABLEAU DE TRAVAIL
+C    T1:TABLEAU DE TRAVAIL
+C  NFBS:NUMERO DU FICHIER DE SORTIE DES SOLUTIONS
+C **************************************************
+      DIMENSION A(*),B(NBSM,*),C(*),D(NDL,*),U0(NDL,*),F(*),MUA(*),
+     +          T1(*),SOS(NVALPR,*)
+      DO 111 I=1,NVALPR
+  111 C(I)=C(I)*DT
+      NBPU=NPT+1
+C **************************************************
+C   SOLUTION AU DERNIER PAS DE TEMPS
+C **************************************************
+      IF(N4) 210,210,220
+  210 DO 32 II=1,NDSM
+      NAD=(II-1)*NBPU
+      CALL APBEBR(1,MUA,A,U0(1,II),1,NDL,T1)
+      DO 30 I=1,NVALPR
+      UU=0
+      DO 330 J=1,NDL
+  330 UU=UU+D(J,I)*T1(J)
+      DO 33 J=1,NBPU
+      F(J)=0
+      DO 333 K=1,NDL
+  333 F(J)=F(J)+D(K,I)*B(NAD+J,K)
+   33 CONTINUE
+      V2=-DT*F(NBPU)/2.
+      V3=EXP(-NPT*C(I))
+      V4=UU-DT*F(1)/2.
+      S=F(1)
+      DO 35 J=1,NPT
+   35 S=S+F(J+1)*EXP(J*C(I))
+   30 SOS(I,1)=V2+V3*(V4+DT*S)
+      CALL MUMV(D,SOS(1,1),NDL,NVALPR,U0(1,II))
+      WRITE (NFBS) NDL,(U0(I,II),I=1,NDL)
+   32 CONTINUE
+      RETURN
+C **************************************************
+C   SOLUTION A CHAQUE PAS DE TEMPS
+C **************************************************
+  220 DO 42 II=1,NDSM
+      NAD=(II-1)*NBPU
+      CALL APBEBR(1,MUA,A,U0(1,II),1,NDL,T1)
+      DO 40 I=1,NVALPR
+      UU=0
+      DO 430 J=1,NDL
+  430 UU=UU+D(J,I)*T1(J)
+      DO 43 J=1,NBPU
+      F(J)=0
+      DO 433 K=1,NDL
+  433 F(J)=F(J)+D(K,I)*B(NAD+J,K)
+   43 CONTINUE
+      V4=UU-DT*F(1)/2.
+      S=F(1)
+      DO 45 J=1,NPT
+      V2=-DT*F(J+1)/2.
+      V3=EXP(-J*C(I))
+      S=S+F(J+1)/V3
+      SOS(I,J)=V2+V3*(V4+DT*S)
+   45 CONTINUE
+   40 CONTINUE
+      DO 132 J=1,NPT
+      CALL MUMV(D,SOS(1,J),NDL,NVALPR,U0(1,II))
+      WRITE (NFBS) NDL,(U0(I,II),I=1,NDL)
+  132 CONTINUE
+   42 CONTINUE
+      END

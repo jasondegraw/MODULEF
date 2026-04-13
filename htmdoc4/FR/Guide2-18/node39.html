@@ -1,0 +1,582 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.3 La SD B</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.3 La SD B">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html909 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html915 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html917 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html919 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html920 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node39.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node39.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node39.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html918 HREF="node40.html">1.4 La SD BDCL</A>
+<B>Sup.: </B> <A NAME=tex2html916 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html910 HREF="node38.html">1.2 La SD ATRI</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05140000000000000000>1.3 La SD B</A></H1>
+<A NAME=3915>&#160;</A>
+<P>
+<H2><A NAME=SECTION05141000000000000000>1.3.1 Contenu</A></H2>
+<P>
+Cette SD est l'organisation choisie pour stocker un tableau de coefficients ayant la
+structure d'un vecteur (second membre d'un système, solution, etc.). <P>
+<P>
+En pratique, le tableau, noté B, est de la forme <b> B(NDSM,NTDL)</b> où
+NDSM désigne par exemple le nombre de cas de charge ou de seconds membres et NTDL le nombre de degrés de
+liberté. <P>
+<P>
+<P>
+<P>
+La SD <b> B</b> est
+ composée de cinq tableaux dont l'organisation est prédéfinie. <P> 
+<P>
+Tableau <b> B0</b> : Informations générales. <P>
+<P> 
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> B</b> (type, niveau, ...) et indique la présence ou non du
+ tableau <b> B1</b>.<P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'B'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau B1).
+<P>
+ </DL>
+<P>
+<P> 
+Tableau <b> B1</b> : Descripteur des éventuels  tableaux supplémentaires. <P> 
+<P>
+Ce tableau de type entier existe si NTACM (cf. <i> B0</i>) est non nul. Il contient, pour
+chaque tableau à décrire, 22 variables. En règle générale, il n'y a pas de tableaux associés sauf
+pour certaines applications où l'on a besoin de conserver dans la SD des valeurs
+ n'entrant pas dans le cadre de sa définition standard. <P> 
+<P>
+Si le tableau <i> B1</i> existe, il contient séquentiellement : <P> 
+<P>
+<P>
+Boucle i de 1 à NTACM
+<UL><LI> nom du tableau  sur 4 caractères,
+<LI> adresse dans le super-tableau M du tableau,
+<LI> nombre de mots de ce tableau,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...) 
+<LI> commentaire sur le contenu du tableau sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.
+<P>
+ <P>
+<P>
+Tableau <b> B2</b> : Description générale du tableau de coefficients. <P> 
+<P>
+Ce tableau de type entier contient 11 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NTYP</tt>
+<DD>
+<P>
+
+le type du tableau <b> B4</b>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NIND</tt>
+<DD>
+<P>
+
+le nombre de ses indices (fixé à 2),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> M1</tt>
+<DD>
+<P>
+
+la valeur maximale de son premier indice (par exemple NDSM, le nombre de cas de charge),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> M2</tt>
+<DD>
+<P>
+
+la valeur maximale de son second indice (par exemple NTDL si <b> B4</b> n'a qu'une page),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NCOD</tt>
+<DD>
+<P>
+
+le code de découpage en blocs du tableau <b> B4</b> avec :
+<UL><LI> NCOD = 1 si tous les blocs ont la même taille (excepté le
+dernier),
+<LI> NCOD = 0 sinon,
+</UL> 
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NBLOC</tt>
+<DD>
+<P>
+
+le nombre de blocs,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> NOE</tt>
+<DD>
+<P>
+
+le nombre de noeuds,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> NBBLOC</tt>
+<DD>
+<P>
+
+le nombre de tableaux <b> B4</b> lorsque la SD est sur fichier,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 9 <tt> ND</tt>
+<DD>
+<P>
+
+le nombre de degrés de liberté par noeud s'il est constant, 0 sinon,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 10 <tt> NTDL</tt>
+<DD>
+<P>
+
+le nombre de degrés de liberté ou la valeur maximale du second indice du tableau <b> B4</b> 
+lorsque les NBLOC blocs sont considérés,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 11 <tt> NCODSB</tt>
+<DD>
+<P>
+
+le code de stockage du tableau <b> B4</b> avec :
+<UL><LI> NCODSB = -1 pour un stockage par degrés de liberté.
+</UL> 
+ </DL>
+<P>
+<P> 
+Tableau <b> B3</b> : Pointeur sur les blocs. <P> 
+<P>
+<P>
+Ce tableau de type entier contient NBLOC+1 variables indiquant la segmentation du tableau <b> B4</b>. <P>
+<P>
+<P>
+<P>
+<UL><LI> <b> B3(1) = 0 </b>
+<LI> <b> B3(i+1) = </b> numéro du dernier noeud du bloc <b>i</b>  si NCODSB = -2 <BR> 
+      <b> B3(i+1) = </b> numéro du dernier degré de liberté du bloc <b>i</b>  si NCODSB = -1
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> B4</b> : Les coefficients du(des) tableau(x). <P> 
+<P>
+De type NTYP ce tableau contient les NDSM*M2 valeurs de chaque page. <P>
+<P>
+<P>
+<DL COMPACT><DT>
+<DD> <b> B4(1,l+1)</b> à <b> B4(NDSM,l+1)</b> puis
+<DT>
+<DD> <b> B4(1,l+2)</b> à <b> B4(NDSM,l+2)</b> puis 
+<DT>
+<DD> ....
+<DT>
+<DD> <b> B4(1,<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img134.gif">)</b> à <b> B4(NDSM,<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img134.gif">)</b>.
+<P>
+ </DL> 
+pour  <b> l = NDL(B3(i)+1)</b> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img134.gif"> <b> = NDL(B3(i+1)+1)</b> où NDL est le nombre de degrés de liberté par
+noeuds.        
+<P>
+<P>
+<H2><A NAME=SECTION05142000000000000000> Outils associés</A></H2>
+<P>
+<H3><A NAME=SECTION05142100000000000000> Ecriture et lecture d'une SD B</A></H3>
+<P>
+Une SD, résidant en mémoire centrale, est écrite en M.S. sur fichier d'accès séquentiel ou direct. <P>
+<P>
+Cette SD est de catégorie 2, seuls ses 4 premiers tableaux 
+ainsi que les éventuels tableaux associés (décrits dans son tableau
+<b> B1</b>) sont lus (module <b> SDLECT</b>) ou
+écrits  (module <b> SDECRI</b>) : <P>
+<UL><LI> Pour une lecture, le tableau <b> B4</b> est adressé seulement et la lecture est à effectuer 
+effectivement par le programme via une instruction du type READ :
+<P>
+<tt> READ(NFB) LE,(M(IAB4-1+I),I=1,LE)</tt>
+<P>
+ou
+<P>
+<tt> DOUBLE PRECISION B4(LE)</tt>
+<P>
+<tt> READ(NFB) NBREMO*LE,(B4(I),I=1,LE) </tt>
+<P>
+<LI> Pour une écriture, le tableau <b> B4</b> est à reporter 
+effectivement via une instruction du type WRITE.
+</UL><H3><A NAME=SECTION05142200000000000000> Impression d'une SD B</A></H3>
+<P>
+Le contenu (total ou partiel)  d'une SD <b> B</b>   peut être imprimé en utilisant les modules suivants : <P>
+<P>
+<UL><LI> <b> IMB</b> : la SD en entier dans le cas où le nombre de degré de liberté par noeuds est constant 
+(selon le taux d'impression IMPRE, tout ou partie du tableau <b> B4</b> sera obtenu), 
+</UL>
+<PRE>      SUBROUTINE IMB(M,NFB,NIB,IMPRE)
+C BUT : IMRESSION DES TABLEAUX DE LA SD B, CROISSANTE AVEC IMPRE
+C ---   FICHIER NFB (OU MC SI 0), NIVEAU NIB
+</PRE>
+<P>
+<UL><LI> <b> IMBND0</b> : la SD en entier dans le cas où le nombre de degré de liberté par noeuds n'est pas constant, dans 
+ce cas la SD <b> MAIL</b> est nécessaire,
+</UL>
+<PRE>      SUBROUTINE IMBND0(M,XM,DM,NFMAIL,NIMAIL,NFB,NIB,IMPR)
+C BUT : IMPRIMER LE CONTENU D'UNE SD B (CAS ND = 0)
+C ---   (VOIR IMB SI ND DIFFERENT DE 0) (NDSM = 1 !!!)
+</PRE>
+<P>
+<UL><LI> <b> INFOBB</b> : imprimer telle ou telle valeur contenue dans la SD
+</UL>
+<PRE>      SUBROUTINE INFOBB(M,IOPT,TYPESD,NIVEAU,TAB2,TAB3,TAB4,DTAB4,
+     +                  NUMREC)
+C BUT : DONNER DES INFORMATIONS SUR UNE SD B
+</PRE>
+<P>
+Les préprocesseurs <b> IMAGXX</b> et <b> INFOXX</b> permettent l'appel conversationnel de <b> IMB</b>, <b> IMBND0</b> 
+ et <b> INFOBB</b> 
+respectivement. <P>
+<P>
+<UL><LI> Par ailleurs, le module <b> PRINTB</b> permet d'obtenir, pour chaque valeur, son type :
+</UL>
+<PRE> 
+      SUBROUTINE PRINTB(M,NFB,NIB,NFTYNO,NITYNO,TSIFO,IND1,ITAB,IND2,
+     +              NFNDL1,NINDL1,IMPR)
+C BUT : IMPRESSION DE LA SD B  AVEC DESCRIPTION DES TYPE DE NOEUDS
+</PRE>
+<P>
+Ce module utilise la SD <b> TYNO</b> que l'on peut créer en utilisant le module <b> COTYNO</b>  (cf. la SD 
+<b> TYNO</b>). <P>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION05142300000000000000> Modules de création et de manipulation d'une SD B</A></H3>
+<P>
+La SD <b> B</b> est généralement le résultat d'un calcul effectué par tel ou tel module (assemblage d'un 
+second membre, solution d'un système, ...) ; elle peut aussi, dans certains cas, 
+être construite à la main (par exemple pour donner la solution initiale d'un problème transitoire). <P>
+<P>
+<P>
+<P>
+<b> Création à la main</b> : <P>
+<P>
+<UL><LI> <b> COSDB</b> : Création à partir d'un (ou de deux) vecteur(s) donné(s) explicitement.
+</UL>
+<PRE>      SUBROUTINE COSDB(M,NVEC,U,V,LUV,ND,NFB,NIB,NTAB)
+C BUT : CREER UNE SD B A PARTIR DE UN OU DEUX VECTEURS
+</PRE>
+<P>
+<UL><LI> <b> COSNOB</b> : Création en utilisant les coordonnées des noeuds du maillage, la SD 
+<b> NOPO</b> est alors utilisée.
+</UL>
+<PRE>      SUBROUTINE COSNOB(M,XM,NFNOPO,NINOPO,NVEC,U0,U1,DU0,DU1,ND,
+     +                  NFB,NIB,NTAB,FONINT,VALCLR,VALCLD)
+C BUT : CREER UNE SD B A PARTIR DE NOPO ET D'UNE FONCTION
+C ---   (MEME BUT QUE COSDB)
+C U(I) ( V(I) ) = FONCTION(X(I),Y(I),Z(I)) AU POINT I DE LA SD NOPO
+</PRE>
+<P>
+<UL><LI> <b> COSMCB</b> : Création en utilisant les coordonnées des noeuds dans le cas où le 
+nombre de degrés de liberté par noeuds est quelconque, les SD <b> MAIL</b> et <b> COOR</b> sont
+utilisées.
+</UL>
+<PRE>      SUBROUTINE COSMCB (M,XM,DM,NFMAIL,NIMAIL,NFCOOR,NICOOR,NVEC,
+     +   NFBS,NIBS,NTAB,FONINT,VALCLR,VALCLD,U0,U1,DU0,DU1)
+C BUT : VOIR COSNOB, ICI ND = 0 EST POSSIBLE
+</PRE>
+<P>
+Le préprocesseur <b> COSDXX</b> permet l'appel conversationnel de ces modules.<P>
+<P>
+<P>
+<P>
+<b> Assemblage de tableaux élémentaires</b> : <P>
+<P>
+<UL><LI> <b> ASEMBV</b> : Assemblage, memoire centrale ou fichier séquentiel, à partir d'une
+SD <b> TAE</b> contenant les seconds membres élémentaires d'un système.
+</UL>
+<PRE>      SUBROUTINE ASEMBV(M,NOT,NDSM,NCODSB,NFTAE,NITAE,NFNDL1,NINDL1,
+     +                  NFB,NIB,NTB)
+C BUT : ASSEMBLAGE DES SECONDS MEMBRES
+C ---   REELS  SIMPLE OU DOUBLE PRECISION COMPLEXE SIMPLE PRECISION
+C       TOUS LES TABLEAUX RESIDENT SIMULTANEMENT EN M.C.
+</PRE>
+<P>
+<UL><LI> <b> ASMBMS</b> : Assemblage, memoire centrale ou fichier d'accès direct, à partir d'une
+SD <b> TAE</b> contenant les seconds membres élémentaires d'un système.
+</UL>
+<PRE>      SUBROUTINE ASMBMS(M,NOT,NDSM,NCODBB,NFTAE,NITAE,NFNDL1,NINDL1,
+     +                  NFB,NIB,NTB)
+C BUT : ASSEMBLAGE  DES SECONDS MEMBRES
+C ---               REELS  SIMPLE OU DOUBLE PRECISION
+C                   COMPLEXE SIMPLE PRECISION
+C       LA SDS B RESIDE SUR MEMOIRE SECONDAIRE A ACCES DIRECT
+</PRE>
+<P>
+Le préprocesseur <b> ASSEXX</b> permet l'appel conversationnel de ces modules. Par ailleurs, les
+préprocesseurs de résolution (par exemple <b> CHOLXX</b>) incluent la phase d'assemblage, par 
+suite, on n'effectuera soi-même cette opération que dans certains cas particuliers (pour dessiner la
+structure de la matrice ou pour les calculs de valeurs/vecteurs propres d'un problème). <P>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION05142400000000000000> Utilitaires de manipulation d'une SD B</A></H3>
+<P>
+ Il existe de nombreux utilitaires permettant de manipuler le contenu d'une SD <b> B</b>.
+<P>
+<UL><LI> <b> BDISEQ</b> : Changement du type du fichier stockant une SD <b> B</b>, i.e. passage d'un
+support séquentiel à un support d'accès direct ou opération inverse.
+</UL>
+<PRE>      SUBROUTINE  BDISEQ(M,INOUT,NFBDI,NIBDI,NFBSEQ,NIBSEQ)
+C BUT : TRANSFORMER UN FICHIER SD B DIRECT EN SEQUENTIEL OU INVERSE
+</PRE>
+<P>
+<UL><LI> <b> MAXDLB</b> : Impression des valeurs extrémales (maximales, minimales, ...) contenues dans
+une SD
+</UL>
+<PRE>      SUBROUTINE MAXDLB(M,XM,DM,NFB,NIB,MAXI,NIMPR)
+C BUT : IMPRIMER PAR D.L. LOCAL LES NIMPR NOEUDS DE RESULTAT OPTIMUM
+C ---   SELON MAXI
+</PRE>
+<P>
+<UL><LI> <b> NORME</b> : Calcul de normes d'erreurs entre la solution calculée et la solution
+exacte donnée par fonction (SOLEX ou DSOLEX selon le type).
+</UL>
+<PRE>      SUBROUTINE NORME (M,XM,DM,NFMAIL,NIMAIL,NFCOOR,NICOOR,NFB,NIB,
+     +   NFBS,NIBS,INDICB,NSM,FONINT,SOLEX,DSOLEX)
+C BUT : IMPRIMER LA SOLUTION EXACTE, LA SOLUTION CALCULEE,
+C ---   LES DIFFERENCES ABSOLUES ET RELATIVES ENTRE ELLES,
+C       LES ERREURS L1,L2 ET MAX
+</PRE>
+<P>
+<UL><LI> <b> ERREUR</b> : Calcul de l'erreur entre la solution calculée et des résidus.
+</UL>
+<PRE>      SUBROUTINE ERREUR(M,NFTAE,NITAE,NFB,NIB,NFNDL1,NINDL1,NFBER,
+     +                  NIBER,NTBER,NOT1,NOT2)
+C BUT : CALCUL DU VECTEUR ERREUR.
+</PRE>
+<P>
+<UL><LI> <b> SYMBEL</b> : Calcul de la SD <b> B</b> symétrique d'une SD <b> B</b> donnée par rapport 
+à une droite ou un plan d'équation connue. Cette opération est utile en post-traitement.
+</UL>
+<PRE>      SUBROUTINE SYMBEL(M,DM,NF1,NI1,NF2,NI2,NDIM,AA,BB,CC,DD)
+C BUT :  SYMETRIE TRIDIM PAR RAPPORT A UN PLAN D UNE SD B
+C ---    SYMETRIE BIDIM  PAR RAPPORT A UNE DROITE D UNE SD B
+C LIMITES :   PROBLEME ELASTIQUE
+C -------     LES D.L. SONT DES DEPLACEMENTS
+</PRE>
+<P>
+<UL><LI> <b> INTERQ</b> : Interpolation entre les solutions issues de la
+résolution d'un problème parabolique par une méthode de Gear ou de
+Runge-Kutta (en des temps non connus a priori).
+</UL>
+<PRE>      SUBROUTINE INTERQ(M,XM,NQ,NFB,NIB,PAS,NPAS,T0,TSAV,NFBS,NIBS)
+C BUT  : INTERPOLER A L ORDRE NQ LES SOLUTIONS ISSUES DE EVO*GE(RK)
+</PRE>
+<P>
+<UL><LI> <b> UNIONB</b> : Post-traitement d'une SD issue du calcul de la
+solution d'un problème parabolique.
+</UL>
+<PRE>      SUBROUTINE UNIONB(M,XM,NFB1,NIB1,NFB2,NIB2,JOPTIO,NFBS,NIBS)
+C BUT  : RECOLLER 2  SDE B EN UNE SEULE SDS B
+</PRE>
+<P>
+<UL><LI> <b> SDB2MC</b> : Combinaison linéaire de 2 SD <b> B</b> résidant sur fichiers séquentiels ou
+en mémoire centrale.
+<P>
+</UL>
+<PRE>       SUBROUTINE SDB2MC(M,ALFA1D,NDSM1,NFB1,NIB1,
+     +                     ALFA2D,NDSM2,NFB2,NIB2,NDSMS,NFBS,NIBS)
+C BUT : FORMER LA SDS BS COMBINAISON LINEAIRE DES SDE B1 ET B2
+C ---   BS(J) &lt;= SOMME ALFA1D(I,J) * B1(I) + SOMME ALFA2D(I,J) * B2(I)
+C                I=1,...,NDSM1              I=1,...,NDSM2
+C       POUR J=1,...,NDSMS
+</PRE>
+<P>
+<UL><LI> <b> SDB2MS</b> : Combinaison linéaire de 2 SD <b> B</b> résidant sur fichiers en accès 
+direct.
+</UL>
+<PRE>       SUBROUTINE SDB2MS(M,ALFA1D,NDSM1,NFB1,NIB1,
+     +                     ALFA2D,NDSM2,NFB2,NIB2,NDSMS,NFBS,NIBS)
+C BUT : FORMER LA SDS BS COMBINAISON LINEAIRE DES SDE B1 ET B2
+C ---   BS(J) &lt;= SOMME ALFA1D(I,J) * B1(I) + SOMME ALFA2D(I,J) * B2(I)
+C                I=1,...,NDSM1              I=1,...,NDSM2
+C       POUR J=1,...,NDSMS
+C       B1 ET B2 RESIDENT SUR DES FICHIERS A ACCES DIRECT =&gt; BS AUSSI
+</PRE>
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html909 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html915 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html917 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html919 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html920 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node39.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node39.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node39.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html918 HREF="node40.html">1.4 La SD BDCL</A>
+<B>Sup.: </B> <A NAME=tex2html916 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html910 HREF="node38.html">1.2 La SD ATRI</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

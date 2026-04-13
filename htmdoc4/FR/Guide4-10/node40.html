@@ -1,0 +1,130 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2 Thermique bidimensionnelle</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2 Thermique bidimensionnelle">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html870 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html876 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html878 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html880 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html881 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node40.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node40.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node40.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html879 HREF="node41.html"> Cas axisymétrique</A>
+<B>Sup.: </B> <A NAME=tex2html877 HREF="node38.html"> Les éléments finis thermiques </A>
+<B> Préc.: </B> <A NAME=tex2html871 HREF="node39.html"> Le problème de la thermique </A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05320000000000000000>3.2 Thermique bidimensionnelle</A></H1>
+<P>
+<H2><A NAME=SECTION05321000000000000000> Modélisation en E.D.P.</A></H2>
+<P>
+Dans le cas bidimensionnel, le problème général tel qu'il <BR> 
+a été exposé à la section 2 se simplifie. <BR>
+<P>
+La modélisation en E.D.P. s'écrit comme: <P>
+<P>
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img577.gif"><P>
+<P>
+avec  les mêmes notations que pour la dimension 3 (cf paragraphe <A HREF="node39.html#secmodedp3ther">3.1.1</A>).
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION05322000000000000000>3.2.2 Formulation variationnelle</A></H2>
+<P>
+ Plusieurs formulations variationnelles à un ou plusieurs champs 
+sont possibles.      <P>
+<P>
+Ces formulations variationnelles sont identiques   
+à celles vues dans le cas de la dimension 3 (cf paragraphe <A HREF="node39.html#secfvtempp">3.1.2</A>).
+<P>
+<H2><A NAME=SECTION05323000000000000000> Généralités sur le traitement du problème</A></H2>
+ <A NAME=secgemtr2ther>&#160;</A>
+  Le but de ce paragraphe est d'indiquer la démarche 
+suivi lors de l'implémentation d'un élément fini
+pour calculer les quantités élémentaires  
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img559.gif">,    
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img282.gif"> ...
+Dans tout ce qui suit, on considère  le cas d'une formulation en 
+température, sans tenir compte des effets des déformations d'origine élastique initiales.
+<P>
+<P> Le  passage aux quantités élémentaires est identique au cas de la dimension 3.
+<P>
+Soient <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img285.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img286.gif">, ..., <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img287.gif"> les <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img208.gif"> fonctions de base. On note
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img288.gif"></DIV> et
+<P>
+Alors,
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img563.gif"></DIV>  
+ avec <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img291.gif"> la restriction à <b>T</b> de <b> { u }</b>, valeurs 
+de la fonction <b>u</b> aux noeuds de l'élément <b>T</b>. <P>
+ Ensuite, on note
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img578.gif"></DIV>
+<P>
+<P>
+De même, on exprime <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img295.gif">   en fonction de   
+<b> [ D P]</b> et de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img297.gif"> par
+Par définition même de la méthode, on a:
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img579.gif"></DIV>
+<P>
+Avec pour matrice de conductivité (sous sa forme générale) :
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img580.gif"></DIV> <P> 
+<P>
+<P>
+on peut  calculer sur chaque élément <b>T</b>:
+<P>
+<UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img307.gif"> la matrice élémentaire de masse, 
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img309.gif"> la matrice élémentaire de rigidité,
+ <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img311.gif"> le second membre élémentaire et 
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img313.gif"> les flux élémentaires 
+</UL> 
+(voir le cas de la 
+dimension 3 paragraphe <A HREF="node39.html#secgemtr3ther">3.1.3</A>).
+<P>
+<P>
+<P>
+Pour obtenir le système à résoudre, il suffit de construire les matrices et seconds
+membres globaux (voir également le cas de la dimension 3 paragraphesec:sysglob3ther).
+<P>
+
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html870 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html876 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html878 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html880 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html881 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node40.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node40.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node40.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html879 HREF="node41.html"> Cas axisymétrique</A>
+<B>Sup.: </B> <A NAME=tex2html877 HREF="node38.html"> Les éléments finis thermiques </A>
+<B> Préc.: </B> <A NAME=tex2html871 HREF="node39.html"> Le problème de la thermique </A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

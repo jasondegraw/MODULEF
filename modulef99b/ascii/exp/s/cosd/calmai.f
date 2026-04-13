@@ -1,0 +1,142 @@
+      SUBROUTINE CALMAI(M,NOFR,NBFR,NTY,NFMAIL,NIMAIL,NFNDL1,
+     +                  NINDL1,NFMPLR,NIMPLR,NTMPLR)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CONSTRUIRE LES PREMIERS TABLEAUX DE LA S.D. MPLR
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  IN :
+C  --
+C  NOFR          : LISTE DES NUMEROS DE REFERENCE A CONSIDERER;
+C                  CETTE LISTE EST FOURNIE PAR L'UTILISATEUR
+C  NBFR          : NOMBRE DE NUMEROS DE REFERENCE A PRENDRE EN COMPTE
+C  NTY           : TYPE DU TABLEAU MPLR
+C  NF,NI(MAIL,NDL1..) : NUMERO DE SUPPORT ET DE NIVEAU DES S.D.E.
+C  NTMPLR        : NOMBRE DE TABLEAUX A ASSOCIER A LA S.D.S. MPLR
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : MARINA VIDRASCU  IRIA  VERSION 1            1978
+C  ...................................................................
+      CHARACTER*4 CHAR4,KINFO*80,NTITR*80
+      DIMENSION  M(*),NOFR(*),NZMAIL(67),NZMPLR(19)
+      COMMON/ALNDL1/NENDL1,NNDL1,IANDL1,LNDL1,NNPSEG
+ 1001 FORMAT(1X,78('&')/' MODULE CALMAI : ',20A4)
+ 2001 FORMAT(' FIN DU MODULE CALMAI '/1X,78('&')/)
+ 1002 FORMAT(' %% ERREUR CALMAI : NOMBRE DE NOEUDS FRONTALIERS',
+     +' CONCERNES     :',I6/'                    NOMBRE DE NOEUDS',
+     +' NON CONCERNES             :',
+     +    I6/'                    VALEURS ISSUES DE MAI3'/
+     +         '                    NOMBRE DE NOEUDS A TRAITER   :',
+     +    I6/'                    NOMBRE DE NOEUDS FRONTALIERS :',I6
+     +/'                    DANS LE CALCUL DES TABLEAUX AUXILIAIRES')
+ 1003 FORMAT(' %% WARNING CALMAI : PAS DE NOEUDS CORRESPONDANT'
+     +       ,' A LA DESCRIPTION FAITE DANS NOFR')
+C
+      IMPRIM = IINFO('I')
+      IMPRE  = IINFO('BAVARD')
+      NTITR  = KINFO('TITRE')
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,1001) NTITR
+C
+C    ADRESSER LA S.D MAIL
+C    --------------------
+      CALL SDREST(M,'MAIL',NFMAIL,NIMAIL,NZMAIL,67,NCMAIL,IACMAI)
+C     CALCUL DU NOMBRE D'ELEMENTS ET DE NOEUDS DU NOUVEAU  MAILLAGE
+C      IAMAI2 = NZMAIL(9)
+      IAMAI3 = NZMAIL(12)
+      NOEG   = M(IAMAI3+1)
+C
+C    INITIALISER NDL1
+C    ----------------
+      IANDLN = 0
+      CALL CNDLN(M,IANDLN,LNOET,NNOMAX,ND,NDLMAX,NZMAIL(2))
+      NP1    = NOEG + 1
+      I      = LRNDL1(1,M,ND,NP1,NFNDL1)
+C     TABLEAU DE TRAVAIL
+      LNOEU  = NOEG*2
+      CALL READRE(1,':NEU',IANOEU,LNOEU,M,NRET)
+      CALL MAIFR(M,NOEF,NOEFF,M(IANOEU),NOFR,NBFR,NFMAIL,NIMAIL,
+     +           IMPRE,NZMAIL(2))
+      IF(NOEFF.LE.0) THEN
+         WRITE(IMPRIM,1003)
+      END IF
+C
+C   CREER LA S.D. MPLR
+C   ------------------
+      CALL INICSD(M,'MPLR',NIMPLR,NZMPLR,19,NCMPLR,IACMPL)
+C
+C    TABLEAU MPL0 ET MPL1 :
+C    --------------------
+      NZMPLR(4) = 32
+      CALL READRE(1,CHAR4(NZMPLR(2)),NZMPLR(3),NZMPLR(4),M,NRET)
+      CALL INTAB0('MPLR',NIMPLR,NTMPLR,M(NZMPLR(3)))
+      IF (NTMPLR .NE. 0)
+     +   CALL COTASD(M,NTMPLR,NTMPLR,NZMPLR(5),NZMPLR(6),NZMPLR(7))
+C
+C    TABLEAU MPL2 :
+C    ------------
+      NZMPLR(10) = 10
+      CALL READRE(1,CHAR4(NZMPLR(8)),IAMPL2,NZMPLR(10),M,NRET)
+      NZMPLR(9) = IAMPL2
+C
+      M(IAMPL2)   = NTY
+      M(IAMPL2+1) = 1
+      M(IAMPL2+2) = 1
+      M(IAMPL2+3) = M(IAMAI3+1)
+      M(IAMPL2+4) = NOEFF
+      M(IAMPL2+5) = NBFR
+      M(IAMPL2+6) = 0
+      M(IAMPL2+7) = 0
+      M(IAMPL2+8) = 0
+      IF ( ND .EQ. 0 ) THEN
+         M(IAMPL2+9) = -1
+      ELSE
+         M(IAMPL2+9) = ND
+      END IF
+C
+C    TABLEAU MPL3 :
+C    ------------
+      NZMPLR(13) = NBFR
+      CALL READRE(1,CHAR4(NZMPLR(11)),NZMPLR(12),NBFR,M,NRET)
+      CALL TRTATA(NOFR,M(NZMPLR(12)),NBFR)
+C
+C    TABLEAU MPL4 :
+C    ------------
+      IF ( M(IAMPL2+9) .LT. 0 ) THEN
+         NZMPLR(16) = 3 * NOEFF
+      ELSE
+         NZMPLR(16) = 2 * NOEFF
+      END IF
+      CALL READRE(1,CHAR4(NZMPLR(14)),IAMPL4,NZMPLR(16),M,NRET)
+      NZMPLR(15) = IAMPL4
+C
+C    LE TABLEAU DE CORRESPONDANCE DES DEUX NUMEROTATIONS
+C    NUMEROTER EN PREMIER LES NOEUDS FRONTIERE
+C    NOMBRE DE NOEUDS FRONTIERE
+C
+      IFR = 0
+      IIN = 0
+      DO 12 I=1,NOEG
+         IANI = M( IANOEU + I - 1 )
+         IF ( IANI .LT. 0 ) THEN
+            IIN = IIN + 1
+         ELSE IF ( IANI .GT. 0 ) THEN
+            IFR                   = IFR + 1
+            M(IAMPL4+IFR-1)       = I
+            M(IAMPL4+NOEFF+IFR-1) = IANI
+         END IF
+   12 CONTINUE
+C    CONTROLE
+      IF ( IFR .NE. NOEFF  .OR.  (IFR+IIN) .NE. NOEF ) THEN
+         WRITE (IMPRIM,1002) IFR,IIN,NOEFF,NOEF
+         CALL ARRET(1002) 
+      END IF
+C
+      IF ( M(IAMPL2+9) .LT. 0 ) THEN
+         IAA = IAMPL4 + 2*NOEFF - 1
+         DO 1 I=1,NOEFF
+            M(IAA+I) = NDL(M(IAMPL4+I-1)+1) - NDL(M(IAMPL4+I-1))
+    1    CONTINUE
+      END IF
+      CALL SDSAUV(M,'MPLR',NFMPLR,NIMPLR,NZMPLR,19,NCMPLR,IACMPL,
+     +                         NMEMPL)
+      CALL TUER(':NEU',M)
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,2001)
+      END

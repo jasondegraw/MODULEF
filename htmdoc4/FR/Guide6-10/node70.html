@@ -1,0 +1,130 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Définition du terminal de sortie</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Définition du terminal de sortie">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1375 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1381 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1383 HREF="node71.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1385 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1386 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node70.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node70.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node70.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1384 HREF="node71.html"> Gestion de l'écran</A>
+<B>Sup.: </B> <A NAME=tex2html1382 HREF="node69.html"> Outils généraux</A>
+<B> Préc.: </B> <A NAME=tex2html1376 HREF="node69.html"> Outils généraux</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05210000000000000000> Définition du terminal de sortie</A></H1>
+<P>
+Pour qu'une image apparaîsse à l'écran d'un terminal, il faut que celui-ci soit 
+sélectionné. Cette sélection doit impérativement précéder la description des objets, elle
+est réalisée par les programmes DEVICE<A NAME=2819>&#160;</A> et DEFDEV<A NAME=2820>&#160;</A>.   <P>
+<P>
+<P>
+<P>
+Pour choisir interactivement un terminal<A NAME=2821>&#160;</A> et
+l'initialiser totalement en entrée et en sortie, il faut utiliser DEFDEV<A NAME=2822>&#160;</A>
+<P>
+<PRE>      SUBROUTINE DEFDEV(DEVIC, PAROUT, PARIN, CPARAM)
+      INTEGER DEVIC, PAROUT(10), PARIN(10) 
+      CHARACTER*(*) CPARAM
+</PRE>
+<P>
+qui définit interactivement un terminal; cette subroutine pose les questions 
+ad hoc et ouvre le terminal en sortie et éventuellement en entrée. <P>
+<P>
+<P>
+ Input : DEVIC avec: <P>
+<P>
+<P>
+<P>
+ Si DEVIC <b>=</b> 0 :
+         On demande de choisir interactivement un terminal.
+         Elle retourne dans DEVIC le numéro du terminal choisi et l'initialise si nécessaire.
+         Elle renvoie dans PAROUT, PARIN et CPARAM les paramètres d'initialisation propres 
+         à ce terminal. <P> 
+<P>
+  Si DEVIC <b>&gt;</b> 0 : Elle choisit le terminal DEVIC et elle pose les autres questions. Elle
+    renvoie dans PAROUT les paramètres supplémentaires en sortie de ce terminal
+          et dans PARIN  les paramètres supplémentaires en entrée de ce terminal.  <P>
+<P>
+   Si PAROUT(i) est une chaîne: PAROUT(i) est le nombre de caractères (de l'ordre de 80)
+                   de la chaîne et la chaîne est dans CPARAM, si il y a plusieurs chaînes
+                   elles sont concaténées dans CPARAM.  <P>
+<P>
+  Si DEVIC <b>&lt;</b> 0 : Elle choisit le terminal <b>|</b>DEVIC<b>|</b> et ne pose pas d'autres questions. Elle
+   renvoie dans PAROUT, PARIN et CPARAM les paramètres d'initialisation. <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE DEVICE(N, IPARAM, CPARAM)
+      INTEGER N, IPARAM(*)
+      CHARACTER*(*) CPARAM
+</PRE>
+<P>
+Input : N le numéro du terminal. <P> 
+<P>
+  Si N <b>&gt;</b> 0 initialisation du terminal numéro N. <P> 
+<P>
+  Si N <b>=</b> 0 énumeration des terminaux disponibles. <P>
+ <P>
+  IPARAM est un tableau de paramètres complémentaires. En général il n'est pas 
+      nécessaire de l'initialiser. Pour plus d'information sur ce tableau voir
+      le paragraphe sur la description des terminaux. <P>
+ <P>
+  CPARAM  est un tableau de paramètres complémentaires. <P>
+<P>
+<P>
+<P>
+Remarque: DEVICE n'ouvre le terminal qu'en sortie. Pour initialiser le terminal en entrée, il faut utiliser
+le programme DEVICI<A NAME=2823>&#160;</A> décrit dans la gestion des moyens d'entrée. <P>
+<P>
+<P>
+<P>
+La subroutine ENDDEV<A NAME=2824>&#160;</A> indique la fin d'utilisation<A NAME=2825>&#160;</A> d'un terminal.
+<P>
+<PRE>      SUBROUTINE ENDDEV(N)
+      INTEGER N
+</PRE>
+<P>
+      Input : N le numéro du terminal.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1375 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1381 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1383 HREF="node71.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1385 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1386 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node70.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node70.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node70.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1384 HREF="node71.html"> Gestion de l'écran</A>
+<B>Sup.: </B> <A NAME=tex2html1382 HREF="node69.html"> Outils généraux</A>
+<B> Préc.: </B> <A NAME=tex2html1376 HREF="node69.html"> Outils généraux</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

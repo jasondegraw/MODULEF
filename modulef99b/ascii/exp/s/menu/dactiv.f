@@ -1,0 +1,57 @@
+      SUBROUTINE DACTIV(TYPE,NUFEN)
+C ======================================================================
+C BUT : DESACTIVER UNE FENETRE INTERACTIVE OU GRAPHIQUE
+C ======================================================================
+C ENTREE :
+C     TYPE = 'G' : FENETRE GRAHIQUE
+C          = 'M' : FENETRE INTERACTIVE TYPE MENU
+C ======================================================================
+C PROGRAMMEUR : ARDESHIR GOLGOLAB INRIA AVRIL 1988
+C ======================================================================
+C
+C ======================================================================
+C === INCLUDE DES VARIABLES ET DES COMMONS DE L'INTERACTIF
+C ======================================================================
+      PARAMETER(MAXFEN=4,MAXMEN=60,MAXITE=25,MAXGME=150)
+      INTEGER NBFEIN
+      REAL XMINFE(MAXFEN),XMAXFE(MAXFEN),YMINFE(MAXFEN),YMAXFE(MAXFEN)
+      REAL HAUTXT(MAXFEN)
+      INTEGER NBRMEN(MAXFEN)
+      CHARACTER*20 NOMMEN(MAXFEN,MAXMEN)
+      INTEGER NUMMEN(MAXFEN,MAXMEN)
+      INTEGER ITEMEN(MAXGME)
+      CHARACTER*20 EXPITE(MAXGME,MAXITE)
+      CHARACTER*20 ITEHLP(MAXGME,MAXITE)
+      INTEGER NIVARB(MAXFEN)
+      CHARACTER*20 ARBRE(MAXFEN,MAXITE)
+      INTEGER NIVTXT(MAXFEN),MENAFF(MAXFEN)
+      COMMON/INTNUM/NBFEIN,XMINFE,XMAXFE,YMINFE,YMAXFE,NUMMEN,ITEMEN,
+     +              NIVARB,NBRMEN,HAUTXT,NIVTXT,MENAFF
+      COMMON/INTCAR/NOMMEN,EXPITE,ARBRE
+      COMMON/INTHLP/ITEHLP
+C
+      PARAMETER ( MAXFEG=100 , SEPAR=2.5)
+      INTEGER NBFEGR
+      REAL XMINFG(MAXFEG),XMAXFG(MAXFEG),YMINFG(MAXFEG),YMAXFG(MAXFEG)
+      REAL XMINMG(MAXFEG),XMAXMG(MAXFEG),YMINMG(MAXFEG),YMAXMG(MAXFEG)
+      COMMON/INTGRA/NBFEGR,XMINFG,XMAXFG,YMINFG,YMAXFG,
+     +                     XMINMG,XMAXMG,YMINMG,YMAXMG
+      COMMON/INPGRA/ HAUTXG(MAXFEG),XTEXTG(MAXFEG),YTEXTG(MAXFEG)
+      LOGICAL ACTFEN(MAXFEN),ACTGRA(MAXFEG),ACTITE(MAXFEN,MAXITE)
+      COMMON/INTLOG/ACTFEN,ACTGRA,ACTITE,VIDE(100)
+C ======================================================================
+C
+      CHARACTER*1 TYPE
+C
+      IF ( TYPE .EQ. 'G' ) THEN
+         IF ( NUFEN .GT. MAXFEG ) CALL TILT
+         ACTGRA(NUFEN) = .FALSE.
+         RETURN
+      ELSE IF ( TYPE .EQ. 'M' ) THEN
+         IF ( NUFEN .GT. MAXFEN ) CALL TILT
+         ACTFEN(NUFEN) = .FALSE.
+         RETURN
+      ELSE
+         CALL TILT
+      ENDIF
+      END

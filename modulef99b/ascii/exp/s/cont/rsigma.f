@@ -1,0 +1,62 @@
+      SUBROUTINE RSIGMA (M,ENU,IMAT,SIGMA)
+C
+C***********************************************************************
+C     BUT : RECUPERATION DES CONTRAINTES ELEMENTAIRES DANS UNE S.D.S.
+C           TAE (TABLEAU ASSOCIE DE TYPE CONTRAINTES) POUR DES ELEMENTS
+C           TOUS DE TYPE 2P1D ELASTICITE.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, MARS 1991                    :
+C-----------------------------------------------------------------------
+C
+      LOGICAL         AXISYM,SDEX
+      INTEGER         M(*),IMAT(NE),NZTAE(22)
+      REAL            ENU(2,NMAT),SIGMA(4,NE)
+      COMMON /ALTAE / NETAE, NTAE0,IATAE0,LTAE0, NTAE1,IATAE1,LTAE1,
+     .                       NTAE2,IATAE2,LTAE2, NTAE3,IATAE3,LTAE3,
+     .                       NTAE4,IATAE4,LTAE4, NTAE5,IATAE5,LTAE5,
+     .                       NTAE6,IATAE6,LTAE6
+      COMMON /CTFPAR/ CTFPA1(2),NE,CTFPA2(9),NOPTIO,CTFPA3(2)
+      COMMON /CTFLOG/ CTFLO1,AXISYM,CTFLO2(13)
+      COMMON /CTFINT/ IBID1,NMAT,CTFIN1(9)
+      EQUIVALENCE (NETAE,NZTAE(1))
+C
+C - - RECUPERATION DE LA S.D. TAE-S
+C
+      CALL ANEMZO (M,13)
+      CALL RETORN (M,13,NFTAES,NITAES,SDEX)
+C
+      CALL SDREST(M,'TAE ',NFTAES,NITAES,NZTAE,22,NCTAE,ICTAE)
+      NTACE = M(IATAE2+2)
+      IF (NTACE.GT.1)  THEN
+         WRITE (IINFO ('I'),'(/''  %% ERREUR RSIGMA :''/5X,''LA S.D. TAE
+     . TRAITEE N''''EST PAS DU TYPE CONTRAINTES...'')')
+         CALL ARRET (305)
+      END IF
+C
+C - - LECTURE DES TABLEAUX ASSOCIES PAR ELEMENTS
+C
+      NINDI = M(IATAE4+2)
+      DO 1 NEL=1,NE
+      READ (NFTAES)  LE,(M(IATAE5-1+I),I=1,LE)
+      NTY    = M(IATAE4+1)
+      CALL TYPMOT (NTY,NBREMO)
+      IF (NINDI.EQ.1)  THEN
+         READ (NFTAES)  LE,LE1,    (M(IATAE6-2+I),I=2,LE)
+      ELSE
+         READ (NFTAES)  LE,LE1,LE2,(M(IATAE6-3+I),I=3,LE)
+      END IF
+      LONG   = (LE-NINDI)/NBREMO
+*
+      CALL COPSIG (M(IATAE6),M(IATAE6),LONG,NBREMO,SIGMA(1,NEL))
+    1 CONTINUE
+C
+      CALL ACABAM (M,13,0)
+C
+C - - COMPLEMENT DU TABLEAU SIGMA POUR LES DEFORMATIONS PLANES
+C
+      IF (.NOT.AXISYM .AND. NOPTIO.EQ.2)  THEN
+         DO 2 NEL=1,NE
+    2    SIGMA(4,NEL) = ENU(2,IMAT(NEL))*(SIGMA(1,NEL)+SIGMA(2,NEL))
+      END IF
+C
+      END

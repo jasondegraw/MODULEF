@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.5 Tableaux dynamiques</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.5 Tableaux dynamiques">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html539 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html545 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html547 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html549 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html550 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node10.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node10.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node10.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html548 HREF="node11.html"> Structures de Données</A>
+<B>Sup.: </B> <A NAME=tex2html546 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html540 HREF="node9.html"> Fonctions interprétées</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03150000000000000000>1.5 Tableaux dynamiques</A></H1>
+
+<A NAME=550>&#160;</A>
+<A NAME=part1dyn>&#160;</A>
+<P>
+La notion de tableau dynamique concerne le <em> développeur</em> de
+nouveaux modules plutôt que l'<em> utilisateur</em> de modules
+existants. Ce dernier doit uniquement écrire un programme principal,
+comme indiqué dans la figure <A HREF="node10.html#part1ppal">1.2</A>.
+<P>
+<P><A NAME=841>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img6.gif">
+<BR><STRONG>Figure 1.2:</STRONG> Exemple de programme principal<A NAME=part1ppal>&#160;</A><BR>
+<P>
+<P>
+<P>
+Ce programme principal comprend :
+<P>
+<UL><LI> La déclaration, au moyen de l'instruction <tt> COMMON</tt>,
+        d'un tableau unique
+        (appelé <em> super-tableau</em><A NAME=578>&#160;</A>)
+        de taille suffisante pour les problèmes à traiter.
+Grâce aux systèmes
+actuels de mémoire virtuelle, il est souvent possible de déclarer
+un tableau de plusieurs millions de mots, d'autant plus que seule une
+partie de ce tableau est effectivement nécessaire.
+  <LI> L'appel d'un programme d'initialisation, appelé <tt> INITIS</tt>.
+  <LI> L'appel d'un module, ou les appels de plusieurs modules.
+</UL>
+<P>
+Pour le <em> développeur</em> de nouveaux modules,
+la notion de <em> tableau</em> est très courante en programmation.
+Cependant, les tableaux Fortran ont l'inconvénient d'être
+entièrement statiques :
+il est impossible, par exemple, de lire un entier <tt> N</tt> et de
+déclarer ensuite un tableau <tt> T</tt> de <tt> N</tt> réels.
+<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Ceci s'écrirait en C :   
+<tt> t = (float *)malloc(n*sizeof(float)) ;</tt>)</I></FONT>
+L'approche qui consiste à surdimensionner chaque tableau devient
+rapidement inutilisable lorsque le nombre de tableaux est trop
+important. Une autre approche, adoptée par Modulef,
+consiste à gérer tous les tableaux
+dynamiques à l'intérieur d'un même tableau statique
+(figure <A HREF="node10.html#part1dynfig">1.3</A>).
+<P>
+<P><A NAME=843>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img7.gif">
+<BR><STRONG>Figure 1.3:</STRONG> Tableaux dynamiques Modulef<A NAME=part1dynfig>&#160;</A><BR>
+<P>
+<P>
+Ce tableau statique unique,
+appelé super-tableau<A NAME=618>&#160;</A> <tt> M</tt>,
+est déclaré dans le programme
+principal et passé en paramètre à tout module.
+Cependant, quelques modules échappent à cette règle,
+ce qui explique l'emploi de l'instruction <tt> COMMON</tt>.
+<P>
+Un certain nombre d'utilitaires sont fournis pour créer, supprimer,
+ou ``visualiser'' les tableaux dynamiques.
+Cette gestion est facilitée par l'emploi d'un nom symbolique
+associé à chaque tableau (cf. <tt> TAB</tt>, annexe <A HREF="node54.html#notations">A</A>).
+En réalité, chaque tableau  est repéré
+par son <em> adresse</em> <tt> IATAB</tt> dans le super-tableau :
+l'utilitaire de
+création retourne un indice <tt> IATAB</tt> tel que <tt> M(IATAB)</tt>
+repère le premier élément du tableau créé.
+<P>
+<P>
+Le super-tableau est amené à contenir des tableaux de types
+différents (entier, réel, double précision, ...). Par
+suite, quelques précautions sont nécessaires :
+<UL><LI> Le super-tableau doit être cadré en mémoire
+        sur une variable en double précision
+        (en principe, l'instruction <tt> COMMON</tt>
+        assure un positionnement correct).
+  <LI> L'utilitaire de création d'un tableau dynamique en double
+        précision retourne toujours un indice <tt> IA</tt>
+        impair (le premier
+        élément du super-tableau étant repéré par l'indice
+        impair 1).
+  <LI> Le compilateur Fortran doit être permissif : il est
+        en effet particulièrement commode,
+        mais non conforme à
+        la norme [<A HREF="node57.html#Fortran77">Fortran 77</A>],
+        d'appeler un sous-programme :
+<P>
+<tt>       CALL SP(M(IA), ...)</tt>
+<P>
+        et de déclarer le sous-programme <tt> SP</tt> par :
+<P>
+<tt>       SUBROUTINE SP(D, ...)</tt>
+<P>
+<tt>       DOUBLE PRECISION D(*)</tt>
+<P>
+        <tt> D</tt> est alors manipulé comme un tableau Fortran classique.
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html539 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html545 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html547 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html549 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html550 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node10.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node10.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node10.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html548 HREF="node11.html"> Structures de Données</A>
+<B>Sup.: </B> <A NAME=tex2html546 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html540 HREF="node9.html"> Fonctions interprétées</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

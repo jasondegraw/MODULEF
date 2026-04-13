@@ -1,0 +1,325 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2 Les modules</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2 Les modules">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html581 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html585 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html587 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html589 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html590 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node21.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node21.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node21.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html588 HREF="node22.html">4 Liste des utilitaires</A>
+<B>Sup.: </B> <A NAME=tex2html586 HREF="node19.html"> La méthode de décomposition de </A>
+<B> Préc.: </B> <A NAME=tex2html582 HREF="node20.html">3.1 Introduction</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04320000000000000000>3.2 Les modules</A></H1>
+<P>
+<P> 
+<H2><A NAME=SECTION04321000000000000000>3.2.1 PRSDOM</A></H2>
+<A NAME=1969>&#160;</A>
+<P>
+<b> But :</b> 
+ créer, à partir des S.D NOPO des différents sous-domaines,
+les opérateurs nécessaires à l'algorithme de gradient conjugué et le
+fichier auxiliaire SAUV. 
+Les opérateurs nécessaires sont, pour chaque sous-domaine: 
+<UL><LI> la matrice factorisée pour résoudre un problème de Dirichlet, 
+ <LI> la matrice factorisée pour résoudre un problème de Neumann,
+ <LI> le second membre contenant les efforts.
+</UL>
+<P><P><b> Utilisation :</b>
+<UL><LI> créer les structures de données d'entrée NOPO de chaque sous-domaine 
+<LI> créer les structures de données MILI et FORC
+</UL>
+<P>
+<P><P> Programme principal :
+<PRE> 
+       PRSDOM
+</PRE>
+<P>
+Les deux matrices ci-dessus sont stockées dans une S.D MUA (une par
+sous-domaine). La matrice du problème de
+Neumann est mise en tableau associé.
+Le fichier SAUV contient une description de l'interface
+des sous-domaines.
+<P>
+La <b> description des éléments finis</b> utilisés et des <b>
+constantes des matériaux</b> est faite pour
+l'ensemble du problème. Il y a donc une seule S.D MILI et une
+seule S.D FORC pour l'ensemble
+des sous-domaines. De même, la liste des éléments finis
+utilisés est donnée de façon globale. 
+Les mêmes éléments finis sont utilisés 
+pour tous les matériaux.
+<P>
+<b> Attention</b> la notion de <b> sous-domaine</b> a, ici, un sens différent
+de celui généralement
+utilisé dans Modulef. 
+En effet, ici elle est synonyme de <b> sous-structure</b>, alors que, en
+général, (COMACO, COMILI,
+COFORC) elle est plutôt synonyme de <b> numéro de matériau</b>.
+<P>
+<P><b> Structures de données d'entrée</b> 
+Afin de minimiser le nombre des données,  le nom des structures de
+données est construit de la manière suivante:
+<P>
+L'utilisateur fournit un <b> nom générique</b> : NOM
+<P>
+Si la S.D décrit l'ensemble des sous-domaines (ex MILI) son nom sera
+NOM.nomSD (ex NOM.MILI)
+<P>
+Si il y a une S.D. par sous-domaine (ex MAIL) son nom sera
+NOM.nomSD.0001, NOM.nomSD.0002.... 
+(ex NOM.MAIL.0001, NOM.MAIL.0002 ...)
+<P>
+<P>
+<P> Les structures de données d'entrée sont les suivantes:
+<P>
+<TABLE COLS=3>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+NOPO </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.NOPO.0001 NOM.NOPO.0002 ... </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MILI </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.MILI </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+FORC </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.FORC </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P><b> Structures de données de sortie</b> 
+La même convention que pour les S.D. d'entrée est adoptée pour la
+construction des noms.
+Les structures de données de sortie sont les suivantes :
+ <P>
+<TABLE COLS=2>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+B </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.B.0001 NOM.B.0002 ... </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+AMAT </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.AMAT.0001 NOM.AMAT.0002 ... </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MUA </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.MUA.0001 NOM.MUA.0002 ... </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+SAUV </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.SAUV  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> fichier auxiliaire qui décrit les interfaces</TD></TR>
+</TABLE>
+<P>
+<b> Fichier de données</b>
+<P>
+<b> Attention</b> il n'y a pas, pour l'instant, de programme conversationnel permettant
+de créer ce fichier. Il doit être fait, à l'éditeur, par l'utilisateur du
+module. Ce fichier contient l'ensemble des données nécessaires à l'exécution
+des modules COMACO, THELAS, COBDC1. Les documentations correspondantes
+aux modules ci-dessus fourniront plus
+de précisions sur la signification des paramètres. Le mnémonique de la  
+donnée est suivi par son type :
+(I) entier, (A) caractère.
+Le fichier de données contient, en séquence :
+ <P>
+<TABLE COLS=2>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NOM (A) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nom générique des fichiers </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NDSD (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nombre de sous-domaines (sous-structures) </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+POBA? (I)</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> utilisation du fichier POBA </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> OUI 1 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> NON 0 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NMPOBA (A) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nom du fichier POBA si celui-ci est utilisé </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NDIM (I)</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> dimension de l'espace </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NBSC (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nombre de surfaces courbes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NOSC (I)  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> NOSC(NBSC) liste des surfaces courbes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> si NBSC est non nul </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+NBLC (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nombre de surfaces courbes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NOLC (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> NOLC(NBLC) liste des surfaces courbes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> si NBLC est non nul </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+NOMBIB (A)  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nom de la bibliothèque (4 caractères)</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NTYED (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nombre d'éléments droits </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+LNTYED (A) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> liste des  éléments droits (2 mots de 4 caractères) </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NTYEC (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nombre d'éléments courbes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+LNTYEC (A) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> liste des  éléments courbes (2 mots de 4 caractères) </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NBFR (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nombre de triplets décrivant des conditions aux limites (c.l.) </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NOFR (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> NOFR(NBFR) liste des références </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NTYDL(I)  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> NTYDL(NBFR) liste des d.l. à bloquer </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MNEM (I)  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> MNEM(NBFR) liste de mnémoniques (en général VN) </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+NTY (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> type des variables (2 simple, 5 double précision) </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+NPROV (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> provenance du problème :1 thermique, 2 élasticité </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+IOPT (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> IOPT(4)  de THELAS décrit la masse, la rigidité, les seconds </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> membres, les contraintes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 0 si le tableau n'est pas calculé </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 1 sinon</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ND (I) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> nombre de d.l. par noeud</TD></TR>
+</TABLE>
+<P>
+<b> Remarques</b>
+<P>
+<UL><LI> Seuls les éléments de type Lagrange sont utilisés
+<LI> Ce programme utilise le module THEASS qui crée les matrices 
+élémentaires et effectue simultanément l'assemblage. 
+THEASS utilise la nouvelle version des sous-programmes de calcul des matrices élémentaires.
+      Il faut, en conséquence donner
+      le nom du nouveau fichier POBA. Si le maillage est colorié (mot clé
+      COUL) dans APNOPO (cf [<A HREF="node44.html#guide3"><A NAME=tex2html220 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>])
+     la version vectorisée des éléments 3D sera utilisée.
+<LI> Il n'y a pas
+      de difficulté théorique pour paralléliser cette étape car la
+      création et la construction des
+      différentes matrices nécessaires est indépendante d'un
+      sous-domaine à l'autre. Seule la partie
+      construction de l'interface demande des synchronisations.
+<LI> Une implémentation  parallèle sur KSR1 utilisant des directives 
+de compilation est disponible.
+</UL><H2><A NAME=SECTION04322000000000000000>3.2.2 SDOMVD</A></H2>
+<A NAME=2001>&#160;</A>
+<P>
+ <b> But :</b> 
+ réaliser les itérations de gradient conjugué sur l'interface,
+en double précision.
+<P><P><b> Utilisation :</b>
+<P>
+<P><P> Programme principal :
+<PRE> 
+      SDOMVD
+</PRE>
+<P>
+Les <b> structures de données d'entrée</b> sont celles 
+de sortie de PRSDOM.
+<P>
+<TABLE COLS=3>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+B </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.B.0001 NOM.B.0002 ... </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+AMAT </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.AMAT.0001 NOM.AMAT.0002 ... </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MUA </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.MUA.0001 NOM.MUA.0002 ... </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+SAUV </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.SAUV fichier auxiliaire qui décrit les interfaces</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P><P>
+Le <b> fichier de données</b> contient uniquement le <b> nom
+générique des fichiers</b> NOM.
+Il est donc possible d'utiliser le fichier de données de l'étape précédente.
+<P><b> Structures de données de sortie</b> 
+Les solutions du problème sont contenues, pour chaque sous-domaine
+dans une <b> S.D de type B.</b>
+Les noms de ces S.D sont NOM.BS.0001, NOM.BS.0002 ....
+<P><P> <b> Remarques</b>  
+<UL><LI> Le programme SDOMVD est écrit en séquentiel. L'algorithme de
+gradient conjugué a été 
+implémenté,  en parallèle, sur CRAY2 en utilisant le
+<b> multitasking</b>, mais ce programme n'est pas portable, et 
+ il n'est donc pas intégré dans la version standard de Modulef.
+</UL><H2><A NAME=SECTION04323000000000000000>3.2.3 SDOMVR</A></H2>
+<A NAME=2017>&#160;</A>
+<P>
+ <b> But :</b> 
+ réaliser les itérations de gradient conjugué sur l'interface,
+en simple précision.
+<P><P><b> Utilisation :</b>
+<P>
+<P><P> Programme principal :
+<PRE> 
+       SDOMVR
+</PRE>
+<P>
+<P><P>
+Les <b> structures de données d'entrée</b> sont celles 
+de sortie de PRSDOM.
+<P>
+<TABLE COLS=3>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+B </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.B.0001 NOM.B.0002 ... </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+AMAT </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.AMAT.0001 NOM.AMAT.0002 ... </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MUA </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.MUA.0001 NOM.MUA.0002 ... </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+SAUV </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> de nom NOM.SAUV fichier auxiliaire qui décrit les interfaces</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<P><P>
+Le <b> fichier de données</b> contient uniquement le <b> nom
+générique des fichiers</b> NOM.
+Il est donc possible d'utiliser le fichier de données de l'étape précédente.
+<P><b> Structures de données de sortie</b> 
+Les solutions du problème sont contenues, pour chaque sous-domaine
+dans une <b> S.D de type B.</b>
+Le nom de ces S.D est NOM.BS.0001, NOM.BS.0002 ....
+<P>
+<P><P> <b> Remarques</b>  
+<UL><LI> Le programme SDOMVR est écrit en séquentiel. L'algorithme de
+gradient conjugué a été 
+implémenté,  en parallèle, sur CRAY2 en utilisant le
+<b> multitasking</b>, mais ce programme n'est pas portable, et 
+ il n'est donc pas intégré dans la version standard de Modulef.
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html581 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html585 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html587 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html589 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html590 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node21.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node21.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node21.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html588 HREF="node22.html">4 Liste des utilitaires</A>
+<B>Sup.: </B> <A NAME=tex2html586 HREF="node19.html"> La méthode de décomposition de </A>
+<B> Préc.: </B> <A NAME=tex2html582 HREF="node20.html">3.1 Introduction</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

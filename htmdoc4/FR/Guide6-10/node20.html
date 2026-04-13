@@ -1,0 +1,247 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Normes et résidus</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Normes et résidus">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html740 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html744 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html746 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html748 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html749 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node20.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node20.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node20.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html747 HREF="node21.html">3 Manipulation de structures et divers</A>
+<B>Sup.: </B> <A NAME=tex2html745 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html741 HREF="node19.html">2.9 Extrema d'une S.D.  B</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION033100000000000000000> Normes et résidus</A></H1>
+<P>
+<H2><A NAME=SECTION033101000000000000000> Normes relatives à une S.D.  B</A></H2>
+<P>
+Comparer la solution exacte avec la solution calculée consiste à calculer, en chaque
+noeud:
+<P>
+<UL><LI>  la différence <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img21.gif">
+<LI>  la différence relative <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img22.gif">
+<LI>  le pourcentage <b> 100</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img23.gif"></UL>
+<P>
+ où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img24.gif"> est la solution exacte et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif"> est la solution calculée et a imprimer, pour
+chaque degré de liberté:
+<P>
+<UL><LI>  la norme <b>L²</b> de l'erreur 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img26.gif"></DIV>
+<LI>  la norme <b>L²</b> relative de l'erreur 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img27.gif"></DIV>
+<LI>  la norme <b>L¹</b> relative de l'erreur 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img28.gif"></DIV>
+<LI>  l'erreur max
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"></DIV></UL>
+<P>
+en indiquant de plus le numéro et les  coordonnées du noeud où le maximum
+ est atteint.  <P>
+<P>
+<P>
+<P>
+ Le préprocesseur <b> NORMXX</b> permet, dans le cas où on connaît analytiquement la
+solution d'un problème, de comparer la solution calculée avec la solution exacte. Il appelle
+le module NORME:
+<P>
+<PRE>      SUBROUTINE NORME (M,XM,DM,NFMAIL,NIMAIL,NFCOOR,NICOOR,NFB,NIB,
+     +   NFBS,NIBS,INDICB,NSM,FONINT,SOLEX,DSOLEX)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    BUT  : IMPRIMER LA SOLUTION EXACTE, LA SOLUTION CALCULEE,
+C    ---    LES DIFFERENCES ABSOLUES ET RELATIVES ENTRE ELLES,
+C           LES ERREURS L1,L2 ET MAX
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M, XM et DM désignent le super-tableau,
+<LI> NFMAIL, NIMAIL sont le numéro de fichier et le niveau de la structure <b> MAIL</b>,
+<LI> NFCOOR, NICOOR sont le numéro de fichier et le niveau de la structure <b> COOR</b>,
+<LI> NFB, NIB sont le numéro de fichier et le niveau de la structure <b> B</b>,
+<LI> NFBS, NIBS sont le numéro de fichier et le niveau de l'éventuelle structure <b> B</b> de sortie,
+<LI> INDICB est le choix de l'option  de sauvegarde,
+1 : on stocke l'erreur dans NFBS (utile dans ce cas), 0 sinon,
+<LI> NSM  est le numéro du cas de charge à traiter (entre 1 et NDSM),
+<LI> FONINT est un logique qui vaut .TRUE. si on donne les fonctions SOLEX ou DSOLEX sous
+forme de fonctions interprétées et .FALSE. si on les donne de manière classique,
+<LI> SOLEX, DSOLEX sont les fonctions permettant de donner la solution exacte (en simple ou double
+précision). <P>
+</UL>
+<P>
+<P>
+<P>
+Selon la valeur de FONINT, on doit écrire les fonctions SOLEX ou DSOLEX qui ont la forme
+suivante: <P>
+<P>
+<PRE>      FUNCTION SOLEX(I,X,Y,Z)
+</PRE>
+<P>
+<PRE>      DOUBLE PRECISION FUNCTION DSOLEX(I,X,Y,Z)
+</PRE>
+<P>
+où I est le numéro du degré de liberté du noeud de coordonnées X, Y et Z.
+<P>
+<H2><A NAME=SECTION033102000000000000000> Normes relatives à une S.D.  TAE</A></H2>
+<P>
+ Le préprocesseur <b> NORMXX</b> permet, dans le cas où on connaît analytiquement les
+contraintes d'un problème en élasticité, de comparer les contraintes calculées avec cette
+ solution exacte avec les mêmes calculs de normes que pour
+le cas d'une S.D. <b> B</b>, cas vu ci-dessus. Il appelle le module NORTAE:
+<P>
+<PRE>      SUBROUTINE NORTAE(M,XM,DM,NFTAE,NITAE,NFTAES,NITAES,INDICB,
+     +                  FONINT,SOLEX,DSOLEX,NSM,NC1)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    BUT  : IMPRIMER LA SOLUTION EXACTE, LA SOLUTION CALCULEE,
+C    ---    LES DIFFERENCES ABSOLUES ET RELATIVES ENTRE ELLES,
+C           LES ERREURS L1,L2 ET MAX  POUR UNE SOLUTION ISSUES DE TAES
+C ..................................................................
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M, XM et DM désignent le super-tableau,
+<LI> NFTAE, NITAE sont le numéro de fichier et le niveau de la structure <b> TAE</b>,
+<LI> NFTAES, NITAES sont le numéro de fichier et le niveau de l'éventuelle structure 
+<b> TAES</b> de sortie,
+<LI> INDICB est le choix de l'option  de sauvegarde,
+1 : on stocke l'erreur dans NFTAES (utile dans ce cas), 0 sinon,
+<LI> NSM  est le numéro du cas de charge à traiter (entre 1 et NDSM), 
+<LI> NC1 est le nombre de composantes des contraintes,
+<LI> FONINT est un logique qui vaut .TRUE. si on donne les fonctions SOLEX ou DSOLEX sous
+forme de fonctions interprétées et .FALSE. si on les donne de manière classique,
+<LI> SOLEX, DSOLEX sont les fonctions permettant de donner les contraintes exactes (en simple ou double
+précision). <P>
+</UL>
+<P>
+<P>
+<P>
+Selon la valeur de FONINT, on doit écrire les fonctions SOLEX ou DSOLEX qui ont la forme
+suivante: <P>
+<P>
+<PRE>      FUNCTION SOLEX(I,X,Y,Z)
+</PRE>
+<P>
+<PRE>      DOUBLE PRECISION FUNCTION DSOLEX(I,X,Y,Z)
+</PRE>
+<P>
+où I est le numéro de la composante des contraintes traitée et 
+X,Y et Z sont les coordonnées du point de calcul de cette contrainte.
+<P>
+<H2><A NAME=SECTION033103000000000000000> Norme de l'énergie  relative à une S.D.  B</A></H2>
+<P>
+ Le préprocesseur <b> NORMXX</b> permet, dans le cas où on connaît analytiquement la solution d'un
+problème, de calculer la norme de l'énergie entre cette solution et la solution
+obtenue lors de la résolution du problème.
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img30.gif"></DIV>
+<P>
+Il appelle  le module ENERGI:
+<P>
+<PRE>      SUBROUTINE ENERGI (M,XM,DM,NFMAIL,NIMAIL,NFCOOR,NICOOR,NFB,NIB,
+     +   NFTAE,NITAE,NSM,FONINT,SOLEX,DSOLEX)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    BUT  : CALCULER L'ERREUR EN NORME DE L'ENERGIE
+C    ---    |A ( U-UH ; U-UH )|
+C ..................................................................
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M, XM et DM désignent le super-tableau,
+<LI> NFMAIL, NIMAIL sont le numéro de fichier et le niveau de la structure <b> MAIL</b>,
+<LI> NFCOOR, NICOOR sont le numéro de fichier et le niveau de la structure <b> COOR</b>,
+<LI> NFB, NIB sont le numéro de fichier et le niveau de la structure <b> B</b>,
+<LI> NFTAE, NITAE sont le numéro de fichier et le niveau de la structure <b> TAE</b>,
+<LI> NSM  est le numéro du cas de charge à traiter (entre 1 et NDSM), 
+<LI> FONINT est un logique qui vaut .TRUE. si on donne les fonctions SOLEX ou DSOLEX sous
+forme de fonctions interprétées et .FALSE. si on les donne de manière classique,
+<LI> SOLEX, DSOLEX sont les fonctions permettant de donner la solution exacte (en simple ou double
+précision). <P>
+</UL>
+<P>
+<P>
+<P>
+Selon la valeur de FONINT, on doit écrire les fonctions SOLEX ou DSOLEX qui ont la forme
+suivante: <P>
+<P>
+<PRE>      FUNCTION SOLEX(I,X,Y,Z)
+</PRE>
+<P>
+<PRE>      DOUBLE PRECISION FUNCTION DSOLEX(I,X,Y,Z)
+</PRE>
+<P>
+où I est le numéro du degré de liberté du noeud de coordonnées X, Y et Z.
+<P>
+<H2><A NAME=SECTION033104000000000000000> Erreur de résolution sur une S.D.  B</A></H2>
+<P>
+ Le module ERREUR permet de calculer l'erreur de résolution
+d'un système linéaire à partir de la solution de ce système et des
+matrices et seconds membres élémentaires.  <P>
+Pour les degrés de liberté dont les valeurs ont été bloquées, le résultat
+de ce calcul indique la réaction. <P>
+<P>
+<PRE>      SUBROUTINE ERREUR(M,NFTAE,NITAE,NFB,NIB,NFNDL1,NINDL1,NFBER,
+     +                  NIBER,NTBER,NOT1,NOT2)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CALCUL DU VECTEUR ERREUR.
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M est le super-tableau,
+<LI> NFTAE, NITAE sont le numéro de fichier et le niveau de la structure <b> TAE</b> des tableaux
+élémentaires,
+<LI> NFB, NIB sont le numéro de fichier et le niveau de la structure <b> B</b>, solution de la résolution,
+<LI> NFNDL1, NINDL1 sont le numéro de fichier et le niveau de l'éventuelle structure <b> NDL1</b>,
+<LI> NFBER, NIBER et NTBER sont le numéro de fichier, le niveau et le nombre de tableaux à associer 
+de la structure de sortie <b> B</b>, erreur  de résolution,
+<LI> NOT1 est le numéro du tableau élémentaire contenant les matrices de rigidité,
+<LI> NOT2 est le numéro du tableau élémentaire contenant les seconds membres. <P>
+</UL>
+<P>
+Si NTBER est non nul, on doit donner le descriptif associé (cf. ci-dessus).
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html740 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html744 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html746 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html748 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html749 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node20.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node20.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node20.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html747 HREF="node21.html">3 Manipulation de structures et divers</A>
+<B>Sup.: </B> <A NAME=tex2html745 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html741 HREF="node19.html">2.9 Extrema d'une S.D.  B</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

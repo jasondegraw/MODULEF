@@ -1,0 +1,519 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> The PREP_MESH application</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" The PREP_MESH application">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1117 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1123 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1125 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1127 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1128 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node22.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node22.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node22.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1126 HREF="node23.html"> The EDIT_MESH application</A>
+<B>Up: </B> <A NAME=tex2html1124 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1118 HREF="node21.html">1.5.3 The construction application</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00354000000000000000> The PREP_MESH application</A></H2>
+<A NAME=1969>&#160;</A><A NAME=1970>&#160;</A> 
+<H3><A NAME=SECTION00354100000000000000> Presentation</A></H3>
+<P>
+
+This application is controlled by the application menu on top of the screen
+(figure <A HREF="node22.html#menuprep">1.26</A>) and the selection menu on bottom of the screen
+(figure <A HREF="node20.html#menudesignprep">1.19</A>).
+It is used to define:
+<P>
+<UL><LI> the discretization of the contour lines,
+<LI> the subdomains to be meshed,
+<LI> the references of the lines and their extremities, with the objective of
+taking boundary conditions into account  (cf. the finite elements method),
+<LI> the type of mesh generator, either structured <i> (deformed quare)</i>
+or non structured <i> (Voronoi)</i>, for each subdomain.
+ </UL>
+<P>
+Furthermore, at this point, we have the option of interfacing with the 
+ APNOPO<A NAME=1978>&#160;</A> mesh generator by generating a data file for
+the APNOXX preprocessor, see secapnopo.
+
+<P>
+<P><A NAME=2984>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img70.gif">
+<BR><STRONG>Figure:</STRONG> The PREP_MESH application menu<A NAME=menuprep>&#160;</A><BR>
+<P><H3><A NAME=SECTION00354200000000000000> Utilization</A></H3>
+<P>
+When we enter this application, the program automatically calculates all the
+interior and exterior connex components of the design, for example
+figure <A HREF="node22.html#figexemplecomp">1.27</A>. The interior connex components are oriented
+counterclockwise and the exterior connex components are oriented
+clockwise.
+<P>
+<P><A NAME=2986>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img71.gif">
+<BR><STRONG>Figure 1.27:</STRONG> Example of components<A NAME=figexemplecomp>&#160;</A><BR>
+<P>
+We thus obtain automatically the following connex components:
+<PRE>   P5,P3,P4       &gt;0
+   P1,P3,P5       &gt;0
+   P1,P2,P3       &gt;0
+   P1,P5,P4,P3,P2 &lt;0
+</PRE>
+<P>
+<UL><LI> We will call <tt> &lt;element&gt;</tt><A NAME=2988>&#160;</A>
+ an ARC, a SEGMENT or a SPLINE. 
+<LI> We will call <tt> &lt;component&gt;</tt><A NAME=2990>&#160;</A>
+ a component selected through one of its
+element. 
+<LI> We will call <tt> &lt;domain&gt;</tt><A NAME=2992>&#160;</A>
+ a domain selected through one of its
+elements <BR>[4](component or interior element).  
+<LI> We will call <tt> &lt;line&gt;</tt><A NAME=2994>&#160;</A>
+ = LINE element1 element2 the set of
+all elements going from the first element element1 to the second
+element element2 in the orientation of the component to which both
+elements belong.
+</UL> 
+
+<H4><A NAME=SECTION00354210000000000000> Modification of the state of the system</A></H4>
+ <A NAME=2018>&#160;</A>
+
+The state of the system<A NAME=2019>&#160;</A> is a set of
+variables used by the application.  The global variables of the
+application are: 
+<UL><LI> %RATIO,<A NAME=2021>&#160;</A> used to define the ratio of the
+discretization of a curve (line, segment,  arc or spline)  
+<LI> %NBINTR,<A NAME=2022>&#160;</A> used to define the number
+of intervals of discretization of a curve  
+<LI> %LGINTR,<A NAME=2023>&#160;</A> used to define the length of the
+of intervals of discretization of a curve 
+<LI> %NUREF,<A NAME=2024>&#160;</A> used to define a reference number
+for a  point, a curve or a subdomain.
+</UL> 
+These variables can be modified at almost any moment.
+<P>
+We will call <tt> &lt;state modif&gt;</tt><A NAME=2996>&#160;</A>
+ a modification of the state of the system,
+which is to say a modification of the value assigned to one of the variables.
+<P>
+
+<PRE>&lt;state modif&gt;  = *( &lt;ratio&gt; | &lt;nb interval&gt; | &lt;lg interval&gt; | &lt;ref number&gt; )
+</PRE> 
+<A NAME=2815>&#160;</A>
+<UL><LI> Modification of %RATIO: <tt> <tt> &lt;ratio&gt;</tt><A NAME=2998>&#160;</A>
+        =  <tt> 
+RATIO</tt><A NAME=2032>&#160;</A>  (<tt> &lt;VALUE&gt;</tt><A NAME=3000>&#160;</A>
+ <b>|</b> IDEM)</tt>
+    <LI> Modification of %NBINTR: <tt> <tt> &lt;nb interval&gt;</tt><A NAME=3002>&#160;</A>
+   =  <tt> 
+NBINTR</tt><A NAME=2036>&#160;</A>  (VALUE <b>|</b> IDEM)</tt>
+    <LI> Modification of %LGINTR: <tt> <tt> &lt;lg interval&gt;</tt><A NAME=3004>&#160;</A>
+   =  <tt> 
+LGINTR</tt><A NAME=2040>&#160;</A> (VALUE <b>|</b> IDEM)</tt>
+    <LI> Modification of %NUREF: <tt> <tt> &lt;ref number&gt;</tt><A NAME=3006>&#160;</A>
+ =  <tt> 
+NUREF</tt><A NAME=2044>&#160;</A>    (VALUE <b>|</b> IDEM)</tt> 
+</UL>
+IDEM  keeps the previous value of the state variable.
+<P>
+
+<H4><A NAME=SECTION00354220000000000000> Definition of intermediate points</A></H4>
+<P>
+<PRE>    Nb_INTERVAL * &lt;VALUE&gt;   
+                  * (   LINE       *(( &lt;VALUE&gt; | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                      | COMPONENT  *(( &lt;VALUE&gt; | &quot;)&lt;element3&gt;)
+                      | ALL
+                      |              ( &lt;VALUE&gt; | &quot;)&lt;element4&gt;  )
+</PRE>
+This command is used to generate intermediate points on
+<UL><LI>  the elements of a line defined by
+      element1 element2 
+<LI>  the elements of a component selected by element3
+<LI>  all the elements of the D.B.
+<LI>  only one element element4
+</UL>
+so as to obtain %NB_INTERVAL<A NAME=2057>&#160;</A>
+ intervals. If VALUE is entered, %NB_INTERVAL
+takes this value and it is displayed on the bottom line of the screen.
+<P>
+<PRE>   Lg_INTERVAL  *&lt;VALUE&gt;   
+                  * (    LINE        *(( &lt;VALUE&gt; | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                      | COMPONENT    *(( &lt;VALUE&gt; | &quot;)&lt;element3&gt;)
+                      | ALL
+                      |                ( &lt;VALUE&gt; | &quot;)&lt;element4&gt;  )
+</PRE>
+This command is used to generate intermediate points on
+<UL><LI>  the elements of a line defined by element1 element2 
+<LI>  the elements of a component selected by element3
+<LI>  all the elements of the D.B.
+<LI>  only one element element4
+</UL>
+in such a way that the distance between two consecutive points is close to
+%Lg_INTERVAL<A NAME=2068>&#160;</A>. If VALUE is entered,
+<BR>[4] %Lg_INTERVAL takes this value and it is displayed on the 
+bottom line of the screen.
+<P>
+
+<H4><A NAME=SECTION00354230000000000000> Definition of the ratio</A></H4>
+<P>
+<PRE>    RATIO  * &lt;VALUE&gt;   
+               * (   LINE      *((  &lt;VALUE&gt; | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                   | COMPONENT *((  &lt;VALUE&gt; | &quot;)&lt;element3&gt;)
+                   | ALL
+                   |              ( &lt;VALUE&gt; | &quot;)&lt;element4&gt;  )
+</PRE>
+<P>
+This command is used to assign %RATIO<A NAME=2072>&#160;</A> as ratio
+to
+<UL><LI>  the elements of a line defined by element1 element2 
+<LI>  the elements of a component selected by element3
+<LI>  all the elements of the D.B.
+<LI>  only one element element4.
+</UL>
+If VALUE is entered, %RATIO takes this value and it is displayed on
+the  bottom line of the screen.
+<P>
+
+<H4><A NAME=SECTION00354240000000000000> Definition of the reference number of extremities</A></H4>
+<P>
+<A NAME=2083>&#160;</A>
+<PRE>    NODE_REF * &lt;VALUE&gt;  
+               * (   LINE      *(( &lt;VALUE&gt;  | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                   | COMPONENT *(( &lt;VALUE&gt;  | &quot;)&lt;element3&gt;)
+                   | DOMAIN    *(( &lt;VALUE&gt;  | &quot;)&lt;element4&gt;)
+                   | ALL
+                   |              ( &lt;VALUE&gt;  | &quot;)&lt;element5&gt;  )
+</PRE>
+This command is used to assign %NUREF as reference number to
+<P>
+<UL><LI>    the extremities of the elements of a line defined by
+element1 element2 
+<LI>    the extremities of the elements of a component selected by
+element3  
+<LI>    the extremities of the elements of a domain  selected by
+element4 
+<LI>    all extremities of the elements of the D.B.
+<LI>    the extremities of  only one element element5 
+</UL>
+<P>
+If VALUE is entered, %NUREF takes this value and it is displayed on
+the  bottom line of the screen.<BR>
+<P>
+If the selected elements are cracks, VALUE will be assigned to the
+extremity and on the side where the element, the LINE or the COMPONENT
+was clicked, and by continuity to the extremities of the adjacent elements.
+In effect, a crack element possesses a line reference number and two
+extremity reference numbers on its left and/or on its right. These numbers
+can be identical or different. If they are different, then the element is
+necessarily a crack.
+<P>
+
+<H4><A NAME=SECTION00354250000000000000> Definition of the line reference number</A></H4>
+<P>
+<A NAME=2098>&#160;</A>
+<PRE>    LINE_REF * &lt;VALUE&gt;  
+                 * (   LINE      *(( &lt;VALUE&gt;  | &quot;)&lt;element1&gt; &lt;element2&gt;)
+                     | COMPONENT *(( &lt;VALUE&gt;  | &quot;)&lt;element3&gt;)
+                     | DOMAIN    *(( &lt;VALUE&gt;  | &quot;)&lt;element4&gt;)
+                     | ALL
+                     |              ( &lt;VALUE&gt;  | &quot;)&lt;element5&gt;)
+</PRE>
+This command is used to assign %NUREF<A NAME=2100>&#160;</A>   as
+reference number to
+<P>
+<UL><LI>   the elements of a line defined by
+element1 element2 
+<LI>   the elements of a component selected by
+element3  
+<LI>   the elements of a domain  selected by
+element4 
+<LI>   all the elements of the D.B.
+<LI>   only one element element5.
+</UL>
+<P>
+ If VALUE is entered, %NUREF takes this value and it is displayed on
+the  bottom line of the screen.<BR> 
+If the selected elements are cracks, %NUREF will be assigned to the side on
+which the element, the LINE or the COMPONENT was clicked.
+<P>
+
+<H4><A NAME=SECTION00354260000000000000> Cracking lines</A></H4>
+<P>
+<A NAME=2113>&#160;</A>
+<PRE>    CRACK   * (   LINE      *(&lt;element1&gt;&lt;element2&gt;)
+                  | COMPONENT * &lt;element3&gt;
+                  | ALL
+                  |              &lt;element4&gt;  )
+</PRE>
+This command is used to crack a line in a mesh (the two side of a line a 
+different in the mesh)
+<UL><LI>   the elements of a LINE defined by
+element1 element2 
+<LI>   the elements of a COMPONENT selected by
+element3  
+<LI>   all the elements of the D.B.
+<LI>   only one element element4.
+</UL>
+<P>
+
+<H4><A NAME=SECTION00354270000000000000> Uncracking lines</A></H4>
+<P>
+<A NAME=2122>&#160;</A>
+<PRE>    UNCRACK * (   LINE      *(&lt;element1&gt;&lt;element2&gt;)
+                  | COMPONENT * &lt;element3&gt;
+                  | ALL
+                  |              &lt;element4&gt;  )
+</PRE>
+This command is used to uncrack
+<UL><LI>   the elements of a LINE<A NAME=2125>&#160;</A> defined by
+element1 element2 
+<LI>   the elements of a COMPONENT<A NAME=2128>&#160;</A> selected by
+element3  
+<LI>   all<A NAME=2130>&#160;</A> the elements of the D.B.
+<LI>   only one element element4.
+</UL>
+This the inverse of the cracking operation. The number of references is
+brought down to 1 by only retaining the left reference number of the crack.
+<P>
+
+<H4><A NAME=SECTION00354280000000000000> Definition of a subdomain reference number</A></H4>
+<P>
+ <A NAME=2134>&#160;</A>
+<PRE>    DOMAIN_REF *( &lt;VALUE&gt;  | &lt;domain&gt; | ALL )
+</PRE>
+This command is used to assign  VALUE  as subdomain reference
+number to the selected domain
+DOMAIN or to all defined domains. If DOMAIN does not exist, it is
+created.
+<P>
+
+<H4><A NAME=SECTION00354290000000000000> Defining a domain</A></H4>
+<P>
+ <A NAME=2140>&#160;</A><A NAME=2141>&#160;</A><A NAME=2142>&#160;</A>
+<PRE>    DEF_DOMAI &lt;element1&gt; 
+               * (&lt;element2&gt; | INTERIOR *(&lt;point&gt; | &lt;element3&gt; | &lt;line&gt;) )
+</PRE>
+<UL><LI> If element1 is not already included in a domain, then we create
+a domain with number %NUREF that has  element1 as  exterior
+component and whose interior components  are  selected by 
+the following elements element2 if any or rather, the interior elements
+are defined by INTERIOR followed by point or the intermediate points
+of element3 or the intermediate points of  the elements of the
+line.  
+<LI> If element1 is already included in a
+domain then the component selected by element2  is added to the
+components of the domain  as an interior component. 
+</UL>
+<P>
+
+<H4><A NAME=SECTION003542100000000000000> Adding interior elements to a domain</A></H4>
+<P>
+<A NAME=2155>&#160;</A>
+<PRE>    INTERIOR *( &lt;element1&gt; *( &lt;point&gt; | &lt;element2&gt; | &lt;line&gt;) )
+</PRE>
+<P>
+The INTERIOR command is used to add interior elements to a 
+domain selected by the element element1.  The interior elements
+that can be added to a domain are 
+ point  or the intermediate points of element2 or the
+intermediate points of the elements of line.
+<P>
+
+<H4><A NAME=SECTION003542110000000000000> Verification of the correct definition of a domain</A></H4>
+<P>
+<A NAME=2162>&#160;</A><A NAME=2163>&#160;</A>
+<PRE>    VERIFY  *( ALL | &lt;element&gt;)
+</PRE>
+<UL><LI>  This command is used to verify if the  domain selected by
+element has been defined correctly.  
+<LI> It is used to verify if all domains are defined
+correctly, for example to check that no interior components of negative
+surface are present, etc.
+</UL>
+<P>
+
+<H4><A NAME=SECTION003542120000000000000> Removing elements from a domain</A></H4>
+<P>
+<PRE>    REMOVE  *(   INTERIOR *( &lt;point&gt; | &lt;element1&gt;)
+                 | DOMAIN *&lt;element2&gt;
+                 | ALL
+                 | &lt;element3&gt; )
+</PRE>
+This is used to remove<A NAME=2170>&#160;</A>
+<UL><LI>        the element element1 or an interior point in a
+ domain selected by this element1 or this
+point  
+<LI>        a  domain selected by element2 
+<LI>        all domains
+<LI>        the  component selected by element3 of a domain.
+It is not possible to apply this command if the component is exterior
+because the first hole component would then become exterior, cf.
+internal structure of the data.  
+</UL>
+<P>
+
+<H4><A NAME=SECTION003542130000000000000> Meshing mode of a domain</A></H4>
+<P>
+<PRE>    TRIANGLE    *&lt;domain&gt;
+</PRE>
+Requests that the  domain be divided into 
+triangles<A NAME=2182>&#160;</A>  by using a Voronoi algorithm 
+[<A HREF="node76.html#bibher">2</A>]
+<P>
+<PRE>    QUADRANGLE  *(&lt;domain&gt;
+                  (  &lt;line&gt;
+                   | &lt;element&gt;
+                   | (  EXTREMITY&lt;element1&gt; EXTREMITY&lt;element2&gt;
+                        EXTREMITY&lt;element3&gt; EXTREMITY&lt;element4&gt; )
+                   | &quot; ) )
+</PRE>
+<A NAME=2185>&#160;</A><A NAME=2186>&#160;</A>
+ Requires that the domain be homeomorphic to a square
+(deformed quadrangle<A NAME=2188>&#160;</A>). The command
+requests that the quadrangular subdomain should contain a structured, NxM
+finite difference type mesh like in figure <A HREF="#emc2figquadrangle">1.28</A>. 
+It will be divided into quadrangles, unless we
+change the partition mode with (<A HREF="node22.html#modedecoupe">1.5.4</A>) if you want to use
+the GENERATE item 
+<A HREF="node22.html#generer">1.5.4</A>. There are two ways of
+describing the quadrangular domain, by the four edges or the four vertices:
+<UL><LI>     the first edge of the domain is defined by line line or by
+element element, 
+<LI>      we enumerate the four vertices of the domain by giving the four
+extremities of the elements that define them. The vertices must be
+enumerated counterclockwise .  
+</UL>
+<P>
+<P><A NAME=3014>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img72.gif">
+<BR><STRONG>Figure 1.28:</STRONG> Example of QUANDRANGLE mesh: nb. points: on right and left edges is 6=N, and on lower and  upper edge is 21=M<A NAME=ExampleofQUANDRANGLEmeshnbpointsonrightandleftedgesis6Nandonlowerandupperedgeis21M>&#160;</A><BR>
+<P>
+<P>
+<PRE>    STRIP  *(&lt;domain&gt;
+                  (  &lt;line&gt;
+                   | &lt;element&gt;
+                   | (  EXTREMITY&lt;element1&gt; EXTREMITY&lt;element2&gt;
+                        EXTREMITY&lt;element3&gt; EXTREMITY&lt;element4&gt; )
+                   | &quot; ) )
+</PRE>
+<A NAME=2204>&#160;</A>
+ Requires that the domain be homeomorphic to a square
+(deformed quadrangle) with an equal  number of points N  over a couple
+of  opposite edges, like in figure <A HREF="#emc2figstrip">1.29</A>
+ ( the case  quadrangle requires the equality
+of numbre of points over the two couple of opposites edges , the
+`` quadragle mesh'' generator is always used in this case).
+(N-2) internal lines are generated, joining correspondind points of
+opposite edges and points are distributed on these lines using
+interpolation procedures. These (N-2) internal lines definie (N-1)
+strips which are divided into triangle using a special option of the
+mesh generator (no extra internal points are generated).
+<P>
+<P><A NAME=3022>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img73.gif">
+<BR><STRONG>Figure 1.29:</STRONG> Example of STRIP mesh, nb. of node: on right and left edges is 6 = N , on lower edge is  11, and  on  upper edge is 31<A NAME=ExampleofSTRIPmeshnbofnodeonrightandleftedgesis6Nonloweredgeis11andonupperedgeis31>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=3030>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+<BR><STRONG>Figure 1.30:</STRONG> Example of Delaunay-Voronoi mesh with the same input than in the previous figure<A NAME=ExampleofDelaunayVoronoimeshwiththesameinputthaninthepreviousfigure>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=3038>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">
+<BR><STRONG>Figure 1.31:</STRONG> Example of STRIP mesh (Quadrangle mesh), nb. of nodes: on right and left edges is 6 = N , and on lower and  upper edge is 21<A NAME=ExampleofSTRIPmeshQuadranglemeshnbofnodesonrightandleftedgesis6Nandonlowerandupperedgeis21>&#160;</A><BR>
+<P>
+<P>
+ There are two ways of
+describing the strip domain, by the four edges or the four vertices:
+<UL><LI>     the first edge of the domain is defined by line line or by
+element element, 
+<LI>      we enumerate the four vertices of the domain by giving the four
+extremities of the elements that define them. The vertices must be
+enumerated counterclockwise .  
+</UL>
+<P>
+Remark: This kind of mesh generator is may be useful of the 
+boundary layer region.
+<P>
+
+<H4><A NAME=SECTION003542140000000000000> Partition mode for a quadrangular domain</A></H4>
+<P>
+<A NAME=modedecoupe>&#160;</A><A NAME=2235>&#160;</A><A NAME=2236>&#160;</A>
+<PRE>    REGULAR  *(&lt;domain&gt; &lt;VALUE&gt; )
+</PRE>
+Requests that the partition of quadrangles into triangles in the domain
+be, see the MODULEF APNOPO booklet:
+<UL><LI>            regular on the right  (value=2)
+<LI>            regular on the left  (value=1)
+<LI>            non regular       (value=0)
+</UL>
+depending on the value.
+<A NAME=2241>&#160;</A><A NAME=2242>&#160;</A>
+<PRE>    CORNERS  *(&lt;domain&gt; &lt;VALUE&gt; )
+</PRE>
+Requests that the partition of quadrangles into triangles in the domain
+be effected taking or not the corners into account, depending on the value ( Yes
+<b>=</b> 0 / No <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0).
+<P>
+
+<H4><A NAME=SECTION003542150000000000000> Visualization of domains or components</A></H4>
+<P>
+<A NAME=2246>&#160;</A><A NAME=2247>&#160;</A>
+<PRE>    SEE    DOMAIN *(&lt;domain&gt; | &lt;component&gt; | ALL )
+</PRE>
+This command is used to visualize using thick lines the domain or the 
+componant  selected by one of its elements. This operation is useful
+for debugging a mesh (problems with intersection, round off
+error).
+<P>
+
+<H4><A NAME=SECTION003542160000000000000> Generating  an APNOXX input file</A></H4>
+<P>
+<A NAME=generer>&#160;</A><A NAME=2253>&#160;</A>
+<PRE>   GENERATE
+</PRE>
+This command is used to generate an input file for APNOXX (Modulef).
+<UL><LI> The input file will be assigned the name XXX by the user followed by
+the suffix .DATA.
+<LI> The input file will request APNOXX to generate a NOPO titled
+XXX.NOPO. 
+</UL> 
+The program takes into account only those domains which have been
+previously defined.
+<P>
+
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1117 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1123 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1125 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1127 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1128 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node22.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node22.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node22.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1126 HREF="node23.html"> The EDIT_MESH application</A>
+<B>Up: </B> <A NAME=tex2html1124 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1118 HREF="node21.html">1.5.3 The construction application</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

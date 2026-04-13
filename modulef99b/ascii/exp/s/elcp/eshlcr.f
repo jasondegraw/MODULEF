@@ -1,0 +1,118 @@
+      SUBROUTINE ESHLCR(M,NOCAL,NMMAST,NTYTA,NINDI,NSTOC,SURFAC,
+     +               LSURFA,SURFAM,LSURFM,POINT,LPOINT,X,Y,NDSM,BE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DES SECONDS MEMBRES DE L'ELEMENT DE COQUE DE
+C ----   REVOLUTION SEGM HLCR ( HRMITE-LAGRANGE-COQUE DE REVOLUTION )
+C
+C  PARAMETRES D'ENTREE :
+C  ---------------------
+C  NOCAL   :  PARAMETRE: NOCAL = 1 INITIALISATION DES CARACTERISTIQUES.
+C                        NOCAL = 2 CALCUL DES SECONDS MEMBRES.
+C  NMMAST  :  NOMBRE DE MOTS DU TABLEAU DES SECONDS MEMBRES .
+C  NTYTA   :  TYPE DU TABLEAU (ICI 5 = DOUBLE PRECISION )
+C  NINDI   :  NOMBRE D'INDICES ( = 2 )
+C  NSTOC   :  CODE DE STOCAGE ( = -1 NON SYMETRIQUE )
+C  X       :  TABLEAU X(2) DES ABCISSES DES SOMMETS DE L'ELEMENT
+C  Y       :  TABLEAU Y(2) DES ORDONNEES DES SOMMETS DE L'ELEMENT
+C  SURFAC  :  TABLEAU DES DONNEES DES EFFORTS
+C  SURFAM  :  TABLEAU DES DONNEES PHYSIQUES SURFACIQUES
+C  LSURFA  :  NOMBRE DE MOTS DU TABLEAU SURFAC
+C  LSURFM  :  NOMBRE DE MOTS DU TABLEAU SURFAM
+C  POINT   :  TABLEAU DES DONNEES PONCTUELLES
+C  LPOINT  :  NOMBRE DE MOTS DU TABLEAU POINT
+C  NDSM    :  NOMBRE DE CAS DE CHARGE
+C
+C  PARAMETRES DE SORTIE :
+C  ----------------------
+C  BE      :  TABLEAU BE(NDSM,8) DES SECONDS MEMBRES
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : S. MEHREZ UNIV. DE NICE ET INRIA 1987
+C ......................................................................
+      DOUBLE PRECISION SURFAC,BE,X21,CB,POIDS,D,DLA,PHI,RA,XI,E,
+     +                 GLAM,GM,TF(1,7),BN(1,8),F(7),POINT,BN1,SURFAM
+      DIMENSION M(*),X(2),Y(2),BE(NDSM,*),NPERMU(8),BN1(1,8),
+     +          POINT(NDSM,*),SURFAC(NDSM,3,2) ,SURFAM(4)
+      COMMON/THELA0/INDV,INDS,INDL,INDP,X21,D(8,8),CB(2),POIDS(2),
+     +              DLA(8,7,2),PHI(2,5,2),RA(2),GLAM(4,7,2),
+     +              GM(4,7,2),E(4,4),NWW(358)
+      DATA NPERMU/1,5,2,6,3,7,4,8/
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST = NBREMO * NDSM * 8
+      NSTOC = -1
+      IF ( NOCAL .LE. 1 ) THEN
+        NINDI    = 2
+        LSURFA   = 6 * NDSM * NBREMO
+        LSURFM   = 4*NBREMO
+        LPOINT   = 3*NBREMO * NDSM
+        RETURN
+      ENDIF
+      IF( INDS .LE. 0 ) THEN
+        X21 = X(2) - X(1)
+C
+C       CALCUL DE LA MATRICE D(8,8)
+        CALL AZEROD(8,8,1,D)
+        DO 5 I=1,6
+        D(I,I)=1.D0
+    5   CONTINUE
+        D(7,7)=X21
+        D(8,8)=-X21
+C             REMPLIR LE COMMON GEODIF
+C          BOUCLE SUR LES NOEUDS D'INTEGRATION
+         DO 6 IN=1,2
+C          ON RECUPERE LE POIDS ET LES COORDONNEES BARYCENTRIQUES
+C          DU I-EME NOEUD
+         CALL INTE2(CB(IN),POIDS(IN),IN)
+         POIDS(IN)=POIDS(IN)*X21
+C            LAMBDA ET SES DERIVEES [L,DXL,DXXL]
+         CALL CALDLA(CB(IN),DLA(1,1,IN),X21)
+C            ON RECUPERE LA CARTE
+         XI=CB(IN)*X(2)+(1.D0-CB(IN))*X(1)
+         CALL CARTEF(XI,PHI(1,1,IN))
+    1     CONTINUE
+C          APPEL CADGEO GEOMETRIE DIFFERENTIELLE
+         CALL CADGEO(PHI(1,1,IN),RA(IN),GLAM(1,1,IN),GM(1,1,IN),
+     +               E,SURFAM)
+    6    CONTINUE
+         INDS=2
+       ENDIF
+C  ----
+C  ----  BOUCLE SUR LES NDSM CAS DE CHARGES  ------
+      DO 50 K = 1,NDSM
+C  ---   BOUCLE SUR LES POINTS D'INTEGRATION NUMERIQUE
+       DO 30 IN = 1,2
+C  ----  CALCUL DE TRANS [F]     -----
+        CALL AZEROD(7,1,1,F)
+        F(1) = SURFAC(K,1,IN)
+        F(3) = SURFAC(K,2,IN)
+        F(5) = SURFAC(K,3,IN)
+C
+        F(1) = F(1) * POIDS(IN) * RA(IN)
+        F(3) = F(3) * POIDS(IN) * RA(IN)
+        F(5) = F(5) * POIDS(IN) * RA(IN)
+C
+C  ----  CALCUL DU NOYAU   ------
+C    --  BN = BN + TRANS[F] * TRANS[DLA] * TRANS[D] ----
+        CALL ATAD(7,1,F,TF)
+        IF (IN .EQ. 1 ) THEN
+          CALL ATB0D(1,7,8,TF,DLA(1,1,IN),BN)
+          CALL ATB0D(1,8,8,BN,D,BN1)
+        ELSE
+          CALL ATB0D(1,7,8,TF,DLA(1,1,IN),BN)
+C          CALL ATB1D(1,8,8,BN,D,BN1)
+          CALL ATB0D(1,8,8,BN,D,BN)
+          CALL SOMABD(1,8,BN,BN1,BN1)
+       ENDIF
+C
+   30  CONTINUE
+C   --- CONTRIBUTION DES FORCES PONCTUELLES  ---
+C   --- ( FAIT DANS L'ASSEMBLAGE )  ---
+C
+       DO  40 I = 1,8
+        I1 = NPERMU(I)
+        BE(K,I1) = BN1(1,I)
+   40  CONTINUE
+   50 CONTINUE
+       END

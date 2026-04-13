@@ -1,0 +1,111 @@
+      SUBROUTINE TC3Q2D(M,NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,Z,
+     +                  VOL,LVOL,NOREF,NFPOBA,LCPT,IFL1,IFL2,FL3)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                      S.P. TC3Q2D
+C                      -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CALCUL DU TABLEAU DES FLUX ELEMENTAIRES
+C  ---     D UN ELEMENT HEXA3Q2D THERMIQUE
+C
+C  PARAMETRES D ENTREE :
+C  -------------------
+C  M      : SUPER-TABLEAU
+C  NOCAL  : 1 AU PREMIER PASSAGE , 2 ENSUITE
+C  NOTEL  : OPTION DE TRAITEMENT DE L ELEMENT >0 ISOTROPE ,<0 ANISOTROPE
+C  NMMAST : NOMBRE DE MOTS DU TABLEAU
+C  NTYTA  : TYPE DU TABLEAU
+C  NINDI  : NOMBRE D INDICES (1)
+C  NSTOC  : CODE DE STOCKAGE
+C  X,Y,Z  : COORDONNEES DES POINTS DE L ELEMENT
+C  VOL    : MATRICE DE CONDUCTIVITE
+C  NOREF  : TABLEAU DES NUMEROS DE REFERENCE DES FACES DE L ELEMENT
+C  LVOL   : NOMBRE DE MOTS DU TABLEAU VOL
+C  NFPOBA : NO DU FICHIER DIRECT DES TABLEAUX AUXILIAIRES DE L HEXAEDRE
+C  LCPT   : POUR NOCAL=2 NBRE D APPELS DE CE SOUS PROGRAMME
+C
+C  PARAMETRES RESULTATS :
+C  --------------------
+C  IFL1   : TABLEAU DESCRIPTIF DES TABLEAUX IFL2 ET FL3
+C  IFL2   : TABLEAU DESCRIPTIF DES FACES REFERENCEES
+C  FL3    : TABLEAU DES FLUX ELEMENTAIRES
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR  :J.N.RICHET   LAN 189  PARIS   1979
+C ......................................................................
+      DIMENSION M(*),X(*),Y(*),Z(*),VOL(*),NOREF(*),COND(3,3),NOTEL(*),
+     +          IFL1(*),IFL2(*),FL3(*)
+      DATA IAPOID,IAVDPS,IVDPS1,IVPXQ1/0,0,0,0/
+C
+      NPOID  = ICHAR4('3T2I')
+      NVDPS  = ICHAR4('2T2D')
+      NVDPS1 = ICHAR4('2T1D')
+      NVPXQ1 = ICHAR4('3T1F')
+      NSTOC  = -1
+      IF(NOCAL-1) 1,1,2
+    1 CONTINUE
+      NMMAST = 142
+      NTYTA  = 2
+      NINDI  = 1
+      LVOL   = 6
+      RETURN
+C
+C CALCUL DU TABLEAU DE REMONTEE AU FLUX
+C
+    2 IF ( LCPT-1 ) 3,3,4
+    3 CALL FINDEL(M,2,NPOID,IAPOID,NFPOBA)
+      CALL FINDEL(M,2,NVDPS,IAVDPS,NFPOBA)
+      CALL FINDEL(M,2,NVDPS1,IVDPS1,NFPOBA)
+      CALL FINDEL(M,2,NVPXQ1,IVPXQ1,NFPOBA)
+      GO TO 5
+C
+    4 CALL FINDIA(NPOID,IAPOID)
+      CALL FINDIA(NVDPS,IAVDPS)
+      CALL FINDIA(NVDPS1,IVDPS1)
+      CALL FINDIA(NVPXQ1,IVPXQ1)
+      IF ( IAPOID .LE. 0  .OR.  IAVDPS .LE. 0  .OR.
+     +     IVDPS1 .LE. 0  .OR.  IVPXQ1 .LE. 0 ) GO TO 3
+C
+    5 NREF = 0
+      DO 6 I=1,6
+         IF ( NOREF(I) .EQ. 0 ) GO TO 6
+         NREF = NREF + 1
+    6 CONTINUE
+C
+      LFL3   = 20 * NREF
+      NMMAST = 10 + 2 * NREF + LFL3
+      NTYP  = 0
+      NPE   = 8
+      NPFACE= 4
+      NPIS  = M(IAPOID+1)
+C
+      CALL T73CON(VOL,NOTEL,COND)
+C
+C   DESCRIPTION DES TABLEAUX IFL2 ET FL3 DANS LE TABLEAU IFL1
+C
+      IASIT2 = 10
+      IASIT3 = IASIT2  + 2 * NREF
+      IFL1(1)  = 1
+      IFL1(2)  = IASIT2
+      IFL1(3)  = IASIT3
+      IFL1(4)  = 1
+      IFL1(5)  = NREF
+      IFL1(6)  = 2
+      IFL1(7)  = 2
+      IFL1(8)  = 1
+      IFL1(9)  = 20
+      IFL1(10) = 0
+      IAFL2    = IASIT2
+      IAFL3    = IASIT3
+C
+      CALL AZEROR(1,1,LFL3,FL3(IASIT3+1))
+C
+      DO 7 NF=1,6
+         IF ( NOREF(NF) .LE. 0 ) GO TO 7
+         IFL2(IAFL2 + 1 )   = NF
+         IFL2(IAFL2 + 2 ) = NOREF(NF)
+         IAFL2 = IAFL2 + 2
+C
+         CALL TC3Q2X(NF,NTYP,NPE,NPFACE,NPIS,M(IAPOID+29),X,Y,Z,COND,
+     +               M,M(IVPXQ1),M(IAVDPS),M(IVDPS1),IAFL3,NREF,FL3)
+         IAFL3 = IAFL3 + 20
+    7 CONTINUE
+      END

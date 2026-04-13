@@ -1,0 +1,283 @@
+      SUBROUTINE NCDIVE(U,DIVE,AJAI,VAR,NSU,X,Y,J21,ITRI,IQUA)
+C ----------------------------------------------------------------------
+C PROGRAMMEUR : CONCA
+C               DSTEER  INRIA
+C ----------------------------------------------------------------------
+C
+C     CALCUL DE: DIVE = /DIV(U)/**2 / /GR(U)/**2
+C
+      DOUBLE PRECISION U(*),AJAI(2,2,*),VAR(2,*),COE1,C
+      DOUBLE PRECISION CI1,CI2,COIP,CI,CJ,CK,DIVE,DETA,
+     +DU1X,DU2X,DU1Y,DU2Y,DBX,DBY,U1,U2,AUX,DIVK,GRAK,
+     +DELTA(9),DF11(9),DF12(9),DF22(9),DF21(9),
+     +DSCHA,SCHA,DRCHA,POIDS,RCHA
+      DIMENSION NSU(6,*)
+      DIMENSION J21(*),ITRI(6,*),IQUA(8,*),X(*),Y(*)
+      COMMON/NSC004/NBTRID,NBTRIC,NBQUAD,NBQUAC,NBTRIR,NBQUAR
+      COMMON/NSC106/ CI1(3,6),CI2(3,6),COIP,CI(6),CJ(6),CK(3)
+      COMMON/NSC002/NSTP,NSTU,NSTU2,NTRI,NSIU,NSFU,NSIP,NSFP
+      COMMON/NSC111/RCHA(4,9),DRCHA(2,4,9),SCHA(8,9),DSCHA(2,8,9),
+     +POIDS(9),C(6,21)
+C
+C     CALCUL DE LA DIVERGENCE
+C
+      DIVE=0.
+      GRAK=0.
+      NT2=0
+C
+C     ELEMENTS TRIANGULAIRES DROITS
+C
+      IF (NBTRID.EQ.0) GO TO 100
+      NT1=NT2+1
+      NT2=NT2+NBTRID
+      DO 30 NT=NT1,NT2
+      DETA=VAR(1,NT)
+      DO 20 K=1,3
+C
+C     DERIVEES D'U AU POINT D'INTEGRATION K
+C
+      DU1X=0.
+      DU2X=0.
+      DU1Y=0.
+      DU2Y=0.
+      DO 10 J=1,6
+      DBX=AJAI(1,1,NT)*CI1(K,J)+AJAI(1,2,NT)*CI2(K,J)
+      DBY=AJAI(2,1,NT)*CI1(K,J)+AJAI(2,2,NT)*CI2(K,J)
+      NJ2=ITRI(J,NT)*2
+      NJ1=NJ2-1
+      U1=U(NJ1)
+      U2=U(NJ2)
+      DU1X=DU1X+U1*DBX
+      DU2X=DU2X+U2*DBX
+      DU1Y=DU1Y+U1*DBY
+      DU2Y=DU2Y+U2*DBY
+   10 CONTINUE
+      AUX=DU1X+DU2Y
+      DIVE=DIVE+AUX*AUX*DETA
+      AUX=DU1X*DU1X+DU2X*DU2X
+      AUX=AUX+DU1Y*DU1Y+DU2Y*DU2Y
+      GRAK=GRAK+AUX*DETA
+   20 CONTINUE
+   30 CONTINUE
+C
+C     ELEMENTS TRIANGULAIRES COURBES
+C
+  100 IF (NBTRIC.EQ.0) GO TO 200
+      NT1=NT2+1
+      NT2=NT2+NBTRIC
+      DO 130 NT=NT1,NT2
+C
+      NJ1=ITRI(1,NT)
+      NJ2=ITRI(2,NT)
+      NJ3=ITRI(3,NT)
+      NJ4=ITRI(4,NT)
+      NJ5=ITRI(5,NT)
+      NJ6=ITRI(6,NT)
+      NJ1=J21(NJ1)
+      NJ2=J21(NJ2)
+      NJ3=J21(NJ3)
+      NJ4=J21(NJ4)
+      NJ5=J21(NJ5)
+      NJ6=J21(NJ6)
+C
+      X21  = (X(NJ2))-(X(NJ1))
+      X31  = (X(NJ3))-(X(NJ1))
+      X41  = (X(NJ4))-(X(NJ1))
+      X42  = (X(NJ4))-(X(NJ2))
+      X54  = (X(NJ5))-(X(NJ4))
+      X61  = (X(NJ6))-(X(NJ1))
+      X63  = (X(NJ6))-(X(NJ3))
+      X65  = (X(NJ6))-(X(NJ5))
+C
+C
+      Y21  = (Y(NJ2))-(Y(NJ1))
+      Y31  = (Y(NJ3))-(Y(NJ1))
+      Y41  = (Y(NJ4))-(Y(NJ1))
+      Y42  = (Y(NJ4))-(Y(NJ2))
+      Y54  = (Y(NJ5))-(Y(NJ4))
+      Y61  = (Y(NJ6))-(Y(NJ1))
+      Y63  = (Y(NJ6))-(Y(NJ3))
+      Y65  = (Y(NJ6))-(Y(NJ5))
+C
+      DF11(1) = 2.00*Y54+Y61+Y63
+      DF11(2) = 2.00*Y54-Y61-Y63
+      DF11(3) = Y31
+C
+      DF12(1) = -Y21
+      DF12(2) =  2.00*Y65+Y41+Y42
+      DF12(3) = (2.00*Y65-Y41-Y42)
+C
+      DF21(1) = -(2.00*X54+X61+X63)
+      DF21(2) = -(2.00*X54-X61-X63)
+      DF21(3) = -X31
+C
+      DF22(1) = X21
+      DF22(2) = -(2.00*X65+X41+X42)
+      DF22(3) = -(2.00*X65-X41-X42)
+C
+      DO 155 K=1,3
+         DELTA(K)=DF11(K)*DF22(K)-DF12(K)*DF21(K)
+  155 CONTINUE
+C
+      DO 120 K=1,3
+C
+C     DERIVEES D'U AU POINT D'INTEGRATION K
+C
+      COE1=1.0/(DELTA(K)*6.00)
+      DU1X=0.
+      DU2X=0.
+      DU1Y=0.
+      DU2Y=0.
+      DO 110 J=1,6
+      DBX=DF11(K)*CI1(K,J)+DF12(K)*CI2(K,J)
+      DBY=DF21(K)*CI1(K,J)+DF22(K)*CI2(K,J)
+      NJ2=ITRI(J,NT)*2
+      NJ1=NJ2-1
+      U1=U(NJ1)
+      U2=U(NJ2)
+      DU1X=DU1X+U1*DBX
+      DU2X=DU2X+U2*DBX
+      DU1Y=DU1Y+U1*DBY
+      DU2Y=DU2Y+U2*DBY
+  110 CONTINUE
+      AUX=DU1X+DU2Y
+      DIVE=DIVE+AUX*AUX*COE1
+      AUX=DU1X*DU1X+DU2X*DU2X
+      AUX=AUX+DU1Y*DU1Y+DU2Y*DU2Y
+      GRAK=GRAK+AUX*COE1
+  120 CONTINUE
+  130 CONTINUE
+C
+C     ELEMENTS QUADRANGULAIRES DROITS
+C
+      NT2=0
+  200 IF (NBQUAD.EQ.0) GO TO 300
+      NT1=NT2+1
+      NT2=NT2+NBQUAD
+      DO 230 NT=NT1,NT2
+C
+C                      -1
+C     CALCUL DE  ( DF )    ET  DU DETERMINANT
+C
+      DO 201 K=1,9
+      DF11(K)=0.0D0
+      DF12(K)=0.0D0
+      DF21(K)=0.0D0
+      DF22(K)=0.0D0
+  201 CONTINUE
+C
+      DO 203 I=1,4
+         NI1=IQUA(I,NT)
+         NI1=J21(NI1)
+         XX=X(NI1)
+         YY=Y(NI1)
+         DO 204 K=1,9
+           DF11(K) = DF11(K) + DRCHA(2,I,K) * YY
+           DF21(K) = DF21(K) - DRCHA(2,I,K) * XX
+           DF12(K) = DF12(K) - DRCHA(1,I,K) * YY
+           DF22(K) = DF22(K) + DRCHA(1,I,K) * XX
+  204   CONTINUE
+  203 CONTINUE
+C
+      DO 206 K=1,9
+        DELTA(K) = DF11(K) * DF22(K) - DF12(K) * DF21(K)
+  206 CONTINUE
+C
+C
+      DO 220 K=1,9
+C
+C     DERIVEES D'U AU POINT D'INTEGRATION K
+C
+      COE1 =  POIDS(K) / DELTA(K)
+      DU1X=0.
+      DU2X=0.
+      DU1Y=0.
+      DU2Y=0.
+      DO 210 J=1,8
+      DBX=DF11(K)*DSCHA(1,J,K)+DF12(K)*DSCHA(2,J,K)
+      DBY=DF21(K)*DSCHA(1,J,K)+DF22(K)*DSCHA(2,J,K)
+      NJ2=IQUA(J,NT)*2
+      NJ1=NJ2-1
+      U1=U(NJ1)
+      U2=U(NJ2)
+      DU1X=DU1X+U1*DBX
+      DU2X=DU2X+U2*DBX
+      DU1Y=DU1Y+U1*DBY
+      DU2Y=DU2Y+U2*DBY
+  210 CONTINUE
+      AUX=DU1X+DU2Y
+      DIVE=DIVE+AUX*AUX*COE1
+      AUX=DU1X*DU1X+DU2X*DU2X
+      AUX=AUX+DU1Y*DU1Y+DU2Y*DU2Y
+      GRAK=GRAK+AUX*COE1
+  220 CONTINUE
+  230 CONTINUE
+C
+  300 IF (NBQUAC.EQ.0) GO TO 400
+      NT1=NT2+1
+      NT2=NT2+NBQUAC
+      DO 330 NT=NT1,NT2
+C                      -1
+C     CALCUL DE  ( DF )    ET  DU DETERMINANT
+C
+      DO 301 K=1,9
+      DF11(K)=0.0D0
+      DF12(K)=0.0D0
+      DF21(K)=0.0D0
+      DF22(K)=0.0D0
+  301 CONTINUE
+C
+      DO 303 I=1,8
+         NI1=IQUA(I,NT)
+         NI1=J21(NI1)
+         XX=X(NI1)
+         YY=Y(NI1)
+         DO 304 K=1,9
+           DF11(K) = DF11(K) + DSCHA(2,I,K) * YY
+           DF21(K) = DF21(K) - DSCHA(2,I,K) * XX
+           DF12(K) = DF12(K) - DSCHA(1,I,K) * YY
+           DF22(K) = DF22(K) + DSCHA(1,I,K) * XX
+  304   CONTINUE
+  303 CONTINUE
+C
+      DO 306 K=1,9
+        DELTA(K) = DF11(K) * DF22(K) - DF12(K) * DF21(K)
+  306 CONTINUE
+C
+C
+      DO 320 K=1,9
+C
+C     DERIVEES D'U AU POINT D'INTEGRATION K
+C
+      COE1 =  POIDS(K) / DELTA(K)
+      DU1X=0.
+      DU2X=0.
+      DU1Y=0.
+      DU2Y=0.
+      DO 310 J=1,8
+      DBX=DF11(K)*DSCHA(1,J,K)+DF12(K)*DSCHA(2,J,K)
+      DBY=DF21(K)*DSCHA(1,J,K)+DF22(K)*DSCHA(2,J,K)
+      NJ2=IQUA(J,NT)*2
+      NJ1=NJ2-1
+      U1=U(NJ1)
+      U2=U(NJ2)
+      DU1X=DU1X+U1*DBX
+      DU2X=DU2X+U2*DBX
+      DU1Y=DU1Y+U1*DBY
+      DU2Y=DU2Y+U2*DBY
+  310 CONTINUE
+      AUX=DU1X+DU2Y
+      DIVE=DIVE+AUX*AUX*COE1
+      AUX=DU1X*DU1X+DU2X*DU2X
+      AUX=AUX+DU1Y*DU1Y+DU2Y*DU2Y
+      GRAK=GRAK+AUX*COE1
+  320 CONTINUE
+  330 CONTINUE
+C
+  400 CONTINUE
+C
+C
+      DIVE=DSQRT(DIVE)
+      GRAK=DSQRT(GRAK)
+      IF(GRAK.GT.1.D-05) DIVE=DIVE/GRAK
+      END

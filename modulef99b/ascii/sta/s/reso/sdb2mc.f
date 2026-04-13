@@ -1,0 +1,155 @@
+       SUBROUTINE SDB2MC(M,ALFA1D,NDSM1,NFB1,NIB1,
+     +                     ALFA2D,NDSM2,NFB2,NIB2,NDSMS,NFBS,NIBS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FORMER LA S.D.S BS COMBINAISON LINEAIRE DES S.D.E. B1 ET B2
+C ---   BS(J) <= SOMME ALFA1D(I,J) * B1(I) + SOMME ALFA2D(I,J) * B2(I)
+C                I=1,...,NDSM1              I=1,...,NDSM2
+C       POUR J=1,...,NDSMS
+C       B1 ET B2 RESIDENT SUR DES FICHIERS A ACCES DIRECT => BS AUSSI
+C
+C PARAMETRES D ENTREE :
+C --------------------
+C M     : SUPER-TABLEAU DE TRAVAIL
+C ALFA1D: TABLEAU REEL DOUBLE PRECISION
+C NDSM1 : VALEUR MAXIMALE DU 1-ER INDICE DU TABLEAU B1
+C NFB1  : FICHIER DE LA S.D.E. B1 (ENTIER >= 0)
+C NIB1  : NIVEAU  DE LA S.D.E. B1
+C ALFA2D,NDSM2,NFB2,NIB2 : IDEM POUR LA S.D.E. B2
+C NDSMS,NFBS,NIBS : IDEM POUR LA S.D.S. BS
+C
+C ATTENTION : SI NIB1=NIBS ALORS NDSM1 DOIT ETRE EGAL A NDSMS
+C ---------   SI NIB2=NIBS ALORS NDSM2 DOIT ETRE EGAL A NDSMS
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A.PERRONNET LAN189 PARIS  ET IRIA NOVEMBRE 1979
+C  ...................................................................
+      CHARACTER*4 CHAR4
+      DOUBLE PRECISION ALFA1D(NDSM1,NDSMS),ALFA2D(NDSM2,NDSMS)
+      DIMENSION M(*),NZB(16)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTITRE(20),NDAT(2),NOMCRE(6),LONREE,IMPRE,IFILL(3)
+      COMMON/ALB/NEB,NB0,IAB0,LB0,NB1,IAB1,LB1,NB2,IAB2,LB2,
+     +               NB3,IAB3,LB3,NB4,IAB4,LB4
+      EQUIVALENCE (NZB(1),NEB)
+    1 FORMAT(1X,78('&')/' MODULE SDB2MC : ',20A4/1X,78('&'))
+ 1005 FORMAT(1X,78('&')/' FIN DU MODULE SDB2MC '/1X,78('&'))
+ 1002 FORMAT((' NDSM',A1,' : ',I6,' FICHIER  NIVEAU DE LA S.D. B',
+     +        A1,' : ',2I6))
+    2 FORMAT(/3(' ALFA',I1,'D(',I3,',',I3,') : ',G20.12))
+  101 FORMAT(' %% ERREUR SDB2MC : UN DES 3 FICHIERS NFB N''EST PAS ',
+     +       'SEQUENTIELS')
+ 1001 FORMAT(' %% WARNING SDB2MC : NIB1 = NIB2')
+    3 FORMAT(' %% ERREUR SDB2MC : LES VALEURS SUIVANTES DE B1 ET B2',
+     +       ' DOIVENT ETRE IDENTIQUES : '/
+     +       ' TYPE (NTY)            : ',2I6/
+     +       ' NOMBRE DE D.L. (NTDL) : ',2I7)
+   31 FORMAT(' %% ERREUR SDB2MC : NDSM1 : ',I3,' VALEUR LUE DANS B1 : ',
+     +        I3/
+     +  '                    NDSM2 : ',I3,' VALEUR LUE DANS B2 : ',I3/
+     +       '    CES VALEURS DOIVENT ETRE EGALES')
+   27 FORMAT(' %% ERREUR SDB2MC : NDSM',I1,' : ',I6,' NDSMS : ',I6,/
+     +       '    VALEURS EGALES SI NIVEAUX EGAUX')
+C
+C     IMPRESSION DU TITRE
+C     -------------------
+      I1     = ICHAR4('1   ')
+      I2     = ICHAR4('2   ')
+      I3     = ICHAR4('S   ')
+      IF ( IMPRE .NE. 0 ) WRITE(IMPRIM,1) NTITRE
+      IF ( IMPRE .LE. 2 ) GO TO 20
+      WRITE (IMPRIM,1002) I1,NDSM1,I1,NFB1,NIB1,I2,NDSM2,I2,NFB2,
+     +                    NIB2,I3,NDSMS,I3,NFBS,NIBS
+      IB1 = 1
+      IB2 = 2
+            DO 21 J=1,NDSMS
+            WRITE (IMPRIM,2) (IB1,I,J,ALFA1D(I,J),I=1,NDSM1)
+            WRITE (IMPRIM,2) (IB2,I,J,ALFA2D(I,J),I=1,NDSM2)
+   21       CONTINUE
+C
+C     ETUDE DE COMPATIBILITE
+C     ----------------------
+   20 IF(NFB1 .GE. 0  .AND.  NFB2 .GE. 0  .AND. NFBS .GE. 0) GOTO 10
+      WRITE (IMPRIM,101)
+      STOP
+C
+C     RESTAURATION DE LA S.D.E. B1
+C     ----------------------------
+   10 CALL SDREST(M,'B   ',NFB1,NIB1,NZB,16,NCB1,ICB1)
+      IF(NFB1.GT.0) READ(NFB1) LE,(M(IAB4-1+I),I=1,LE)
+      NTY1   = M(IAB2   )
+      NDSM11 = M(IAB2+ 2)
+      NTDL   = M(IAB2+ 3)
+      IB1    = IAB4
+C
+C     RESTAURATION DE LA S.D.E. B2
+C     ----------------------------
+      IF(NIB1 .NE. NIB2) GOTO 11
+      WRITE (IMPRIM,1001)
+      GOTO 23
+   11 CALL SDREST(M,'B   ',NFB2,NIB2,NZB,16,NCB2,ICB2)
+      IF(NFB2.GT.0) READ(NFB2) LE,(M(IAB4-1+I),I = 1,LE)
+   23 NTY2   = M(IAB2   )
+      NDSM21 = M(IAB2+ 2)
+      NTDL2  = M(IAB2+ 3)
+      IB2    = IAB4
+C
+C     ETUDE DE COMPATIBILITE
+C     ----------------------
+      IF(NTY1.EQ.NTY2 .AND. NTDL2.EQ.NTDL) GOTO 25
+      WRITE (IMPRIM,3) NTY1,NTY2,NTDL,NTDL2
+      STOP
+C
+   25 CALL TYPMOT(NTY1,NBREMO)
+      IF(NDSM1.EQ.NDSM11 .AND. NDSM2.EQ.NDSM21) GOTO 19
+      WRITE (IMPRIM,31) NDSM1,NDSM11,NDSM2,NDSM21
+      STOP
+C
+C     GENERATION DE LA S.D.S. BS
+C     --------------------------
+   19 I = 0
+      IF(NIB1 .NE. NIBS) GOTO 5
+      I = 1
+      IF(NDSM1 .EQ. NDSMS) GOTO 26
+      WRITE (IMPRIM,27) I,NDSM1,NDSMS
+      STOP
+C
+   26 NCBS = NCB1
+      ICBS = ICB1
+      GOTO 7
+C
+    5 IF(NIB2 .NE. NIBS) GOTO 6
+      I = 2
+      IF(NDSM2.EQ.NDSMS) GOTO 28
+      WRITE (IMPRIM,27) I,NDSM2,NDSMS
+      STOP
+C
+   28 NCBS = NCB2
+      ICBS = ICB2
+      GOTO 9
+C
+    6 CALL COPISD(M,'B   ',4,NIB1,NCB1,ICB1,NIBS,NCBS,ICBS)
+    7 CALL INICSD(M,'B   ',NIBS,NZB,16,NCBS,ICBS)
+C
+    9 LB4 = NDSMS * NTDL * NBREMO
+      M(IAB2+2) = NDSMS
+      M(IAB2+7) = 1
+      IF(I .NE. 0) GOTO 29
+      CALL READRE(NTY1,CHAR4(NB4),IAB4,LB4,M,I)
+C
+C     APPEL DE L ALGORITHME
+C     ---------------------
+   29 IF(NTY1 .GE. 5) GOTO 12
+      CALL SDB2MR(1,NTDL,NTDL,ALFA1D,NDSM1,0,M(IB1),
+     +                        ALFA2D,NDSM2,0,M(IB2), NDSMS,0,M(IAB4))
+      GOTO 13
+   12 CALL SDB2MD(1,NTDL,NTDL,ALFA1D,NDSM1,0,M(IB1),
+     +                        ALFA2D,NDSM2,0,M(IB2), NDSMS,0,M(IAB4))
+C
+C     SAUVEGARDE DE LA S.D.S. BS
+C     --------------------------
+   13 CALL SDSAUV(M,'B   ',NFBS,NIBS,NZB,16,NCBS,ICBS,I)
+      IF(NFBS.LE.0) GOTO 14
+      LE = NDSMS * NTDL * NBREMO
+      WRITE(NFBS) LE,(M(IAB4-1+I),I=1,LE)
+C
+   14 IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,1005)
+      END

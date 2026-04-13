@@ -1,0 +1,118 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.2 Les algorithmes</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.2 Les algorithmes">
+<meta name="keywords" value="Guide5">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html545 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html549 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html551 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html553 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html554 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node18.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node18.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node18.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html552 HREF="node19.html"> La méthode de décomposition de </A>
+<B>Sup.: </B> <A NAME=tex2html550 HREF="node16.html"> Liste des méthodes itératives</A>
+<B> Préc.: </B> <A NAME=tex2html546 HREF="node17.html">2.1 Les modules</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04220000000000000000>2.2 Les algorithmes</A></H1>
+<P>
+
+<P>
+ Il peut être intéressant d'utiliser directement les algorithmes, en particulier pour écrire
+une procédure nonl inéaire efficace. A chaque module correspondent deux programmes : un en simple précision et un
+en double précision. En principe, les noms de ces deux programmes diffèrent uniquement par la dernière lettre :
+R en simple précision (bibliothèque <tt> RESR</tt>), D en double précision (bibliothèque <tt> RESD</tt>).
+<P>
+
+<P>
+<H2><A NAME=SECTION04221000000000000000>2.2.1 Liste des programmmes</A></H2>
+<P>
+<UL><LI> Assemblage de la matrice <A NAME=1904>&#160;</A>
+  <UL><LI> <b> ASGC1D</b> assemblage d'une matrice symétrique ou non, en double précision
+    <LI> <b> ASGC1R</b> assemblage d'une matrice symétrique ou non, en simple précision
+  </UL>
+<LI> Assemblage du second membre <A NAME=1909>&#160;</A>
+  <UL><LI> <b> ASSBPD</b> assemblage du second membre en double précision   (structure B en mémoire secondaire)
+    <LI> <b> ASSEBD</b> assemblage du second membre en double précision   (structure B en mémoire centrale)
+    <LI> <b> ASSMBD</b> assemblage vectoriel du second membre en double précision
+    <LI> <b> ASSBPR</b> assemblage du second membre en simple précision   (structure B en mémoire secondaire)
+    <LI> <b> ASSEBR</b> assemblage du second membre en simple précision   (structure B en mémoire centrale)
+    <LI> <b> ASSMBR</b> assemblage vectoriel du second membre en simple précision
+  </UL>
+<LI> Prise en compte des conditions aux limites<A NAME=1918>&#160;</A>
+  <UL><LI> <b> CLGC1D</b> conditions aux limites de type <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> = V en double précision
+    <LI> <b> CLGC2D</b> conditions aux limites en relation linéaire en double précision
+    <LI> <b> CLGC1R</b> conditions aux limites de type <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> = V en simple précision
+    <LI> <b> CLGC2R</b> conditions aux limites en relation linéaire en simple précision
+  </UL>
+<LI> Résolution par méthode itérative <A NAME=1927>&#160;</A>
+  <UL><LI> Factorisation incomplète <A NAME=1929>&#160;</A> (calcul de la matrice de préconditionnement)
+       <UL><LI> <b> CDLL1D</b> factorisation incomplète de Cholesky  en double précision
+         <LI> <b> CDLL2D</b> factorisation incomplète de Crout en double précision
+         <LI> <b> CDLU1D</b> factorisation incomplète de Gauss en double précision
+         <LI> <b> CDLL1R</b> factorisation incomplète de Cholesky  en simple précision
+         <LI> <b> CDLL2R</b> factorisation incomplète de Crout en simple précision
+         <LI> <b> CDLU1R</b> factorisation incomplète de Gauss en simple précision
+       </UL>     
+    <LI> Résolution par itérations de gradient conjugué
+       <UL><LI> <b> DGRA1D</b> double gradient conjugué accéléré avec préconditionnement Gauss incomplet en double précision
+         <LI> <b> ICHR1D</b> gradient conjugué avec préconditionnement Cholesky / Crout incomplet en double précision
+         <LI> <b> GCDIAD</b> gradient conjugué avec préconditionnement diagonal en double précision
+         <LI> <b> SIMGCD</b> gradient conjugué sans préconditionnement en double précision
+         <LI> <b> SSOR1D</b> gradient conjugué avec préconditionnement SSOR en double précision
+         <LI> <b> DGRA1R</b> double gradient conjugué accéléré avec préconditionnement Gauss incomplet en simple précision
+         <LI> <b> ICHR1R</b> gradient conjugué avec préconditionnement Cholesky / Crout en simple précision
+         <LI> <b> GCDIAR</b> gradient conjugué avec préconditionnement diagonal
+               <A NAME=1947>&#160;</A> en simple précision
+         <LI> <b> SIMGCR</b> gradient conjugué sans préconditionnement en simple précision
+         <LI> <b> SSOR1R</b> gradient conjugué avec préconditionnement SSOR
+                <A NAME=1950>&#160;</A> en simple précision
+       </UL>  
+    <LI> Résolution du système linéaire de préconditionnement
+       <UL><LI> <b> DRCHID</b> préconditionnement par Cholesky incomplet en double précision
+         <LI> <b> DRCRID</b> préconditionnement par Crout incomplet en double précision
+         <LI> <b> DGRA1D</b> préconditionnement par Gauss incomplet en double précision
+         <LI> <b> SSOR2D</b> préconditionnement par la matrice SSOR en double précision
+         <LI> <b> DRCHIR</b> préconditionnement par Cholesky incomplet en simple précision
+         <LI> <b> DRCRIR</b> préconditionnement par Crout incomplet en simple précision
+         <LI> <b> DGRA1R</b> préconditionnement par Gauss incomplet en simple précision
+         <LI> <b> SSOR2R</b> préconditionnement par la matrice SSOR en simple précision
+       </UL></UL></UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html545 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html549 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html551 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html553 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html554 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide5-18/node18.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide5-14/node18.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide5-10/node18.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html552 HREF="node19.html"> La méthode de décomposition de </A>
+<B>Sup.: </B> <A NAME=tex2html550 HREF="node16.html"> Liste des méthodes itératives</A>
+<B> Préc.: </B> <A NAME=tex2html546 HREF="node17.html">2.1 Les modules</A>
+<B><A HREF="node45.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

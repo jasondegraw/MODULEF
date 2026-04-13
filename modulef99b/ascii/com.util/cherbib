@@ -1,0 +1,23 @@
+#!/bin/sh
+# chercher la bibliotheque contenant un fichier source
+# ex : cherbib sta readre -> //plg/udd/modulef/$MM/sta/s/util/readre.f
+# Patrick Laug, INRIA, juillet 89
+
+#set -x
+case $# in
+   2) ;;
+   *) echo 'cherbib : donnez 2 arguments' 1>&2 ; exit 1
+esac
+fic=/tmp/cherbib.$$
+>$fic grep "^$2 " $MR/$MM/$1/etc/sourcelist 
+if  [ -s $fic ]
+then 
+  chemin=`< $fic awk '{printf"%s", $2 }'`
+  echo "$MR/ascii/$MV/s/$chemin/$2"
+  rm $fic
+  exit 0
+else 
+  rm $fic
+  echo ''
+  exit 1
+fi 

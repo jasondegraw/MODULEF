@@ -1,0 +1,15 @@
+      PROGRAM TRCOXX
+      INTEGER LM
+      PARAMETER (LM = 2000000)
+      INTEGER M(LM)
+      REAL XM(LM)
+      DOUBLE PRECISION DM(LM/2)
+      INTEGER IMPRE,NNN
+      COMMON M
+      EQUIVALENCE (M(1),XM(1),DM(1))
+      IMPRE = 0
+      NNN   = 0
+      CALL ESPION('TRCOXX')
+      CALL INITIS(M,LM,IMPRE,NNN)
+      CALL TRCOAW(M,XM,DM)
+      END

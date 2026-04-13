@@ -1,0 +1,9 @@
+      PROGRAM INTEXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      REAL XM(LM)
+      EQUIVALENCE (M(1),XM)
+      CALL ESPION('INTEXX')
+      CALL INITIS(M,LM,0,0)
+      CALL INTERW(M,XM,LM)
+      END

@@ -1,0 +1,2004 @@
+      program edit_but
+c ======================================================================
+      include 'type_but.ins'
+      include 'edit_but_prefixes.ins'
+c ===================================================================
+      common /devi/dev,pari,paro
+      integer pari(10),paro(10),dev
+      common/cdevi/cparam
+      character*128 cparam
+      external action,scnbut,reflex,analys
+      integer action,analys
+      external longg,ptccod
+      integer longg,ptccod
+      external prpmn
+      integer prpmn
+c ======================================================================
+      integer nbbut,mxbut
+      real f(4)        ! fenetre ou l'on edite en relatif 
+      real ecran(4)    ! ensemble de l'ecran 
+      real creer(4)    ! emplacement des menus creer 
+      real param(4)    ! emplacement des menus parametres 
+      real extras(4)   ! emplacement des menus extras 
+      real genera(4)   ! emplacement des menus generalites 
+      real pad(4)      ! emplacement des pads 
+      real menus(4)    ! emplacement des menus relatifs aux menus 
+
+      integer i
+      real cx,cx1,cy1,cy2,cy3
+
+      integer nfic,ptoutx
+      integer mm(50)
+       
+      call espion('EDIT_BUT')
+      print*,'Cherche les menus dans l''environement de $MDLIB'         #FR
+c     print*,'We look for menus throught the environement of $MDLIB'    #GB
+      call getenvc('MDLIB'//char(0), prefixe, len(prefixe), lprefixe)
+      if(lprefixe.le.0)then
+       print*,'Cherche les menus dans l''environement de $me'           #FR
+c      print*,'We look for menus throught the environement of $me'      #GB
+       call getenvc('me'//char(0), prefixe, len(prefixe), lprefixe)
+       if(lprefixe.le.0)then
+        print*,'Cherche les menus dans l''environement de $ME'          #FR
+c       print*,'We look for menus throught the environement of $ME'     #GB
+        call getenvc('ME'//char(0), prefixe, len(prefixe), lprefixe)
+        if(lprefixe.le.0)then
+          print*,'ERROR, VOUS N''AVEZ PAS LE CONTEXTE DE MODULEF!!!'    #FR
+          print*,'EN PARTICULIER:'                                      #FR
+     +          ,' NI "ME" NI "me" ni "MDLIB" NE SONT DEFINIES'         #FR
+          print*,'Or on rechechera les boutons et les menus sous les'   #FR
+     +          ,' directories  $ME/include/  ou $MDLIB/'               #FR
+c         print*,'ERROR,YOU HAVE NOT THE MODULEF SOFTWARE CONTEXT!!!'   #GB
+c         print*,'PARTICULARY:'                                         #GB
+c    +          ,' neither "ME" nor "me" nor "MDLIB" ARE DEFINED'       #GB
+C         print*,'We search for buttons and menus under directories:'   #GB
+C    +          ,'   $ME/include/  or $MDLIB/'                          #GB
+          stop  'EDIT_BUT: Variable modulef non definie'                #FR
+C         stop  'EDIT_BUT: Undefined Modulef variable'                  #GB
+        endif
+       endif
+       prefixe(lprefixe+1:)='/include'
+       lprefixe=lprefixe+8
+      endif
+      prefixe(lprefixe+1:)='/'
+      lprefixe=lprefixe+1
+    
+      print*,' DEBUT DE EDIT_BUT  avec Prefix="',prefixe(1:lprefixe),'"'#FR
+      print*,'ATTENTION CE PREFIX EST LE CHEMIN DE RECHERCHE POUR'      #FR
+     +      ,' LES MENUS ET LES BOUTONS'                                #FR
+c     print*,' BEGINING EDIT_BUT  with Prefix="',prefixe(1:lprefixe),'"'#GB
+c     print*,'WARNING THAT PREFIX IS THE SEARCH PATH FOR MENUS AND'     #GB
+c    +      ,' BUTTONS'                                                 #GB
+ 
+      call initis(mm,50,0,0)
+      dev=0  
+      call defdev(dev,paro,pari,cparam)
+      print*,'INITIALISATION MENUS "',prefixe(1:lprefixe),'"'
+      call initmn    ! init pour les menus 
+
+      call szscrn(ecran(1),ecran(2),ecran(3),ecran(4))
+      cx=0.7
+      cx1=0.5
+      cy1=0.3
+      cy2=0.5
+      cy3=0.7
+c     fenetre des menus relatifs aux generalites
+      genera(1)=cx *ecran(2)
+      genera(2)=    ecran(2)
+      genera(3)=    ecran(3)
+      genera(4)=cy1*ecran(4)
+c     fenetre des menus relatifs aux extras
+      extras(1)=cx *ecran(2)
+      extras(2)=    ecran(2)
+      extras(3)=cy1*ecran(4)
+      extras(4)=cy2*ecran(4)
+c     fenetre des menus relatifs aux parametres
+      param(1)=cx *ecran(2)
+      param(2)=    ecran(2)
+      param(3)=cy2*ecran(4)
+      param(4)=cy3*ecran(4)
+c     fenetre des menus relatifs a creer
+      creer(1)=cx *ecran(2)
+      creer(2)=    ecran(2)
+      creer(3)=cy3*ecran(4)
+      creer(4)=    ecran(4)
+c     fenetre de l'ecran
+      f(1)=    ecran(1)
+      f(2)=cx*ecran(2)
+      f(3)=cy1*ecran(4)
+      f(4)=    ecran(4) 
+c     fenetre des intxt et outxt
+      pad(1)=    ecran(1)
+      pad(2)=cx1*ecran(2)
+      pad(3)=    ecran(3)
+      pad(4)=cy1*ecran(4)
+c     fenetre des menus relatifs aux menus
+      menus(1)=cx1*ecran(2)
+      menus(2)=cx*ecran(2)
+      menus(3)=    ecran(3)
+      menus(4)=cy1*ecran(4)
+
+      nfic=12
+      call lirmn(nfic,prefixe(1:lprefixe)//'menus')
+      call lirmn(nfic,prefixe(1:lprefixe)//'creer')
+      call lirmn(nfic,prefixe(1:lprefixe)//'parametre')
+      call lirmn(nfic,prefixe(1:lprefixe)//'extras')
+      call lirmn(nfic,prefixe(1:lprefixe)//'generalite')
+      call lirmn(nfic,prefixe(1:lprefixe)//'ecran')
+      call lirmn(nfic,prefixe(1:lprefixe)//'pad')
+
+      call iqmxbt(nbbut,mxbut)   ! retourne nombre de boutons , nombre maxi de boutons 
+
+      call fenmn('creer',creer)
+      call fenmn('generalite',genera)
+      call fenmn('extras',extras)
+      call fenmn('parametre',param)
+      call fenmn('pad',pad)
+      call fenmn('ecran',f)
+      call fenmn('menus',menus)
+       
+      i= prpmn('ecran','ecran')
+      i= prpmn('pad','pad')
+      i= prpmn('creer','creer')
+      i= prpmn('generalite','generalite')
+      i= prpmn('extras','extras')
+      i= prpmn('parametre','parametre')
+      i= prpmn('menus','menus')
+
+      call pushmn('ecran')
+      call pushmn('pad')
+      call pushmn('creer')
+      call pushmn('generalite')
+      call pushmn('extras')
+      call pushmn('parametre')
+      call pushmn('menus')
+
+        
+      ptoutx=ptccod('outpad')
+1     continue
+      i=analys(action,scnbut,reflex,ptoutx)
+      goto 1
+      end
+c--------------------------------------------------------------------------------------
+c      integer function analys(action,scan,reflex,ptoutx)
+c      external action,scan,reflex
+c      integer action,ptoutx
+cc=============================================================================
+c      integer mxpile,ppile,token
+c      parameter (mxpile = 256)
+c      integer pile(mxpile)
+c      integer e,i,vrai,instru
+c      parameter (vrai = 0)
+c      logical retour
+c      integer ptbut
+c      include 'edit_but_datas.ins'
+c================================================
+cc     teste si c"est la premiere fois que l'on rentre dans l"analyseur
+cc
+c      i=action(-1,ptbut)
+c      ppile = 1
+c      pile(ppile) = 1
+c10    continue
+c      e = elemen(pile(ppile))
+c      if(e.ge.0) then
+cc       terminaux ou pas de test (e=0)
+c        retour = e.eq.0.or.e.eq.token
+c      elseif(e.lt.0) then
+cc       non terminal
+c        if(ppile.lt.mxpile) then
+c          ppile = ppile + 1
+c          pile(ppile) = -e
+c          goto 10
+c        else
+c          print *,' overflow de la pile de l''analyseur'
+c          analys = 1
+c          return
+c        endif
+c      endif
+cc     on interprete la suite des autres champs action tscan tgoto 
+cc      si retour est vrais
+cc
+cc       branchement en retour de non terminal 
+c20    continue
+c      instru = pile(ppile)
+cc     action
+c      if(retour.and.act(instru).ne.0) then
+c         i = action (abs(act(instru)),ptbut)
+c         if(act(instru).lt.0) then
+c           retour = i.eq.vrai
+c         endif
+c      endif
+c      if(retour) then
+cc       instruction vraie on fait le scan et le goto
+cc       1 ) le scan 
+c        if(tscan(instru).eq.vrai) then
+cc          print*,'%%%%%%%%%%  APRES LE TOKEN "',token,'"  ON ATTEND:'
+cc          call future(pile,ppile,mxpile,instru
+cc     +           ,maxrgl,elemen,act,tgoto,tscan)
+c          call scan(token,ptbut,reflex,ptoutx)
+c        endif
+c        if(tgoto(instru).gt.0) then
+c          instru = tgoto(instru)
+c        else
+c          retour = tgoto(instru).eq.0
+c          ppile = ppile - 1
+c          if(ppile.gt.0)  then
+c            goto 20
+c          else
+c            analys = 0
+c            print *,' underflow de la pile de l''analyseur'
+c            return
+c          endif
+c        endif  
+c      else
+cc       instruction fausse: on passe en sequence
+c        instru = instru + 1
+c      endif
+c      pile(ppile) = instru
+c      goto 10
+c      end          
+c----------------------------------------------------------------------------------------
+      integer function analys(action,scan,reflex,ptoutx)
+      external action,scan,reflex
+      integer ptoutx,action
+c=============================================================================
+      integer ppile,mxpile,token
+      parameter (mxpile = 256)
+      integer pile(mxpile)
+      integer i,vrai,indx,ptbut
+      parameter (vrai = 0)
+c
+c      action syntactique a quatre champs: elemen,act,tgoto,tscan
+c     elemen >0 terminal
+c            =0 chaine vide
+c            <0 non terminal
+c     act =0 rien faire
+c         >0 numero d'action
+c     tgoto =-1 retour faux
+c           =0  retour vrais
+c           >0  adresse de la transition suivante
+c     tscan =0 on scan
+c           =1 on ne scan pas
+c
+c     pile =pile des adresses des transitions (sommet =transition couran
+c     ppile =pointeur courant du niveau de pile
+c     action =subroutine des actions
+c     scan =subroutine de scan
+c
+c     tables d'analyses
+      include 'edit_but_datas.ins'
+c=============================================
+c     
+c     init des actions  (action -1)
+      i=action(-1,ptbut)
+      ppile=1
+      pile(ppile)=1
+c
+100   continue
+      indx=pile(ppile)
+      if(elemen(indx).lt.0)then   ! non-terminal
+        ppile=ppile+1
+        if(ppile.gt.mxpile)goto 9998
+        pile(ppile)=-elemen(indx)
+        goto 100
+      elseif(elemen(indx).ne.token .and. elemen(indx).ne.0)then
+        pile(ppile)=pile(ppile)+1
+        goto 100
+      endif
+200   continue
+      if(act(indx).gt.0)then
+        i=action(act(indx),ptbut)
+      elseif(act(indx).lt.0)then   ! predicat
+        if (action(abs(act(indx)),ptbut).ne.vrai)then   
+          pile(ppile)=pile(ppile)+1
+          goto 100
+        endif
+      endif
+      if(tscan(indx).eq.vrai)then
+c        call future(pile,ppile,mxpile,instru
+c     +           ,maxrgl,elemen,act,tgoto,tscan)
+        call scan(token,ptbut,reflex,ptoutx)
+c        print*,'analys  scan a retourne :',token
+      elseif(tscan(indx).lt.0)then
+        ppile=ppile+1
+        if(ppile.gt.mxpile)goto 9998
+        pile(ppile)=pile(ppile-1)
+        pile(ppile-1)=tscan(indx)
+c        print *,'On insere err:',tscan(indx)
+c     +         ,'pile =',(pile(iii),iii=1,ppile)
+
+      endif
+      if(tgoto(indx).eq.-1)then      ! retour FAUX
+123     ppile=ppile-1
+        if(ppile.le.0)goto 9999
+        indx=pile(ppile)
+        if(indx.le.0) then
+          goto 123
+         endif
+        pile(ppile)=pile(ppile)+1
+      elseif(tgoto(indx).eq.0)then  ! retour TRUE
+234     ppile=ppile-1
+        if(ppile.le.0)goto 9999
+        indx=pile(ppile)
+        if(indx.le.0) then
+          goto 234
+         endif
+        goto 200  !  car on a deja analyse le champs elemen
+      elseif(tgoto(indx).eq.-2)then  ! retour ERROR
+345     ppile=ppile-1
+        if(ppile.le.0)goto 9999
+        indx=pile(ppile)
+        if (indx.gt.0) then
+c          print *,'E on saute ',indx
+          goto 345
+        endif
+        pile(ppile)=-indx
+      else                          ! goto instruction
+        pile(ppile)=tgoto(indx)
+      endif
+      goto 100
+c
+c
+c
+9999  continue
+      print*,'analys:underflow de la pile'
+      analys=0
+      return
+c
+c
+9998  continue
+      print*,'analys:overflow de la pile'
+      analys=1
+      end
+c----------------------------------------------------------------------------------------
+      subroutine reflex(rflex,token,ptbut,xcm,ycm,x,y,car,texte,ltexte)
+      integer rflex,ptbut,ltexte,token
+      real xcm,ycm,x,y
+      character*1 car
+      character*(*) texte
+c     en in:
+c        rflex  = numero du reflexe a execute
+c        token  = token rendu (generalement icode(ptbut) )
+c         ptbut = pointeur sur bouton
+c       xcm,ycm = coordonnees en cm. du clique
+c           x,y = coordonnees relative au bouton clique
+c           car = caracter du clique
+c        texte  = texte eventuellement entre
+c       ltexte  = nombre de caracter du texte 'texte'
+c     en out:
+c        token  = token rendu (generalement icode(ptbut) )
+c        ptbut,xcm,ycm,x,y,texte,ltexte 
+c      
+c ======================================================================
+      include 'boutons.ins'
+      include 'edit_but.ins'
+      include 'external_boutons.ins'
+      external round,itrprt,helpp1
+      real round
+      integer itrprt
+      logical helpp1
+      common /devi/dev,pari,paro
+      integer pari(10),paro(10),dev
+c ======================================================================
+      save
+      character*80 buf
+      integer i,j,k,n
+      integer colfnd,coltxt
+      integer typbt,icod,lcod,litm,rflx
+      character*128 cod,itm
+      logical onof,desbt,afic,bool
+      real valgr
+      integer coord
+      parameter(coord=999) ! type de coord: clique sur l'ecran 
+      integer old_ptbut
+      logical old_onof
+       
+c      print*,'REFLEXE numero:',rflex,' token=',token
+      rflx=rflex
+      call clip(.false.)
+      if(ptbut.ne.0.and.rflx.ge.0)then
+        call inqbut(ptbut,typbt,cod,lcod,icod,itm,litm,valgr
+     +             ,onof,desbt,afic,rflx)
+        if(rflx.gt.0.and.rflx.ne.1.and.rflx.ne.10)then   ! ni ecran, ni inpad
+          if(old_ptbut.gt.0.)then
+             if(old_ptbut.ne.ptbut)then
+               call bonoff(old_ptbut,old_onof)
+               old_onof=onof
+               old_ptbut=ptbut
+               call bonoff(ptbut,.not.onof)
+             endif
+          else
+            old_onof=onof
+            old_ptbut=ptbut
+            call bonoff(ptbut,.not.onof)
+          endif
+        endif
+c       on sauve les parametres dans le common 'edit_but.ins'
+        tokn=token
+        ptbt=ptbut
+        xxcm=xcm
+        yycm=ycm
+        xx=x
+        yy=y
+        ltxt=ltexte
+        if(ltxt.gt.0)then
+          txt=texte
+        endif
+      endif
+
+10000 continue
+
+      goto (9998,9999,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20
+     +               ,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37
+     +               ,38,39,40
+     + ),rflx+2 
+         print*,' NUMERO DE REFLEXE INCONNU:',rflx                      #FR
+c        print*,' UNKNOWN REFLEX:',rflx                                 #GB
+         call enddev(abs(dev))
+         stop    ' REFLEXE INCONNU!!!!!'                                #FR
+c        stop    ' UNKNOWN REFLEX!!!!!'                                 #GB
+
+9998  continue  ! reflexe  -1  : reflexe par defaut: on a tape n'importe ou 
+
+      if(.not.helpp1(ptbut,car,token))then  ! cas du help 
+        ptbut=itrprt(car,ptout,ptccod('inpad'),buf,n,rflx,token)
+        ptbut=ptccod('inpad')  ! pour suprimer l'interpretation du texte comme un code 
+        call inqbut(ptbut,typbt,cod,lcod,icod,itm,litm,valgr
+     +             ,onof,desbt,afic,rflx)
+        token=icod
+        ltexte=n
+        ltxt=n
+        if(n.gt.0)then
+          texte=buf(1:n)      ! c'est comme si il avait entre le texte sur 'inpad'  
+          txt=buf(1:n)
+        endif
+        if(rflx.gt.0)then
+          goto 10000
+        endif
+      endif
+      return
+
+9999  continue  ! reflexe  0  : reflexe d'initialisation, aucuns parametres de valables
+c       sauve le nombre de couleurs utilises pas le programme
+        topcoul=nbcoul
+        nucoul=topcoul+1
+        old_ptbut=0
+        return
+
+1     continue  !reflexe ecran 
+          token=999   ! renvoie token=coord 
+          return
+
+2     continue  ! reflexe grille 
+         call coltab(colmn,.true.,colfnd,coltxt)
+         call clrbut(ptf,colfnd) !efface l'ecran  
+         call colbut(ptf,colfnd,coltxt)
+         call ligh3(-1,-1,coltxt)
+         call grille(xycm(1,ptf),int(valgra(ptnx)),int(valgra(ptny)))
+         do i=mxbut,mxbut-nbbutc+1,-1
+           xynorm(1,i)=round(xynorm(1,i),int(valgra(ptnx)))
+           xynorm(2,i)=round(xynorm(2,i),int(valgra(ptnx)))
+           xynorm(3,i)=round(xynorm(3,i),int(valgra(ptny)))
+           xynorm(4,i)=round(xynorm(4,i),int(valgra(ptny)))
+         enddo
+         do i=mxbut,mxbut-nbbutc+1,-1
+           call prpbut(xycm(1,ptf),i)
+           call butaff(i)
+         enddo
+         return
+        
+3     continue !reflexe creer
+          call instxt(ptout
+     +       ,'Montrez 2 POSITIONS POUR POSITIONNER LE NOUVEAU BOUTON') #FR
+c    +       ,'Pick 2 POSITIONS FOR POSITIONING THE NEW BUTTON')        #GB
+          call afftxt(ptout)
+         return
+ 
+4     continue !reflexe modifier
+          call instxt(ptout
+     +       ,'Montrez le bouton a MODIFIER')                           #FR
+C    +       ,'Pick the button you want to MODIFY')                     #GB
+          call afftxt(ptout)
+         return
+ 
+5     continue !reflexe detruire
+          call instxt(ptout
+     +       ,'Montrez les boutons a DETRUIRE')                         #FR
+c    +       ,'Pick buttons you want to DESTROY')                       #GB
+          call afftxt(ptout)
+         return
+ 
+6     continue !reflexe bouger
+          call instxt(ptout
+     +       ,'Montrez le bouton a BOUGER')                             #FR
+c    +       ,'Pick the button you want to MOVE')                       #GB
+          call afftxt(ptout)
+         return
+ 
+7     continue !reflexe couleur
+          call instxt(ptout,'Choisissez LA COULEUR DU BOUTON')          #FR
+c         call instxt(ptout,'Choose the COLOR OF THE BUTTON')           #GB
+          call afftxt(ptout)
+c          call couleur1(r,v,b,ptout,'extras')
+          call choixcoul(nucoul,ptout,.false.,topcoul,'extras')
+         return
+ 
+8     continue !reflexe interroger
+          call instxt(ptout
+     +       ,'Montrez les boutons a INTERROGER')                       #FR
+c    +       ,'Pick buttons you want to INQUIRE')                       #GB
+          call afftxt(ptout)
+         return
+ 
+9     continue !reflexe restaurer
+          call instxt(ptout
+     +       ,'Nom du fichier de boutons a RESTAURER')                  #FR
+c    +       ,'Name of the buttons file you want to RESTAURE')          #GB
+          call instxt(ptout
+     +      ,'Si (RC) : par defaut on restaure: "'                      #FR
+c    +      ,'If (CR) : by default we shall restaure: "'                #GB
+     +      //resfil(1:lres)//'"')
+          call afftxt(ptout)
+         return
+ 
+10    continue !reflexe inpad
+         if(ltexte.gt.0)then
+           call instxt(ptout,texte(1:ltexte))
+         else
+           call instxt(ptout,' ')
+         endif
+         call afftxt(ptout)
+         return
+
+11    continue !reflexe sauver
+          call instxt(ptout
+     +       ,'Nom du fichier sur lequel on va SAUVER?')                #FR
+c    +       ,'Name file on which we shall SAVE?')                      #GB
+          call instxt(ptout
+     +     ,'Si (RC) : par defaut on sauve sur: "'                      #FR
+c    +     ,'If (CR) : by default we shall save on: "'                  #GB
+     +        //savfil(1:lsav)//'"')
+          call afftxt(ptout)
+         return
+ 
+12    continue !reflexe ligne memorisees
+          call instxt(ptout,'Donnez le NOMBRE DE LIGNES MEMORISEES'     #FR
+     +       // ' des "pad"')                                           #FR
+c         call instxt(ptout,'Enter the number of memorized lines'       #GB
+c    +       // ' for each "pad"')                                      #GB
+          call afftxt(ptout)
+         return
+ 
+13    continue !reflexe siztxt
+          call instxt(ptout,'Donnez la TAILLE DES CARACTERES des "pad"')#FR
+c         call instxt(ptout,'Enter the CHARACTER SIZE for each "pad"')  #GB
+          call afftxt(ptout)
+         return
+ 
+14    continue !reflexe val_min
+          call instxt(ptout,'Donnez la VALEUR MINIMUM des "curseur"')   #FR
+c         call instxt(ptout,'Enter the MINIMAL VALUE for "cursor"')     #GB
+          call afftxt(ptout)
+         return
+ 
+15    continue !reflexe val_max
+          call instxt(ptout,'Donnez la VALEUR MAXIMUM des "curseur"')   #FR
+c         call instxt(ptout,'Enter the MAXIMAL VALUE for "cursor"')     #GB
+          call afftxt(ptout)
+         return
+ 
+16    continue !reflexe valgra
+          call instxt(ptout,'Donnez la VALEUR INITIALE des "curseur"')  #FR
+c         call instxt(ptout,'Enter the INITIAL VALUE for "cursor"')     #GB
+          call afftxt(ptout)
+         return
+ 
+17    continue !reflexe nbgrad
+          call instxt(ptout,
+     +              'Donnez le NOMBRE DE GRADUATIONS des "curseur"')    #FR
+c    +              'Enter the number of GRADUATIONS for "cursor"')     #GB
+          call afftxt(ptout)
+         return
+ 
+18    continue !reflexe icode
+          call instxt(ptout,'Donnez le ICODE des boutons')              #FR
+c         call instxt(ptout,'Enter the ICODE of the buttons')           #GB
+          call afftxt(ptout)
+         return
+ 
+19    continue !reflexe code
+          call instxt(ptout,'Donnez le CODE des boutons')               #FR
+c         call instxt(ptout,'Enter the CODE of the buttons')            #GB
+          call afftxt(ptout)
+         return
+ 
+20    continue !reflexe texte (item)
+          call instxt(ptout,'Donnez le TEXTE AFFICHE des boutons')      #FR
+c         call instxt(ptout,'Enter the TEXT of the buttons')            #GB
+          call afftxt(ptout)
+         return
+ 
+21    continue !reflexe reflexe
+          call instxt(ptout,'Donnez le NUMERO DE REFLEXE des boutons')  #FR
+c         call instxt(ptout,'Enter the REFLEX NUMBER of the buttons')   #GB
+          call afftxt(ptout)
+         return
+
+22    continue !reflexe eteindre
+          call instxt(ptout
+     +       ,'Tapez le "CODE" des boutons a ETEINDRE!')                #FR
+c    +       ,'Enter "CODE" of buttons you want light off!')            #GB
+          call afftxt(ptout)
+         return
+
+23    continue !reflexe allume
+          call instxt(ptout
+     +       ,'Tapez le "CODE" des boutons a ALLUMER!')                 #FR
+c    +       ,'Enter "CODE" of buttons you want to light on!')          #GB
+          call afftxt(ptout)
+         return
+
+24    continue ! reflexe affichable
+          call instxt(ptout
+     +       ,'Montrez les boutons a rendre AFFICHABLE')                #FR
+c    +       ,'Pick buttons you want to make DRAWABLE')                 #GB
+          call afftxt(ptout)
+        return
+
+25    continue ! reflexe non affichable
+          call instxt(ptout
+     +       ,'Montrez les boutons a rendre NON AFFICHABLE')            #FR
+c    +       ,'Pick buttons you want to make UNDRAWABLE')               #GB
+          call afftxt(ptout)
+        return
+
+26    continue ! reflexe on 
+          call instxt(ptout
+     +       ,'Montrez les boutons a rendre ON')                        #FR
+c    +       ,'Pick buttons you want to switch ON')                     #GB
+          call afftxt(ptout)
+        return
+  
+27    continue ! reflexe off
+          call instxt(ptout
+     +       ,'Montrez les boutons a rendre OFF')                       #FR
+c    +       ,'Pick buttons you want to switch OFF')                    #GB
+          call afftxt(ptout)
+        return
+
+28    continue ! reflexe designable
+          call instxt(ptout
+     +       ,'Montrez les boutons a rendre DESIGNABLE')                #FR
+c    +       ,'Pick buttons you want to PICKABLE')                      #GB
+          call afftxt(ptout)
+        return
+
+29    continue  ! reflexe changer_fenetre 
+          call instxt(ptout
+     +       ,'Montrez 2 positions pour CHANGER LA FENETRE')            #FR
+c    +       ,'Pick 2 positions to CHANGE THE WINDOW')                  #GB
+          call afftxt(ptout)
+        return
+
+30    continue   ! reflexe editer_couleur_txt_off 
+          k=2
+          bool=.false.
+          call instxt(ptout,'Choisissez la case pour editer'            #FR
+     +                      //' la couleur du TEXTE OFF')               #FR
+c         call instxt(ptout,'Pick the color for editing '               #GB
+c    +                      //' the color of the TEXT OFF ')            #GB
+3000      continue
+          call afftxt(ptout)
+          call choixcoul(nucoul,ptout,bool,topcoul,'menus')
+          call instxt(ptout,'editer la couleur')
+          call afftxt(ptout)
+          call couleur1(rvb(1,k,nucoul),rvb(2,k,nucoul),rvb(3,k,nucoul)
+     +               ,ptout,'menus')
+c          ! mise a jour de tcbut)
+          call setcol(rvb(1,k,nucoul),rvb(2,k,nucoul),rvb(3,k,nucoul))
+          call inqnco(tcbut(k,nucoul))
+        return
+
+31    continue   ! reflexe editer_couleur_fnd_off 
+         k=1
+         bool=.false.
+         call instxt(ptout,'Choisissez la case pour editer'             #FR
+     +                      //' la couleur du FOND OFF')                #FR
+c         call instxt(ptout,'Pick the color for editing '               #GB
+c    +                      //' the color of the BACK GROUND OFF ')     #GB
+        goto 3000
+
+32    continue   ! reflexe editer_couleur_txt_on 
+         k=4
+         bool=.true.
+         call instxt(ptout,'Choisissez la case pour editer'             #FR
+     +                      //' la couleur du TEXTE ON')                #FR
+c         call instxt(ptout,'Pick the color for editing '               #GB
+c    +                      //' the color of the TEXT ON ')             #GB
+       goto 3000
+
+33    continue   ! reflexe editer_couleur_fnd_on 
+         k=3
+         bool=.true.
+         call instxt(ptout,'Choisissez la case pour editer'             #FR
+     +                      //' la couleur du FOND ON')                 #FR
+c         call instxt(ptout,'Pick the color for editing '               #GB
+c    +                      //' the color of the BACK GROUND ON ')      #GB
+        goto 3000
+
+34    continue  ! reflexe creer couleur 
+          nbcoul=nbcoul+1
+          nucoul=nbcoul
+          do j=1,4   ! mise a jour de tcbut)
+            tcbut(j,nbcoul)=tcbut(j,nbcoul-1)
+            do i=1,3
+              rvb(i,j,nbcoul)=rvb(i,j,nbcoul-1)
+            enddo
+          enddo
+          do k=1,4
+            if(k.eq.1)then
+              call instxt(ptout,'editer la couleur du FOND OFF')        #FR
+C            call instxt(ptout,'edit the BACK_GROUND color OFF')        #GB
+            elseif(k.eq.2)then
+              call instxt(ptout,'editer la couleur du TEXTE OFF')       #FR
+C             call instxt(ptout,'edit the TEXT color OFF')              #GB
+            elseif(k.eq.3)then
+              call instxt(ptout,'editer la couleur du FOND ON')         #FR
+C            call instxt(ptout,'edit the BACK_GROUND COLOR ON')         #GB
+            elseif(k.eq.4)then
+              call instxt(ptout,'editer la couleur du TEXTE ON')        #FR
+C             call instxt(ptout,'edit the TEXT color ON')               #GB
+            endif
+            call afftxt(ptout)
+            call couleur1(rvb(1,k,nucoul),rvb(2,k,nucoul)
+     +               ,rvb(3,k,nucoul),ptout,'menus')
+c          ! mise a jour de tcbut)
+            call setcol(rvb(1,k,nucoul),rvb(2,k,nucoul),rvb(3,k,nucoul))
+            call inqnco(tcbut(k,nucoul))
+          enddo
+        return
+
+35    continue  ! reflexe bidon 
+        call bonoff(ptbut,onof)
+        return
+
+36    continue 
+        return
+
+37    continue ! reflexe apparence
+          call instxt(ptout,'Donnez le NUMERO D''APPARENCE des boutons')#FR
+          call instxt(ptout,'  Si BOUTON:')                             #FR
+          call instxt(ptout,'      0= normal avec entourage a 8 cotes') #FR
+          call instxt(ptout,'      1= avec entourage rectangulaire')    #FR
+          call instxt(ptout,'      2= sans entourage')                  #FR
+          call instxt(ptout,'  Si CURSEUR:')                            #FR
+          call instxt(ptout,'      0= cadran lineaire horizontal'       #FR
+     +                            //' et aiguille triangulaire')        #FR
+          call instxt(ptout,'      1= cadran lineaire horizontal'       #FR
+     +                           //' et aiguille rectangulaire')        #FR
+          call instxt(ptout,'      2= cadran lineaire vertical'         #FR
+     +                           //' et aiguille rectangulaire')        #FR
+          call instxt(ptout,'      3= cadran circulaire horizontal'     #FR
+     +                           //' et aiguille rectangulaire')        #FR
+          call instxt(ptout,'      4= cadran circulaire vertical'       #FR
+     +                           //' et aiguille rectangulaire')        #FR
+          call instxt(ptout,'      5= cadran lineaire horizontal'       #FR
+     +                             //' et  valeur digitale')            #FR
+          call instxt(ptout,'  Si INTXT:')                              #FR
+          call instxt(ptout,'      0= entree de texte normal')          #FR
+          call instxt(ptout,'      1= entree de valeurs (calculette)')  #FR
+          call instxt(ptout,'  Si OUTXT:')                              #FR
+          call instxt(ptout,'      0= normale avec numero de ligne')    #FR
+          call instxt(ptout,'      1= sans numero de ligne')            #FR
+          call afftxt(ptout)
+
+C         call instxt(ptout,'Enter the buttons appearence number ')     #GB
+C         call instxt(ptout,'  If BUTTON:')                             #GB
+C         call instxt(ptout,'      0= normal with 8 surrounding lines') #GB
+C         call instxt(ptout,'      1= with surrounding square')         #GB
+C         call instxt(ptout,'      2= without surrounding')             #GB
+C         call instxt(ptout,'  If CURSOR:')                             #GB
+C         call instxt(ptout,'      0= horizontal linear dial'           #GB
+C    +                            //' with triangular needle')          #GB
+C         call instxt(ptout,'      1= horizontal linear dial'           #GB
+C    +                           //' with square needle')               #GB
+C         call instxt(ptout,'      2= vertical linear dial'             #GB
+C    +                           //' with square needle')               #GB
+C         call instxt(ptout,'      3= horizontal circular dial'         #GB
+C    +                           //' with square needle')               #GB
+C         call instxt(ptout,'      4= vertical circular dial'           #GB
+C    +                           //' with square needle')               #GB
+C         call instxt(ptout,'      5= horizontal linear dial'           #GB
+C    +                             //' with  digital values ')          #GB
+C         call instxt(ptout,'  If INTXT:')                              #GB
+C         call instxt(ptout,'      0=  normal text input')              #GB
+C         call instxt(ptout,'      1=  values input (calculette)')      #GB
+C         call instxt(ptout,'  If OUTXT:')                              #GB
+C         call instxt(ptout,'      0= normal with line number')         #GB
+C         call instxt(ptout,'      1= without line number')             #GB
+C         call afftxt(ptout)
+
+        return
+
+38    continue ! reflexe angle min 
+          call instxt(ptout
+     +    ,'Donnez l'' ANGLE EN DEGRES DU DEBUT DU CADRAN D''UN CURSEUR'#FR
+     +    // 'ANGULAIR')                                                #FR
+C    +    ,'Enter  ANGLE IN DEGREES OF THE BEGINING OF A ANGULAR CURSOR'#GB
+C    +    // 'DIAL')                                                    #GB
+          call afftxt(ptout)
+        return
+
+39    continue ! reflexe angle max 
+          call instxt(ptout
+     +   ,'Donnez l'' ANGLE EN DEGRES DU CADRAN D''UN CURSEUR ANGULAIR')#FR
+C    +   ,'Enter  ANGLE IN DEGREES OF A ANGULAR CURSOR DIAL')           #GB
+          call afftxt(ptout)
+        return
+
+40    continue !reflexe couleur fond du menu 
+          call instxt(ptout,'Choisissez LA COULEUR DU FOND DU MENU')    #FR
+C         call instxt(ptout,'Choose the BACK_GROUND COLOR OF A MENU')   #GB
+          call afftxt(ptout)
+c          call choixcoul(nucoul,ptout,.true.,topcoul,'menus')
+          call couleur1(rvb(1,3,colmn),rvb(2,3,colmn),rvb(3,3,colmn)
+     +               ,ptout,'menus')
+          do j=1,4   ! mise a jour de tcbut)
+            call setcol(rvb(1,j,colmn),rvb(2,j,colmn),rvb(3,j,colmn))
+            call inqnco(tcbut(j,colmn))
+          enddo
+        return
+
+      end
+c----------------------------------------------------------------------------------------
+      logical function helpp1(ptbut,car,token)
+      integer ptbut,token
+      character*1 car
+c     fait le help du bouton ptbut 
+c    en in:
+c      ptbut = pointeur sur bouton sur lequel on a commencer de taper du texte
+c      car   = caracter taper
+c      token = icode du bouton toucher
+c    en out:
+c      help = true si on a pu faire un HELP
+c     token =0 car on n'a rien clique
+      include 'boutons.ins'
+      include 'edit_but.ins'
+      include 'key_board.ins'
+      include 'edit_but_prefixes.ins'
+      external pticod,longg
+      integer pticod,longg
+c ======================================================================
+      integer typbt,icod,lcod,litm,rflx
+      character*132 cod,itm
+      logical onof,desbt,afic
+      real valgr
+      character*255 buf
+      character*255 buf1
+      integer nfic2,i,k,status
+      character*13 namhlp
+      logical find,find1
+      data namhlp/'edit_but.help'/
+      
+      helpp1=.false.
+      if(car.ne.help)then
+        return
+      elseif(ptbut.le.0)then
+        call instxt(ptout,'Pour avoir un HELP:'                         #FR
+     +    //' Il faut cliquer  un bouton avec la touche HELP!')         #FR
+C       call instxt(ptout,'To have HELP:'                               #GB
+C    +    //' You must click a button with the HELP key!')              #GB
+        call afftxt(ptout)
+        call dring
+        return
+      endif
+       
+      find1=.false.
+        call trunit(nfic2)     ! xxxx.help 
+        call ouvrir(nfic2,prefixe(1:lprefixe)//namhlp
+     +                         ,'FORMATTED,OLD',0,status)
+        if(status.ne.0)then
+          call instxt(ptout,
+     +    'HELP:ERREUR a l''ouverture du fichier "'//namhlp//'"')       #FR
+C    +    'HELP:ERROR while opening file "'//namhlp//'"')               #GB
+          call afftxt(ptout)
+          return
+        endif
+        call instxt(ptout,
+     + ' #####################  HELP  ######################')
+c       pour savoir sur quel bouton il avait commencer de taper du texte 
+        call inqbut(ptbut,typbt,cod,lcod,icod,itm,litm,valgr
+     +             ,onof,desbt,afic,rflx)  
+        find=.false.
+1       continue
+        read(nfic2,'(i4,a)',end=999,err=998)i,buf
+        if(i.eq.-2)then
+          if(find)then
+            find=.false.
+          endif
+          goto 1
+        elseif(i.eq.icod)then ! on a trouve le bouton 
+          if(find)then
+            call instxt(ptout,buf)
+          else
+            find=.true.
+            k=longg(buf)
+            write(buf1,'(a,i4)')'BOUTON   '//buf(1:k)//' =',i
+            call instxt(ptout,buf1)
+          endif
+          find1=.true.
+          goto 1
+        else
+          if(find)then
+            goto 997
+          else
+            goto 1
+          endif
+        endif
+c       end of file
+999     continue
+        close (nfic2)
+       
+      if(.not.find1)then
+        call instxt(ptout,'HELP n''a pas trouve????')                   #FR
+        call instxt(ptout,'Pour avoir un help il faut cliquer un')      #FR
+        call instxt(ptout,' bouton DESIGNABLE avec la touche "help".')  #FR
+C       call instxt(ptout,'HELP has not find????')                      #GB
+C       call instxt(ptout,'To have a HELP you must click a')            #GB
+C       call instxt(ptout,'CLICKABLE button with the key "help".')      #GB
+        call dring
+      endif
+      helpp1=.true.
+      token=0
+      call afftxt(ptout)
+      return
+
+c     err
+998   continue 
+      call instxt(ptout,
+     + 'HELP: erreur de lecture dans fichier "'//namhlp//'"')           #FR
+C    + 'HELP: error while reading file "'//namhlp//'"')                 #GB
+      print*,'i=',i,' buf="',buf,'"'
+      call dring
+      goto 997
+
+c     fin  ok
+997   continue
+      close (nfic2)
+      helpp1=.true.
+      token=0
+      call afftxt(ptout)
+      end
+c----------------------------------------------------------------------------------------
+      subroutine  grille(f,nx,ny)
+      integer nx,ny
+      real f(4)
+      include 'boutons.ins'
+c==========================================================================
+      real dx,dy
+      integer i
+      
+      call draw3(1)
+      call thick(mince)
+      call fentr2(f(1),f(2),f(3),f(4))
+      call masqu2(f(1),f(2),f(3),f(4))
+      dx=(f(2)-f(1))/nx
+      dy=(f(4)-f(3))/ny
+      
+      do i=0,nx
+        call mov2to(f(1)+i*dx,f(3))
+        call lin2of(0.,f(4)-f(3))
+      enddo
+      do i=0,ny
+        call mov2to(f(1),f(3)+i*dy)
+        call lin2of(f(2)-f(1),0.)
+      enddo
+      call fentr2(ecran(1),ecran(2),ecran(3),ecran(4))
+      call masqu2(ecran(1),ecran(2),ecran(3),ecran(4))
+      end
+c-----------------------------------------------------------------------------------------                                
+      real function round(x,n)
+c     arrondi de x sur un grille de n entre 0...1
+      real x
+      integer n
+c====================================================================================  
+      integer i
+
+      i=nint(x*n)
+      round=float(i)/float(n)
+      end
+
+c-----------------------------------------------------------------------
+      subroutine readbt(nfic,namfic)
+c     lit un fichier asci de description de boutons
+      integer nfic
+      character*(*) namfic
+c ======================================================================
+       include 'external_boutons.ins'
+       include 'boutons.ins'
+       include 'edit_but.ins'
+       external round
+       real round
+c ======================================================================
+      integer i,j,status,pt,nbl,nbbmx,nbb
+      character*16 buf
+      character*255 buffer
+      character*255 nomfic
+      integer lnom
+                          
+      nomfic=namfic(1:len(namfic))//'.boutons'
+      lnom=longg(nomfic)
+      open(nfic,file=nomfic(1:lnom),form='FORMATTED'
+     +        ,status='OLD',iostat=status)
+      if(status.ne.0)then
+        write(buffer,'(a,a,a)')'READBT: erreur a l''OPEN de "'          #FR
+C       write(buffer,'(a,a,a)')'READBT: error while opening "'          #GB
+     +        ,nomfic(1:lnom),''''
+        call instxt(ptout,buffer)
+        call afftxt(ptout)
+        return
+      else
+        write(buffer,'(a,a,a)')'READBT: ouverture de:"'                 #FR
+C       write(buffer,'(a,a,a)')'READBT: open:"'                         #GB
+     +       ,nomfic(1:lnom),'"'
+        call instxt(ptout,buffer)
+        call afftxt(ptout)
+      endif
+      nbl=1
+c     nombre de boutons
+      read(nfic,*,end=888,err=999)nbbmx
+      nligtx=nbligt ! premiere ligne de libre 
+      do nbb=1,nbbmx
+       nbbutc=nbbutc+1
+       pt=mxbut-nbbutc+1
+c       print*,'pt=',pt,' nbbutc=',nbbutc
+       if(pt.le.nbbut)then
+          call instxt(ptout,'PLUS DE PLACE LIBRE POUR LES BOUTONS!!!!') #FR
+C         call instxt(ptout,'NO MORE ROOM FOR BUTTONS!!!!')             #GB
+          call afftxt(ptout)
+          print*,'readbut:mxbut=',mxbut,' nbbutc=',nbbutc
+          return
+       endif
+       nbl=nbl+1
+       read(nfic,*,end=888,err=999)buf
+     +      ,item(pt),code(pt),icode(pt)
+     +      ,(xynorm(i,pt),i=1,4),butcol(pt),reflx(pt)
+     +      ,onoff(pt),affic(pt),desbut(pt),appear(pt)
+       butcol(pt)=butcol(pt)+nbcoul     ! decalage des indices des couleurs 
+       litem(pt)=longg(item(pt))
+       lcode(pt)=longg(code(pt))
+       xynorm(1,pt)=max(0.,round(xynorm(1,pt),int(valgra(ptnx))))
+       xynorm(2,pt)=min(1.,round(xynorm(2,pt),int(valgra(ptnx))))
+       xynorm(3,pt)=max(0.,round(xynorm(3,pt),int(valgra(ptny))))
+       xynorm(4,pt)=min(1.,round(xynorm(4,pt),int(valgra(ptny))))
+       if(buf.eq.'bout')then
+         typbut(pt)=but
+       elseif(buf.eq.'cadr')then
+         typbut(pt)=cadr
+         nbline(pt)=1
+         siztxt(pt)=0.5
+       elseif(buf.eq.'comm')then
+         typbut(pt)=comment
+       elseif(buf.eq.'ecran')then
+         typbut(pt)=tecran
+         nbline(pt)=1
+         siztxt(pt)=0.5
+       elseif(buf.eq.'intxt')then
+         nbl=nbl+1
+         read(nfic,*,end=888,err=999)memtxt(pt),siztxt(pt)
+         typbut(pt)=intxt
+         onoff(pt)=.false.    ! intxt en off   
+         nbline(pt)=1  
+         nligtx=nligtx+1
+         pttxt(pt)=nligtx     ! adresse de la memoire de texte 
+         bastxt(pt)=nligtx    ! bas du texte 
+         pretxt(pt)=nligtx    ! 1ere ligne vue 
+         nligtx=nligtx+memtxt(pt)-1 ! pres pour le coup suivant
+       elseif(buf.eq.'outxt')then
+         nbl=nbl+1
+         read(nfic,*,end=888,err=999)memtxt(pt),siztxt(pt)
+         typbut(pt)=outxt
+         nligtx=nligtx+1
+         pttxt(pt)=nligtx     ! adresse de la memoire de texte 
+         bastxt(pt)=nligtx    ! bas du texte 
+         pretxt(pt)=nligtx    ! 1ere ligne vue 
+         nligtx=nligtx+memtxt(pt)-1 ! pres pour le coup suivant
+       elseif(buf.eq.'curs')then
+         nbl=nbl+1
+         angles(1,pt)=0.
+         angles(2,pt)=pi/2.
+         if(appear(pt).le.2.or.appear(pt).eq.5)then
+           read(nfic,*,end=888,err=999)nbgrad(pt)
+     +             ,minmax(1,pt),minmax(2,pt),valgra(pt)
+         elseif(appear(pt).le.4)then
+           read(nfic,*,end=888,err=999)nbgrad(pt)
+     +             ,minmax(1,pt),minmax(2,pt),valgra(pt)
+     +             ,angles(1,pt),angles(2,pt)
+         endif
+         typbut(pt)=curs
+         nbline(pt)=1
+         valgra(pt)=min(max(valgra(pt),minmax(1,pt))
+     +                                      ,minmax(2,pt)) 
+       else
+         print*,'READBT:typ inconnu "',buf(1:4),'" bouton=',mxbut-nbbutc#FR
+C        print*,'READBT:unknown typ "',buf(1:4),'" button=',mxbut-nbbutc#GB
+         nbbutc=nbbutc-1
+       endif   
+       siztxt(pt)=max(siztxt(pt),0.1)
+      enddo  
+
+c     lecture des rvb
+1     continue
+       nbcoul=nbcoul+1
+       nbl=nbl+1
+       read(nfic,*,end=888,err=999)((rvb(i,j,nbcoul),i=1,3),j=1,4)
+       do j=1,4   ! mise a jour de tcbut)
+         call setcol(rvb(1,j,nbcoul),rvb(2,j,nbcoul),rvb(3,j,nbcoul))
+         call inqnco(tcbut(j,nbcoul))
+       enddo
+      goto 1
+
+999   continue ! erreure de lecture
+      write(buffer,'(a,a,a,i3)')'READBT: erreur de lecture dans "'      #FR
+     +          ,namfic(1:len(namfic)),'" a la ligne:',nbl              #FR
+C     write(buffer,'(a,a,a,i3)')'READBT: error while reading "'         #GB
+C    +          ,namfic(1:len(namfic)),'" at line number:',nbl          #GB
+      call instxt(ptout,buffer)
+      call instxt(ptout,'"'//buf//'"')
+      call afftxt(ptout)
+
+888   continue ! end of file
+      close(nfic)
+c      print*,'NBBUTC=',nbbutc
+      end 
+c-------------------------------------------------------------------------
+      subroutine quid1(pt)
+      integer pt
+c     imprime les valeurs associees a pt
+c===================================================================
+       include 'boutons.ins'
+       include 'edit_but.ins'
+       include 'external_boutons.ins'
+       external round
+       real round
+c ======================================================================
+      character*255 buf
+      integer i
+
+
+        if(typbut(pt).eq.but)then
+           buf='type du bouton= "BOUTON"'
+        elseif(typbut(pt).eq.cadr)then 
+           buf='type du bouton= "CADRE"'
+        elseif(typbut(pt).eq.comment)then
+           buf='type du bouton= "COMMENTAIRE"'
+        elseif(typbut(pt).eq.tecran)then
+           buf='type du bouton= "ECRAN"'
+        elseif(typbut(pt).eq.intxt)then 
+           buf='type du bouton= "INTEXT"'
+        elseif(typbut(pt).eq.outxt)then 
+           buf='type du bouton= "OUTXT"'
+        elseif(typbut(pt).eq.curs)then
+           buf='type du bouton= "CURSEUR"' 
+        else
+           buf='TYPE DU BOUTON= "UNKNOWN!!!!!!"' 
+           print*,' type=',typbut(pt)
+        endif
+        call instxt(ptout,buf)
+        write(buf,'(a,i2)')'   apparence=',appear(pt)
+        call instxt(ptout,buf)
+        if(typbut(pt).eq.curs)then
+          if(appear(pt).eq.0)then
+          call instxt(ptout,'       cadran lineaire horizontal'         #FR
+     +                            //' et aiguille triangulaire')        #FR
+C         call instxt(ptout,'       horizontal linear dial'             #GB
+C    +                            //' with triangular needle')          #GB
+          elseif(appear(pt).eq.1)then
+          call instxt(ptout,'       cadran lineaire horizontal'         #FR
+     +                           //' et aiguille rectangulaire')        #FR
+C         call instxt(ptout,'       horizontal linear dial'             #GB
+C    +                           //' with square needle')               #GB
+          elseif(appear(pt).eq.2)then
+          call instxt(ptout,'       cadran lineaire vertical'           #FR
+     +                           //' et aiguille rectangulaire')        #FR
+C         call instxt(ptout,'       vertical linear dial'               #GB
+C    +                           //' with square needle')               #GB
+          elseif(appear(pt).eq.3)then
+          call instxt(ptout,'       cadran circulaire horizontal'       #FR
+     +                           //' et aiguille rectangulaire')        #FR
+C         call instxt(ptout,'       horizontal circular dial'           #GB
+C    +                           //' with square needle')               #GB
+          elseif(appear(pt).eq.4)then
+          call instxt(ptout,'       cadran circulaire vertical'         #FR
+     +                           //' et aiguille rectangulaire')        #FR
+C         call instxt(ptout,'       vertical circular dial'             #GB
+C    +                           //' with square needle')               #GB
+          elseif(appear(pt).eq.5)then
+          call instxt(ptout,'       cadran lineaire horizontal'         #FR
+     +                           //' et valeur digitale')               #FR
+C         call instxt(ptout,'       horizontal linear dial'             #GB
+C    +                             //' with  digital values ')          #GB
+          endif
+        elseif(typbut(pt).eq.outxt)then
+          if(appear(pt).eq.0)then
+          call instxt(ptout,'       avec numeros des lignes')           #FR
+C         call instxt(ptout,'       with number line')                  #GB
+          elseif(appear(pt).eq.1)then
+          call instxt(ptout,'       sans numeros des lignes')           #FR
+C         call instxt(ptout,'       without number line')               #GB
+          endif
+        elseif(typbut(pt).eq.intxt)then
+          if(appear(pt).eq.0)then
+          call instxt(ptout,'       entree de texte normal')            #FR
+C         call instxt(ptout,'       normal text input')                 #GB
+          elseif(appear(pt).eq.1)then
+          call instxt(ptout,'       entree de valeurs (calculette)')    #FR
+C         call instxt(ptout,'       values input      (calculette)')    #GB
+          endif
+        endif
+        write(buf,'(a)') '   code="'//code(pt)(1:lcode(pt))//'"'
+        call instxt(ptout,buf)
+        write(buf,'(a,i4)') '   icode=',icode(pt)
+        call instxt(ptout,buf)
+        write(buf,'(a)') '   texte="'//item(pt)(1:litem(pt))//'"'
+        call instxt(ptout,buf)
+        write(buf,'(a,i4)') '   numero du reflexe=',reflx(pt)           #FR
+C       write(buf,'(a,i4)') '   reflex number=    ',reflx(pt)           #GB
+        call instxt(ptout,buf)
+        write(buf,'(a,i4)') '   numero des couleurs =',butcol(pt)       #FR
+C       write(buf,'(a,i4)') '   colors number =      ',butcol(pt)       #GB
+        call instxt(ptout,buf)
+        buf='   etat initial:  ON ,       AFFICHABLE,       DESIGNABLE' #FR
+C       buf='   initial state: ON ,        DRAWABLE,         PICKABLE ' #GB
+        if(.not.onoff(pt))buf(19:21)='OFF'
+        if(.not.afibut(pt))buf(26:28)='PAS'
+        if(.not.desbut(pt))buf(44:46)='PAS'
+        call instxt(ptout,buf)
+        if(typbut(pt).eq.intxt)then 
+          write(buf,'(a,i4)')
+     +             '   Nombre de lignes memorisees:',memtxt(pt)         #FR
+C    +             '   Number of memorized lines:',memtxt(pt)           #GB
+          call instxt(ptout,buf)
+          buf='   Taille des caracteres en cm.'
+          call encod(dble(siztxt(pt)),0.01D0,buf(34:),i)
+          call instxt(ptout,buf)
+        elseif(typbut(pt).eq.outxt)then 
+          write(buf,'(a,i4)')
+     +              '   Nombre de lignes memorisees:',memtxt(pt)        #FR
+C    +              '   Number of memorized lines:',memtxt(pt)          #GB
+          call instxt(ptout,buf)
+          write(buf,'(a,i4)') '   Nombre de lignes vues:',nbline(pt)    #FR
+C         write(buf,'(a,i4)') '   Number of lines to be viewed:'        #GB
+c    +                     ,nbline(pt)                                  #GB
+          call instxt(ptout,buf)
+c              12345678901234567890123456789012345678901234567890
+c              0        1         2         3         4
+          buf='   Taille des caracteres en cm.'                         #FR
+C         buf='   Character size in cm.       '                         #GB
+          call encod(dble(siztxt(pt)),0.01D0,buf(34:),i)
+          call instxt(ptout,buf(1:34+i))
+        elseif(typbut(pt).eq.curs)then
+c              12345678901234567890123456789012345678901234567890
+c              0        1         2         3         4
+          buf='   Valeur minimum:'                                      #FR
+C         buf='   minimum value: '                                      #GB
+          call encod(dble(minmax(1,pt)),0.0001D0,buf(21:),i)
+          call instxt(ptout,buf)
+          buf='   Valeur maximum:'                                      #FR
+C         buf='   maximum value: '                                      #GB
+          call encod(dble(minmax(2,pt)),0.0001D0,buf(21:),i)
+          call instxt(ptout,buf)
+          buf='   Valeur initiale:'                                     #FR
+C         buf='   Initial value:  '                                     #GB
+          call encod(dble(valgra(pt)),0.0001D0,buf(21:),i)
+          call instxt(ptout,buf)
+          if(appear(pt).ne.5)then
+            write(buf,'(a,i4)') '   Nombre de graduations:',nbgrad(pt)  #FR
+C           write(buf,'(a,i4)') '   Number of graduations:',nbgrad(pt)  #GB
+            call instxt(ptout,buf)
+          endif
+          if(appear(pt).eq.3.or.appear(pt).eq.4)then
+            write(buf,'(a,f8.3,a)') '   Angle du debut du cadran:'      #FR
+C           write(buf,'(a,f8.3,a)') '   begining Dial angle:'           #GB
+     +                    ,angles(1,pt)*180./pi,' Degres'
+            call instxt(ptout,buf)
+            write(buf,'(a,f8.3,a)') '   Angle du cadran:'               #FR
+C           write(buf,'(a,f8.3,a)') '   Dial angle:'                    #GB
+     +                    ,angles(2,pt)*180./pi,' Degres'
+            call instxt(ptout,buf)
+          endif
+        endif
+c        write(buf,'(a,f8.4,a,f8.4)')' xmin=',xynorm(1,pt)
+c     +                              ,'xmax=',xynorm(2,pt)
+c        call instxt(ptout,buf)
+c        write(buf,'(a,f8.4,a,f8.4)')' ymin=',xynorm(3,pt)
+c     +                              ,'ymax=',xynorm(4,pt)
+c        call instxt(ptout,buf)
+
+        call afftxt(ptout)
+      end
+c-----------------------------------------------------------------------
+      subroutine writbt(nfic,namfic,f)
+c     ecrit un fichier asci de description de boutons
+      integer nfic
+      character*(*) namfic
+      real f(4) ! fenetre utilisateur en relatif 
+c ======================================================================
+       include 'external_boutons.ins'
+       include 'boutons.ins'
+       include 'edit_but.ins'
+c ======================================================================
+      integer i,j,k,status,status1,status2,pt,lbuf,nbl
+      integer indx(maxite),nbb
+      character*255 buffer
+      character*16 buf
+      character*255 nomfic
+      character*255 parfic
+      character*255 grafic
+      integer lnom,nbrvb
+     
+      nomfic=namfic(1:len(namfic))//'.boutons'
+      parfic=namfic(1:len(namfic))//'.ftn_ins'
+      grafic=namfic(1:len(namfic))//'.gra_ins'
+      lnom=len(namfic)+8
+      open(nfic,file=nomfic(1:lnom),form='FORMATTED'
+     +        ,iostat=status)
+      open(nfic+1,file=parfic(1:lnom),form='FORMATTED'
+     +        ,iostat=status1)
+      open(nfic+2,file=grafic(1:lnom),form='FORMATTED'
+     +        ,iostat=status2)
+      if(status.ne.0.or.status1.ne.0.or.status2.ne.0)then
+        write(buffer,'(a,a,a)')'WRITBT: erreur a l''OPEN de "'          #FR
+C       write(buffer,'(a,a,a)')'WRITBT: error while opening "'          #GB
+     +        ,nomfic(1:lnom),'''...'
+        call instxt(ptout,buffer)
+        call afftxt(ptout)
+        call dring
+        close(nfic,iostat=status)
+        close(nfic+1,iostat=status)
+        close(nfic+2,iostat=status)
+        return
+      endif
+      do i=1,maxcol
+        indx(i)=0
+      enddo
+      nbb=0 ! nombre de boutons 
+      do pt=mxbut,mxbut-nbbutc+1,-1
+        if(typbut(pt).ne.0)then
+          nbb=nbb+1
+c         rvb des couleurs associees a ce bouton
+          indx(butcol(pt))=-1 ! flag rvb utilise 
+        endif
+      enddo
+c     comptage des rvb
+      nbrvb=0 
+      do i=1,maxcol
+        if(indx(i).ne.0)then   ! si utilise 
+         nbrvb=nbrvb+1
+         indx(i)=nbrvb
+        endif
+      enddo
+c     on ecrit la premiere ligne ( nombre de boutons, commentaire )
+      nbl=1
+      write(nfic,'(i4,a)',err=999)  nbb,
+     +    '  type     item     code  icode'
+     +  //'          xynorm                    couleur/tcbut reflexe'
+     +  //' on/off affiche design apparence'
+      do pt=mxbut,mxbut-nbbutc+1,-1
+      if(typbut(pt).ne.0)then
+        if(typbut(pt).eq.but)then
+           buf='bout'
+           lbuf=4
+        elseif(typbut(pt).eq.cadr)then 
+           buf='cadr'
+           lbuf=4
+        elseif(typbut(pt).eq.comment)then
+           buf='comm'
+           lbuf=4
+        elseif(typbut(pt).eq.tecran)then
+           buf='ecran'
+           lbuf=5
+        elseif(typbut(pt).eq.intxt)then 
+           buf='intxt'
+           lbuf=5
+        elseif(typbut(pt).eq.outxt)then 
+           buf='outxt'
+           lbuf=5
+        elseif(typbut(pt).eq.curs)then
+           buf='curs'
+           lbuf=4
+        endif
+       nbl=nbl+1
+       if(typbut(pt).ne.comment.and.typbut(pt).ne.cadr)then
+         write(nfic+1,'(6x,a,a)')'integer ',code(pt)(1:lcode(pt))
+         write(nfic+1,'(6x,a,a,a,i9,a)')
+     +       'parameter(',code(pt)(1:lcode(pt)),'=',icode(pt),')'
+         write(nfic+2,'(6x,a,t30,a,i9,a)')
+     +       code(pt)(1:lcode(pt)),'=',icode(pt),';'
+       endif
+       write(nfic,'(9a,i5,4g13.5,2i4,3L3,i3)',err=999)
+     +       '''',buf(1:lbuf),''' '
+     +      ,'''',item(pt)(1:litem(pt)),''' '
+     +      ,'''',code(pt)(1:lcode(pt)),''' ',icode(pt)
+     +      ,(xynorm(i,pt),i=1,4),indx(butcol(pt)),reflx(pt)
+     +      ,onoff(pt),afibut(pt),desbut(pt),appear(pt)
+        if(typbut(pt).eq.intxt)then 
+          write(nfic,*,err=999) memtxt(pt),siztxt(pt)
+     +                  ,' ! nombre lignes memorisees, taille caracs '
+        elseif(typbut(pt).eq.outxt)then 
+          write(nfic,*,err=999) memtxt(pt),siztxt(pt)
+     +                  ,' ! nombre lignes memorisees, taille caracs '
+        elseif(typbut(pt).eq.curs)then
+          if(appear(pt).le.2.or.appear(pt).eq.5)then
+            write(nfic,'(i5,3g13.5)',err=999) nbgrad(pt)
+     +             ,minmax(1,pt),minmax(2,pt),valgra(pt)
+          elseif(appear(pt).le.4)then
+            write(nfic,'(i5,5g13.5)',err=999) nbgrad(pt)
+     +             ,minmax(1,pt),minmax(2,pt),valgra(pt)
+     +             ,angles(1,pt),angles(2,pt)
+          endif
+        endif
+      endif
+      enddo
+c      do pt=mxbut,mxbut-nbbutc+1,-1
+c        if(typbut(pt).ne.0)then
+c          print*,'pt=',pt,' butcol=',butcol(pt)
+c        endif       
+c      enddo
+c     ecrit le nombre de couleurs
+      write(nfic,*,err=999)nbrvb      
+      do i=1,maxcol
+        if(indx(i).ne.0)then   ! si utilise 
+c         rvb des couleurs associees aux bouton
+          write(nfic,'(12g13.5)',err=999)((rvb(j,k,i),j=1,3),k=1,4)
+c          print*,'i=',i,'   rvb=',((rvb(j,k,i),j=1,3),k=1,4)
+        endif
+      enddo
+      close(nfic)
+      close(nfic+1)
+      close(nfic+2)
+      goto 10000  
+
+999   continue ! erreure d'ecriture
+      write(buffer,'(a,a,a,i3)')'WRITBT: erreur d''ecriture dans "'     #FR
+     +          ,nomfic(1:lnom),'" a la ligne:',nbl                     #FR
+C     write(buffer,'(a,a,a,i3)')'WRITBT: error while writing in "'      #GB
+C    +          ,nomfic(1:lnom),'" at line number:',nbl                 #GB
+      call instxt(ptout,buffer)
+      call instxt(ptout,'"'//buf//'"')
+      call afftxt(ptout)
+      call dring
+      close(nfic)
+      return
+
+10000 continue
+cxc           ecriture d'un fichier sous forme de data FORTRAN
+cx      nomfic=namfic(1:len(namfic))//'_data_boutons.ins'
+cx      lnom=len(namfic)+17
+cx      open(nfic,file=nomfic(1:lnom),form='FORMATTED'
+cx     +        ,iostat=status)
+cx      if(status.ne.0)then
+cx        print*,'writbt:erreur a l''ouverture',status,' '''
+cx     +        ,nomfic(1:lnom),''''
+cx        print*,' nfic=',nfic
+cx        return
+cx      endif
+cx      write(nfic,*)'      logical T,F'
+cx      write(nfic,*)'      parameter(T=.true.,F=.false.)'
+cx      i=0
+cx      do pt=mxbut,mxbut-nbbutc+1,-1
+cx        if(typbut(pt).gt.0)then
+cx          i=i+1
+cx          write(nfic,*)'      typbut(',pt,')=',typbut(pt)
+cx          write(nfic,*)'      litem(',pt,')=',litem(pt)
+cx          write(nfic,*)
+cx     +      '      item(',pt,')=''',item(pt)(1:litem(pt)),''''
+cx          write(nfic,*)'      lcode(',pt,')=',lcode(pt)
+cx          write(nfic,*)
+cx     +     '      code(',pt,')=''',code(pt)(1:lcode(pt)),''''
+cx          write(nfic,*)'      icode(',pt,')=',icode(pt)
+cx          write(nfic,*)'      xynorm(1,',pt,')=',xynorm(1,pt)
+cx          write(nfic,*)'      xynorm(2,',pt,')=',xynorm(2,pt)
+cx          write(nfic,*)'      xynorm(3,',pt,')=',xynorm(3,pt)
+cx          write(nfic,*)'      xynorm(4,',pt,')=',xynorm(4,pt)
+cx          write(nfic,*)'      siztxt(',pt,')=',siztxt(pt)
+cx          write(nfic,*)'      butcol(',pt,')=',butcol(pt)
+cx          write(nfic,*)'      reflx(',pt,')=',reflx(pt)
+cx          write(nfic,*)'      onoff(',pt,')=',onoff(pt)
+cx          write(nfic,*)'      affic(',pt,')=',afibut(pt)
+cx          write(nfic,*)'      desbut(',pt,')=',desbut(pt)
+cx          write(nfic,*)'      nbline(',pt,')=',nbline(pt)
+cx          write(nfic,*)'      valgra(',pt,')=',valgra(pt)
+cx          write(nfic,*)'      pttxt(',pt,')=',pttxt(pt)
+cx          write(nfic,*)'      bastxt(',pt,')=',bastxt(pt)
+cx          write(nfic,*)'      pretxt(',pt,')=',pretxt(pt)
+cx          write(nfic,*)'      memtxt(',pt,')=',memtxt(pt)
+cx          write(nfic,*)'      appear(',pt,')=',appear(pt)
+cx          write(nfic,*)'      angles(1,',pt,')=',angles(1,pt)
+cx          write(nfic,*)'      angles(2,',pt,')=',angles(2,pt)
+cx        endif
+cx      enddo
+cx      write(nfic,*)'      ptbut=',i
+cx      do i=1,nbcoul
+cx        do j=1,3
+cx          do k=1,4
+cx            write(nfic,*)'      rvb(',j,',',k,',',i,')=',rvb(j,k,i)
+cx          enddo
+cx        enddo
+cx      enddo
+cx      close(nfic)
+      end 
+
+c---------------------------------------------------------------------------------
+      subroutine ecrmn(nfic,namfic)
+c     ecrit un fichier asci de description de menus
+      integer nfic
+      character*(*) namfic
+c ======================================================================
+       include 'external_boutons.ins'
+       include 'boutons.ins'
+       include 'edit_but.ins'
+c ======================================================================
+      integer i,j,status,nu
+      character*255 buffer
+      character*255 nomfic
+      integer lnom
+     
+      nomfic=namfic(1:len(namfic))//'.menus'
+      lnom=len(namfic)+6
+      open(nfic,file=nomfic(1:lnom),form='FORMATTED'
+     +        ,iostat=status)
+      if(status.ne.0)then
+        write(buffer,'(a,a,a)')'ECRMN: erreur a l''OPEN de "'
+     +        ,nomfic(1:lnom),''''
+        call instxt(ptout,buffer)
+        call afftxt(ptout)
+        call dring
+        return
+      endif
+        if(lnommn.gt.0)then
+c         comptage des boutons
+          nu=0
+          j=adrbut
+1         continue
+          if(j.gt.0)then
+            if(typbut(j).gt.0)then
+              nu=nu+1
+            endif
+            j=linkbt(j)
+            goto 1
+          endif
+          write(nfic,*)''''//nommn(1:lnommn)//'''' , nu
+          j=adrbut
+2         continue
+          if(j.gt.0)then
+            if(typbut(j).gt.0)then
+              write(nfic,*)'      '''//code(j)(1:lcode(j))//''''
+            endif
+            j=linkbt(j)
+            goto 2
+          endif
+
+c        ecriture des rvb associes au menu   ( fond , text )
+         if(colmn.ge.0)then
+           write(nfic,*)((rvb(i,j,colmn),i=1,3),j=3,4)
+         endif
+        endif
+      close(nfic)
+      end
+
+c-----------------------------------------------------------------------------------
+      subroutine choixcoul(nucoul,ptout,bool,topcoul,namfn)
+      integer nucoul,ptout,topcoul
+      logical bool
+      character*(*) namfn
+c     dialogue de choix de couleur
+c   en in:
+c      ptout = pointeur sur pad en outxt ou 0
+c      bool  = true pour un ecran, false autrement
+c     namfn  = nom de la fenetre dans laquelle on affichera le menu
+c   en out:
+c      nucoul = numero de couleur choisi dans tcbut
+c ======================================================================
+       include 'external_boutons.ins'
+       include 'choix_coul.ins'
+       include 'boutons.ins'
+       include 'edit_but_prefixes.ins'
+      external rflxcc,prpmn
+      integer prpmn
+c ======================================================================
+      integer i,j,k,li,co,pt1,pt2
+      real xyc(4),xyc2(4),dx,dy,lx,ly,x,y
+      integer nfic
+      integer token,ptbut
+      integer coltxt,colfnd
+      character*4 extend
+      character*256 namefil
+       
+      if(topcoul.eq.nbcoul)then
+        call instxt(ptout,'Pas de couleur a choisir!')
+        call afftxt(ptout)
+        return
+      endif
+      i=prpmn('choix_couleur',namfn)
+      if(i.eq.1)then ! on n'a pas trouve le menu
+        namefil=prefixe(1:lprefixe)//'choix_couleur'
+        call getunf(nfic,namefil,' ')
+        close(nfic,status='delete')
+        call lirmn(nfic,prefixe(1:lprefixe)//'choix_couleur')
+        i=prpmn('choix_couleur',namfn)
+      elseif(i.eq.2)then ! on n'a pas trouve la fenetre namfn
+        print*,'CHOIXCOUL:la fenetre "',namfn,'" n''existe pas ???'     #FR
+c        print*,'CHOIXCOUL:the window "',namfn,'" does not existe ???'  #GB
+        return
+      endif
+      call pushmn('choix_couleur')
+                                    
+c     affichage des cases de couleurs
+      pt1=ptccod('ecran_choix_couleur')
+      pt2=ptccod('control_choix_couleur')
+      call inqxbt(pt1,xyc)    ! ecran en cm. 
+      call inqxbt(pt2,xyc2)   ! ecran de control en cm. 
+      li=sqrt(float(nbcoul-topcoul))
+      co=(nbcoul-topcoul)/li
+      if(mod((nbcoul-topcoul),li).ne.0)co=co+1
+      dx=xyc(2)-xyc(1)
+      dy=xyc(4)-xyc(3)
+      dx=dx/(li+1)
+      dy=dy/(co+1)
+      lx=0.8*dx
+      ly=0.8*dy
+      k=topcoul
+      x=xyc(1)+dx/2.
+      call draw3(0)
+      do i=1,li
+        y=xyc(3)+dy/2.
+        do j=1,co
+          k=k+1
+          if(k.le.nbcoul)then
+            call coltab(k,bool,colfnd,coltxt)
+            call ligh3(-1,-1,colfnd)
+            call debfac(0)
+             call drect(x,y,lx,ly)
+            call finfac
+            call ligh3(-1,-1,coltxt)
+            call drect(x,y,lx,ly)
+            y=y+dy 
+          endif
+        enddo
+        x=x+dx
+      enddo
+      nucoul=min(max(nucoul,topcoul+1),nbcoul)
+      call coltab(nucoul,bool,colfnd,coltxt)
+      call clrbut(pt2,colfnd) ! mise a jour de l'ecran de control 
+      call ligh3(-1,-1,coltxt)
+      call draw3(0)
+      call rect(xyc2(1),xyc2(3),xyc2(2),xyc2(4))
+      
+1     continue
+      call scnbut(token,ptbut,rflxcc,ptout)
+      if(token.eq.1)then       ! clique sur une case de couleur 
+        k=topcoul
+        x=xyc(1)+dx/2.
+        do i=1,li
+          y=xyc(3)+dy/2.
+          do j=1,co
+            k=k+1
+            if(k.le.nbcoul)then
+               if(     xxcm.ge.x.and.xxcm.le.x+lx
+     +            .and.yycm.ge.y.and.yycm.le.y+ly)then
+                 nucoul=k
+                 call coltab(nucoul,bool,colfnd,coltxt)
+                 call clrbut(pt2,colfnd) ! mise a jour de l'ecran de control 
+                 call ligh3(-1,-1,coltxt)
+                 call draw3(0)
+                 call rect(xyc2(1),xyc2(3),xyc2(2),xyc2(4))
+                 goto 1
+               endif
+              y=y+dy 
+            endif
+          enddo
+          x=x+dx
+        enddo
+        goto 1
+      elseif(token.eq.2)then   ! clique sur case ok 
+        call popfn(namfn,1)
+      else
+c        call instxt(ptouT,'CHOIX_COULEUR BOUTON INCONNU!')
+        goto 1
+      endif
+      end
+c-----------------------------------------------------------------------------------
+      subroutine rflxcc(rflex,token,ptbut,xcm,ycm,x,y,car,texte,ltexte)
+      integer rflex,ptbut,ltexte,token
+      real xcm,ycm,x,y
+      character*1 car
+      character*(*) texte
+c     en in:
+c        rflex  = numero du reflexe a execute
+c        token  = token rendu (generalement icode(ptbut) )
+c         ptbut = pointeur sur bouton
+c       xcm,ycm = coordonnees en cm. du clique
+c           x,y = coordonnees relative au bouton clique
+c           car = caracter du clique
+c        texte  = texte eventuellement entre
+c       ltexte  = nombre de caracter du texte 'texte'
+c     en out:
+c        token  = token rendu (generalement icode(ptbut) )
+c        ptbut,xcm,ycm,x,y,texte,ltexte 
+c      
+c ======================================================================
+       include 'choix_coul.ins'
+       include 'external_boutons.ins'
+c ======================================================================
+      save
+      integer typbt,icod,lcod,litm
+      character*132 cod,itm
+      logical onof,desbt,afic
+      real valgr
+       
+c      print*,'RFLXCC numero:',rflex,' token=',token
+      call clip(.false.)
+      if(ptbut.ne.0)then
+        call inqbut(ptbut,typbt,cod,lcod,icod,itm,litm,valgr
+     +             ,onof,desbt,afic,rflex)
+c       on sauve les parametres dans le common 'choix_coul.ins'
+        tokn=token
+        ptbt=ptbut
+        xxcm=xcm
+        yycm=ycm
+        xx=x
+        yy=y
+      endif
+
+      goto (9998,9999,1,2),rflex+2
+         print*,' NUMERO DE REFLEXE INCONNU:',rflex                     #FR
+C        print*,' UNKNOWN REFLEX NUMBER:',rflex                         #GB
+         return
+
+9998  continue  ! reflexe  -1  : reflexe par defaut: on a tape n'importe ou 
+        return
+
+9999  continue  ! reflexe  0  : reflexe d'initialisation, aucuns parametres de valables
+        return
+
+1     continue  !reflexe ecran 
+          return
+
+2     continue  !reflexe ok 
+          return
+      end   
+
+
+
+
+      subroutine couleur1(r,v,b,ptout,namfn)
+      integer ptout
+      real r,v,b
+      character*(*) namfn
+c     dialogue pour choisir couleur par son rvb
+c   en in:
+c      ptout = pointeur sur pad en outxt ou 0
+c     namfn  = nom de la fenetre dans laquelle on affichera le menu
+c   en out:
+c      r,v,b = r,v,b de la couleur choisi
+c ======================================================================
+      include 'external_boutons.ins'
+      external rxvoid,prpmn
+      integer prpmn
+      include 'edit_but_prefixes.ins'
+c ======================================================================
+      integer i,ptold,ptnew,pts,pth,ptl,ptr,ptv,ptb
+      real xycold(4),xycnew(4)
+      integer maxmen
+      parameter(maxmen=128) ! nombre maximum de menus 
+      integer token,ptbut
+      character*64 mnfen
+      character*4 extend
+      integer nfic,mode
+      integer lmnfen
+      integer typbt,icod,lcod,litm,rflex
+      character*132 cod,itm
+      logical onof,desbt,afic
+      real valgr
+      real red,green,blue,hh,ss,ll
+      real rr(2),vv(2),bb(2)
+      integer nbcolo,modif,iold,inew
+      character*255 buf
+      character*255 namefil
+
+      i=prpmn('couleur',namfn)
+      if(i.eq.1)then ! on n'a pas trouve le menu
+        namefil=prefixe(1:lprefixe)//'couleur'
+        call getunf(nfic,namefil,' ')
+        close(nfic,status='delete')
+        mode=0
+        call lirbut(nfic,prefixe(1:lprefixe)//'couleur',mode)
+        call lirmn(nfic,prefixe(1:lprefixe)//'couleur')
+        i=prpmn('couleur',namfn)
+      elseif(i.eq.2)then ! on n'a pas trouve la fenetre namfn
+        write(buf,'(a,a,a)')
+     +        'COULEUR:la fenetre "',namfn,'" n''existe pas ???'        #FR
+C    +        'COULEUR:the window "',namfn,'" does not existe ???'      #GB
+        call instxt(ptout,buf)
+        call afftxt(ptout)
+        return
+      endif
+      lmnfen=len(namfn)
+      mnfen=namfn
+      call pushmn('couleur')
+                                    
+      ptold=ptccod('old_couleur')
+      ptnew=ptccod('new_couleur')
+      ptr=ptccod('rouge')
+      ptv=ptccod('vert')
+      ptb=ptccod('bleu')
+      pts=ptccod('saturation')
+      pth=ptccod('teinte')
+      ptl=ptccod('intensite')
+      call inqxbt(ptold,xycold)    ! old ecran de control en cm. 
+      call inqxbt(ptnew,xycnew)    ! new ecran de control en cm. 
+
+      call inbcol(nbcolo) ! nombre de couleurs du device 
+      call inqtbc(rr,vv,bb,nbcolo-2,nbcolo-1) ! on sauve 2 couleurs )
+      call settbc(rr,vv,bb,nbcolo-2,nbcolo-1,modif) ! teste si table modifiable
+      
+c     mise a jour de l'ecran de control old
+      if(nbcolo.gt.8)then
+        if(modif.eq.0)then
+          call settbc(r,v,b,nbcolo-2,nbcolo-2,i)
+          iold=nbcolo-2
+        else
+          call setcol(r,v,b)
+          call inqnco(iold)
+        endif
+      else
+        iold=1
+      endif
+      call ligh3(-1,-1,iold)
+      call debfac(0)
+       call rect(xycold(1),xycold(3),xycold(2),xycold(4))
+      call finfac
+
+c     mise a jour de l'ecran de control new
+      red=r
+      green=v
+      blue=b
+2     continue     ! affiche ecran control new 
+      if(nbcolo.gt.2)then
+        if(modif.eq.0)then
+          call settbc(red,green,blue,nbcolo-1,nbcolo-1,i)
+          inew=nbcolo-1
+        else
+          call setcol(red,green,blue)
+          call inqnco(inew)
+        endif
+      else
+        inew=1
+      endif
+      call ligh3(-1,-1,inew)
+      call debfac(0)
+       call rect(xycnew(1),xycnew(3),xycnew(2),xycnew(4))
+      call finfac
+
+c     mise a jour des curseurs
+      call rgbhsv(red,green,blue,hh,ss,ll)
+      call setcol(1.,0.,0.)
+      call valcur(ptr,red)
+      call setcol(0.,1.,0.)
+      call valcur(ptv,green)
+      call setcol(0.,0.,1.)
+      call valcur(ptb,blue)
+      call setcol(0.5,0.5,0.5)
+      call valcur(pts,ss)
+      call valcur(pth,hh)
+      call valcur(ptl,ll)
+      
+1     continue
+      call scnbut(token,ptbut,rxvoid,ptout)
+      call inqbut(ptbut,typbt,cod,lcod,icod,itm,litm,valgr
+     +             ,onof,desbt,afic,rflex)
+      call bonoff(ptbut,.not.onof)
+      call bonoff(ptbut,onof)
+      if(token.eq.1)then   ! clique sur case ROUGE 
+        red=valgr
+        goto 2
+      elseif(token.eq.2)then   ! clique sur case VERT
+        green=valgr
+        goto 2
+      elseif(token.eq.3)then   ! clique sur case BLEU 
+        blue=valgr
+        goto 2
+      elseif(token.eq.4)then   ! clique sur case INTENSITE 
+        call rgbhsv(red,green,blue,hh,ss,ll)
+        ll=valgr
+        call hsvrgb(hh,ss,ll,red,green,blue)
+        goto 2
+      elseif(token.eq.5)then   ! clique sur case TEINTE 
+        call rgbhsv(red,green,blue,hh,ss,ll)
+        hh=valgr
+        call hsvrgb(hh,ss,ll,red,green,blue)
+        goto 2
+      elseif(token.eq.6)then   ! clique sur case SATURATION
+        call rgbhsv(red,green,blue,hh,ss,ll)
+        ss=valgr
+        call hsvrgb(hh,ss,ll,red,green,blue)
+        goto 2
+      elseif(token.eq.7.or.token.eq.8)then   ! clique sur case OK ou NO 
+        if(token.eq.7)then !OK 
+          r=red
+          v=green
+          b=blue
+        endif
+        call popfn(namfn,1)
+        if(nbcolo.gt.8)then
+          if(modif.eq.0)then
+            call settbc(rr,vv,bb,nbcolo-2,nbcolo-1,i) ! on restaure 2 couleurs )
+          endif
+        endif
+      else
+        goto 1
+      endif
+      end
+c-----------------------------------------------------------------------------------
+      subroutine rxvoid(rflex,token,ptbut,xcm,ycm,x,y,car,texte,ltexte)
+      integer rflex,ptbut,ltexte,token
+      real xcm,ycm,x,y
+      character*1 car
+      character*(*) texte
+c     en in:
+c        rflex  = numero du reflexe a execute
+c        token  = token rendu (generalement icode(ptbut) )
+c         ptbut = pointeur sur bouton
+c       xcm,ycm = coordonnees en cm. du clique
+c           x,y = coordonnees relative au bouton clique
+c           car = caracter du clique
+c        texte  = texte eventuellement entre
+c       ltexte  = nombre de caracter du texte 'texte'
+c     en out:
+c        token  = token rendu (generalement icode(ptbut) )
+c        ptbut,xcm,ycm,x,y,texte,ltexte 
+c      
+c ======================================================================
+
+c     routine bidon ( pas de reflexe)
+
+      end
+c--------------------------------------------------------------------
+c--------------------------------------------------------------------
+c--------------------------------------------------------------------
+c--------------------------------------------------------------------
+      integer function action(act,ptbut)
+      integer act,ptbut
+c===================================================================
+      include 'boutons.ins'
+      include 'edit_but.ins'
+      include 'external_boutons.ins'
+      include 'key_board.ins'
+      external round
+      real round
+      common /devi/dev,pari,paro
+      integer pari(10),paro(10),dev
+c ======================================================================
+      save
+      integer typbt,icod,lcod,litm,rflx
+      character*132 cod,itm
+      logical onof,desbt,afic
+      real valgr
+      integer colfnd,coltxt,i,j
+      real xstack(2),ystack(2)    !pile des coordonnees 
+      integer pstack
+      integer pt,ptcree
+      character*255 buf
+      character*255 input
+      integer linput
+      real dx,dy,milx,mily
+      integer nfic,count,status
+      real f(4)    ! fenetre utilisateur en relatif
+      real fcm(4)  ! fenetre utilisateur en cm.
+      real ff(4)
+
+        
+                                            
+
+

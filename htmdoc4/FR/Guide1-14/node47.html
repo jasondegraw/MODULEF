@@ -1,0 +1,165 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Remise à jour des sources de la bibliothèque Modulef</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Remise à jour des sources de la bibliothèque Modulef">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html747 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html751 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html753 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html755 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html754 HREF="node48.html">Partie IV: Annexes</A>
+<B>Sup.: </B> <A NAME=tex2html752 HREF="node42.html">10 Gestion sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html748 HREF="node46.html">10.3 Description des commandes</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05650000000000000000> Remise à jour des sources de la bibliothèque Modulef</A></H1>
+ <A NAME=parpatch>&#160;</A>
+  <H2><A NAME=SECTION05651000000000000000> Réception - Lecture des données</A></H2>
+<P>
+ <P> Pour effectuer la remise à jour de Modulef sous Unix, nous 
+envoyons en cours d'année,  par e-mail, 
+le  fichier <tt> maj.fo</tt> contenant les remises à jour.
+ <P> Ce fichier doit être rangé dans le répertoire <tt>
+ $MR/ascii/sta/etc</tt>.
+
+<P>
+<H2><A NAME=SECTION05652000000000000000> Remise à jour</A></H2>
+<P>
+<H3><A NAME=SECTION05652100000000000000> Généralités</A></H3>
+<P>
+La remise à jour s'effectue à l'aide de la commande UNIX <tt> patch</tt>, 
+cette commande s'appuie sur les 
+différences <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> produites  par la commande diff)</I></FONT> 
+entre deux fichiers, et applique ces différences 
+sur le fichier d'origine pour créer la nouvelle version.
+<P>
+Nous avons écrit un programme C (<tt> prepatch</tt>) qui lit le fichier 
+<tt> maj.fo</tt> (contenant les différences) et appelle 
+ la commande <tt> patch</tt>.
+<P>
+La commande <tt> patch</tt> est utilisée avec les options -c et -N ;
+celles-ci permettent de forcer la commande à interpréter les modifications
+comme <i> des sorties</i> de la commande diff  et ignore ces modifications 
+lorsqu'elle  pense qu'elles ont déjà été appliquées.
+<P>
+Tous les messages exprimés lors de l'appel de la procédure
+patch sont stockés dans le fichier <tt> patch.log</tt>.
+<P>
+<H3><A NAME=SECTION05652200000000000000> Remise à jour</A></H3>
+<P>
+Maintenant que vous avez copié
+le fichier <tt> maj.fo</tt> dans le répertoire  
+<tt> $MR/ascii/sta/etc</tt>, allez dans le
+répertoire contenant  le Makefile de remise à jour :  <BR> 
+<tt> cd $MR/ascii/com.util/patch  </tt><BR>
+<P>
+Le Makefile suppose que la variable MR est correctement initialisée 
+dans l'environnement courant ; si ce n'est pas le cas lors de chaque appel de
+la commande make ajouter l'option :  <BR> 
+-e MR=<i> nom du répertoire où a été installé Modulef</i>  <BR> 
+Lors de la réalisation du Makefile permettant la remise a jour des sources de Modulef,
+nous avons supposé que la commande patch pouvait ne pas être disponible 
+sur votre machine.   
+Le Makefile de remise a jour s'adapte donc à  deux situations :
+<UL><LI>   vous disposez déjà de cette commande sur votre machine,    
+<LI>   celle-ci n'existe pas encore.
+</UL>
+<b> Remarque :</b> Pour savoir si  la commande <tt> patch</tt>  existe
+faire :
+<code> which patch</code> et/ou <code> man patch</code>.
+<P> En fonction de ces deux possibilités, nous indiquons maintenant 
+la façon d'appeler le Makefile :
+<DL COMPACT><DT>la commande patch existe déjà
+<DD> :<BR> 
+     Il suffit, lors de l'appel  du Makefile, d'indiquer dans la 
+variable PATCH le nom complet de la commande patch<BR> 
+  <tt> make -e PATCH=`which patch`   </tt>
+<P>
+<DT>la commande patch n'existe pas encore
+<DD> :<BR> 
+La remise à jour va s'effectuer en deux temps
+<OL><LI>  création de la commande patch :<BR> 
+lors de cette première étape, il est préférable de se logger sous root
+afin que la commande patch soit ensuite accessible à tous;
+<PRE> su root
+ make patch -e Install=install
+ ^D
+</PRE> 
+La commande patch est alors rangée dans le répertoire 
+/usr/local/bin (en général), et le man est installé. <BR> 
+Si vous ne pouvez pas vous logger sous root, il vous suffit d'exécuter 
+la commande :<BR> 
+  <code> make patch</code>       <BR> 
+ La commande patch est alors créée  dans le répertoire   <BR> 
+ $MR/ascii/com.util/patch/patch-2.0.12u7
+
+<P>
+  <LI>  remise à jour<BR> 
+        <code> make </code>
+<P>
+</OL> 
+ </DL>
+ <b> Remarques :</b> 
+<UL><LI> Les cibles <tt> clean</tt> et <tt> cleanpre</tt> du Makefile permettent 
+respectivement de détruire tout ce qui a été créé lors de 
+l'exécution des commandes<BR> <code> make patch </code> et  <code> make</code>.
+<P>
+<LI> Après la remise à jour des sources de la bibliothèque, 
+vous pouvez utiliser <b> le Makefile d'installation</b> pour remettre
+à jour les librairies et les exécutables :
+<PRE>     cd $MR/make/Install$MM
+     make librairies 
+     make executables
+</PRE>
+</UL><H2><A NAME=SECTION05653000000000000000> Quelques informations complémentaires sur la commande UNIX  patch</A></H2>
+<P>
+  <P> Les sources de cette commande et des informations complémentaires
+sont donnés dans le répertoire $MR/ascii/com.util/patch/patch-2.0.12u7
+(fichier README)
+
+<P>
+Si, sur HP/apollo ou sur sun4, le Makefile de création du patch s'interrompt 
+lors de l'exécution du fichier de commande Configure vous pouvez essayer 
+de relancer le Makefile (<code> make patch</code>) en exécutant au préalable la commande : <P>
+ <code>  make init_apollo</code>   si vous travaillez sous HP/Apollo  <P> 
+ <code>   make init_sun4</code>   si vous travaillez sous sun4   <P> 
+L'exécution de la cible <tt> init_xx</tt> permet d'éviter d'exécuter le fichier
+de commande <tt> Configure</tt>  (cf  documentation sur la commande patch), on
+utilise  alors une configuration  établie préalablement.<BR>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html747 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html751 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html753 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html755 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html754 HREF="node48.html">Partie IV: Annexes</A>
+<B>Sup.: </B> <A NAME=tex2html752 HREF="node42.html">10 Gestion sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html748 HREF="node46.html">10.3 Description des commandes</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

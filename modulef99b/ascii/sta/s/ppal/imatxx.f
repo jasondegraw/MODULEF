@@ -1,0 +1,7 @@
+      PROGRAM IMATXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+C      NON PORTABLE
+      CALL ESPION('IMATXX')
+      CALL IMATAB(M)
+      END

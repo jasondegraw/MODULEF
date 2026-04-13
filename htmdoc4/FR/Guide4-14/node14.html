@@ -1,0 +1,473 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.3 Le module CORNOE</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.3 Le module CORNOE">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html540 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html546 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html548 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html550 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html551 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node14.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node14.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node14.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html549 HREF="node15.html">2.4 Le module CONDL1</A>
+<B>Sup.: </B> <A NAME=tex2html547 HREF="node11.html">2 Interpolation</A>
+<B> Préc.: </B> <A NAME=tex2html541 HREF="node13.html">2.2 Les modules COMAC2COMAC3 et </A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04230000000000000000>2.3 Le module CORNOE</A></H1>
+<A NAME=parcornoe>&#160;</A>
+<H2><A NAME=SECTION04231000000000000000>2.3.1 But et limites d'utilisation</A></H2>
+<P>
+<H3><A NAME=SECTION04231100000000000000> But</A></H3>
+<P>
+Ce module<A NAME=1905>&#160;</A> crée, à partir des S.D. MAIL et
+COOR <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> contient les coordonnées des points)</I></FONT> issues du
+module COMACO (cf paragraphe <A HREF="node11.html#chpinterpol">2</A>), une S.D. COOR, qui contient <b> les coordonnées 
+des noeuds </b> d'un maillage.
+<P>
+<H3><A NAME=SECTION04231200000000000000> Limites d'utilisation</A></H3>
+<P>
+<UL><LI> Les <b> numéros de niveaux</b> des deux S.D. COOR doivent être
+<b> différents</b>,
+<LI> <b> Le calcul</b> des coordonnées des noeuds <b> dépend</b> de
+chaque <b> type d'élément</b> ; or, le module <b> CORNOE</b> effectue
+un <b> calcul</b> global
+<b> indépendant de l'élément</b>, ce qui suppose que les
+hypothèses suivantes soient vérifiées :
+<UL><LI>  il y a au plus un noeud interne pour les triangles et les
+quadrilatères,
+<LI> en 3D, les noeuds non sommets  sont sur les arêtes,
+<LI> l'élément  est droit,
+<LI> si l'élément est courbe, les noeuds et les points
+coïncident.
+</UL> 
+En effet, si ces conditions sont respectées, les coordonnées des
+points et quelques caractéristiques géométriques des
+éléments (nombre de noeuds sur les arêtes, ...) suffisent
+pour calculer les coordonnées des noeuds.<BR> 
+</UL>
+<P>
+ <b> Remarque :</b> <BR> 
+Une grande majorité des éléments satisfont à
+ces critères, le module CORNOE est donc utilisable dans presque tous
+les cas.<BR>
+<P>
+<P>
+<P>
+ <b> Contre-exemple :</b> l'élément fini QUAD 5NOE<BR> 
+Lorsque le  module CORNOE est utilisé avec cet élément fini, il
+donne des résultats faux pour le 5ème  noeud.
+En effet, les points géométriques de cet élément sont
+les quatre sommets du quadrangle, quant aux noeuds, ce sont les quatre sommets  et l'intersection
+des diagonales. Or le module CORNOE calcule le barycentre de l'élément.<BR> 
+En ce qui concerne le calcul des conditions aux limites ce n'est pas
+gênant car le noeud milieu n'intervient pas. Par contre pour un
+calcul de  norme, plus l'élément est <i> tordu</i> plus grande est
+l'erreur (si l'élément est un rectangle l'intersection des
+diagonales correspond bien au barycentre).<BR> 
+<b> Remarque :</b> Il est possible d'affiner le calcul et d'utiliser
+un traitement spécial pour certains éléments finis en
+fonction de leurs caractéristiques contenues dans le S.D. MAIL.
+Ceci n'a pas été fait car :
+<UL><LI> en général CORNOE est utilisé pour le calcul des
+conditions aux limites,
+<LI> la différence, même pour le calcul d'une norme est
+négligeable.
+</UL> 
+<P>
+<P>
+ <b> Exemple :</b> Le triangle P2 (thermique ou élastique)<BR>
+<P>
+<DL COMPACT><DT>TRIA 2P2D :
+<DD>  élément droit<BR>
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P>
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif"><P>
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Les points (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img70.gif">) sont les sommets.
+Les noeuds (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img71.gif">) sont les sommets et les milieux des
+arêtes. </TD></TR>
+</TABLE>
+<P>
+ Les coordonnées des points étant connues, il est facile de
+recalculer celles des milieux des côtés. D'autre part, la S.D.
+MAIL permet de déterminer la correspondance entre la numérotation des
+points et des noeuds.
+<P>
+<DT>TRIA 2P2C : 
+<DD> élément courbe<BR>
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P>
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img72.gif"><P>
+ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Les points (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img70.gif">) et les noeuds (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img71.gif">) coïncident, ce
+sont les sommets les milieux des arêtes. </TD></TR>
+</TABLE>
+<P>
+ Les coordonnées des points (et donc des noeuds) ont déjà été
+calculées lors de l'appel du module COMACO 
+<DT>TRIA 2P2D - TRIA 2P2C : 
+<DD> maillage composé d'éléments
+droits et courbes :<BR> 
+Les points et  les noeuds ne coïncident pas sur tout le maillage, 
+mais uniquement sur les
+éléments courbes.
+<P>
+On peut utiliser le module CORNOE pour calculer les coordonnées de
+tous les noeuds.
+<P>
+ </DL>
+<P>
+ <b> Remarque :</b> Si, pour l'ensemble du maillage, les noeuds et les
+points coïncident, le module CORNOE copie la S.D.E. COOR dans la 
+S.D.S. COOR, et associe éventuellement à la S.D.S. COOR des
+tableaux associés.
+<P>
+<H2><A NAME=SECTION04232000000000000000>2.3.2 Mise en oe uvre du module CORNOE</A></H2>
+<P>
+<H3><A NAME=SECTION04232100000000000000> Le programme d'appel</A></H3>
+<P>
+<UL><LI> <b> COMMON M(LM)</b>   déclaration du super-tableau  M de longueur  LM mots
+  <LI> <b> DOUBLE PRECISION DM</b> ou bien  <b> DOUBLE COMPLEX CM</b>
+  <LI> <b> EQUIVALENCE (DM, M(1))</b> ou bien <b> EQUIVALENCE (CM,
+M(1))</b> <BR> alignement entre les entiers et les double
+précision ou les complexes
+  <LI> <b> CALL INITIS(M, LM, IMPRE, NNN)</b> <BR> 
+initialisation des COMMONS de  TRAVAIL <BR> 
+avec
+          <DL COMPACT><DT>IMPRE :
+<DD> (I) taux d'impression lors de l'exécution des modules
+            <DT>NNN :
+<DD> (I) taux d'impression des adressages  dans le
+super-tableau
+<P>
+ </DL>
+<P>
+<LI> <b> CALL CORNOE( M, NFMAIL, NIMAIL, NFCOOE, NICOOE, <BR>[4] NFCOOS,
+NICOOS, NTCOOS) </b><A NAME=2056>&#160;</A>
+<DL COMPACT><DT>M
+<DD> : (I) super-tableau de travail,
+<DT>NF(NI)MAIL
+<DD> : (I) numéro de fichier et de niveau de la
+S.D. d'entrée MAIL,
+<DT>NF(NI)COOE
+<DD> : (I) numéro de fichier et de niveau de la
+S.D. d'entrée COOR
+<DT>NF(NI)COOS
+<DD> : (I) numéro de fichier et de niveau de la
+S.D. de sortie COOR,
+<DT>NTCOOS
+<DD> : (I) nombre de tableaux associés à la S.D.
+de sortie COOR.
+<P>
+ </DL> 
+<LI>  appel à d'autres modules ou fin du programme
+</UL><H2><A NAME=SECTION04233000000000000000> Sous-programme et fonctions supplémentaires</A></H2>
+<P>
+Le module CORNOE n'appelle aucun sous-programme ou fonction
+supplémentaires.
+<P>
+    <H3><A NAME=SECTION04233100000000000000> Les fichiers et bibliothèques nécessaires :</A></H3>
+<P>
+ Les éventuels fichiers de support des S.D. d'entrée (MAIL et
+COOR)
+et de la S.D. de sortie (COOR) si celles-ci ne résident pas en
+mémoire centrale.<BR>
+<P>
+ Les bibliothèques Modulef utilisées par le module COBDC1 sont dans
+l'ordre : <BR> 
+ COSD    UTSD UTII     U_xxx<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> utilitaires
+spécifiques à une machine)</I></FONT>
+<P>
+    <H3><A NAME=SECTION04233200000000000000> Les tableaux associés :</A></H3>
+<P>
+Comme tous les modules 
+de création de structures de données (COMACO, COFORC, THENEW
+...) le module CORNOE  donne à l'utilisateur la possibilité
+d'associer <BR>[4] NTCOOS tableaux à la structure qui est créée. 
+Si cette option est choisie, pour chaque
+tableau les  
+informations suivantes doivent être données :<BR> 
+<b> Pour</b> I de 1 au  <i> nombre de tableaux</i>,
+<UL><LI> <b> NOM :</b> nom du tableau ;
+  <LI> <b> TYPE :</b> type du tableau (1 : entier, 2 : réel, 3 : logique, 4 : caractère, 5 : réel
+     double précision, 6 : complexe, 7 : complexe double précision );
+  <LI>  <b> NBREMO :</b> nombre de <b> mots</b> du tableau (et non pas nombre de variables) ;
+  <LI>  lecture des L mots du tableaux, si L1 est le nombre de variables, 
+    L = <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img73.gif"> L1 où
+    <DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"> = 1
+<DD>  si le type du tableau est  1, 2, 3 ou 4
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"> = 2
+<DD>  si le type du tableau est  5 ou 6
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"> = 4
+<DD>  si le type du tableau est  7
+<P>
+ </DL>
+  <LI> <b> CONTENU: </b> Commentaire de 18 mots de 4 caractères sur le contenu du I-ème  tableau
+</UL>
+<b> Fin Pour</b> <BR>
+<P>
+<H2><A NAME=SECTION04234000000000000000>2.3.4 Exemple d'utilisation</A></H2>
+<P>
+Le maillage sur lequel s'appuie cet exemple est donné en
+figure <A HREF="node14.html#desnumref">2.8</A>, il correspond au premier test batch 
+du [<A HREF="node49.html#bibguide1"><A NAME=tex2html126 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>]<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Fichier de commande <tt> d4nopo.d</tt> de la bibliothèque <tt> tesd</tt> de 
+Modulef)</I></FONT>.                                            
+ L'interpolation  est de type P2-Lagrange, des  d'éléments finis  
+droits et courbes recouvrent ce domaine.
+<P>
+ Les éléments courbes ont une arête commune avec la frontière de référence 1.
+La numérotation des points est indiquée
+ figure <A HREF="node14.html#desnumpt">2.9</A>. La numérotation des noeuds est donné
+figure <A HREF="node14.html#desnumnoeud">2.10</A>. 
+
+<P>
+<P><A NAME=2144>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+<BR><STRONG>Figure:</STRONG> <i> Maillage référencé</i><A NAME=desnumref>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2153>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">
+<BR><STRONG>Figure:</STRONG> <i> Numérotation des points</i><A NAME=desnumpt>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2163>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img76.gif">
+<BR><STRONG>Figure:</STRONG> <i> Numérotation des noeuds</i><A NAME=desnumnoeud>&#160;</A><BR>
+<P>
+<P>
+ Le programme principal appelant le module CORNOE est défini comme suit :
+{ 
+<PRE>     1	      PROGRAM CALL_CORNOE
+     2	      INTEGER M, LM
+     3	      PARAMETER ( LM = 50 000 )
+     4	      COMMON M(LM)
+     5	C
+     6	      INTEGER IMPRE, NNN, IMPRIM, NIMAIL, NFMAIL, NFCOOE, NICOOE, 
+     7	     1        NFCOOS, NICOOS, IINFO, NTCOOS
+     8	      CHARACTER*72 NOMSD
+     9	 
+    10	  100 FORMAT(' -- NOM DE LA S.D.E. MAIL ')
+    11	  110 FORMAT(' -- NOM DE LA S.D.E. COOR ')
+    12	  120 FORMAT(' -- NOM DE LA S.D.S. COOR ')
+    13	  130 FORMAT(' -- IMPRESSION DE LA LA S.D.E. COOR ')
+    14	  140 FORMAT(' -- IMPRESSION DE LA LA S.D.S. COOR ')
+    15	C
+    16	      IMPRE = 5
+    17	      NNN = 0
+    18	      CALL INITIS (M, LM, IMPRE, NNN)
+    19	C
+    20	      IMPRIM = IINFO('I')
+    21	C
+    22	C    OUVERTURE DE LA S.D.E MAIL
+    23	      WRITE(IMPRIM,100)
+    24	      CALL LIBCAR(NOMSD)
+    25	      CALL TRUNIT(NFMAIL)
+    26	      CALL OUVRIS (NFMAIL, NOMSD, 'OLD, UNFORMATTED', 0)
+    27	      NIMAIL = 1
+    28	C
+    29	C    OUVERTURE DE LA S.D.E COOR
+    30	      WRITE(IMPRIM,110)
+    31	      CALL LIBCAR(NOMSD)
+    32	      CALL TRUNIT(NFCOOE)
+    33	      CALL OUVRIS (NFCOOE, NOMSD, 'OLD, UNFORMATTED', 0)
+    34	      NICOOE = 1
+    35	C
+    36	C    OUVERTURE DE LA S.D.S COOR
+    37	      WRITE(IMPRIM,120)
+    38	      CALL LIBCAR(NOMSD)
+    39	      CALL TRUNIT(NFCOOS)
+    40	      CALL OUVRIS (NFCOOS, NOMSD, 'UNFORMATTED', 0)
+    41	      NICOOS = 2
+    42	      NTCOOS = 0
+    43	C
+    44	C    IMPRESSION DE LA S.D. COOR D'ENTREE
+    45	      WRITE(IMPRIM,130)
+    46	      CALL IMCOOR(M, NFCOOE, NICOOE, IMPRE)
+    47	C
+    48	      CALL CORNOE(M, NFMAIL, NIMAIL, NFCOOE, NICOOE, NFCOOS, NICOOS, 
+    49	     1            NTCOOS)
+    50	C
+    51	C    IMPRESSION DE LA S.D. COOR DE SORTIE
+    52	      WRITE(IMPRIM,140)
+    53	      CALL IMCOOR(M, NFCOOS, NICOOS, IMPRE)
+    54	C
+    55	C    FERMETURE DES FICHIERS CONTENANT LES S.D. MAIL ET COOR
+    56	      CLOSE(NFMAIL)
+    57	      CLOSE(NFCOOE)
+    58	      CLOSE(NFCOOS)
+    59	      END
+</PRE>
+}
+<P>
+ Nous donnons maintenant un listing d'exécution de ce programme ; lors de l'exécution nous 
+affichons  une partie du contenu des structures  de données COOR d'entrée
+et de sortie.
+<P>
+<PRE>fletan_pate % call_cornoe
+
+ M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F      VERSION 92
+
+ DATE   : 08/03/93
+ AUTEUR : pate                    
+ -- NOM DE LA S.D.E. MAIL 
+T4MAIL
+ ++ OPEN(10,FILE='T4MAIL',SPEC='OLD,UNFORMATTED',RECL=0)
+ -- NOM DE LA S.D.E. COOR 
+T4COOR
+ ++ OPEN(11,FILE='T4COOR',SPEC='OLD,UNFORMATTED',RECL=0)
+ -- NOM DE LA S.D.S. COOR 
+T4COO1
+ ++ OPEN(12,FILE='T4COO1',SPEC='UNFORMATTED',RECL=0)
+ -- IMPRESSION DE LA LA S.D.E. COOR 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. COOR DE NIVEAU  0
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 08/03/93  pate                    
+ TYPE DE LA STRUCTURE DE DONNEES : COOR
+ NIVEAU ET NUMERO D'ETAT         :      0     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      1
+
+ LE  TABLEAU  1 : CF01 DE TYPE CARACTER    A     10 MOTS
+ CONTENU DE CE TABLEAU  :   
+ COURBE ASSOCIEE :      1                                                
+ NOM  :   CF01 TYPE :  4 VALEURS : 
+   1   8COURBE01(X,Y)=X**2+(Y-1)**2-.16;
+
+ TABLEAU C O O 2 
+ ---------------
+ TYPE DU TABLEAU COO4                 (NTYT) :     2
+ NOMBRE DE SES INDICES               (NINDI) :     2
+ DIMENSION DU DOMAINE                 (NDIM) :     2
+ VALEUR MAXIMALE DU DEUXIEME INDICE     (M2) :    43
+ CODE DE LA SEGMENTATION             (NCODS) :     1
+ NOMBRE DE BLOCS                     (NBLOC) :     1
+ TYPE DES AXES DES COORDONNEES      (NTACOO) :     1
+
+ TABLEAU C O O 3 
+ ---------------
+  LISTE DES NUMERO DES COLONNES DE FIN DES PAGES
+
+ ----------------------------------------------
+ PAGE     1 :     43   PAGE 
+
+ ----------------------------------------------
+
+
+ TABLEAU C O O 4 
+ ---------------
+ -------------------------------------------------------------------------------
+ | POINT |     X        |     Y       |   | POINT |     X        |     Y       |  
+ -------------------------------------------------------------------------------
+ |     1 |  0.000000    | 0.000000    |   |     2 |  -.112591    | 0.109982    |
+ |     3 |  0.000000    | 0.200000    |   |     4 |  -.250000    | 0.000000    |
+ |     5 |  -.500000    | 0.000000    |   |     6 |  -.199672    | 0.239974    |
+ |     7 |  0.000000    | 0.400000    |   |     8 |  -.419667    | 0.169034    |
+ |     9 |  -.750000    | 0.000000    |   |    10 |  -.634884    | 0.146232    |
+ --------------------------------------- ---------------------------------------
+
+
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE CORNOE : 
+ FIN DU MODULE CORNOE 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ -- IMPRESSION DE LA LA S.D.S. COOR 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. COOR DE NIVEAU  2
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 08/03/93  pate                    
+ TYPE DE LA STRUCTURE DE DONNEES : COOR
+ NIVEAU ET NUMERO D'ETAT         :      2     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU C O O 2 
+ ---------------
+ TYPE DU TABLEAU COO4                 (NTYT) :     2
+ NOMBRE DE SES INDICES               (NINDI) :     2
+ DIMENSION DU DOMAINE                 (NDIM) :     2
+ VALEUR MAXIMALE DU DEUXIEME INDICE     (M2) :   116
+ CODE DE LA SEGMENTATION             (NCODS) :     1
+ NOMBRE DE BLOCS                     (NBLOC) :     1
+ TYPE DES AXES DES COORDONNEES      (NTACOO) :     1
+
+ TABLEAU C O O 3 
+ ---------------
+  LISTE DES NUMERO DES COLONNES DE FIN DES PAGES
+
+ ----------------------------------------------
+ PAGE     1 :    116   PAGE 
+
+ ----------------------------------------------
+
+
+ TABLEAU C O O 4 
+ ---------------
+ -------------------------------------------------------------------------------
+ | POINT |     X        |     Y       |   | POINT |     X        |     Y       |  
+ -------------------------------------------------------------------------------
+ |     1 |  0.000000    | 0.000000    |   |     2 |  -.112591    | 0.109982    |
+ |     3 |  0.000000    | 0.200000    |   |     4 |  -.250000    | 0.000000    |
+ |     5 |  -.500000    | 0.000000    |   |     6 |  -.199672    | 0.239974    |
+ |     7 |  0.000000    | 0.400000    |   |     8 |  -.419667    | 0.169034    |
+ |     9 |  -.750000    | 0.000000    |   |    10 |  -.634884    | 0.146232    |
+ --------------------------------------- ---------------------------------------
+</PRE>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html540 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html546 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html548 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html550 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html551 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node14.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node14.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node14.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html549 HREF="node15.html">2.4 Le module CONDL1</A>
+<B>Sup.: </B> <A NAME=tex2html547 HREF="node11.html">2 Interpolation</A>
+<B> Préc.: </B> <A NAME=tex2html541 HREF="node13.html">2.2 Les modules COMAC2COMAC3 et </A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

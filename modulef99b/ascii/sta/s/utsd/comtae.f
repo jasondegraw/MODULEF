@@ -1,0 +1,91 @@
+      SUBROUTINE COMTAE(M,ISTRES,INDIC,LINDIC,NFTAE,NITAE,NFTAES,NITAES)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  MODULE COMTAE : COMPRESSER LA S.D. TAES ( ISSUE DE STRESS )
+C  -------------   ON NE GARDE QUE LES ELEMENTS DE INDIC ET ISTRES
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PARAMETRES D ENTREE :
+C   ---------------------
+C   M         : SUPER-TABLEAU DE TRAVAIL
+C   ISTRES    : NUMERO D'OPTION POUR LE TRACE DES CONTRAINTES SELON
+C               ISTRES = I00 (<100,400>)  AVEC I :
+C           1 :    DE TOUS LES ELEMENTS
+C         = 2 :    DES ELEMENTS COMPRIS DE N1=INDIC(1) A N2=INDIC(2)
+C         = 3 :    DES LINDIC ELEMENTS DE NUMEROS CONTENUS DANS INDIC
+C         = 4 :    DES ELEMENTS QUI APPARTIENNENT A 1 OU LINDIC SOUS
+C                  DOMAINES DE NUMEROS CONTENUS DANS LE TABLEAU INDIC
+C   LINDIC    : LONGUEUR DU TABLEAU INDIC
+C   INDIC     : TABLEAU QUI CONTIENT SUIVANT LE NUMERO D OPTION  :
+C             .NUMERO DU PREMIER ET DERNIER ELEMENT DESIRE ( I=2)
+C             .NUMEROS DES ELEMENTS CONCERNES ( I=3)
+C             .NUMEROS DES SOUS-DOMAINES CONCERNES ( I=4)
+C   NF(NI)TAE : NO FICHIER,NIVEAU DE LA S.D. TAE (STRESS)
+C   PARAMETRE DE SORTIE  :
+C   -------------------
+C   NF(NI)TAES: FICHIER TAE DE SORTIE DIRECTEMENT EXPLOITABLE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR  : PL GEORGE . INRIA . NOVEMBRE 1982
+C  .....................................................................
+      DIMENSION M(*),NZTAE(22),IMPRES(3),INDIC(*)
+      COMMON/UNITES/LECTEU,IMP,IFUL(30)
+      COMMON/TRAVA1/NTITRE(20),NDATE(2),NOMCRE(6),LONREE,IMPRE,IMPLEC,
+     +              INILEC,IFILL
+      COMMON/ALTAE /NETAE ,NTAE0 ,IATAE0,LTAE0 ,NTAE1 ,IATAE1,LTAE1 ,
+     +                     NTAE2 ,IATAE2,LTAE2 ,NTAE3 ,IATAE3,LTAE3 ,
+     +                     NTAE4 ,IATAE4,LTAE4 ,NTAE5 ,IATAE5,LTAE5 ,
+     +                     NTAE6 ,IATAE6,LTAE6
+      EQUIVALENCE (NETAE,NZTAE(1))
+  100 FORMAT(1X,78('&')/' MODULE COMTAE : ',20A4/1X,78('&')/
+     +  ' NFTAE  =',I6,' NITAE  =',I6/' NFTAES =',I6,' NITAES =',I6)
+  101 FORMAT(/,' ** WARNING COMTAE : APPEL INUTILE CAR ISTRES = 1'/,
+     +       1X,' LE MODULE N'' EST PAS EXECUTE : FIN')
+  102 FORMAT(/,' %% ERREUR COMTAE : NFTAE ET NFTAES DOIVENT ETRE ',
+     +         'DIFFERENTS . STOP ')
+  110 FORMAT(1X,78('&'),/,' FIN DU MODULE COMTAE ',/,1X,78('&'))
+C
+C     IMPRESSION DU TITRE ET DES DONNEES
+C     ----------------------------------
+      IF(IMPRE .NE. 0) WRITE(IMP,100) NTITRE,NFTAE,NITAE,NFTAES,NITAES
+C     -----  TESTS DE COMPATIBILITE  -----
+      NISTRE = ISTRES/ 100
+      IF ( NISTRE .EQ. 1 ) THEN
+         WRITE (IMP,101)
+         WRITE (IMP,110)
+         STOP
+      END IF
+      IF ( NFTAES .EQ. NFTAE ) THEN
+         WRITE (IMP,102)
+         STOP
+      END IF
+C
+C     RESTAURATION DE TAE S.D.E. ET  ECRITURE DE TAES
+C     -----------------------------------------------
+      CALL SDREST(M,'TAE ',NFTAE,NITAE,NZTAE,22,N,I)
+      CALL SDSAUV(M,'TAE ',NFTAES,NITAE,NZTAE,22,N,I,NMOT)
+      NE = M(IATAE2)
+      DO 4 N = 1,NE
+         READ (NFTAE) LE,(M(IATAE5-1+I),I=1,LE)
+C
+C     SELECTION DES ELEMENTS
+C     ----------------------
+         NDSDE = M(IATAE5)
+         CALL IMPREC(ISTRES,INDIC,LINDIC,N,NDSDE,IMPRES)
+         IF ( IMPRES(1) .NE. 0) GO TO 3
+         READ (NFTAE)
+         GO TO 4
+C
+    3    CONTINUE
+         WRITE (NFTAES) LE,(M(IATAE5-1+I),I=1,LE)
+         READ (NFTAE) LE,NMAS1,(M(IATAE6-2+I),I=2,LE)
+         WRITE (NFTAES) LE,NMAS1,(M(IATAE6-2+I),I=2,LE)
+    4 CONTINUE
+C
+C     ATTENTION NE N EST PAS MIS A JOUR DANS TAES
+C     -------------------------------------------
+C     TESTER LE . SI LE=0 FIN
+      LE = 0
+      AUX = 0.
+      WRITE (NFTAES) LE,AUX
+C
+      IF ( IMPRE .NE. 0) WRITE (IMP,110)
+      STOP
+      END

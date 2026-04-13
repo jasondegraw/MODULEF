@@ -1,0 +1,488 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.5.6 Example</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.5.6 Example">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1141 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1147 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1149 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1151 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1152 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node24.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node24.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node24.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1150 HREF="node25.html">1.5.7 Limitations and bugs</A>
+<B>Up: </B> <A NAME=tex2html1148 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1142 HREF="node23.html"> The EDIT_MESH application</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00356000000000000000>1.5.6 Example</A></H2>
+<P>
+
+<H3><A NAME=SECTION00356100000000000000> The unit square with a hole</A></H3>
+<P>
+
+In this section, we show how to mesh a unit square with a hole. First of all,
+we run emc2, enter the number of the F3D graphic device and answer
+the few supplementary questions that are posed by the system <i>(this
+depends on the particular F3D implementation)</i>.
+<H4><A NAME=SECTION00356110000000000000> Construction of the unit square with a hole</A></H4>
+<P>
+<OL><LI> Click the <tt> POINT</tt> item of the construction menu
+<LI> Click the <tt> XY POINT</tt> item of the selection menu
+<LI> Enter <tt> 0=0=1=0=0=1=1=1=.5=.5=</tt> on the keyboard
+ <i> 5 points are displayed in the middle of the screen since the scale is
+equal to 1</i>
+<LI> Click the <tt> SEE_ALL</tt> item to see the five points clearly. The
+5th point will be the center of the hole.
+<LI> Click the <tt> SEGMENT</tt> item of the construction menu (on top of the
+screen. The bottom <tt> SEGMENT</tt> item belongs to the selection menu)
+<LI> Click the <tt> POINT</tt> item of the selection menu (bottom)
+<LI>  Click in the graphic window on the extreme points of the 4 segments
+to be created. After each couple of clicks a segment is created. Therefore we
+must click 8 times, for example close to the following points in this order
+ (0,0), (1,0), (1,0), (1,1), (1,1), (0,1), (0,1), (0,0)
+<LI> Click the <tt> CIRCLE</tt> item of the construction menu (top) then click
+the   CENTER item
+<LI> Click in the graphic window close to the  point
+(.5,.5) (we are still in point selection mode)
+<LI> Click the <tt> RADIUS</tt> item
+<LI> Enter <code> 1/4=</code> on the keyboard: a circle of center (.5,.5) and
+radius 1/4 is displayed. <i> Warning: the circle as well as the straight line
+is only a construction aid. It must be transformed into an arc</i>  
+<LI> Click the <tt> ARC</tt> item of the menu to construct arcs
+<LI> Click the <tt> IDEM</tt> item
+<LI> Click the <tt> CIRCLE</tt> item of the selection menu to select the circle
+<LI> Click in the graphic window. Since there is only one circle, it is
+selected. The circle being now useless, we destruct it. 
+<LI> Click the <tt> DESTRUCT</tt> item of the general menu (left)
+<LI> Click in the graphic window. The circle and the arc disappear since
+they are superimposed . <i> Warning: we are still in
+destruction mode</i>. 
+<LI> Click the <tt> REFRESH</tt> item to display the arc
+</OL>
+<P>
+The construction of the geometry is done (figure <A HREF="#figctcons">1.33</A>).
+<P>
+We can switch to the PREP_MESH application.
+<P><A NAME=3063>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img80.gif">
+<BR><STRONG>Figure 1.33:</STRONG> The geometry of the square domain with a hole<A NAME=Thegeometryofthesquaredomainwithahole>&#160;</A><BR>
+<P>
+<P>
+
+<H4><A NAME=SECTION00356120000000000000> Definition of the boundary discretization</A></H4>
+<P>
+
+<OL><LI> Click the <tt> PREP_MESH</tt> item of the general menu
+<LI> Click the <tt> NB_INTERVAL</tt> item of the application menu (top)
+<LI> Enter
+<code> 4=</code> on the keyboard
+<LI> ALL of the application menu (top) ???? All the elements are divided
+into 4 intervals
+<LI> Enter <code> 12=</code> on the keyboard
+<LI> Then click in the graphic window close to the arc. It is divided into 12
+intervals. There is no need to change selection mode. 
+<LI> Click the <tt> SAVE</tt> item of the general menu
+<LI> Enter the file name <tt> square_with_hole<tt>(CR)</tt>
+ </tt>. We have created the
+file
+ <i> square_with_hole.emc2_bd</i>
+</OL>
+<P><A NAME=3071>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img81.gif">
+<BR><STRONG>Figure 1.34:</STRONG> Discretization of the lines of the square domain with a hole<A NAME=Discretizationofthelinesofthesquaredomainwithahole>&#160;</A><BR>
+<P>
+<P>
+The file <code> square_with_hole.emc2_bd </code>:
+<PRE>'-- TYPE N BD(1) BD(2) BD(3) BD(4) BD(5) NBNODE RATIO NUREFG NUREFD NUREF1G NUREF1D NUREF2G NUREF2D FIS'
+'DROITE'        1 -1.000000 0.0000000 1.000000 0.0000000 0.0000000 0.0000000 0 0.0000000 0 0 0 0 0 0 F
+'DROITE'        2 -1.000000 1.000000 0.0000000 0.0000000 0.0000000 0.0000000 0 0.0000000 0 0 0 0 0 0 F
+'POINT'       3 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'POINT'       4 0.0000000 1.000000 0.0000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'POINT'       5 0.0000000 0.0000000 1.000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'POINT'       6 0.0000000 1.000000 1.000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'POINT'       7 0.0000000 0.5000000 0.5000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'SEGMENT'     8 -3.000000 0.0000000 0.0000000 1.000000 0.0000000 0.0000000 5 1.000000 0 0 0 0 0 0 F
+'SEGMENT'     9 -3.000000 1.000000 0.0000000 1.000000 1.000000 0.0000000 5 1.000000 0 0 0 0 0 0 F
+'SEGMENT'     10 -3.000000 1.000000 1.000000 0.0000000 1.000000 0.0000000 5 1.000000 0 0 0 0 0 0 F
+'SEGMENT'     11 -3.000000 0.0000000 1.000000 0.0000000 0.0000000 0.0000000 5 1.000000 0 0 0 0 0 0 F
+'CERCLE'      12 0.2500000 0.5000000 0.5000000 0.0000000 0.0000000 0.0000000 2 1.000000 0 0 0 0 0 0 F
+'ARC'         13 -2.000000 0.5000000 0.5000000 0.7500000 0.5000000 6.283185 13 1.000000 0 0 0 0 0 0 F
+'MASQUE' 0 -0.4632312 1.465731 -5.0000010E-02 1.052500 0.0000000 0.0000000 0 0. 0 0 0  0 0 0  F
+'RADIUS' 0 0.2500000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'ANGLE' 0 0.0000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'DISTANCE' 0 1.000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'RAISON' 0 1.000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'NOMBRE' 0 0.0000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'ECHELLE' 0 14.32432 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'NUREF' 0 0.0000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'NB_INTERVALS' 0 12.00000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'NUDSD' 0 1.000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+</PRE>
+<P>
+We have completed the preparation of the mesh (figure <A HREF="#figctprep">1.34</A>)
+
+<H4><A NAME=SECTION00356130000000000000> Generating and saving the mesh</A></H4>
+<P>
+
+<OL><LI> Click the <tt> EDIT_MESH</tt> item of the general menu to activate
+the <BR>[4] EDIT_MESH application. Then type 4 <tt> <tt>(CR)</tt>
+ </tt> to select
+the default options of the mesh generator. The mesh is displayed, it includes
+the hole. We are going to suppress the mesh in the hole.
+<LI> Click the <tt> S_DOM</tt> item of the selection menu. 
+<LI> Click the <tt> SUPPRESS</tt> item of the edit_mesh menu (top).
+<LI> Click in the meshed circle. The mesh of the hole disappears.
+<LI> Click the <tt> SAVE</tt> item then enter the type of format, for example
+      <BR>[4] <tt> am_fmt<tt>(CR)</tt>
+ </tt>,
+then the file name <tt> square_with_hole<tt>(CR)</tt>
+ </tt>. A file titled
+square_with_hole.am_fmt  is generated. 
+<LI> Click the <tt> EXIT</tt> item to quit Emc<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img1.gif"></OL>
+<P><A NAME=3081>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img82.gif">
+<BR><STRONG>Figure 1.35:</STRONG> The final mesh in the square domain with a hole<A NAME=Thefinalmeshinthesquaredomainwithahole>&#160;</A><BR>
+<P>
+<P>
+The file <code> square_with_hole.am_fmt</code>:
+<PRE> 44 60  -- nbs,nbt
+      1      2     29        25     24     29
+     24     31     29         3     43     30
+     15     16     31        22     34     23
+     26     25     30        23     34     31
+     32     27     43        28     27     32
+     22     33     34        21     40     38
+      4     32     43        34     15     31
+     33     14     34        21     33     22
+      5      6     39        20     42     40
+     28     32     39        41     42     19
+      7      8     36        18     36     37
+     28     39     35        34     14     15
+     12     13     38         6     35     39
+     28     35     17        43     27     26
+     38     13     14        23     31     24
+      7     36     17        31     16     29
+     11     12     40         3     30      2
+     37      8     44        30     25     29
+     41     10     42        30     29      2
+     44     10     41        29     16      1
+     35      6      7        17     35      7
+     36      8     37        17     36     18
+     41     37     44        18     37     19
+     38     14     33        21     38     33
+     39     32      4         5     39      4
+     40     12     38        20     40     21
+     42     10     11        37     41     19
+     42     11     40        19     42     20
+     43     26     30         4     43      3
+     44      8      9        10     44      9
+   0.000000E+00   0.000000E+00      2.500000E-01   0.000000E+00
+   5.000000E-01   0.000000E+00      7.500000E-01   0.000000E+00
+   1.000000E+00   0.000000E+00      1.000000E+00   2.500000E-01
+   1.000000E+00   5.000000E-01      1.000000E+00   7.500000E-01
+   1.000000E+00   1.000000E+00      7.500000E-01   1.000000E+00
+   5.000000E-01   1.000000E+00      2.500000E-01   1.000000E+00
+   0.000000E+00   1.000000E+00      0.000000E+00   7.500000E-01
+   0.000000E+00   5.000000E-01      0.000000E+00   2.500000E-01
+   7.500000E-01   5.000000E-01      7.165064E-01   6.250000E-01
+   6.250000E-01   7.165064E-01      5.000000E-01   7.500000E-01
+   3.750000E-01   7.165064E-01      2.834937E-01   6.250000E-01
+   2.500000E-01   5.000001E-01      2.834936E-01   3.750001E-01
+   3.749999E-01   2.834937E-01      4.999999E-01   2.500000E-01
+   6.249999E-01   2.834936E-01      7.165062E-01   3.749999E-01
+   2.077567E-01   2.075703E-01      4.017089E-01   1.482612E-01
+   1.483122E-01   4.021604E-01      7.024530E-01   2.009149E-01
+   2.021900E-01   7.009841E-01      1.471843E-01   5.790281E-01
+   8.609530E-01   3.646002E-01      8.519265E-01   6.222693E-01
+   7.943417E-01   7.355210E-01      2.050139E-01   8.383228E-01
+   8.379703E-01   1.980158E-01      4.015485E-01   8.609668E-01
+   7.210978E-01   8.353896E-01      5.831956E-01   8.603261E-01
+   5.796704E-01   1.470356E-01      8.526899E-01   8.640727E-01
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0
+</PRE>
+
+<H3><A NAME=SECTION00356200000000000000> A NACA0012 wing</A></H3>
+<P>
+
+<H4><A NAME=SECTION00356210000000000000> Introduction</A></H4>
+<P>
+The parametrization of the  naca0012 is 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img83.gif"></DIV>
+for <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img84.gif">
+<P>
+To normalize the naca0012, we use the change of  variables:
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"></DIV>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img86.gif"></DIV>
+With the following small fortran program:
+<PRE>      PROGRAM NACA12
+      DOUBLE PRECISION X,Y,C,XX,YY
+      PARAMETER (C=1.008930411365D0)
+      INTEGER NB,I
+C --------  ENTER THE NUMBER OF INTERVALS -----------
+      READ *,NB
+      DO I=0,NB
+C -----------------------------------------------------
+C              4                                       |
+C      WE USE X  INSTEAD OF X SO THAT THE PROGRESSION  |
+C      OF GENERATED POINTS IS DENSER AROUND O          |
+C -----------------------------------------------------
+       XX= (DBLE(I)/DBLE(NB))**4
+       X = C*XX
+       Y = 5*.12*( 0.2969*SQRT(X) -0.126*X
+     +            -0.3516*X**2    +0.2843*X**3 -0.1015*X**4)
+       YY = Y / C
+       PRINT*, XX,YY
+      ENDDO
+      END
+</PRE>
+We generate the file &quot;naca12.21pts&quot; by using this program with 20 intervals.
+<P>
+The file &quot;naca12.21pts&quot;:
+<PRE> 0.0000000000000000 0.0000000000000000
+ 6.2500000000000000E-06 4.4290213310617220E-04
+ 1.0000000000000000E-04 1.7659364374154260E-03
+ 5.0625000000000000E-04 3.9520447457293480E-03
+ 1.6000000000000000E-03 6.9724900930098020E-03
+ 3.9062500000000000E-03 1.0785816129632120E-02
+ 8.1000000000000000E-03 1.5335254409279880E-02
+ 1.5006250000000000E-02 2.0543538719326360E-02
+ 2.5600000000000000E-02 2.6304013971036800E-02
+ 4.1006250000000000E-02 3.2467169756843240E-02
+ 6.2500000000000000E-02 3.8822480697810590E-02
+ 9.1506250000000000E-02 4.5076893778196040E-02
+ 0.1296000000000000 5.0833559338836810E-02
+ 0.1785062500000000 5.5577241169031020E-02
+ 0.2401000000000000 5.8675384962268570E-02
+ 0.3164062500000000 5.9403968668221290E-02
+ 0.4096000000000000 5.7000809116986590E-02
+ 0.5220062500000000 5.0728415111155510E-02
+ 0.6561000000000000 3.9881091560527040E-02
+ 0.8145062500000000 2.3576580331835940E-02
+ 1.000000000000000 2.0060198232592660E-14
+</PRE>
+<P>
+<H4><A NAME=SECTION00356220000000000000> Constructing the geometry</A></H4>
+<P>
+<OL><LI> Click the <tt> SPLINE</tt> item of the construction menu
+<LI> Enter <tt> &lt;</tt> on the keyboard or click the <tt> XY FILE</tt> item of the
+selection menu then enter the name of the file that contains the points of
+the NACA0012 by typing <tt> 
+naca12.21pts<tt>(CR)</tt>
+ </tt>. <i> The spline of the naca
+   appears on the screen. </i>
+<LI> Click the <tt> SEE_ALL</tt> item to see the spline clearly.
+<LI> We want to mesh the exterior of the naca0012. To do this, we must
+define the boundary at infinity that we will place at -5 upstream, +11
+downstream and +8 in the orthogonal direction. We thus construct the
+      3 points (-5,0), (0,8), (11,0)
+   <UL><LI> Click the <tt> POINT</tt> item of the construction menu (top)
+     <LI> Enter <tt> x-5=0=0=8=11=0=</tt> on the keyboard
+     <LI> Click the <tt> SEE_ALL</tt> item (right)
+   </UL>
+   The 3 points appear. We now construct the arc passing through these 3
+points:
+   <UL><LI> Click the <tt> ARC</tt> item of the construction menu (top)
+     <LI> Click the <tt> POINT</tt> item of the selection menu (bottom)
+     <LI> Click successively near the points (11,0), (0,8),  (-5,0)
+   </UL>
+<LI> To finish the construction of the domain, we must construct the two
+segments that go from &quot;infinity&quot; to the naca.
+   <UL><LI> Click the <tt> SEGMENT</tt> item of the construction menu (top)
+     <LI> Click near point (-5,0)
+     <LI> Click the <tt> PREVIOUS</tt> item of
+the screen management menu (right). We are now using the previous
+display context that sets the naca full screen.
+     <LI> Click near point (0,0) (below and on the left, to be sure to select
+the first point).
+     <LI> Click the <tt> NEXT</tt> item of
+the screen management menu (right). <i> We now see all the objects</i>.
+     <LI> Click near point (11,0) 
+    </UL>
+<P><A NAME=3089>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">
+<BR><STRONG>Figure 1.36:</STRONG> The complete geometry of the naca0012 and infinity<A NAME=Thecompletegeometryofthenaca0012andinfinity>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=3096>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img88.gif">
+<BR><STRONG>Figure 1.37:</STRONG> Zoom around the naca0012<A NAME=Zoomaroundthenaca0012>&#160;</A><BR>
+<P></OL>
+The construction of the geometrical domain is done.
+(figures <A HREF="#fignacacons">1.36</A> and  <A HREF="#fignacaconsz">1.37</A>).
+<H4><A NAME=SECTION00356230000000000000> Discretization of the contours</A></H4>
+<P>
+We switch to the PREP_MESH application to define  the discretization of the
+contours.  
+<OL><LI> Click the <tt> PREP_MESH</tt> item
+    <LI> The discretization of lines is done as follows:
+       <UL><LI> Click the <tt> NB_INTERVAL</tt> item. <i> We plan to
+define the number of intervals</i>.
+         <LI> Type <tt> 26=</tt>
+         <LI> Click near the arc (Warning: we are in the ANY selection mode,
+thus we must not click near  point (8,0)).
+The arc is divided into 26 intervals.
+         <LI> Type 39=
+         <LI> Click near the left segment.
+         <LI> Type <tt> 30=</tt>.
+         <LI> Click near the right segment.
+         <LI> Type <tt> 50=</tt>.
+         <LI> Click the <tt> SPLINE</tt> item of the selection menu.
+         <LI> Click in the graphic window (there is only one spline which is
+thus selected).
+         <LI> Click the <tt> RATIO</tt> item <i> to change the repartition of points
+on the lines</i>
+         <LI> Type <tt> 1.1=</tt>
+         <LI> Click near the spline.
+         <LI> Click the <tt> SEGMENT</tt> item of the selection menu.
+         <LI> Click near the right segment.
+         <LI> Type <tt> 1/1.2=</tt>
+         <LI> Click near the left segment.
+     <P><A NAME=3103>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img89.gif">
+<BR><STRONG>Figure 1.38:</STRONG> A view of the discretization of all contours<A NAME=Aviewofthediscretizationofallcontours>&#160;</A><BR>
+<P>
+<P>
+     <P><A NAME=3110>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img90.gif">
+<BR><STRONG>Figure 1.39:</STRONG> Zoom on the discretization of the contours around the naca<A NAME=Zoomonthediscretizationofthecontoursaroundthenaca>&#160;</A><BR>
+<P></UL></OL>
+The discretization of lines is done
+        (figures  <A HREF="#fignacaprep">1.38</A> and  <A HREF="#fignacaprepz">1.39</A>).
+<H4><A NAME=SECTION00356240000000000000> Generating and editing the mesh</A></H4>
+<P>
+      We generate the mesh by switching to the  EDIT_MESH application.
+     <OL><LI> Click the <tt> EDIT_MESH</tt> item then type  <tt><tt>(CR)</tt>
+ </tt> 4 times to
+give the default answer to the 4 questions.
+A mesh appears (figure <A HREF="#fignacamesh">1.40</A>).
+     <P><A NAME=3118>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img91.gif">
+<BR><STRONG>Figure 1.40:</STRONG> Mesh around the half naca0012<A NAME=Mesharoundthehalfnaca0012>&#160;</A><BR>
+<P>
+<P>
+     <P><P>
+     We now define references in order to take boundary conditions into
+account:
+       1 on infinity <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img92.gif">, 2 on the NACA, 3 on the trailing edge.
+     <LI> Click the <tt> MODIF_REF</tt> item of the application menu.
+     <UL><LI> Type  <tt> 1=</tt>  <i> The current reference is 1</i>
+       <LI> Click the <tt> VERTEX</tt> item of the selection menu to switch to
+vertex selection mode
+       <LI> Click in the mesh near a vertex that is on the arc but is not an
+extremity, then click in the mesh near the two extremities.
+            <i> All the vertices on the arc have reference 1.</i>
+       <LI> Type  <tt> 2=</tt>  <i> The current reference is 2</i>
+       <LI> We zoom around the naca
+       <UL><LI> Click the <tt> ZOOM +</tt> item of
+the screen management menu
+         <LI> Click the <tt> MOUSE P</tt> item of the selection menu to switch to
+mouse point selection mode
+         <LI> Click twice to select the two opposite corners of a fictitious
+rectangle that contains the naca. If the zoom is not sufficient, click  the <tt>
+ZOOM +</tt> item again, then click two other opposite corners. In order to get a
+zoom around the beginning of the  naca
+(coordinates (0,0)):
+        <UL><LI> Click the <tt> C_MASK</tt> item then type <tt> x0=0=</tt>
+to center the graphic window on point (0,0)
+                (x is the shortcut for <tt> XY POINT</tt>)
+           <LI> Click the <tt> SCALE</tt> item then type <tt> 1000=</tt> for a scale of
+1000
+       </UL>
+         (figure <A HREF="#fignacamesh1000z">1.41</A>)
+<P><A NAME=3125>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img93.gif">
+<BR><STRONG>Figure 1.41:</STRONG> Zoom 1000 on the mesh of the half naca0012<A NAME=Zoom1000onthemeshofthehalfnaca0012>&#160;</A><BR>
+<P></UL>
+       <LI> Click the <tt> VERTEX</tt> item of the selection menu to switch back
+to vertex selection mode
+       <LI> In case of error---the MODIF_REF item is not marked
+anymore---click it again to continue and type <tt> 2=</tt> to redefine the current
+reference.
+       <LI> Click in the mesh near a vertex that is on the naca but is not an
+extremity, then click in the mesh near the downstream extremity
+(coordinates (0,0)).
+       <LI> Click the <tt> C_MASK</tt> item then type <tt> x0=1=</tt>  to center the
+graphic window on point (0,1) which is the trailing edge.
+       <LI> Type  <tt> 3=</tt>  <i> The current reference is 3</i>
+       <LI> Click in the mesh near the trailing edge.
+    </UL>
+Entry of references is done. Now we save the mesh of the half naca.
+    <LI> Click the <tt> SAVE</tt> item then type <tt> mesh<tt>(CR)</tt>
+ </tt> then <tt>
+naca12_5<tt>(CR)</tt>
+ </tt>. The file
+      <BR>[4] <i> naca12_5.mesh</i> is created. <P><P>
+      To obtain a complete mesh, we make it symmetrical. First we change
+point of view to see the whole naca.
+         <LI> Click the <tt> C_MASK</tt> item then type <tt> x1/2=0=</tt>
+                <i> to center the graphic window on point
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img94.gif"></i>
+         <LI> Click the <tt> SCALE</tt> item then type <tt> 10=</tt> for a scale of
+10  
+    <LI> Click the <tt> SYMMETRY</tt> item
+       <UL><LI> Click the <tt> SEGMENT</tt> item of the selection menu.
+          <LI> Click near one of the 2 segments
+          <LI> Click the <tt> ALL</tt> item. <i> The whole mesh is made
+symmetrical. The symmetric part is displayed in dotted lines (figure
+<A HREF="#fignacamesh10z">1.42</A>)</i>.
+      <P><A NAME=3134>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif">
+<BR><STRONG>Figure 1.42:</STRONG> Zoom 10 on the symmetric mesh of the naca0012<A NAME=Zoom10onthesymmetricmeshofthenaca0012>&#160;</A><BR>
+<P>
+<P>
+          <LI> Click the <tt> EVALUATE</tt> item to effectively generate the
+entire mesh  (figure <A HREF="#fignacameshtout">1.43</A>).
+<P><A NAME=3141>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img96.gif">
+<BR><STRONG>Figure 1.43:</STRONG> Zoom 10 on the entire mesh of the naca0012<A NAME=Zoom10ontheentiremeshofthenaca0012>&#160;</A><BR>
+<P></UL>
+ Now we save the mesh of the naca.
+    <LI> Click the <tt> SAVE</tt> item then type <tt> mesh<tt>(CR)</tt>
+ </tt> then <tt>
+naca12<tt>(CR)</tt>
+ </tt>. The file
+      <BR>[4] <i> naca12.mesh</i> is created.
+</OL>
+<P>
+
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1141 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1147 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1149 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1151 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1152 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node24.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node24.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node24.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1150 HREF="node25.html">1.5.7 Limitations and bugs</A>
+<B>Up: </B> <A NAME=tex2html1148 HREF="node18.html"> The EMC²
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1142 HREF="node23.html"> The EDIT_MESH application</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

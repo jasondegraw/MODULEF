@@ -1,0 +1,154 @@
+      INTEGER FUNCTION IINFO (MOTCLE)
+C ======================================================================
+C
+C BUT : RETOURNER UNE INFORMATION DE TYPE INTEGER
+C ----- *** VERSION VAX ***
+C
+C PARAMETRES D'ENTREE : MOTCLE : NATURE DE L'INFORMATION A RETOURNER,
+C ---------------------          EN CLAIR
+C
+C AUTEUR :   SOCIETE SIMULOG
+C --------   Les Quadrants
+C            3, avenue du Centre
+C            78182  Saint Quentin en Yvelines
+C
+C            tel : (1) 30.64.49.79
+C
+C ======================================= ( PRODUIT SIMULOG ) ==========
+C
+      CHARACTER*(*) MOTCLE
+C
+      COMMON /TRAVA1/ PADTR1 (29), IMPRE, PADTR2 (3)
+      COMMON /UNITES/ LECTEU,IMPRIM,INTERA,NFNEWS,NFSAUV,PADUNI (27)
+C
+      INTEGER COUNTK
+      SAVE COUNTK 
+      DATA IGRAND /2147483647/
+      DATA COUNTK /0/
+ C
+C------------------------------------------------
+C--  MODIF 13/10/93 
+C-- F.HECHT ET E.SALTEL POUR QUE LES COMMONS 
+C--    SOIENT TOUJOURS INITIALISES
+C------------------------------------------------
+C
+      IF(COUNTK.EQ.0) THEN
+C---     INIT DE INFO 
+        LECTEU = 5
+        IMPRIM = 6
+        INTERA = 0
+        NFNEWS = 99
+        NFSAUV =0
+        IMPRE = 1
+        COUNTK = 1
+      ENDIF
+C
+C 1. PARTIE PORTABLE
+C ------------------
+C
+C NUMERO LOGIQUE DE L'IMPRIMANTE
+C CE TEST EST PLACE EN TETE CAR IL EST LE PLUS FREQUEMMENT VRAI
+C
+      IF (MOTCLE .EQ. 'I' .OR. MOTCLE .EQ. 'IMPRIMANTE') THEN
+C
+         IINFO = IMPRIM
+C
+C NUMERO LOGIQUE DU LECTEUR
+C
+      ELSE IF (MOTCLE .EQ. 'L' .OR. MOTCLE .EQ. 'LECTEUR') THEN
+C
+         IINFO = LECTEU
+C
+C INTERACTIVITE
+C
+      ELSE IF (MOTCLE .EQ. 'INTERACTIVITE') THEN
+C
+         IINFO = INTERA
+C
+C NOUVELLES
+C
+      ELSE IF (MOTCLE .EQ. 'NOUVELLES') THEN
+C
+         IINFO = NFNEWS
+C
+C SAUVEGARDE
+C
+      ELSE IF (MOTCLE .EQ. 'SAUVEGARDE') THEN
+C
+         IINFO = NFSAUV
+C
+C BAVARDAGE
+C
+      ELSE IF (MOTCLE .EQ. 'BAVARD') THEN
+C
+         IINFO = IMPRE
+C
+C LANGUE ( LANGUAGE )  : 0 => FRENCH , 1 => ENGLISH
+C
+      ELSE IF (MOTCLE .EQ. 'LANGUE') THEN
+C
+         IINFO = 0                                                      #F 
+C        IINFO = 1                                                      #GB 
+C
+C 2. PARTIE NON PORTABLE
+C ----------------------
+C
+C NUMERO LOGIQUE DU LECTEUR INITIAL
+C
+      ELSE IF (MOTCLE .EQ. 'LECTEUR INITIAL') THEN
+C
+         IINFO = 5
+C
+C NUMERO LOGIQUE DE L'IMPRIMANTE INITIALE
+C
+      ELSE IF (MOTCLE .EQ. 'IMPRIMANTE INITIALE') THEN
+C
+         IINFO = 6
+C
+C TYPE DU REEL DOUBLE PRECISION : EN GENERAL 5
+C                                    SUR CRAY 2
+C
+      ELSE IF (MOTCLE .EQ. 'REEL2') THEN
+C
+         IINFO = 5
+C
+C DANS UN ORDRE OPEN POUR DES ENTREES/SORTIES NON FORMATTEES,
+C LE MOT-CLE RECL DEFINIT UNE LONGUEUR MESUREE EN UNE UNITE
+C QUI DEPEND DU PROCESSEUR (NORME FORTRAN 77, P. 12-20, L. 1 A 16).
+C ON RETOURNE ICI LA TAILLE D'UN MOT-MACHINE EXPRIMEE DANS CETTE UNITE.
+C*********************************************************************
+C SUR VAX, LE PARAMETRE RECL DE L'ORDRE OPEN EST EN OCTETS           *
+C POUR UN FICHIER FORMATTE, EN MOTS DE 4 CARACTERES POUR UN FICHIER  *
+C NON FORMATTE. ICI, ON DONNE LA VALEUR POUR UN FICHIER NON FORMATTE.*
+C DANS L'UTILITAIRE OUVRIR, RECL EST MULTIPLIE PAR 4 POUR UN FICHIER *
+C FORMATTE.                                                          *
+C*********************************************************************
+C
+      ELSE IF (MOTCLE .EQ. 'RECL' .OR. MOTCLE .EQ. 'UNITE RECL') THEN
+C
+         IINFO = 1
+C
+C INTERACTIVITE INITIALE : 0 BATCH,
+C                          1 INTERACTIF ALPHANUMERIQUE,
+C                          2 INTERACTIF GRAPHIQUE.
+C
+      ELSE IF (MOTCLE .EQ. 'INTERACTIVITE INITIALE') THEN
+C
+         IINFO = 2
+C
+C PLUS GRAND ENTIER
+C
+      ELSE IF (MOTCLE .EQ. 'GRAND') THEN
+C
+         IINFO = IGRAND
+C
+C ERREUR
+C
+      ELSE
+C
+         WRITE (IMPRIM,*) 'IINFO : MOT-CLE INCONNU : ', MOTCLE
+         IINFO = 0
+C
+      END IF
+C
+      END

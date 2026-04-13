@@ -1,0 +1,6 @@
+      SUBROUTINE TRAS(X,Y,J)
+      XIN=X
+      YIN=Y
+      CALL POSIT(XIN,YIN,XOUT,YOUT,0)
+      CALL TRAA(XOUT,YOUT,J)
+      END

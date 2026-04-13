@@ -1,0 +1,1940 @@
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+            I---------------------------------------------------I
+            I                                                   I
+            I                 M O D U L E F                     I
+            I                 - - - - - - -                     I
+            I                                                   I
+            I     UTILISATION DES ALGORITHMES DE RESOLUTION     I
+            I                                                   I
+            I               LEUR  FONCTION                      I
+            I               LEURS PARAMETRES                    I
+            I               LEURS COMMENTAIRES                  I
+            I                                                   I
+            I              ---------------------                I
+            I                                                   I
+            I              VERSION DU 10/05/1984                I
+            I                                                   I
+            I                  ***  64  ***                     I
+            I                                                   I
+            I---------------------------------------------------I
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+            I---------------------------------------------------I
+            I                                                   I
+            I                 M O D U L E F                     I
+            I                 - - - - - - -                     I
+            I                                                   I
+            I     UTILISATION DES ALGORITHMES DE RESOLUTION     I
+            I                                                   I
+            I               LEUR  FONCTION                      I
+            I               LEURS PARAMETRES                    I
+            I               LEURS COMMENTAIRES                  I
+            I                                                   I
+            I              ---------------------                I
+            I                                                   I
+            I              VERSION DU 10/05/1984                I
+            I                                                   I
+            I                  ***  64  ***                     I
+            I                                                   I
+            I---------------------------------------------------I
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  ----------------------------------------------------------------------
+ 
+       MODULEF : LES METHODES DE RESOLUTION DES SYSTEMES LINEAIRES
+ 
+  ----------------------------------------------------------------------
+ 
+ 
+       BUT :
+       ---   PRESENTER QUELQUES METHODES DE RESOLUTION DE SYSTEMES
+             LINEAIRES AX=B OU A ET B RESIDENT EN MEMOIRE CENTRALE
+ 
+             INDIQUER QUELQUES SOUS-PROGRAMMES DE PORTEE GENERALE UTILES
+             POUR L ECRITURE D ALGORITHMES DE RESOLUTION
+ 
+ 
+ 
+       *****************************************************************
+       *
+       *              METHODES   DIRECTES
+       *              --------------------
+       *
+       *****************************************************************
+ 
+       BIBLIOGRAPHIE : POUR L UTILISATION DETAILLEE DE CES METHODES A
+                       L AIDE DES MODULES DE MODULEF SE REPORTER A LA
+                       BROCHURE 21 DE ALAIN PERRONNET (MARS 1980) INRIA
+                       'QUELQUES MODULES DE TRAITEMENT DES STRUCTURES DE
+                        DONNEES
+                        MUA : MATRICE PROFIL
+                        B   : SECONDS MEMBRES OU SOLUTIONS
+                        QUELQUES RESOLUTIONS DIRECTES DES SYSTEMES
+                        LINEAIRES DE MATRICE PROFIL'
+ 
+ 
+ 
+      STOCKAGE :
+      ----------
+      LE STOCKAGE D UNE MATRICE PROFIL EST REALISEE A L AIDE DE DEUX
+      TABLEAUX  MUA4 ET A
+      MUA4 EST UN TABLEAU DE POINTEURS DE DIMENSION NTDL+1
+           AVEC NTDL = ORDRE DE LA MATRICE
+           MUA4(1)=0   MUA4(I+1)=ADRESSE DANS A DU I-EME COEFFICIENT
+           DIAGONAL
+      A    CONTIENT LES COEFFICIENTS DE LA MATRICE.
+           LA MATRICE PEUT ETRE :
+                      - SYMETRIQUE (NCODST=1) LA PARTIE TRIANGULAIRE
+                        INFERIEURE EST STOCKEE LIGNE PAR LIGNE
+                      - NON SYMETRIQUE DE PROFIL SYMETRIQUE (NCODST=-1)
+ 
+ 
+      EXEMPLE DE STOCKAGE
+      -------------------
+ 
+      MATRICE SYMETRIQUE   (NCODST=1)
+ 
+                                                     MUA4(1) =  0
+      1.                                             MUA4(2) =  1
+      2. 3.                                          MUA4(3) =  3
+      4. 5. 6.                                       MUA4(4) =  6
+         7. 8. 9.                                    MUA4(5) =  9
+        10.11.12.13.                                 MUA4(6) = 13
+     14.15.16.17.18.19.                              MUA4(7) = 19
+                                                     A(19)
+ 
+ 
+      MATRICE NON SYMETRIQUE  (NCODST=-1)
+ 
+                                                     MUA4(1) =  0
+      1. 3. 7.  .  .27.                              MUA4(2) =  1
+      2. 4. 8.12.18.28.                              MUA4(3) =  4
+      5. 6. 9.13.19.29.                              MUA4(4) =  9
+       .10.11.14.20.30.                              MUA4(5) = 14
+       .15.16.17.21.31.                              MUA4(6) = 21
+     22.23.24.25.26.32.                              MUA4(7) = 32
+                                                     A(32)
+ 
+ 
+ 
+      LES ALGORITHMES
+      ----------------
+ 
+      MATRICE SYMETRIQUE
+      ------------------
+ 
+      *******************
+      * CHOLESKY        *                           A = L*TRANSPOSEE(L)
+      *******************
+ 
+      FACTORISATION      :  CHMC1R (SIMPLE PRECISION)
+                            CHMC1D (DOUBLE PRECISION)
+      DESCENTE-REMONTEE  :  DRCH1R (SIMPLE PRECISION)
+                            DRCH1D (DOUBLE PRECISION)
+ 
+      *******************
+      *      CROUT      *                          A = L*D*TRANSPOSEE(L)
+      *******************
+ 
+      FACTORISATION      :  CRMC1R (SIMPLE PRECISION)
+                            CRMC1D (DOUBLE PRECISION)
+      DESCENTE-REMONTEE  :  DRCR1R (SIMPLE PRECISION)
+                            DRCR1D (DOUBLE PRECISION)
+ 
+ 
+ 
+      MATRICE NON SYMETRIQUE
+      ----------------------
+ 
+      *******************
+      *      GAUSS      *                          A = L*U
+      *******************
+ 
+      FACTORISATION      :  CRMC3R (SIMPLE PRECISION)
+                            CRMC3D (DOUBLE PRECISION)
+      DESCENTE-REMONTEE  :  DRCR3R (SIMPLE PRECISION)
+                            DRCR3D (DOUBLE PRECISION)
+ 
+ 
+ 
+      ******************************************************************
+      *
+      *               METHODES  ITERATIVES
+      *               ---------------------
+      *
+      ******************************************************************
+ 
+      BIBLIOGRAPHIE   POUR L UTILISATION DETAILLEE DE CES METHODES A
+                      L AIDE DES MODULES DE MODULEF SE REPORTER A LA
+                      BROCHURE 26 DE ALAIN PERRONNET ET X DESROCHES
+                                (AVRIL 1980) INRIA
+                      'QUELQUES MODULES DE TRAITEMENT DES STRUCTURES DE
+                       DONNEES
+                       AMAT : MATRICE MORSE
+                       B    : SECONDS MEMBRES OU SOLUTIONS
+                       QUELQUES RESOLUTIONS ITERATIVES DES SYSTEMES
+                       LINEAIRES PAR GRADIENT CONJUGUE AVEC
+                       PRECONDITIONNEMENT OU NON'
+                      BROCHURE 102 DE P. JOLY (MAI 1983) PARIS 6
+                      'METODES DE GRADIENT CONJUGUE POUR RESOUDRE DES
+                       SYSTEMES LINEAIRES NON SYMETRIQUES. LES MODULES
+                       RESMIN, BIGRAD ET TCHEBY'
+ 
+      STOCKAGE
+      --------
+      LE STOCKAGE D UNE MATRICE MORSE EN MEMOIRE CENTRALE EST REALISE A
+      L AIDE DE TROIS TABLEAUX AMAT4,AMAT5,AMAT6
+      AMAT4 EST UN TABLEAU DE POINTEURS DE DIMENSION NTDL+1
+            AVEC NTDL = ORDRE DE LA MATRICE
+            AMAT4(1)=0  AMAT4(I+1)=NUMERO DANS AMAT5 ET AMAT6 DU I-EME
+            COEFFICIENT DIAGONAL
+      AMAT5 EST UN TABLEAU DE POINTEURS DE NTCOEF MOTS
+            AVEC NTCOEF = NOMBRE TOTAL DE COEFFICIENTS NON NULS DE AMAT6
+            AMAT5(K)=NUMERO DE LA COLONNE DE AMAT6(K)
+      AMAT6 CONTIENT LES COEFFICIENTS NON NULS DE LA MATRICE
+            LA MATRICE PEUT ETRE :
+                       - SYMETRIQUE (NCODST=1) LA PARTIE TRIANGULAIRE
+                         INFERIEURE EST STOCKEE LIGNE PAR LIGNE DE LA
+                         GAUCHE VERS LA DROITE
+                       - NON SYMETRIQUE (NCODST=-1) LES COEFFICIENTS
+                         SONT RANGES LIGNE PAR LIGNE DE LA GAUCHE VERS
+                         LA DROITE LE COEFFICIENT DIAGONAL ETANT LE DERN
+ 
+ 
+      EXEMPLE DE STOCKAGE
+      -------------------
+     -MATRICE SYMETRIQUE   (NCODST=1)
+ 
+      1.
+      2. 3.
+      4. 5. 6.
+       . 7.  . 8.
+       .  . 9.10.11.
+       .12.  .13.  .14.
+ 
+      AMAT4(1) =  0
+      AMAT4(2) =  1     AMAT5(1) = 1
+      AMAT4(2) =  3     AMAT5(2) = 1
+                        AMAT5(3) = 2
+      AMAT4(4) =  6     AMAT5(4) = 1
+                        AMAT5(5) = 2
+                        AMAT5(6) = 3
+      AMAT4(5) =  8     AMAT5(7) = 2
+                        AMAT5(8) = 4
+      AMAT4(6) = 11     AMAT5(9) = 3
+                        AMAT5(10)= 4
+                        AMAT5(11)= 5
+ 
+      AMAT4(7) = 14     AMAT5(12)= 2
+                        AMAT5(13)= 4
+                        AMAT5(14)= 6
+ 
+ 
+     -MATRICE NON SYMETRIQUE   (NCODST=-1)
+ 
+      4. 1.  . 2. 3.  .
+      5. 8. 6.  . 7.  .
+       . 9.11.10.  .  .
+       .  .  .12.  .  .
+       .  .  .  .13.  .
+       .  .  .14.  .15.
+ 
+      AMAT4(1) =  0
+      AMAT4(2) =  4     AMAT5(1)  = 2
+                        AMAT5(2)  = 4
+                        AMAT2(3)  = 5
+                        AMAT5(4)  = 1
+      AMAT4(3) =  8     AMAT5(5)  = 1
+                        AMAT5(6)  = 3
+                        AMAT5(7)  = 5
+                        AMAT5(8)  = 2
+      AMAT4(4) = 11     AMAT5(9)  = 2
+                        AMAT5(10) = 4
+                        AMAT5(11) = 3
+      AMAT4(5) = 12     AMAT5(12) = 4
+      AMAT4(6) = 13     AMAT5(13) = 5
+      AMAT4(7) = 15     AMAT5(14) = 4
+                        AMAT5(15) = 6
+ 
+ 
+      LES ALGORITHMES
+      ---------------
+      MATRICE SYMETRIQUE
+      --------------------
+ 
+      ********************************
+      *   GRADIENT CONJUGUE          *
+      ********************************
+      SANS PRECONDITIONNEMENT
+      -----------------------                :   SIMGCR (SIMPLE PRECISIO
+                                                 SIMGCD (DOUBLE PRECISIO
+ 
+      PRECONDITIONNEMENT TYPE RELAXATION     :
+      ----------------------------------
+                                                 SSOR1R (SIMPLE PRECISIO
+                                                 SSOR1D (DOUBLE PRECISIO
+ 
+      PRECONDITIONNEMENT PAR UNE MATRICE
+      ----------------------------------
+      FACTORISEE INCOMPLETEMENT               :
+      -------------------------
+                           CHOLESKY           :  CHIN1R (SIMPLE PRECISIO
+                                                 CHIN1D (DOUBLE PRECISIO
+                           CROUT              :  CRIN1R (SIMPLE PRECISIO
+                                                 CRIN1D (DOUBLE PRECISIO
+                           RESOLUTION         :  ICHR1R (SIMPLE PRECISIO
+                                              :  ICHR1D (DOUBLE PRECISIO
+ 
+      MATRICE NON SYMETRIQUE
+      ----------------------
+      *********************************
+      *     GRADIENT CONJUGUE         *
+      *********************************
+ 
+      MINIMISATION DE LA NORME DU RESIDU      :  REMI1R (SIMPLE PRECISIO
+      ----------------------------------         REMI1D (DOUBLE PRECISIO
+ 
+      DOUBLE GRADIENT CONJUGUE AVEC
+      PRECONDITIONNEMENT                      :  BIGR1R (SIMPLE PRECISIO
+      ------------------                         BIGR1D (DOUBLE PRECISIO
+ 
+      ITERATION DE TCHEBYSHEV SANS
+      PRECONDITIONNEMENT                      :  TCHE1R (SIMPLE PRECISIO
+      ------------------                         TCHE1D (DOUBLE PRECISIO
+ 
+      ******************************************************************
+      *
+      *                 LES UTILITAIRES
+      *
+      ******************************************************************
+ 
+ 
+      MULTIPLICATION D UNE MATRICE PAR UN VECTEUR
+      -------------------------------------------
+      MATRICE STOCKEE SOUS FORME PROFIL        : APBEBR (SIMPLE PRECISIO
+                                                 APBEBD (DOUBLE PRECISIO
+      MATRICE STOCKEE SOUS FORME MORSE         : AMATBR (SIMPLE PRECISIO
+                                                 AMA2BR (IDEM)
+                                                 AMATBD (DOUBLE PRECISIO
+                                                 AMA2BD (IDEM)
+ 
+ 
+      COMBINAISON LINEAIRE DE 2 MATRICES
+      ----------------------------------
+                                PROFIL         : MUA2PR (SIMPLE PRECISIO
+                                                 MUA2PD (DOUBLE PRECISIO
+ 
+                                 MORSE         : AMAT2R (SIMPLE PRECISIO
+                                                 AMAT2D (DOUBLE PRECISIO
+      PRODUIT SCALAIRE DE DEUX VECTEURS
+      ----------------------------------
+                                                 PROSCR (SIMPLE PRECISIO
+                                                 PROSCD (DOUBLE PRECISIO
+ 
+      COMBINAISON LINEAIRE DE DEUX VECTEURS
+      ------------------------------------
+                                                 CL2VER (SIMPLE PRECISIO
+                                                 CL2VED (DOUBLE PRECISIO
+ 
+      __________________________________________________________________
+ 
+ 
+ 
+ 
+ 
+      REMARQUE :
+      __________________________________________________________________
+      LES BIBLIOTHEQUES MODULEF CONTIENNENT D AUTRES METHODES DE RESOLUT
+               - DES METHODES DIRECTES OU LA MATRICE
+                 RESIDE EN MEMOIRE SECONDAIRE(STOCKAGE HYPERMATRICIEL,
+                 METHODE FRONTALE).
+               - RELAXATION
+               - MULTIGRILLE
+      CES METHODES DOIVENT ETRE UTILISEES DANS LE CADRE MODULEF
+      (GESTION DYNAMIQUE,ACCES DIRECT,...)CAR LE MODE DE STOCKAGE ET
+      L ALGORITHME SONT TROP LIES
+     ___________________________________________________________________
+ 
+ 
+ 
+ 
+ 
+      LES SOUS PROGRAMMES :  ALGORITHMES EN SIMPLE PRECISION
+      -------------------                EN DOUBLE PRECISION
+                             UTILITAIRES EN SIMPLE PRECISION
+                                         EN DOUBLE PRECISION
+ 
+ 
+          SOUS PROGRAMME   CHIN1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE CHIN1R(NTDL,MAT4,MAT5,AMAT6E, AMAT6S,NBPIVO)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. CHIN1R
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FACTORISATION INCOMPLETE DE CHOLESKY A # L * TL
+C ----- COEFFICIENTS DE L NON NULS A LA MEME PLACE QUE CEUX DE A
+C       AMAT6E = AMAT6S * T AMAT6S    (ALIAS  A = L * TL)
+C       LES SEULS COEFFICIENTS NON NULS DES AMAT6 SONT STOCKES
+C       VERSION REELLE SIMPLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NTDL   : ORDRE DE LA MATRICE AMAT6E ET AMAT6S
+C MAT4   : MAT4(1) = 0 , MAT4(I+1)= ADRESSE DANS AMAT6 DU I-EME
+C                        COEFFICIENT DIAGONAL
+C MAT5   : MAT5(K) = NO COLONNE DU K-EME COEFFICIENT DE AMAT6
+C AMAT6E : MATRICE INITIALE NON FACTORISEE
+C
+C PARAMETRE RESULTAT :
+C ------------------
+C AMAT6S : MATRICE FACTORISEE
+C
+C ATTENTION : AMAT6E ET AMAT6S PEUVENT ETRE IDENTIQUES A L APPEL
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN 189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CHMC1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE CHMC1R(MUDL,A0,NTDL,EPS,NENTRE,IMPRE,A,NRETOU)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                      S.P. CHMC1R
+C                    ------------------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT: FACTORISER UNE MATRICE SYMETRIQUE DEFINIE POSITIVE SOUS LA
+C   ---- FORME  A = L * TL DITE DE CHOLESKY
+C        L EST TRIANGULAIRE INFERIEURE STOCKEE SOUS FORME PROFIL
+C        C-A-D PAR LIGNES DU 1-ER COEFFICIENT NON NUL AU COEFFICIENT
+C        DIAGONAL. L EST STOCKEE SOUS LA MEME FORME
+C        A0 ET A C-A-D L EN SORTIE PEUVENT ETRE CONFONDUS EN ENTREE
+C
+C        VERSION REELLE SIMPLE PRECISION
+C
+C   PARAMETRES D ENTREE:
+C   --------------------
+C   MUDL   : POINTEUR SUR LE COEFFICIENT DIAGONAL DE D.L
+C            MUDL(1) = 0 , MUDL(I+1) = ADRESSE DANS A DU I-EME COEF DIAG
+C                                      DIAGONAL SI A NON DIAGONALE
+C                        , MUDL( 2 ) = NTDL SI DIAGONALE
+C   A0     : MATRICE A FACTORISER L * TL STOCKAGE PROFIL
+C   NTDL   : ORDRE DE LA MATRICE A
+C   EPS    : PRECISION DES MOTS-MEMOIRE
+C   NENTRE : =0 RETOUR AU PROGRAMME APPELANT SI PIVOT<EPS
+C            =1 LES CALCULS SE POURSUIVENT SAUF SI PIVOT<0
+C   IMPRE  : PARAMETRE D IMPRESSION
+C
+C   PARAMETRES DE SORTIE :
+C   ---------------------
+C   A      : MATRICE FACTORISEE L SI NON DIAGONALE
+C            MATRICE EGALE A A0 SI DIAGONALE > 0 ( MUDL(2)=NTDL )
+C   NRETOU : 0 SI AUCUN PIVOT<EPS
+C            1 SI AU MOINS UN PIVOT<EPS
+C   ON ENTEND PAR PIVOT (A0(IDIAGONAL)-SA)/A0(IDIAGONAL)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CRIN1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE CRIN1R(NTDL,MAT4,MAT5,AMAT6E, AMAT6S,NBPIVO)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. CRIN1R
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FACTORISATION INCOMPLETE DE CROUT A # L * D * TL
+C ----- COEFFICIENTS DE L NON NULS A LA MEME PLACE QUE CEUX DE A
+C       D MATRICE DIAGONALE
+C       AMAT6E = AMAT6S * T AMAT6S    (ALIAS  A = L * D * TL)
+C       LES SEULS COEFFICIENTS NON NULS DES AMAT6 SONT STOCKES
+C       VERSION REELLE SIMPLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NTDL   : ORDRE DE LA MATRICE AMAT6E ET AMAT6S
+C MAT4   : MAT4(1) = 0 , MAT4(I+1)= ADRESSE DANS AMAT6 DU I-EME
+C                        COEFFICIENT DIAGONAL
+C MAT5   : MAT5(K) = NO COLONNE DU K-EME COEFFICIENT DE AMAT6
+C AMAT6E : MATRICE INITIALE NON FACTORISEE
+C
+C PARAMETRE RESULTAT :
+C ------------------
+C AMAT6S : MATRICE FACTORISEE
+C
+C ATTENTION : AMAT6E ET AMAT6S PEUVENT ETRE IDENTIQUES A L APPEL
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN 189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CRMC1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE CRMC1R(MUDL,A0,NTDL,EPS,NENTRE,IMPRE,A,NRETOU)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                      S.P. CRMC1R
+C                      -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT: FACTORISER UNE MATRICE SYMETRIQUE INVERSIBLE SOUS LA
+C   ---- FORME  A = L * D * TL  DITE DE CROUT
+C        L EST TRIANGULAIRE INFERIEURE A DIAGONALE UNITE
+C        D EST DIAGONALE. A0 PUIS D,L SONT STOCKEES SOUS FORME PROFIL
+C        C-A-D PAR LIGNES DU 1-ER COEFFICIENT NON NUL AU COEFFICIENT
+C        DIAGONAL.
+C        A0 ET A=(L,D) EN SORTIE,PEUVENT ETRE CONFONDUES EN ENTREE
+C
+C        VERSION REELLE SIMPLE PRECISION
+C
+C   PARAMETRES D ENTREE:
+C   --------------------
+C   MUDL   : POINTEUR SUR LE COEFFICIENT DIAGONAL DE D.L
+C            MUDL(1) = 0 , MUDL(I+1) = ADRESSE DANS A DU I-EME COEF DIAG
+C                                      DIAGONAL SI A NON DIAGONALE
+C                        , MUDL( 2 ) = NTDL SI DIAGONALE
+C            SI A EST DIAGONALE AUCUNE FACTORISATION N EST FAITE
+C   A0     : MATRICE A FACTORISER L * TL STOCKAGE PROFIL
+C   NTDL   : ORDRE DE LA MATRICE A
+C   EPS    : PRECISION DES MOTS-MEMOIRE
+C   NENTRE : =0 RETOUR AU PROGRAMME APPELANT SI PIVOT<EPS
+C            =1 LES CALCULS SE POURSUIVENT SAUF SI PIVOT<0
+C   IMPRE  : PARAMETRE D IMPRESSION
+C
+C   PARAMETRES DE SORTIE :
+C   ---------------------
+C   A      : MATRICE FACTORISEE L SI NON DIAGONALE
+C            MATRICE EGALE A A0 SI DIAGONALE > 0 ( MUDL(2)=NTDL )
+C   NRETOU : 0 SI AUCUN PIVOT<EPS
+C            1 SI AU MOINS UN PIVOT<EPS
+C   ON ENTEND PAR PIVOT (A0(IDIAGONAL)-SA)/A0(IDIAGONAL)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR: A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CRMC3R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE CRMC3R(MUDL,A0,NTDL,EPS,NENTRE,IMPRE,A,NRETOU)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                         SP CRMC3R
+C                         ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+C  BUT: FACTORISATION  A=L.U POUR UNE MATRICE INVERSIBLE NON SYMETRIQUE
+C  ---- MAIS  A PROFIL SYMETRIQUE
+C
+C  PARAMETRES D'ENTREE:
+C  --------------------
+C  MUDL  :MUDL(1)=0
+C         MUDL(I+1)=ADRESSE DU I-EME COEFFICIENT DIAGONAL
+C  A0    :MATRICE AVANT FACTORISATION
+C  NTDL  :ORDRE DE LA MATRICE A0 ET A
+C  EPS   :PRECISION DE LA FACTORISATION
+C  NENTRE:=0 RETOUR AU PROGRAMME DES DETECTION D'UN PIVOT < EPS
+C         =1 LES CALCULS SE POURSUIVENT  DANS TOUS LES CAS
+C
+C  PARAMETRES DE SORTIE:
+C  ---------------------
+C  A     :MATRICE L ET  U  APRES FACTORISATION
+C  NRETOU:=0 SI AUCUN PIVOT  N'EST < EPS EN RELATIF
+C         =1 SINON
+C
+C  REMARQUES:
+C  ----------
+C  PIVOT =(A0(IDIAGONAL)-SA)/A0(IDIAGONAL)
+C  A0 ET  A PEUVENT  ETRE CONFONDUES A L APPEL
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR: A.PERRONNET   LAN189 ET IRIA  PARIS  OCTOBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   DRCH1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE DRCH1R(MUDL,A,B0,NTDL,NDSM,NIVEAU,
+     &                  B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. DRCH1R
+C                    ---------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT: DESCENTE ET/OU REMONTEE D UN SYSTEME LINEAIRE FACTORISE SOUS
+C ---- LA FORME  A * B = L * TL * B = B0  DITE DE CHOLESKY
+C      L EST UNE MATRICE TRIANGULAIRE INFERIEURE RANGEE SOUS FORME
+C      PROFIL . CHMC1R DOIT ETRE EXECUTE AVANT.
+C      VERSION REELLE SIMPLE PRECISION
+C
+C PARAMETRES D ENTREE:
+C --------------------
+C MUDL   : POINTEUR SUR CHAQUE COEFFICIENT DIAGONAL DE A
+C          MUDL(1) = 0 , MUDL(I+1) = ADRESSE DANS A DU I-EME COEFFICIENT
+C                                    DIAGONAL SI A NON DIAGONALE
+C                      , MUDL( 2 ) = NBRE TOTAL DE D.L. SI A DIAGONALE
+C A      : MATRICE L RESULTAT DE LA FACTORISATION DE CHOLESKY
+C          ISSUE DE L EXECUTION DE CHMC1R
+C B0     : TABLEAU B0(NDSM,NTDL) DES NDSM SECONDS MEMBRES
+C NTDL   : ORDRE DE LA MATRICE A
+C NDSM   : NOMBRE DE SECONDS MEMBRES
+C NIVEAU : 0  TL*B=B0 REMONTEES SEULEMENT VALABLE SI B=B0 SINON ERREUR
+C          1  L *B=B0 DESCENTES SEULEMENT
+C          >1 L*TL*B=B0  DESCENTES ET REMONTEES
+C
+C PARAMETRE DE SORTIE:
+C --------------------
+C B      : TABLEAU B(NDSM,NTDL) DES SOLUTIONS
+C          SI NIVEAU > 1 B0 ET B PEUVENT ETRE IDENTIQUES A L APPEL
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   DRCR1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE DRCR1R(MUDL,A,B0,NTDL,NDSM,NIVEAU,
+     &                  B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. DRCR1R
+C                    ---------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT: DESCENTE ET/OU REMONTEE D UN SYSTEME LINEAIRE FACTORISE SOUS
+C ---- LA FORME  A * B = L * D * TL * B = B0 DITE DE CROUT
+C      L EST UNE MATRICE TRIANGULAIRE INFERIEURE A DIAGONALE UNITE
+C      D EST UNE MATRICE DIAGONALE INVERSIBLE
+C      STOCKEES SOUS FORME PROFIL DANS A
+C      CRMC1R DOIT ETRE EXECUTE AVANT.
+C      VERSION REELLE SIMPLE PRECISION
+C
+C PARAMETRES D ENTREE:
+C --------------------
+C MUDL   : POINTEUR SUR CHAQUE COEFFICIENT DIAGONAL DE A
+C          MUDL(1) = 0 , MUDL(I+1) = ADRESSE DANS A DU I-EME COEFFICIENT
+C                                    DIAGONAL SI A NON DIAGONALE
+C                      , MUDL( 2 ) = NBRE TOTAL DE D.L. SI A DIAGONALE
+C A      : MATRICE L,D RESULTATS DE LA FACTORISATION DE CROUT
+C          ISSUE DE L EXECUTION DE CRMC1R
+C B0     : TABLEAU B0(NDSM,NTDL) DES NDSM SECONDS MEMBRES
+C NTDL   : ORDRE DE LA MATRICE A
+C NDSM   : NOMBRE DE SECONDS MEMBRES
+C NIVEAU : 0  TL*B=B0 REMONTEES SEULEMENT VALABLE SI B=B0 SINON ERREUR
+C          1  L *B=B0 DESCENTES SEULEMENT
+C          2  L*D*X=B0 DESCENTES ET PRODUITS DIAGONAUX
+C          3  L*D*TL*B=B0 RESOLUTIONS TOTALES
+C          4  D*TL*B=B0 PRODUITS DIAGONAUX ET REMONTEES
+C                       SEULEMENT VALABLE SI B0 = B EN ENTREE
+C
+C PARAMETRE DE SORTIE:
+C --------------------
+C B      : TABLEAU B(NDSM,NTDL) DES SOLUTIONS
+C          SI NIVEAU =0 OU 4 B0 ET B DOIVENT ETRE IDENTIQUES A L APPEL
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   DRCR3R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE DRCR3R(MUDL,A,B0,NTDL,NDSM,NIVEAU,
+     &                  B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP  DRCR3R
+C                  ----------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : DESCENTES ET/OU REMONTEES D'UN SYSTEME DONT LA MATRICE EST
+C  ----- FACTORISEE SOUS LA FORME A = L * U DITE DE GAUSS
+C        L EST UNE MATRICE TRIANGULAIRE INFERIEURE A DIAGONALE UNITE
+C        U EST UNE MATRICE TRIANGULAIRE SUPERIEURE
+C        L ET U SONT RANGEES DANS A SOUS FORME PROFIL
+C        A(I,J) NON NUL => A(J,I) NON NUL  (PROFIL SYMETRIQUE)
+C        A NON SYMETRIQUE MUDL POINTE SUR LES COEFFICIENTS DIAGONAUX
+C        LE SP CRMC3R A DU ETRE EXECUTE AUPARAVANT
+C        VERSION REELLE SIMPLE PRECISION
+C
+C  PARAMETRES D'ENTREE:
+C  --------------------
+C  MUDL  : MUDL(1)=0,MUDL(I+1)= ADRESSE DU I-EME COEF DIAGONAL
+C  A     : MATRICE FACTORISEE A=L*U
+C  B0    : LES NDSM SECONDS MEMBRES  B0(NDSM,NTDC)
+C  NTDL  : ORDRE DE LA MATRICE A
+C  NDSM  : NBRE DE SECONDS MEMBRES
+C  NIVEAU: 0  U*B=B0    REMONTEES SEULES EXACTES SEULEMENT SI B = B0
+C          1  L*B=B0    DESCENTES SEULES
+C          2  L*U*B=B0  DESCENTES,REMONTEES
+C
+C  PARAMETRES  DE  SORTIE:
+C  -----------------------
+C  B     :  TABLEAU DES RESULTATS  B (NDSM,NTDL)
+C
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A.PERRONNET LAN 189 ET IRIA PARIS OCTOBRE 77
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   ICHR1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE ICHR1R(EPS,NTDL,NCODSC,MAT4C,MAT5C,AMAT6C,DRCHR,
+     &                  NCODSA,MAT4,MAT5,AMAT6,NDSM,INITB0,B0,V,R,Z,X,B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP ICHR1R
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : METHODE DE GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT PAR
+C ----- FACTORISATION INCOMPLETE DE CHOLESKY OU CROUT
+C       VERSION REELLE SIMPLE PRECISION
+C
+C PARAMETRES D'ENTREE:
+C --------------------
+C EPS    : PARAMETRE REEL SIMPLE PRECISION D ARRET DES ITERATIONS
+C          DU GRADIENT CONJUGUE
+C NTDL   : ORDRE DE LA MATRICE A
+C NCODSC : CODE STOCKAGE DE LA MATRICE DE PRECONDITIONNEMENT
+C          0 DIAGONALE , 1 SYMETRIQUE (-1 INTERDIT)
+C MAT4C  : MAT4C(1)=0 , MAT4C(I+1)=ADRESSE DANS AMAT6C DU I-EME
+C                                  COEFFICIENT DIAGONAL
+C MAT5C  : MAT5C(K)=NO DE LA COLONNE DU COEFFICIENT AMAT6C(K)
+C AMAT6C : COEFFICIENTS DE LA MATRICE DE PRECONDITIONNEMENT
+C DRCHR  : SOUS PROGRAMME DE DESCENTE REMONTEE DU PRECONDITIONNEMENT
+C          SOIT DRCHIR (CHOLESKY) SOIT DRCRIR (CROUT)
+C NCODSA : CODE DE STOCKAGE DE LA MATRICE 0 => DIAGONALE
+C                                         1 => SYMETRIQUE
+C MAT4   : MAT4(1)=0 , MAT4(I+1)=ADRESSE DANS AMAT6C DU I-EME
+C                                  COEFFICIENT DIAGONAL
+C MAT5   : MAT5(K)=NO DE LA COLONNE DU COEFFICIENT AMAT6(K)
+C AMAT6  : COEFFICIENTS DE LA MATRICE DU SYSTEME A RESOUDRE
+C NDSM   : NBRE DE SECONDS MEMBRES OU SYSTEMES A RESOUDRE
+C INITB0 : 0 INITIALISATION DU GRADIENT CONJUGUE PAR ZERO
+C          1 INITIALISATION DU GRADIENT CONJUGUE PAR LE TABLEAU B0
+C B0     : TABLEAU DES VALEURS INITIALES DU G.C. (B0(NDSM,NTDL))
+C V,R,Z,X: VECTEURS AUXILIAIRES DE NTDL COMPOSANTES
+C B      : TABLEAU DES NDSM SOLUTIONS (B(NDSM,NTDL))
+C
+C PARAMETRES DE SORTIE:
+C ---------------------
+C B    :LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET  LABO ANALYSE NUMERIQUE PARIS DECEMBRE 79
+C.......................................................................
+ 
+ 
+ 
+ 
+          SOUS PROGRAMME   SIMGCR   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE SIMGCR(EPS,NTDL,NCODSA,MAT4,MAT5,AMAT6,
+     &                  NDSM,INITB0,B0,V,R,Z,X,B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : METHODE DE GRADIENT CONJUGUE SANS PRECONDITIONNEMENT
+C ---   VERSION REELLE SIMPLE PRECISION
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D'ENTREE:
+C --------------------
+C EPS    : PARAMETRE REEL SIMPLE PRECISION D ARRET DES ITERATIONS
+C          DU GRADIENT CONJUGUE
+C NTDL   : ORDRE DE LA MATRICE A
+C NCODSA : CODE DE STOCKAGE DE LA MATRICE 0 => DIAGONALE
+C                                         1 => SYMETRIQUE
+C MAT4   : MAT4(1)=0 , MAT4(I+1)=ADRESSE DANS AMAT6C DU I-EME
+C                                  COEFFICIENT DIAGONAL
+C MAT5   : MAT5(K)=NO DE LA COLONNE DU COEFFICIENT AMAT6(K)
+C AMAT6  : COEFFICIENTS DE LA MATRICE DU SYSTEME A RESOUDRE
+C NDSM   : NBRE DE SECONDS MEMBRES OU SYSTEMES A RESOUDRE
+C INITB0 : 0 INITIALISATION DU GRADIENT CONJUGUE PAR ZERO
+C          1 INITIALISATION DU GRADIENT CONJUGUE PAR LE TABLEAU B0
+C B0     : TABLEAU DES VALEURS INITIALES DU G.C. (B0(NDSM,NTDL))
+C V,R,Z,X: VECTEURS AUXILIAIRES DE NTDL COMPOSANTES
+C B      : TABLEAU DES NDSM SOLUTIONS (B(NDSM,NTDL))
+C
+C PARAMETRES DE SORTIE:
+C ---------------------
+C B    :LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET  LABO ANALYSE NUMERIQUE PARIS DECEMBRE 79
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   SSOR1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE SSOR1R(NTDL,NDSM,OMEGA,EPS,NCODSA,INITB0,
+     &                  MAT4,MAT5,A,B0,B,V,R,Z,X)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP SSOR1R
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : METHODE DE GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT DE
+C   ------ RELAXATION . METHODE SSOR DUE A AXELSSON
+C          VERSION REELLE SIMPLE PRECISION
+C
+C   PARAMETRES D'ENTREE:
+C   --------------------
+C   NTDL   : ORDRE DE LA MATRICE A
+C   NDSM   : NBRE DE SECONDS MEMBRES
+C   OMEGA  : PARAMETRE DE RELAXATION A CHOISIR ENTRE 0 ET 2
+C   EPS    : PARAMETRE D ARRET DES ITERATIONS DU GRADIENT CONJUGUE
+C   NCODSA : CODE DE STOCKAGE DE LA MATRICE 0 => DIAGONALE
+C                                         1 => SYMETRIQUE
+C   INITB0 : 0 INITIALISATION DU GRADIENT CONJUGUE PAR ZERO
+C          1 INITIALISATION DU GRADIENT CONJUGUE PAR LE TABLEAU B0
+C   MAT4   : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C   MAT5   : POINTEUR AMAT5 SUR LES COLONNES
+C   A      : MATRICE
+C   B0     : TABLEAU DES VALEURS INITIALES DU G.C.
+C   B      : SECOND MEMBRE
+C   V      : VECTEUR AUXILIAIRE
+C   R      : VECTEUR AUXILIAIRE
+C   Z      : VECTEUR AUXILIAIRE
+C   X      : VECTEUR AUXILIAIRE
+C
+C   PARAMETRES DE SORTIE:
+C   ---------------------
+C   B    :LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : X.DESROCHES  LABO ANALYSE NUMERIQUE PARIS 15/10/79
+C                 A.PERRONNET  LABO ANALYSE NUMERIQUE PARIS DECEMBRE 79
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CHIN1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE CHIN1D(NTDL,MAT4,MAT5,DMAT6E, DMAT6S,NBPIVO)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. CHIN1D
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FACTORISATION INCOMPLETE DE CHOLESKY A # L * TL
+C ----- COEFFICIENTS DE L NON NULS A LA MEME PLACE QUE CEUX DE A
+C       DMAT6E = DMAT6S * T DMAT6S    (ALIAS  A = L * TL)
+C       LES SEULS COEFFICIENTS NON NULS DES DMAT6 SONT STOCKES
+C       VERSION REELLE DOUBLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NTDL   : ORDRE DE LA MATRICE DMAT6E ET DMAT6S
+C MAT4   : MAT4(1) = 0 , MAT4(I+1)= ADRESSE DANS AMAT6 DU I-EME
+C                        COEFFICIENT DIAGONAL
+C MAT5   : MAT5(K) = NO COLONNE DU K-EME COEFFICIENT DE AMAT6
+C DMAT6E : MATRICE INITIALE NON FACTORISEE
+C
+C PARAMETRE RESULTAT :
+C ------------------
+C DMAT6S : MATRICE FACTORISEE
+C
+C ATTENTION : DMAT6E ET DMAT6S PEUVENT ETRE IDENTIQUES A L APPEL
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN 189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CHMC1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE CHMC1D(MUDL,A0,NTDL,EPS,NENTRE,IMPRE,A,NRETOU)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                      S.P. CHMC1D
+C                    ------------------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT: FACTORISER UNE MATRICE SYMETRIQUE DEFINIE POSITIVE SOUS LA
+C   ---- FORME  A = L * TL DITE DE CHOLESKY
+C        L EST TRIANGULAIRE INFERIEURE STOCKEE SOUS FORME PROFIL
+C        C-A-D PAR LIGNES DU 1-ER COEFFICIENT NON NUL AU COEFFICIENT
+C        DIAGONAL. L EST STOCKEE SOUS LA MEME FORME
+C        A0 ET A C-A-D L EN SORTIE PEUVENT ETRE CONFONDUS EN ENTREE
+C
+C        VERSION REELLE DOUBLE PRECISION
+C
+C   PARAMETRES D ENTREE:
+C   --------------------
+C   MUDL   : POINTEUR SUR LE COEFFICIENT DIAGONAL DE D.L
+C            MUDL(1) = 0 , MUDL(I+1) = ADRESSE DANS A DU I-EME COEF DIAG
+C                                      DIAGONAL SI A NON DIAGONALE
+C                        , MUDL( 2 ) = NTDL SI DIAGONALE
+C   A0     : MATRICE A FACTORISER L * TL STOCKAGE PROFIL
+C   NTDL   : ORDRE DE LA MATRICE A
+C   EPS    : PRECISION DES MOTS-MEMOIRE
+C   NENTRE : =0 RETOUR AU PROGRAMME APPELANT SI PIVOT<EPS
+C            =1 LES CALCULS SE POURSUIVENT SAUF SI PIVOT<0
+C   IMPRE  : PARAMETRE D IMPRESSION
+C
+C   PARAMETRES DE SORTIE :
+C   ---------------------
+C   A      : MATRICE FACTORISEE L SI NON DIAGONALE
+C            MATRICE EGALE A A0 SI DIAGONALE > 0 ( MUDL(2)=NTDL )
+C   NRETOU : 0 SI AUCUN PIVOT<EPS
+C            1 SI AU MOINS UN PIVOT<EPS
+C   ON ENTEND PAR PIVOT (A0(IDIAGONAL)-SA)/A0(IDIAGONAL)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR: A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CRIN1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE CRIN1D(NTDL,MAT4,MAT5,DMAT6E, DMAT6S,NBPIVO)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. CRIN1D
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FACTORISATION INCOMPLETE DE CROUT A # L * D * TL
+C ----- COEFFICIENTS DE L NON NULS A LA MEME PLACE QUE CEUX DE A
+C       D MATRICE DIAGONALE
+C       DMAT6E = DMAT6S * T DMAT6S    (ALIAS  A = L * D * TL)
+C       LES SEULS COEFFICIENTS NON NULS DES DMAT6 SONT STOCKES
+C       VERSION REELLE DOUBLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NTDL   : ORDRE DE LA MATRICE DMAT6E ET DMAT6S
+C MAT4   : MAT4(1) = 0 , MAT4(I+1)= ADRESSE DANS AMAT6 DU I-EME
+C                        COEFFICIENT DIAGONAL
+C MAT5   : MAT5(K) = NO COLONNE DU K-EME COEFFICIENT DE AMAT6
+C DMAT6E : MATRICE INITIALE NON FACTORISEE
+C
+C PARAMETRE RESULTAT :
+C ------------------
+C DMAT6S : MATRICE FACTORISEE
+C
+C ATTENTION : DMAT6E ET DMAT6S PEUVENT ETRE IDENTIQUES A L APPEL
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN 189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CRMC1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE CRMC1D(MUDL,A0,NTDL,EPS,NENTRE,IMPRE,A,NRETOU)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                      S.P. CRMC1D
+C                    ------------------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT: FACTORISER UNE MATRICE SYMETRIQUE INVERSIBLE SOUS LA
+C   ---- FORME  A = L * D * TL  DITE DE CROUT
+C        L EST TRIANGULAIRE INFERIEURE A DIAGONALE UNITE
+C        D EST DIAGONALE. A0 PUIS D,L SONT STOCKEES SOUS FORME PROFIL
+C        C-A-D PAR LIGNES DU 1-ER COEFFICIENT NON NUL AU COEFFICIENT
+C        DIAGONAL.
+C        A0 ET A=(L,D) EN SORTIE,PEUVENT ETRE CONFONDUES EN ENTREE
+C
+C        VERSION REELLE DOUBLE PRECISION
+C
+C   PARAMETRES D ENTREE:
+C   --------------------
+C   MUDL   : POINTEUR SUR LE COEFFICIENT DIAGONAL DE D.L
+C            MUDL(1) = 0 , MUDL(I+1) = ADRESSE DANS A DU I-EME COEF DIAG
+C                                      DIAGONAL SI A NON DIAGONALE
+C                        , MUDL( 2 ) = NTDL SI DIAGONALE
+C            SI A EST DIAGONALE AUCUNE FACTORISATION N EST FAITE
+C   A0     : MATRICE A FACTORISER L * TL STOCKAGE PROFIL
+C   NTDL   : ORDRE DE LA MATRICE A
+C   EPS    : PRECISION DES MOTS-MEMOIRE
+C   NENTRE : =0 RETOUR AU PROGRAMME APPELANT SI PIVOT<EPS
+C            =1 LES CALCULS SE POURSUIVENT SAUF SI PIVOT<0
+C   IMPRE  : PARAMETRE D IMPRESSION
+C
+C   PARAMETRES DE SORTIE :
+C   ---------------------
+C   A      : MATRICE FACTORISEE L,D SI NON DIAGONALE
+C            MATRICE EGALE A A0 SI DIAGONALE > 0 ( MUDL(2)=NTDL )
+C   NRETOU : 0 SI AUCUN PIVOT<EPS
+C            1 SI AU MOINS UN PIVOT<EPS
+C   ON ENTEND PAR PIVOT (A0(IDIAGONAL)-SA)/A0(IDIAGONAL)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR: A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CRMC3D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE CRMC3D(MUDL,A0,NTDL,EPS,NENTRE,IMPRE,A,NRETOU)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                         SP CRMC3D
+C                         ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+C  BUT: FACTORISATION  A=L.U POUR UNE MATRICE INVERSIBLE NON SYMETRIQUE
+C  ---- MAIS  A PROFIL SYMETRIQUE
+C       VERSION DOUBLE PRECISION
+C
+C  PARAMETRES D'ENTREE:
+C  --------------------
+C  MUDL  :MUDL(1)=0
+C         MUDL(I+1)=ADRESSE DU I-EME COEFFICIENT DIAGONAL
+C  A0    :MATRICE AVANT FACTORISATION
+C  NTDL  :ORDRE DE LA MATRICE A0 ET A
+C  EPS   :PRECISION DE LA FACTORISATION
+C  NENTRE:=0 RETOUR AU PROGRAMME DES DETECTION D'UN PIVOT < EPS
+C         =1 LES CALCULS SE POURSUIVENT  DANS TOUS LES CAS
+C
+C  PARAMETRES DE SORTIE:
+C  ---------------------
+C  A     :MATRICE L ET  U  APRES FACTORISATION
+C  NRETOU:=0 SI AUCUN PIVOT  N'EST < EPS EN RELATIF
+C         =1 SINON
+C
+C  REMARQUES:
+C  ----------
+C  PIVOT =(A0(IDIAGONAL)-SA)/A0(IDIAGONAL)
+C  A0 ET  A PEUVENT  ETRE CONFONDUES A L APPEL
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR: A.PERRONNET   LAN189 ET IRIA  PARIS  OCTOBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   DRCH1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE DRCH1D(MUDL,A,B0,NTDL,NDSM,NIVEAU,
+     &                  B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. DRCH1D
+C                    ---------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT: DESCENTE ET/OU REMONTEE D UN SYSTEME LINEAIRE FACTORISE SOUS
+C ---- LA FORME  A * B = L * TL * B = B0  DITE DE CHOLESKY
+C      L EST UNE MATRICE TRIANGULAIRE INFERIEURE RANGEE SOUS FORME
+C      PROFIL . CHMC1D DOIT ETRE EXECUTE AVANT.
+C      VERSION REELLE DOUBLE PRECISION
+C
+C PARAMETRES D ENTREE:
+C --------------------
+C MUDL   : POINTEUR SUR CHAQUE COEFFICIENT DIAGONAL DE A
+C          MUDL(1) = 0 , MUDL(I+1) = ADRESSE DANS A DU I-EME COEFFICIENT
+C                                    DIAGONAL SI A NON DIAGONALE
+C                      , MUDL( 2 ) = NBRE TOTAL DE D.L. SI A DIAGONALE
+C A      : MATRICE L RESULTAT DE LA FACTORISATION DE CHOLESKY
+C          ISSUE DE L EXECUTION DE CHMC1D
+C B0     : TABLEAU B0(NDSM,NTDL) DES NDSM SECONDS MEMBRES
+C NTDL   : ORDRE DE LA MATRICE A
+C NDSM   : NOMBRE DE SECONDS MEMBRES
+C NIVEAU : 0  TL*B=B0 REMONTEES SEULEMENT VALABLE SI B=B0 SINON ERREUR
+C          1  L *B=B0 DESCENTES SEULEMENT
+C          >1 L*TL*B=B0  DESCENTES ET REMONTEES
+C
+C PARAMETRE DE SORTIE:
+C --------------------
+C B      : TABLEAU B(NDSM,NTDL) DES SOLUTIONS
+C          SI NIVEAU > 1 B0 ET B PEUVENT ETRE IDENTIQUES A L APPEL
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   DRCR3D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE DRCR3D(MUDL,A,B0,NTDL,NDSM,NIVEAU,
+     &                  B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP  DRCR3D
+C                  ----------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : DESCENTES ET/OU REMONTEES D'UN SYSTEME DONT LA MATRICE EST
+C  ----- FACTORISEE SOUS LA FORME A = L * U DITE DE GAUSS
+C        L EST UNE MATRICE TRIANGULAIRE INFERIEURE A DIAGONALE UNITE
+C        U EST UNE MATRICE TRIANGULAIRE SUPERIEURE
+C        L ET U SONT RANGEES DANS A SOUS FORME PROFIL
+C        A(I,J) NON NUL => A(J,I) NON NUL  (PROFIL SYMETRIQUE)
+C        A NON SYMETRIQUE MUDL POINTE SUR LES COEFFICIENTS DIAGONAUX
+C        LE SP CRMC3D A DU ETRE EXECUTE AUPARAVANT
+C        VERSION REELLE DOUBLE PRECISION
+C
+C  PARAMETRES D'ENTREE:
+C  --------------------
+C  MUDL  : MUDL(1)=0,MUDL(I+1)= ADRESSE DU I-EME COEF DIAGONAL
+C  A     : MATRICE FACTORISEE A=L*U
+C  B0    : LES NDSM SECONDS MEMBRES  B0(NDSM,NTDC)
+C  NTDL  : ORDRE DE LA MATRICE A
+C  NDSM  : NBRE DE SECONDS MEMBRES
+C  NIVEAU: 0  U*B=B0    REMONTEES SEULES EXACTES SEULEMENT SI B = B0
+C          1  L*B=B0    DESCENTES SEULES
+C          2  L*U*B=B0  DESCENTES,REMONTEES
+C
+C  PARAMETRES  DE  SORTIE:
+C  -----------------------
+C  B     :  TABLEAU DES RESULTATS  B (NDSM,NTDL)
+C
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A.PERRONNET LAN 189 ET IRIA PARIS OCTOBRE 77
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   ICHR1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE ICHR1D(EPS,NTDL,NCODSC,MAT4C,MAT5C,DMAT6C,DRCHR,
+     &                  NCODSA,MAT4,MAT5,DMAT6,NDSM,INITB0,B0,V,R,Z,X,B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP ICHR1D
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : METHODE DE GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT PAR
+C ----- FACTORISATION INCOMPLETE DE CHOLESKY OU CROUT
+C
+C PARAMETRES D'ENTREE:
+C --------------------
+C EPS    : PARAMETRE REEL SIMPLE PRECISION D ARRET DES ITERATIONS
+C          DU GRADIENT CONJUGUE
+C NTDL   : ORDRE DE LA MATRICE A
+C NCODSC : CODE STOCKAGE DE LA MATRICE DE PRECONDITIONNEMENT
+C          0 DIAGONALE , 1 SYMETRIQUE (-1 INTERDIT)
+C MAT4C  : MAT4C(1)=0 , MAT4C(I+1)=ADRESSE DANS DMAT6C DU I-EME
+C                                  COEFFICIENT DIAGONAL
+C MAT5C  : MAT5C(K)=NO DE LA COLONNE DU COEFFICIENT DMAT6C(K)
+C DMAT6C : COEFFICIENTS DE LA MATRICE DE PRECONDITIONNEMENT
+C DRCHR  : SOUS PROGRAMME DE DESCENTE REMONTEE DU PRECONDITIONNEMENT
+C          SOIT DRCHID (CHOLESKY) SOIT DRCRID (CROUT)
+C NCODSA : CODE DE STOCKAGE DE LA MATRICE 0 => DIAGONALE
+C                                         1 => SYMETRIQUE
+C MAT4   : MAT4(1)=0 , MAT4(I+1)=ADRESSE DANS DMAT6C DU I-EME
+C                                  COEFFICIENT DIAGONAL
+C MAT5   : MAT5(K)=NO DE LA COLONNE DU COEFFICIENT DMAT6(K)
+C DMAT6  : COEFFICIENTS DE LA MATRICE DU SYSTEME A RESOUDRE
+C NDSM   : NBRE DE SECONDS MEMBRES OU SYSTEMES A RESOUDRE
+C INITB0 : 0 INITIALISATION DU GRADIENT CONJUGUE PAR ZERO
+C          1 INITIALISATION DU GRADIENT CONJUGUE PAR LE TABLEAU B0
+C B0     : TABLEAU DES VALEURS INITIALES DU G.C. (B0(NDSM,NTDL))
+C V,R,Z,X: VECTEURS AUXILIAIRES DE NTDL COMPOSANTES
+C B      : TABLEAU DES NDSM SOLUTIONS (B(NDSM,NTDL))
+C
+C PARAMETRES DE SORTIE:
+C ---------------------
+C B    :LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET  LABO ANALYSE NUMERIQUE PARIS DECEMBRE 79
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   SIMGCD   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE SIMGCD(EPS,NTDL,NCODSA,MAT4,MAT5,DMAT6,
+     &                  NDSM,INITB0,B0,V,R,Z,X,B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : METHODE DE GRADIENT CONJUGUE SANS PRECONDITIONNEMENT
+C ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D'ENTREE:
+C --------------------
+C EPS    : PARAMETRE REEL SIMPLE PRECISION D ARRET DES ITERATIONS
+C          DU GRADIENT CONJUGUE
+C NTDL   : ORDRE DE LA MATRICE A
+C NCODSA : CODE DE STOCKAGE DE LA MATRICE 0 => DIAGONALE
+C                                         1 => SYMETRIQUE
+C MAT4   : MAT4(1)=0 , MAT4(I+1)=ADRESSE DANS DMAT6C DU I-EME
+C                                  COEFFICIENT DIAGONAL
+C MAT5   : MAT5(K)=NO DE LA COLONNE DU COEFFICIENT DMAT6(K)
+C DMAT6  : COEFFICIENTS DE LA MATRICE DU SYSTEME A RESOUDRE
+C NDSM   : NBRE DE SECONDS MEMBRES OU SYSTEMES A RESOUDRE
+C INITB0 : 0 INITIALISATION DU GRADIENT CONJUGUE PAR ZERO
+C          1 INITIALISATION DU GRADIENT CONJUGUE PAR LE TABLEAU B0
+C B0     : TABLEAU DES VALEURS INITIALES DU G.C. (B0(NDSM,NTDL))
+C V,R,Z,X: VECTEURS AUXILIAIRES DE NTDL COMPOSANTES
+C B      : TABLEAU DES NDSM SOLUTIONS (B(NDSM,NTDL))
+C PARAMETRES DE SORTIE:
+C ---------------------
+C B    :LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET  LABO ANALYSE NUMERIQUE PARIS DECEMBRE 79
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   SSOR1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE SSOR1D(NTDL,NDSM,OMEGA,EPS,NCODSA,INITB0,
+     &                  MAT4,MAT5,A,B0,B,V,R,Z,X)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : METHODE DE GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT DE
+C   ---   RELAXATION . METHODE SSOR DUE A AXELSSON
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PARAMETRES D'ENTREE:
+C   --------------------
+C   NTDL   : ORDRE DE LA MATRICE A
+C   NDSM   : NBRE DE SECONDS MEMBRES
+C   OMEGA  : PARAMETRE DE RELAXATION A CHOISIR ENTRE 0 ET 2
+C   EPS    : PARAMETRE D ARRET DES ITERATIONS DU GRADIENT CONJUGUE
+C   NCODSA : CODE DE STOCKAGE DE LA MATRICE 0 => DIAGONALE
+C                                         1 => SYMETRIQUE
+C   INITB0 : 0 INITIALISATION DU GRADIENT CONJUGUE PAR ZERO
+C          1 INITIALISATION DU GRADIENT CONJUGUE PAR LE TABLEAU B0
+C   MAT4   : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C   MAT5   : POINTEUR AMAT5 SUR LES COLONNES
+C   A      : MATRICE
+C   B0     : TABLEAU DES VALEURS INITIALES DU G.C.
+C   B      : SECOND MEMBRE
+C   V      : VECTEUR AUXILIAIRE
+C   R      : VECTEUR AUXILIAIRE
+C   Z      : VECTEUR AUXILIAIRE
+C   X      : VECTEUR AUXILIAIRE
+C
+C   PARAMETRES DE SORTIE:
+C   ---------------------
+C   B    :LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : X.DESROCHES  LABO ANALYSE NUMERIQUE PARIS 15/10/79
+C                 A.PERRONNET  LABO ANALYSE NUMERIQUE PARIS DECEMBRE 79
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   AMA2BR   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE AMA2BR(NCODSA,NTDL,MAT4,MAT5,A,NDSM,X,Y)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. AMA2BR
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FAIRE LE PRODUIT D UNE MATRICE A OU SEULS LES NON ZERO SONT
+C ----- STOCKES (S.D. AMAT) PAR NDSM VECTEURS X
+C       VERSION REELLE SIMPLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NCODSA : MODE DE STOCKAGE DE A 0 DIAGONALE
+C                                1 SYMETRIQUE
+C                               -1 NON SYMETRIQUE
+C NTDL   : ORDRE DE LA MATRICE A
+C MAT4   : MAT4(1)=0 MAT4(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT5 ET A
+C MAT5   : MAT5(K)=NO DE LA COLONNE DU COEFFICIENT A(K)
+C A      : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          LE COEFFICIENT DIAGONAL EN DERNIER
+C NDSM   : NOMBRE DE VECTEURS A MULTIPLIER
+C X      : VECTEURS(NDSM,NTDL) A MULTIPLIER PAR A
+C
+C PARAMETRE RESULTAT :
+C --------------------
+C Y      : NDSM VECTEURS A * X
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   AMATBR   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE AMATBR(NCODSA,NTDL,MAT4,MAT5,A,X,Y)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. AMATBR
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FAIRE LE PRODUIT D UNE MATRICE A OU SEULS LES NON ZERO SONT
+C ----- STOCKES (S.D. AMAT) PAR UN VECTEUR X
+C       VERSION REELLE SIMPLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NCODSA : MODE DE STOCKAGE DE A 0 DIAGONALE
+C                                1 SYMETRIQUE
+C                               -1 NON SYMETRIQUE
+C NTDL   : ORDRE DE LA MATRICE A
+C MAT4   : MAT4(1)=0 MAT4(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT5 ET A
+C MAT5   : MAT5(K)=NO DE LA COLONNE DU COEFFICIENT A(K)
+C A      : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          LE COEFFICIENT DIAGONAL EN DERNIER
+C X      : VECTEUR(NTDL) A MULTIPLIER PAR A
+C
+C PARAMETRE RESULTAT :
+C --------------------
+C Y      : VECTEUR A * X
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   AMAT2R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE AMAT2R(NTDL,NCODS1,MAT41,MAT51,AMAT61,ALFA1,
+     &                       NCODS2,MAT42,MAT52,AMAT62,ALFA2,
+     &                       NCODS3,MAT43,MAT53,AMAT63,LMAT53)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. AMAT2R
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FAIRE LA COMBINAISON LINEAIRE DE 2 MATRICES DE TYPE AMAT
+C ----- OU SEULS LES NON ZERO SONT STOCKES
+C       VERSION REELLE SIMPLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NTDL   : ORDRE DE LA MATRICE AMAT61
+C NCODS1 : MODE DE STOCKAGE DE AMAT61 0 DIAGONALE
+C                                     1 SYMETRIQUE
+C MAT41  : MAT41(1)=0 MAT41(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT51 ET AMAT61
+C MAT51  : MAT51(K)=NO DE LA COLONNE DU COEFFICIENT AMAT61(K)
+C AMAT61 : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          LE COEFFICIENT DIAGONAL EN DERNIER
+C ALFA1  : LE COEFFICIENT REEL DOUBLE PRECISION DE AMAT51
+C NCODS2 : MODE DE STOCKAGE DE AMAT62 0 DIAGONALE
+C                                     1 SYMETRIQUE
+C          ATTENTION SEULS CAS PERMIS (NCODS1,NCODS2)=(0,0) (0,1) (1,1)
+C          ---------
+C MAT42  : MAT42(1)=0 MAT42(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT52 ET AMAT62
+C MAT52  : MAT52(K)=NO DE LA COLONNE DU COEFFICIENT AMAT62(K)
+C AMAT62 : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          LE COEFFICIENT DIAGONAL EN DERNIER
+C ALFA2  : LE COEFFICIENT REEL DOUBLE PRECISION DE AMAT52
+C LMAT53 : NOMBRE DE VARIABLES DES TABLEAUX MAT53 ET AMAT63
+C
+C PARAMETRES RESULTATS:
+C ---------------------
+C NCODS3 : MODE DE STOCKAGE DE AMAT63 0 DIAGONALE
+C                                     1 SYMETRIQUE
+C MAT43  : MAT43(1)=0 MAT43(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT53 ET AMAT63
+C MAT53  : MAT53(K)=NO DE LA COLONNE DU COEFFICIENT AMAT63(K)
+C AMAT63 : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          APRES RELATION LINEAIRE
+C LMAT53 : NOMBRE DE VARIABLES DES TABLEAUX MAT53 ET AMAT63
+C          A LA FIN DU TRAITEMENT
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   APBEBR   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE APBEBR(NCODST,MU,A,X,NDSM,NTDL,Y)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                          UTILITAIRE APBEBR
+C                          -----------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT:
+C ----
+C     Y=A*X  Y,X TABLEAUX (NDSM,NTDL)  A MATRICE PROFIL SYMETRIQUE
+C                                          OU DIAGONALE
+C                                          OU NON SYMETRIQUE
+C
+C PARAMETRES D ENTREE:
+C --------------------
+C NCODST : 0 SI LA MATRICE A EST DIAGONALE
+C          1 SI LA MATRICE EST SYMETRIQUE PROFIL
+C         -1 SI LA MATRICE EST NON-SYMETRIQUE PROFIL
+C MU     : POINTEUR SUR CHAQUE COEFFICIENT DIAGONAL
+C A      : MATRICE PROFIL  D ORDRE NTDL( CF S.D MUA)
+C X      : TABLEAU(NDSM,NTDL) A MULTIPLIER PAR A
+C
+C PARAMETRES DE SORTIE
+C --------------------
+C Y      : TABLEAU(NDSM,NTDL)
+C
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR: A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   MUA2PR   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE MUA2PR(NTDL,MEMEPR,ALFA1,NPROF1,MU1,A1,
+     &                              ALFA2,NPROF2,MU2,A2, MU3,A3)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                    S.P.  MUA2PR
+C                    -------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+C BUT : FORMER LA MATRICE A3 COMBINAISON LINEAIRE DES MATRICES A1 ET A2
+C ----- A3 = ALFA1 * A1 + ALFA2 * A2  MATRICES STOCKEES PROFIL
+C       A1 EST SYMETRIQUE OU DIAGONALE OU NON SYMETRIQUE
+C       A2 EST SYMETRIQUE OU DIAGONALE OU NON SYMETRIQUE
+C       A3 EST DU TYPE RESULTANT DE LA COMBINAISON LINEAIRE
+C
+C PARAMETRES D ENTREE :
+C --------------------
+C NTDL  : ORDRE DES MATRICES A
+C MEMEPR: 1 SI LES PROFILS DE A1 ET A2 SONT IDENTIQUES, 0 SINON
+C ALFA1 : COEFFICIENT REEL DOUBLE PRECISION
+C NPROF1: CODE DE STOCKAGE DE A1 DU PROFIL 0 DIAGONALE,1 SYMETRIQUE,
+C         -1 SINON
+C MU1   : MU1(1)=0 MU1(I+1)=ADRESSE DANS A1 DU I-EME COEFFICIENT DIAGONA
+C A1    : MATRICE STOCKEE SOUS FORME PROFIL
+C ALFA2 : COEFFICIENT REEL DOUBLE PRECISION
+C NPROF2: CODE DE STOCKAGE DE A2 DU PROFIL 0 DIAGONALE,1 SYMETRIQUE,
+C         -1 SINON
+C MU2   : MU2(1)=0 MU2(I+1)=ADRESSE DANS A2 DU I-EME COEFFICIENT DIAGONA
+C A2    : MATRICE STOCKEE SOUS FORME PROFIL
+C MU3   : MU3(1)=0 MU3(I+1)=ADRESSE DANS A3 DU I-EME COEFFICIENT DIAGONA
+C A3    : MATRICE STOCKEE SOUS FORME PROFIL
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS  ET IRIA OCTOBRE 1979
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   AMA2BD   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE AMA2BD(NCODSA,NTDL,MAT4,MAT5,A,NDSM,X,Y)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. AMA2BD
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FAIRE LE PRODUIT D UNE MATRICE A OU SEULS LES NON ZERO SONT
+C ----- STOCKES (S.D. AMAT) PAR NDSM VECTEURS X
+C       VERSION REELLE DOUBLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NCODSA : MODE DE STOCKAGE DE A 0 DIAGONALE
+C                                1 SYMETRIQUE
+C                               -1 NON SYMETRIQUE
+C NTDL   : ORDRE DE LA MATRICE A
+C MAT4   : MAT4(1)=0 MAT4(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT5 ET A
+C MAT5   : MAT5(K)=NO DE LA COLONNE DU COEFFICIENT A(K)
+C A      : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          LE COEFFICIENT DIAGONAL EN DERNIER
+C NDSM   : NOMBRE DE VECTEURS A MULTIPLIER
+C X      : VECTEURS(NDSM,NTDL) A MULTIPLIER PAR A
+C
+C PARAMETRE RESULTAT :
+C --------------------
+C Y      : NDSM VECTEURS A * X
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   AMATBD   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE AMATBD(NCODSA,NTDL,MAT4,MAT5,A,X,Y)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. AMATBD
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FAIRE LE PRODUIT D UNE MATRICE A OU SEULS LES NON ZERO SONT
+C ----- STOCKES (S.D. AMAT) PAR UN VECTEUR X
+C       VERSION REELLE DOUBLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NCODSA : MODE DE STOCKAGE DE A 0 DIAGONALE
+C                                1 SYMETRIQUE
+C                               -1 NON SYMETRIQUE
+C NTDL   : ORDRE DE LA MATRICE A
+C MAT4   : MAT4(1)=0 MAT4(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT5 ET A
+C MAT5   : MAT5(K)=NO DE LA COLONNE DU COEFFICIENT A(K)
+C A      : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          LE COEFFICIENT DIAGONAL EN DERNIER
+C X      : VECTEUR(NTDL) A MULTIPLIER PAR A
+C
+C PARAMETRE RESULTAT :
+C --------------------
+C Y      : VECTEUR A * X
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   AMAT2D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE AMAT2D(NTDL,NCODS1,MAT41,MAT51,DMAT61,ALFA1,
+     &                       NCODS2,MAT42,MAT52,DMAT62,ALFA2,
+     &                       NCODS3,MAT43,MAT53,DMAT63,LMAT53)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                     S.P. AMAT2D
+C                     -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FAIRE LA COMBINAISON LINEAIRE DE 2 MATRICES DE TYPE AMAT
+C ----- OU SEULS LES NON ZERO SONT STOCKES
+C       VERSION REELLE DOUBLE PRECISION
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NTDL   : ORDRE DE LA MATRICE DMAT61
+C NCODS1 : MODE DE STOCKAGE DE DMAT61 0 DIAGONALE
+C                                     1 SYMETRIQUE
+C MAT41  : MAT41(1)=0 MAT41(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT51 ET DMAT61
+C MAT51  : MAT51(K)=NO DE LA COLONNE DU COEFFICIENT DMAT61(K)
+C DMAT61 : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          LE COEFFICIENT DIAGONAL EN DERNIER
+C ALFA1  : LE COEFFICIENT REEL DOUBLE PRECISION DE DMAT51
+C NCODS2 : MODE DE STOCKAGE DE DMAT62 0 DIAGONALE
+C                                     1 SYMETRIQUE
+C          ATTENTION SEULS CAS PERMIS (NCODS1,NCODS2)=(0,0) (0,1) (1,1)
+C          ---------
+C MAT42  : MAT42(1)=0 MAT42(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT52 ET DMAT62
+C MAT52  : MAT52(K)=NO DE LA COLONNE DU COEFFICIENT DMAT62(K)
+C DMAT62 : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          LE COEFFICIENT DIAGONAL EN DERNIER
+C ALFA2  : LE COEFFICIENT REEL DOUBLE PRECISION DE DMAT52
+C LMAT53 : NOMBRE DE VARIABLES DES TABLEAUX MAT53 ET DMAT63
+C
+C PARAMETRES RESULTATS:
+C ---------------------
+C NCODS3 : MODE DE STOCKAGE DE DMAT63 0 DIAGONALE
+C                                     1 SYMETRIQUE
+C MAT43  : MAT43(1)=0 MAT43(I+1)=ADRESSE DU COEFFICIENT DIAGONAL DE LA
+C          LIGNE I DANS LES TABLEAUX MAT53 ET DMAT63
+C MAT53  : MAT53(K)=NO DE LA COLONNE DU COEFFICIENT DMAT63(K)
+C DMAT63 : COEFFICIENTS DE LA MATRICE RANGES PAR LIGNE
+C          APRES RELATION LINEAIRE
+C LMAT53 : NOMBRE DE VARIABLES DES TABLEAUX MAT53 ET DMAT63
+C          A LA FIN DU TRAITEMENT
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA  DECEMBRE 1979
+C ......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   APBEBD   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE APBEBD(NCODST,MU,A,X,NDSM,NTDL,Y)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                          UTILITAIRE APBEBD
+C                          -----------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT:
+C ----
+C     Y=A*X  Y,X TABLEAUX (NDSM,NTDL)  A MATRICE PROFIL SYMETRIQUE
+C                                          OU DIAGONALE
+C                                          OU NON SYMETRIQUE
+C
+C PARAMETRES D ENTREE:
+C --------------------
+C NCODST : 0 SI LA MATRICE A EST DIAGONALE
+C          1 SI LA MATRICE EST SYMETRIQUE PROFIL
+C         -1 SI LA MATRICE EST NON-SYMETRIQUE PROFIL
+C MU     : POINTEUR SUR CHAQUE COEFFICIENT DIAGONAL
+C A      : MATRICE PROFIL  D ORDRE NTDL( CF S.D MUA)
+C B      : TABLEAU(NDSM,NTDL) A MULTIPLIER PAR A
+C
+C PARAMETRES DE SORTIE
+C --------------------
+C Y      : TABLEAU(NDSM,NTDL)
+C
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR: A.PERRONNET LAN189 PARIS SEPTEMBRE 1977
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   MUA2PD   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE MUA2PD(NTDL,MEMEPR,ALFA1,NPROF1,MU1,A1,
+     &                              ALFA2,NPROF2,MU2,A2, MU3,A3)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                    S.P.  MUA2PD
+C                    -------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+C BUT : FORMER LA MATRICE A3 COMBINAISON LINEAIRE DES MATRICES A1 ET A2
+C ----- A3 = ALFA1 * A1 + ALFA2 * A2  MATRICES STOCKEES PROFIL
+C       A1 EST SYMETRIQUE OU DIAGONALE OU NON SYMETRIQUE
+C       A2 EST SYMETRIQUE OU DIAGONALE OU NON SYMETRIQUE
+C       A3 EST DU TYPE RESULTANT DE LA COMBINAISON LINEAIRE
+C
+C PARAMETRES D ENTREE :
+C --------------------
+C NTDL  : ORDRE DES MATRICES A
+C MEMEPR: 1 SI LES PROFILS DE A1 ET A2 SONT IDENTIQUES, 0 SINON
+C ALFA1 : COEFFICIENT REEL DOUBLE PRECISION
+C NPROF1: CODE DE STOCKAGE DE A1 DU PROFIL 0 DIAGONALE,1 SYMETRIQUE,
+C         -1 SINON
+C MU1   : MU1(1)=0 MU1(I+1)=ADRESSE DANS A1 DU I-EME COEFFICIENT DIAGONA
+C A1    : MATRICE STOCKEE SOUS FORME PROFIL
+C ALFA2 : COEFFICIENT REEL DOUBLE PRECISION
+C NPROF2: CODE DE STOCKAGE DE A2 DU PROFIL 0 DIAGONALE,1 SYMETRIQUE,
+C         -1 SINON
+C MU2   : MU2(1)=0 MU2(I+1)=ADRESSE DANS A2 DU I-EME COEFFICIENT DIAGONA
+C A2    : MATRICE STOCKEE SOUS FORME PROFIL
+C MU3   : MU3(1)=0 MU3(I+1)=ADRESSE DANS A3 DU I-EME COEFFICIENT DIAGONA
+C A3    : MATRICE STOCKEE SOUS FORME PROFIL
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS  ET IRIA OCTOBRE 1979
+C.......................................................................
+5
+ 
+ 
+          SOUS PROGRAMME   CL2VED   BIBLIOTHEQUE   UTIL
+          --------------            ------------
+ 
+      SUBROUTINE CL2VED(LOM,ALPHA1,B01,ALPHA2,B02,B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                       UTILITAIRE CL2VED
+C                       -----------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT:
+C   ----
+C        B <= ALPHA1 * B01 + ALPHA2 * B02
+C        B , B01 , B02 VECTEURS DE LOM VARIABLES
+C        ALPHA1 , ALPHA2 REELS DOUBLE PRECISION
+C
+C   PARAMATRES D ENTREE:
+C   --------------------
+C   LOM NBRE DE VARIABLES DES TABLEAUX B,B01,B02
+C   ALPHA1,ALPHA2,B01,B02 COMME INDIQUE CI-DESSUS
+C
+C   PARAMETRE DE SORTIE:
+C   --------------------
+C   B  TABLEAU DU RESULTAT DE LA COMBINAISON LINEAIRE
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA  NOVEMBRE 1979
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   CL2VER   BIBLIOTHEQUE   UTIL
+          --------------            ------------
+ 
+      SUBROUTINE CL2VER(LOM,ALPHA1,B01,ALPHA2,B02,B)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                       UTILITAIRE CL2VER
+C                       -----------------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : B <= ALPHA1 * B01 + ALPHA2 * B02
+C  ----- B , B01 , B02 VECTEURS DE LOM VARIABLES
+C
+C   PARAMATRES D ENTREE:
+C   --------------------
+C   LOM NBRE DE VARIABLES DES TABLEAUX B,B01,B02
+C   ALPHA1,ALPHA2,B01,B02 COMME INDIQUE CI-DESSUS
+C
+C   PARAMETRE DE SORTIE:
+C   --------------------
+C   B  TABLEAU DU RESULTAT DE LA COMBINAISON LINEAIRE
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA  NOVEMBRE 1979
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   REMI1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE REMI1R(NTDL,NDSM,EPS,NCODSA,INITB0,
+     &                  MAT4,MAT5,A,B0,B,CA,V,R,Z,X,D,W)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP REMI1R
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : METHODE DE GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT
+C   ----- METHODE DU RESIDU MINIMAL DUE A AXELSSON
+C          VERSION REELLE SIMPLE PRECISION
+C
+C   PARAMETRES D'ENTREE:
+C   --------------------
+C   NTDL   : ORDRE DE LA MATRICE A
+C   NDSM   : NBRE DE SECONDS MEMBRES
+C   EPS    : PARAMETRE D ARRET DES ITERATIONS
+C   NCODSA : CODE DE STOCKAGE DE LA MATRICE  -1 => SYMETRIQUE
+C   INITB0 : 0 INITIALISATION  PAR ZERO
+C            1 INITIALISATION  PAR LE TABLEAU B0
+C   MAT4   : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C   MAT5   : POINTEUR AMAT5 SUR LES COLONNES
+C   A      : MATRICE
+C   B0     : TABLEAU DES VALEURS INITIALES
+C   B      : SECOND MEMBRE
+C   CA     :  LA MATRICE DE CONDITIONNEMENT
+C   V      : VECTEUR AUXILIAIRE
+C   R      : VECTEUR AUXILIAIRE
+C   Z      : VECTEUR AUXILIAIRE
+C   X      : VECTEUR AUXILIAIRE
+C   D      : VECTEUR AUXILIAIRE
+C   W      : VECTEUR AUXILIAIRE
+C
+C   PARAMETRES DE SORTIE:
+C   ---------------------
+C   B      : LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : P.JOLY       LABO ANALYSE NUMERIQUE PARIS MARS 1982
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   REMI1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE REMI1D(NTDL,NDSM,EPS,NCODSA,INITB0,
+     &                  MAT4,MAT5,A,B0,B,CA,V,R,Z,X,D,W)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP REMI1D
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : METHODE DE GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT
+C   ----- METHODE DU RESIDU MINIMAL DUE A AXELSSON
+C          VERSION REELLE DOUBLE PRECISION
+C
+C   PARAMETRES D'ENTREE:
+C   --------------------
+C   NTDL   : ORDRE DE LA MATRICE A
+C   NDSM   : NBRE DE SECONDS MEMBRES
+C   EPS    : PARAMETRE D ARRET DES ITERATIONS
+C   NCODSA : CODE DE STOCKAGE DE LA MATRICE  -1 => SYMETRIQUE
+C   INITB0 : 0 INITIALISATION  PAR ZERO
+C            1 INITIALISATION  PAR LE TABLEAU B0
+C   MAT4   : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C   MAT5   : POINTEUR AMAT5 SUR LES COLONNES
+C   A      : MATRICE
+C   B0     : TABLEAU DES VALEURS INITIALES
+C   B      : SECOND MEMBRE
+C   CA     :  LA MATRICE DE CONDITIONNEMENT
+C   V      : VECTEUR AUXILIAIRE
+C   R      : VECTEUR AUXILIAIRE
+C   Z      : VECTEUR AUXILIAIRE
+C   X      : VECTEUR AUXILIAIRE
+C   D      : VECTEUR AUXILIAIRE
+C   W      : VECTEUR AUXILIAIRE
+C
+C   PARAMETRES DE SORTIE:
+C   ---------------------
+C   B      : LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : P.JOLY       LABO ANALYSE NUMERIQUE PARIS MARS 1982
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   BIGR1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE BIGR1R(NTDL,NDSM,EPS,NCODSA,INITB0,
+     &                  MAT4,MAT5,A,B0,B,R1,R2,P1,P2,AP,ATP,CA,Z,X)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP BIGR1R
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : ITERATIONS DE DOUBLE GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT
+C   -----
+C          VERSION REELLE SIMPLE PRECISION
+C
+C   PARAMETRES D'ENTREE:
+C   --------------------
+C   NTDL   : ORDRE DE LA MATRICE A
+C   NDSM   : NBRE DE SECONDS MEMBRES
+C   EPS    : PARAMETRE D ARRET DES ITERATIONS
+C   NCODSA : CODE DE STOCKAGE DE LA MATRICE  -1 => NON SYMETRIQUE
+C   INITB0 : 0 INITIALISATION  PAR ZERO
+C            1 INITIALISATION  PAR LE TABLEAU B0
+C   MAT4   : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C   MAT5   : POINTEUR AMAT5 SUR LES COLONNES
+C   A      : MATRICE
+C   B0     : TABLEAU DES VALEURS INITIALES
+C   B      : SECOND MEMBRE
+C   R1     : VECTEUR AUXILIAIRE
+C   R2     : VECTEUR AUXILIAIRE
+C   P1     : VECTEUR AUXILIAIRE
+C   P2     : VECTEUR AUXILIAIRE
+C   AP     : VECTEUR AUXILIAIRE
+C   ATP    : VECTEUR AUXILIAIRE
+C   CA     : MATRICE DE CONDITIONNEMENT
+C   Z      : VECTEUR AUXILIAIRE
+C   X      : VECTEUR AUXILIAIRE
+C
+C   PARAMETRES DE SORTIE:
+C   ---------------------
+C   B      : LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : P.JOLY       LABO ANALYSE NUMERIQUE PARIS MARS 1982
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   BIGR1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE BIGR1D(NTDL,NDSM,EPS,NCODSA,INITB0,
+     &                  MAT4,MAT5,A,B0,B,R1,R2,P1,P2,AP,ATP,CA,Z,X)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP BIGR1D
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : ITERATIONS DE DOUBLE GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT
+C   -----
+C          VERSION REELLE DOUBLE PRECISION
+C
+C   PARAMETRES D'ENTREE:
+C   --------------------
+C   NTDL   : ORDRE DE LA MATRICE A
+C   NDSM   : NBRE DE SECONDS MEMBRES
+C   EPS    : PARAMETRE D ARRET DES ITERATIONS
+C   NCODSA : CODE DE STOCKAGE DE LA MATRICE  -1 => NON SYMETRIQUE
+C   INITB0 : 0 INITIALISATION  PAR ZERO
+C            1 INITIALISATION  PAR LE TABLEAU B0
+C   MAT4   : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C   MAT5   : POINTEUR AMAT5 SUR LES COLONNES
+C   A      : MATRICE
+C   B0     : TABLEAU DES VALEURS INITIALES
+C   B      : SECOND MEMBRE
+C   R1     : VECTEUR AUXILIAIRE
+C   R2     : VECTEUR AUXILIAIRE
+C   P1     : VECTEUR AUXILIAIRE
+C   P2     : VECTEUR AUXILIAIRE
+C   AP     : VECTEUR AUXILIAIRE
+C   ATP    : VECTEUR AUXILIAIRE
+C   CA     : MATRICE DE CONDITIONNEMENT
+C   Z      : VECTEUR AUXILIAIRE
+C   X      : VECTEUR AUXILIAIRE
+C
+C   PARAMETRES DE SORTIE:
+C   ---------------------
+C   B      : LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : P.JOLY       LABO ANALYSE NUMERIQUE PARIS MARS 1982
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   TCHE1R   BIBLIOTHEQUE   RESR
+          --------------            ------------
+ 
+      SUBROUTINE TCHE1R(NTDL,NDSM,EPS,NCODSA,INITB0,
+     &                  MAT4,MAT5,A,B0,B,R,PK,X,D,Z,AK,BK)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP TCHE1R
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : ITERATIONS DE TCHEBYCHEV  SANS PRECONDITIONNEMENT
+C   -----
+C          VERSION REELLE SIMPLE PRECISION
+C
+C   PARAMETRES D'ENTREE:
+C   --------------------
+C   NTDL   : ORDRE DE LA MATRICE A
+C   NDSM   : NBRE DE SECONDS MEMBRES
+C   EPS    : PARAMETRE D ARRET DES ITERATIONS DU GRADIENT CONJUGUE
+C   NCODSA : CODE DE STOCKAGE DE LA MATRICE  -1 => NON SYMETRIQUE
+C   INITB0 : 0 INITIALISATION  PAR ZERO
+C          1 INITIALISATION  PAR LE TABLEAU B0
+C   MAT4   : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C   MAT5   : POINTEUR AMAT5 SUR LES COLONNES
+C   A      : MATRICE
+C   B0     : TABLEAU DES VALEURS INITIALES
+C   B      : SECOND MEMBRE
+C   R      : VECTEUR AUXILIAIRE
+C   PK     : VECTEUR AUXILIAIRE
+C   X      : VECTEUR AUXILIAIRE
+C   D      : VECTEUR AUXILIAIRE
+C   Z      : VECTEUR AUXILIAIRE
+C   AK     : PARAMETRE DE DEFINITION DU SPECTRE DE A
+C   BK     : PARAMETRE DE DEFINITION DU SPECTRE DE A
+C
+C   PARAMETRES DE SORTIE:
+C   ---------------------
+C   B      : LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : P.JOLY       LABO ANALYSE NUMERIQUE PARIS MARS 1982
+C.......................................................................
+ 
+ 
+ 
+          SOUS PROGRAMME   TCHE1D   BIBLIOTHEQUE   RESD
+          --------------            ------------
+ 
+      SUBROUTINE TCHE1D(NTDL,NDSM,EPS,NCODSA,INITB0,
+     &                  MAT4,MAT5,A,B0,B,R,PK,X,D,Z,AK,BK)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                  SP TCHE1D
+C                  ---------
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : ITERATIONS DE TCHEBYCHEV  SANS PRECONDITIONNEMENT
+C   -----
+C          VERSION REELLE DOUBLE PRECISION
+C
+C   PARAMETRES D'ENTREE:
+C   --------------------
+C   NTDL   : ORDRE DE LA MATRICE A
+C   NDSM   : NBRE DE SECONDS MEMBRES
+C   EPS    : PARAMETRE D ARRET DES ITERATIONS
+C   NCODSA : CODE DE STOCKAGE DE LA MATRICE  -1 => NON SYMETRIQUE
+C   INITB0 : 0 INITIALISATION  PAR ZERO
+C            1 INITIALISATION  PAR LE TABLEAU B0
+C   MAT4   : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C   MAT5   : POINTEUR AMAT5 SUR LES COLONNES
+C   A      : MATRICE
+C   B0     : TABLEAU DES VALEURS INITIALES
+C   B      : SECOND MEMBRE
+C   R      : VECTEUR AUXILIAIRE
+C   PK     : VECTEUR AUXILIAIRE
+C   X      : VECTEUR AUXILIAIRE
+C   D      : VECTEUR AUXILIAIRE
+C   Z      : VECTEUR AUXILIAIRE
+C   AK     : PARAMETRE DE DEFINITION DU SPECTRE DE A
+C   BK     : PARAMETRE DE DEFINITION DU SPECTRE DE A
+C
+C   PARAMETRES DE SORTIE:
+C   ---------------------
+C   B      : LE TABLEAU B EST ECRASE PAR LES SOLUTIONS
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : P.JOLY       LABO ANALYSE NUMERIQUE PARIS MARS 1982
+C.......................................................................
+ 

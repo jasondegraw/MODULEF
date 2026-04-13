@@ -1,0 +1,38 @@
+       SUBROUTINE TRANSB (M,NFB,NBBLOC)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT MODIFIER LE PARAMETRE B2(8) D'UNE S.D B
+C  --- CE NOMBRE REPRESENTE LE NOMBRE DE TABLEAU B4 STOCKE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      PARAMETER (NENRG = 10000)
+      DIMENSION M(*),NZB(16)
+    1 FORMAT(' ** WARNING TRANSB :NOMBRE DE TABLEAU = ',I6,' INCORRECT',
+     +      /,'    NOMMBRE DE TABLEAUX DISPONIBLES ',I6,/,
+     +        'LA S.D B N''EST PAS MISE A JOUR : SON NOMBRE DE '
+     +        ,'FINAL EST PROBABLEMENT FAUX ')
+      CALL NIVLIB(M,'B   ',NIB,1)
+      CALL SDREST(M,'B   ',NFB,NIB,NZB,16,NZB,IAB)
+C      MODIFICATION DE NBBLOC
+      M(NZB(9) + 7) = NBBLOC
+C      OUVERTURE D'UN FICHIER TAMPON
+      CALL TRUNIT(NFIC)
+      CALL OUVRIS(NFIC,' ','SCRATCH,UNFORMATTED',0)
+      CALL SDSAUV(M,'B   ',NFIC,NIB,NZB,16,NCB,IACTAB,
+     +                      NMEB)
+      CALL MAXTAM(M,IAMAX,LMAX)
+      CALL READRE (1,'COPI',IAMAX,LMAX,M,NSORT)
+      DO 10 I = 1 , NBBLOC
+        READ(NFB,END=100) LE, (M(IAMAX + J ) , J = 0 ,LE -1)
+        WRITE(NFIC) LE ,(M(IAMAX + J )  ,J = 0 ,LE -1)
+   10 CONTINUE
+C      RECOPIE SUR LE FICHIER INITIAL
+      REWIND(NFB)
+      REWIND(NFIC)
+      DO 20 I = 1 , NENRG
+        READ(NFIC,END=120) LE, (M(IAMAX + J ) , J = 0 ,LE -1)
+        WRITE(NFB) LE, (M(IAMAX + J) , J = 0 ,LE -1)
+   20 CONTINUE
+      CLOSE(NFIC)
+  100 IMPRIM = IINFO('I')
+      WRITE(IMPRIM,1) NBBLOC,I
+  120 CONTINUE
+      END

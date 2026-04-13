@@ -1,0 +1,31 @@
+       SUBROUTINE MASECM(M,NDIM,NOCAL,NOTEL,NOTELF,NMMAST,NTYTA,
+     *                  NINDI,NSTOC,X,NDI,NPO,
+     *                  VOLUME,LVOLUM,SURFAC,LSURFA,ARETE,LARETE,
+     *                  POINT,LPOINT,VOLUMF,LVOLUF,SURFAF,LSURFF,
+     *                  ARETF,LARETF,POINTF,LPOINF,
+     *                  NOREF,IAXELO,NAXELO,AXELOC,LCPT,NDSM,BE,NCODE,
+     *                  NFPOBA,NDSDE)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : MARINA VIDRASCU  . INRIA .
+C  ....................................................................
+       DIMENSION BE(*),VOLUME(*),SURFAC(*),ARETE(*),POINT(*),X(NPO,*),
+     *          NOREF(*),NOTEL(*),M(*),NOTELF(*),VOLUMF(*),SURFAF(*),
+     *          ARETF(*),POINTF(*)
+       COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+99991  FORMAT(' ERREUR MASECM : L ELEMENT',I10,'  N EXISTE PAS')
+C
+       NCOD1 = NCODE - 500000
+       GO TO (1001,9999,9999,9999,9999),NCOD1
+C
+C  L'ETIQUETTE  1000+NCOD1 DEVRA ETRE AJOUTEE A LA CREATION D'UN
+C  NOUVEL ELEMENT
+C
+ 1001  CALL MSMAP1(NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,X(1,1),
+     +            X(1,2),SURFAC,LSURFA,ARETE,LARETE,NOREF,NDSM,BE)
+       GO TO 1000
+C
+ 9999  WRITE (IMPRIM,99991) NCODE
+       STOP
+C
+ 1000  CONTINUE
+       END

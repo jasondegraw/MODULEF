@@ -1,0 +1,125 @@
+      SUBROUTINE CTF3NF (NBNDBL,CIFR,NUREF,NUREFF,NZNONF,XMU,G,NBLOCS,
+     .                   SREF,NBNFR,NUNDFR)
+C
+C***********************************************************************
+C     BUT : DESCRIPCION DEL FRETAMENT.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, JANVIER 1991                 :
+C-----------------------------------------------------------------------
+C
+      CHARACTER*5     TEXTE(4),TXT
+      LOGICAL         ACTGFR,COULOM,OC
+      INTEGER         CIFR,NBLOCS(2,NB),NBNFR(NBZF),NUNDFR(*),
+     .                NUREF(NBZC),NUREFF(NBZF),NZNONF(NBZC),SREF(NOE)
+      REAL            G(*),XMU(NBZF)
+      COMMON /CTFPAR/ CTFPA1,NOE,NE,NB,CTFPA2,NBZC,NBZF,CTFPA3,NBNF,
+     .                CTFPA4(6)
+      COMMON /CTFLOG/ CTFLO1(5),ACTGFR,CTFLO2(9)
+      COMMON /CTFINT/ CTFIN1(5),COULOM,CTFIN2(4),NDIFF
+      COMMON /CTFAIO/ OC,CTFAI1(3),NUMERO
+C
+ 1000 FORMAT (/'  EXISTIS(SON)',I3,'  ZONA(S) DE CONTACTE SENSA FRETAMEN
+     .T...')
+ 1001 FORMAT (/'  IL EXISTE',I3,'  ZONE(S) DE CONTACT SANS FROTTEMENT...
+     .')
+ 1002 FORMAT (I5,A,'  ZONA DE CONTACTE SENSA FRETAMENT :')
+ 1003 FORMAT (I5,A,'  ZONE DE CONTACT SANS FROTTEMENT :')
+ 1004 FORMAT (/'  COEFICIENTS DE FRETAMENT PER ZONAS :')
+ 1005 FORMAT (/'  COEFFICIENTS DE FROTTEMENT PAR ZONES :')
+ 1006 FORMAT (5X,'ZONA DE FRETAMENT DE REFERENCIA',I3)
+ 1007 FORMAT (5X,'ZONE DE FROTTEMENT DE REFERENCE',I3)
+C
+      IW = IINFO ('I')
+      TEXTE(1) = '-IER '
+      TEXTE(2) = '-IERE'
+      TEXTE(3) = '-IEME'
+      IF (OC)  THEN
+         TEXTE(2) = '-IERA'
+         TEXTE(3) = '-ENA '
+         TEXTE(4) = '-EN  '
+      END IF
+C
+C - - DESCRIPCION DE LAS PORCIONS DE RARE DE CONTACTE SENSA FRETAMENT
+C
+      IF (NBZF.EQ.NBZC)  THEN
+         CALL TRTATA (NUREF,NUREFF,NBZC)
+      ELSE
+         NDIFF = NBZC-NBZF
+         ASSIGN 1001 TO IFORM
+         IF (OC)  ASSIGN 1000 TO IFORM
+         WRITE (IW,IFORM)  NDIFF
+         TXT = TEXTE(2)
+         ASSIGN 1003 TO IFORM
+         IF (OC)  ASSIGN 1002 TO IFORM
+         NUMERO = 3
+         DO 1 I=1,NDIFF
+         WRITE (IW,IFORM)  I,TXT
+         CALL LEGENT (NZNONF(I))
+    1    TXT = TEXTE(3)
+C
+         CALL REFEFR (NUREF,NZNONF,NUREFF)
+      END IF
+C
+C - - NOMBRE NBNF DE LOS NOSES DE FRETAMENT PER ZONAS E LOR TIERA
+C - - CLASSADA DINS L'ORDRE CREISSENT DE LA NUMEROTACION
+C
+      NBNF   = 0
+      DO 5 I=1,NBZF
+      NUMREF = NUREFF(I)
+      NBNFZ  = 0
+      DO 4 J=1,NOE
+      IF (SREF(J).EQ.NUMREF)  THEN
+         INDEX = 0
+         DO 2 K=1,NB
+         IF (NBLOCS(1,K).EQ.J)  THEN
+            INDEX = 1
+            GOTO 3
+         END IF
+    2    CONTINUE
+    3    IF (INDEX.EQ.0)  THEN
+            NBNFZ         = NBNFZ + 1
+            NUNDFR(NBNFZ) = J
+         END IF
+      END IF
+    4 CONTINUE
+      NBNFR(I) = NBNFZ
+    5 NBNF = NBNF + NBNFZ
+C
+      DO 6 I=1,NBNF-1
+      DO 6 J=1,NBNF-I
+      L = J + 1
+      IF (NUNDFR(J).GT.NUNDFR(L))  THEN
+         NAUX      = NUNDFR(J)
+         NUNDFR(J) = NUNDFR(L)
+         NUNDFR(L) = NAUX
+      END IF
+    6 CONTINUE
+C
+C - - COEFICIENTS DE FRETAMENT
+C
+      ASSIGN 1005 TO IFORM
+      IF (OC)  ASSIGN 1004 TO IFORM
+      WRITE (IW,IFORM)
+      ASSIGN 1007 TO IFORM
+      IF (OC)  ASSIGN 1007 TO IFORM
+      NUMERO = 4
+      DO 7 I=1,NBZF
+      WRITE (IW,IFORM)  NUREFF(I)
+      CALL LEGREA (XMU(I))
+    7 CONTINUE
+C
+C - - TIPE DEL FRETAMENT
+C - - LIMITS DE LISAMENT INICIALS PER LO FRETAMENT DE TRESCA
+C
+      NUMERO = 5
+      CALL RESPON (COULOM)
+      IF (COULOM)  THEN
+         ACTGFR = .TRUE.
+         CIFR = 0
+      ELSE
+         ACTGFR = .FALSE.
+         CIFR  = 1
+         CALL LSEUIL (G,NUNDFR)
+      END IF
+C
+      END

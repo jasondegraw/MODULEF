@@ -1,0 +1,54 @@
+C/MEMBR ADD NAME=COGECO,SSI=0
+      SUBROUTINE COGECO(NE,NP,I,NCGE,NOPOI,COORP,GEOM,COOR,NOEL)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : COMPLETER LES TABLEAUX SIMP ET COOR ELEMENT PAR ELEMENT, POUR
+C ---   UN MAILLAGE CONSTITUE EXCLUSIVEMENT DE TRIANGLES.
+C
+C IN :
+C --
+C NE    : NOMBRE D'ELEMENTS DU MAILLAGE.
+C NP    : NOMBRE DE POINTS DU MAILLAGE.
+C I     : NUMERO DE L'ELEMENT COURANT.
+C NCGE  : CODE GEOMETRIQUE DE L'ELEMENT COURANT.
+C NOPOI : NUMEROS DES POINTS DE L'ELEMENT COURANT.
+C COORP : COORDONNEES DE CES POINTS.
+C
+C IN/OUT : 
+C ------
+C GEOM  : TABLEAU DES NUMEROS DES POINTS DU MAILLAGE
+C         SI L'ELEMENT I EST UN TRIANGLE ON POSE GEOM(4,I) = 0.
+C COOR  : TABLEAU DES COORDONNEES DES POINTS DU MAILLAGE.
+C NOEL  : TABLEAU DES VOISINS DES SOMMETS.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : JF. BOUGEL  - 1993
+C ......................................................................
+      INTEGER NE,NP,NOPOI(4)
+      REAL COORP(8)
+      INTEGER GEOM(4,NE),NOEL(10,NP)
+      REAL COOR(2,NP)
+
+      IC = 0
+      DO 10 J = 1,3
+         GEOM(J,I) = NOPOI(J)
+         NOEL(1,NOPOI(J)) = NOEL(1,NOPOI(J)) + 1
+         NOEL(NOEL(1,NOPOI(J))+1,NOPOI(J)) = I
+         DO 20 K = 1,2
+            IC = IC + 1
+            COOR(K,NOPOI(J)) = COORP(IC)
+ 20      CONTINUE
+ 10   CONTINUE
+       
+      IF (NCGE .EQ. 3) THEN
+         GEOM(4,I) = 0
+      ELSE
+         GEOM(4,I) = NOPOI(4)
+         NOEL(1,NOPOI(4)) = NOEL(1,NOPOI(4)) + 1
+         NOEL(NOEL(1,NOPOI(4))+1,NOPOI(4)) = I
+         DO 30 K = 1,2
+            IC = IC + 1
+            COOR(K,NOPOI(4)) = COORP(IC)
+ 30      CONTINUE
+      ENDIF
+
+      END
+

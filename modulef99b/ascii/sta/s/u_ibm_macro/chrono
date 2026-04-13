@@ -1,0 +1,58 @@
+***********************************************************************
+*                                                                     *
+*  LE 2 MAI 1984    CLAVIER      SNCF  TEL 346 11 33 POSTE 10163      *
+*                                                                     *
+*                                                                     *
+* MODULE NAME = CHRONO        HORLOG                                  *
+*                                                                     *
+*  CE SOUS-PROGRAMME EST DESTINE A FOURNIR DES SERVICES D'HORLOGE     *
+*     EN TEMPS C.P.U                                                  *
+*        DEUX POINTS D'ENTREE: CHRONO  ET  HORLOGE                    *
+*        LE RESULTAT EST UN NOMBRE FLOTTANT SIMPLE PRECISION          *
+*        EXPRIMANT UN TEMPS EN SECONDES C.P.U                         *
+*  UTILISATION:                                                       *
+*          COMME UN SOUS-PROGRAMME SUBROUTINE FORTRAN A UN SEUL       *
+*   ARGUMENT DE TYPE: VARIABLE FLOTTANTE SIMPLE PRECISION             *
+*                                                                     *
+*   CALL CHRONO(R)                                                    *
+*        AU PREMIER APPEL:                                            *
+*             -DONNE LE RESULTAT 0.                                   *
+*             -FAIT DEMARRER L'HORLOGE                                *
+*        AUX AUTRES APPELS:                                           *
+*             -DONNE LE TEMPS ECOULE DEPUIS LE PRECEDENT CALL CHRONO  *
+*             -REMET L'HORLOGE A 0.                                   *
+*                                                                     *
+*   CALL HORLOG(R)                                                    *
+*             -DONNE LE TEMPS ECOULE DEPUIS LE DERNIER CALL CHRONO    *
+*            SANS REMISE A ZERO DE L'HORLOGE                          *
+*             -DONNE LE RESULTAT 0 SI AUCUN CALL CHRONO N'A PRECEDE   *
+*                                                                     *
+***********************************************************************
+CHRONO   START
+         $SAVE
+         L     10,0(1)
+         TTIMER CANCEL
+         LR    4,0
+         STIMER TASK,TUINTVL=PLEIN
+         B     COMMUN
+         ENTRY HORLOG
+HORLOG   $SAVE
+         L     10,0(1)
+         TTIMER
+         LR    4,0
+COMMUN   L     3,PLEIN
+         LTR   4,4
+         BNZ   SUITE
+         LR    3,4
+SUITE    SR    3,4
+         ST    3,ITEMPS
+         LD    0,TEMPS
+         MD    0,CONV
+         STE   0,0(10)
+         $RETURN
+         DS    0F
+PLEIN    DC    X'7FFFFFFF'
+CONV     DC    D'.000026041666666666'  TIMER UNIT IN SECONDS
+TEMPS    DC    AL1(64+14),AL3(0)
+ITEMPS   DS    F
+         END

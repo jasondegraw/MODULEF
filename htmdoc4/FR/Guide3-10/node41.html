@@ -1,0 +1,235 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.7 Un exemple complet</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.7 Un exemple complet">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1354 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1360 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1362 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1364 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1365 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node41.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node41.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node41.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1363 HREF="node42.html"> Liste abrégée des mots-clés</A>
+<B>Sup.: </B> <A NAME=tex2html1361 HREF="node29.html"> Création de maillages tridimensionnels (1)</A>
+<B> Préc.: </B> <A NAME=tex2html1355 HREF="node40.html"> Mots-clés</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION00570000000000000000>2.7 Un exemple complet</A></H1>
+<P>
+Il s'agit de mailler le domaine de la figure <A HREF="node41.html#figup">2.5</A>.
+Celui-ci présente des symétries, aussi seule une partie est étudiée. Par ailleurs, il est
+de topologie cylindrique. <P> 
+<P>
+Sont présentés ci-après:
+<UL><LI> l'arbre de l'enchaînement des différents modules (figure <A HREF="#figenchma23">2.2</A>);
+<LI> les 2 maillages 2D de départ (figures <A HREF="#figdepart2D">2.3</A> et <A HREF="#figdepart2D1">2.4</A>);
+);
+<LI> les &quot;cartes&quot; données i.e. le fichier de données pour le module <b> APNOP3</b>;
+<LI> le maillage final (figure <A HREF="node41.html#figup">2.5</A>).
+</UL>
+<P>
+<P>
+<P>
+<P><A NAME=3710>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img102.gif">
+<BR><STRONG>Figure:</STRONG> <i> Arbre de l'enchaînement</i><A NAME=3706iArbredelenchanementi3706>&#160;</A><BR>
+<P>
+<P>
+ up6.bas.psfig:depart2DMaillage unup6.haut.psfig:depart2D1Maillage deux
+<P>
+<P><A NAME=3719>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img103.gif">
+<BR><STRONG>Figure 2.5:</STRONG> <i> Maillage final</i><A NAME=figup>&#160;</A><BR>
+<P>
+<P>
+Le fichier de données utilisé par <b> APNOXX</b> pour créer les 2 maillages 2D servant de base:
+<P>
+<PRE>'TEST 3D                                                             '
+ COURBES
+     1                                 $ IMPRE
+ COURBE01(X,Y)=
+       (X-7.)**2+(Y+3.975094)**2-36.;                                  
+ COURBE02(X,Y)=
+       X**2+(Y-4.)**2-64.;                                             
+ COURBE03(X,Y)=
+       X**2+Y**2-2.05**2;                                              
+ COURBE04(X,Y)=
+       X**2+Y**2-0.85**2;                                              
+ COURBE05(X,Y)=
+       X**2+(Y+3.4)**2-0.09;                                           
+FIN
+'POINTS                                                              '
+     1    11                            $ IMPRE NPOINT  $
+$   NOP   NOREF(NOP)     X(NOP).            Y(NOP).  $
+     1       2         0.000000E+00     -.400000E+01
+     2       2         0.130000E+01     -.389367E+01
+     3       1         0.107976E+01     -.300000E+01
+     4       1         0.131722E+01     -.205000E+01
+     5       1         0.177535E+01     -.102500E+01
+     6       4         0.736122E+00     -.425000E+00
+     7       4         0.000000E+00     -.850000E+00
+     8       3         0.000000E+00     -.205000E+01
+     9       5         0.000000E+00     -.310000E+01
+    10       5         0.000000E+00     -.370000E+01
+    11       5         0.300000E+00     -.340000E+01
+'LIGNE                                                               '
+     1    12                            $ IMPRE  NDLM   $
+$   NOLIG NOELIG NEXTR1 NEXTR2 NOREFL NFFRON       RAISON $
+       1      5      1      2      2     10     0.100000E+01
+       2      5      2      3      1      0     0.100000E+01
+       3      5      4      3      1     10     0.100000E+01
+       4      5      5      6      0      0     0.100000E+01
+       5      6      7      6      4     10     0.100000E+01
+       6      5      7      8      0      0     0.100000E+01
+       7      5      8      9      0      0     0.100000E+01
+       8      3     11      9      5     10     0.100000E+01
+       9      3     10     11      5     10     0.100000E+01
+      10      3      1     10      0      0     0.100000E+01
+      11      6      8      5      3     10     0.100000E+01
+      12      5      4      5      0      0     0.100000E+01
+'TRIH                                                                '
+     1     0     1     9     1          $ IMPRE NIVEAU NUDSD NBRELI NS1L
+ $ LISTE DES LIGNES DU CONTOUR :
+     1     2     3    12    11     7     8     9    10
+     1     0     1                      $ NCOMP NBRINT IOPT $
+     9                                  $ COMPOSANTE $ 
+'REGU                                                                '
+     1     0     1                      $ IMPRE NIVO1 NIVO2
+'QUAC                                                                '
+     1     2     2     4     1          $ IMPRE NIVEAU NUDSD NBRELI NS1L
+ $ LISTE DES LIGNES DU CONTOUR :
+     6    11     4     5
+     5     1                            $ IMAX NQUAD
+'RECO                                                                '
+    1    1    2    3  0.10000E-02    1  $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                            $ NBNNF NBNNSD
+'SAUV                                                                '
+     1     3     0                      $ IMPRE NINOPO NTNOPO
+ UP6.BAS.NOPO                           
+ $ NOM FICHIER                          
+'SAUV                                                                '
+     1     2     0                      $ IMPRE NINOPO NTNOPO
+ UP6.HAUT.NOPO                          
+ $ NOM FICHIER                          
+'F                                                                   '
+</PRE>
+<P>
+<P> '
+<P>
+Le fichier de données utilisé par <b> APN3XX</b> pour créer le maillage 3D final: on reconnaîtra les mots-clés 
+<b> INTR</b>, <b> MA23</b>, <b> RECO</b>, <b> SYMP</b>, <b> ROTA</b>, <b> SAUV</b> et <b> FIN</b> qui permettent de spécifier les opérations à effectuer pour obtenir le 
+maillage final:
+<P>
+<UL><LI>  INTR : introduction en mémoire centrale du maillage 2D résidant sur le fichier de nom
+UP6.BAS.NOPO;
+<LI>  MA23 : montée de ce maillage sur 2 (ou 6) couche(s) (i.e. 3 (ou 7) sections) par simple translation; 
+<LI>  INTR et MA23 : mêmes opérations pour le maillage de UP6.HAUT.NOPO;
+<LI>  RECO : recollement des 2 maillages précédents,
+<LI>  SYMP : construction du symétrique par rapport au plan <b>x=0</b> du résultat;
+<LI>  RECO : recollement du maillage ci-dessus et de son symétrique;
+<LI>  ROTA (2 fois) : rotations du résultat à droite et à gauche;
+<LI>  RECO (2 fois) : recollements;
+<LI>  SAUV : écriture sur fichier du maillage final;
+<LI>  FIN : fin de la construction.
+</UL>
+<P>
+<PRE>'EXEMPLE_UP6.2D==&gt;UP.                                                '
+'INTR                                                                '
+     1     0                            $ IMPRE NINOPO ( SD EXTERIEURE )
+ UP6.BAS.NOPO                           $ NOM DU FICHIER
+'MA23                                                                '
+     1     0     1                      $ IMPRE NIVO2D NIVO3D
+ $ ===  DEFINITION DE LA FONCTION  ===
+ TRAN
+     2                                  $ SECTION SUPERIEURE
+  0.0000000E+00  0.0000000E+00  0.5000000E+00     $ VECTEUR TRANSLATION
+ BASE  -1.000000
+ FIN
+ $ FIN DE LA DEFINITION DE LA FONCTION
+ $ ===========  LES OPTIONS  =========
+ $ =======  APPEL DU MAILLEUR  =======
+ GO 
+'INTR                                                                '
+     1     2                            $ IMPRE NINOPO ( SD EXTERIEURE )
+ UP6.HAUT.NOPO                          $ NOM DU FICHIER
+'MA23XX                                                              '
+     1     2     3                      $ IMPRE NIVO2D NIVO3D
+ $ ===  DEFINITION DE LA FONCTION  ===
+ TRAN
+     6                                  $ SECTION SUPERIEURE
+  0.0000000E+00  0.0000000E+00  0.5000000E+00     $ VECTEUR TRANSLATION
+ FIN
+ $ FIN DE LA DEFINITION DE LA FONCTION
+ $ ===========  LES OPTIONS  =========
+ $ =======  APPEL DU MAILLEUR  =======
+ GO 
+'RECO                                                                '
+     1     1     3     4  0.10000E-02     0       $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                                                $ NBNNF NBNNSD
+'SYMP                                                                '
+     1     4     5                                          $ IMPRE NIVEA1 NIVEA2 
+     0     0                                                $ NBNNF NBNNSD
+  0.1000000E+01  0.0000000E+00  0.0000000E+00  0.0000000E+00$ A. B. C. D.
+'RECO                                                                '
+     1     4     5     6  0.10000E-02     0       $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                                                $ NBNNF NBNNSD
+'ROTA                                                                '
+     1     6     7                                          $ IMPRE NIVEA1 NIVEA2 
+     0     0                                                $ NBNNF NBNNSD
+  0.0000000E+00  0.0000000E+00  0.1000000E+01               $ AXE DE ROTATION
+  0.1200000E+03  0.0000000E+00  0.0000000E+00  0.0000000E+00$ TETA. X. Y. Z. 
+'ROTA                                                                '
+     1     6     8                                          $ IMPRE NIVEA1 NIVEA2 
+     0     0                                                $ NBNNF NBNNSD
+  0.0000000E+00  0.0000000E+00  0.1000000E+01               $ AXE DE ROTATION
+ -0.1200000E+03  0.0000000E+00  0.0000000E+00  0.0000000E+00$ TETA. X. Y. Z. 
+'RECO                                                                '
+     1     6     8     9  0.10000E-02     0       $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                                                $ NBNNF NBNNSD
+'RECO                                                                '
+     1     9     7    10  0.10000E-02     0       $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                                                $ NBNNF NBNNSD
+'SAUV                                                                '
+     1    10     0                      $ IMPRE NINOPO NTNOPO
+ UP.NOPO3D1                             $ NOM DU FICHIER
+'F                                                                   '
+</PRE>
+ '
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1354 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1360 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1362 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1364 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1365 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node41.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node41.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node41.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1363 HREF="node42.html"> Liste abrégée des mots-clés</A>
+<B>Sup.: </B> <A NAME=tex2html1361 HREF="node29.html"> Création de maillages tridimensionnels (1)</A>
+<B> Préc.: </B> <A NAME=tex2html1355 HREF="node40.html"> Mots-clés</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

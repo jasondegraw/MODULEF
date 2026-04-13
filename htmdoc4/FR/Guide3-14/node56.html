@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.3.4 Appel du module MA2D3E</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.3.4 Appel du module MA2D3E">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1546 HREF="node55.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1552 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1554 HREF="node57.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1556 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1557 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node56.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node56.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node56.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1555 HREF="node57.html"> Le préprocesseur MA23XX</A>
+<B>Sup.: </B> <A NAME=tex2html1553 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B> Préc.: </B> <A NAME=tex2html1547 HREF="node55.html"> Définitions des données</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00634000000000000000>3.3.4 Appel du module MA2D3E</A></H2>
+<P>
+L'appel direct du module <b> MA2D3E</b><A NAME=4112>&#160;</A> (voir aussi le préprocesseur <b> MA23XX</b>)
+ se fait en écrivant un programme principal comme suit: <P>
+<P>
+<P>
+<P>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> déclarer le tableau réel ZINT(0:NBSEC) où NBSEC est le nombre total de sections (ce tableau 
+pourra être utilisé totalement ou partiellement)
+<LI> déclarer le tableau entier DESREF(1:5,1:NBDES) où NBDES est le nombre de transfert d'attributs
+physiques à effectuer
+<LI> déclarer le tableau entier NUCOU(1:3,1:NBFONC) où NBFONC est le nombre de transformations
+géométriques à effectuer
+<LI> déclarer le tableau réel MAT(1:4,1:4,1:NBFONC) des matrices de transformations (ce tableau
+pourra être utilisé totalement ou partiellement)
+<LI> déclarer les logiques BFONC, COLLER et RAPIDE
+<LI> déclarer les externals XYZ23 et XYZ33
+<LI> appeler INITI 
+</UL>
+<P>
+<P>
+<P>
+appel du module <P>
+<P>
+<P>
+<P>
+CALL MA2D3E (M,M,NFNOPE,NINOPE,NFNOPS,NINOPS,<BR> 
+.  NBCOU,EPS,NBFONC,NUCOU,MAT,COLLER,RAPIDE,<BR> 
+.  DESREF,NBDES,ZINT,BFONC,XYZ23,XYZ33) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO 2D et son niveau
+<LI> NF(NI)NOPS : le numéro de support de la S.D.S. NOPO 3D et son niveau
+<LI> NBCOU : le nombre de couches du maillage (i.e le nombre de sections - 1 )
+<LI> EPS :  le seuil de dégénérescence (en pourcentage) pour la
+ vérification des volumes (cf. RAPIDE)
+<LI> NBFONC : le nombre de transformations géométriques à décrire
+<LI> NUCOU(1:3,1:NBFONC) : la description des transformations: 
+<UL><LI> NUCOU(1,I) :  le numéro de la section de départ
+<LI> NUCOU(2,I) :  le numéro de la section d'arrivée
+<LI> NUCOU(3,I) :  le code de la transformation ou TTYPE avec (cf. ci-dessus): 
+<UL><LI> -1 : i-1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img138.gif"> i  via MAT
+<LI> -2 : 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img138.gif"> p à q via XYZ23
+<LI> -3 : i-1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img138.gif"> i via XYZ33
+<LI> -4 : p <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img138.gif"> p+1 à q via ZINT(p+1,..,q)
+<LI> -5 : p et q (XYZ23) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img138.gif"> p+1 à q via un pas constant 
+déterminé automatiquement
+<LI> -6 : p et  q'(XYZ23)<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img138.gif"> p+1 à q via des pas fournis
+dans // ZINT(p+1,..,q) 
+</UL></UL>
+<LI> MAT(1:4,1:4,1:NBFONC) : si NUCOU(3,I) = -1,  on donne la matrice MAT(4,4,I) 
+définissant la transformation
+<LI> COLLER : .TRUE. si la section 0 et la section NBCOU+1 sont identiques  et à recoller, .FALSE. sinon
+<LI> RAPIDE : .FALSE. si on demande de vérifier les volumes à EPS pour cent près,
+.TRUE. si on demande de vérifier la longueur des arêtes verticales avec le même type de tolérance
+<LI> NBDES : le nombre de transfert d'attributs physiques à effectuer
+<LI> DESREF(1:5,1:NBDES) : la description de ces transfert (cf. ci-dessus)
+<LI> ZINT(.) : le tableau des cotes des sections utile pour ZINT(0) si BFONC = .FALSE. (pour la base) et/ou
+si TTYPE =  -4 ou -6 (pour une section quelconque).
+<LI> BFONC : .TRUE. si la base est définie par la fonction XYZ23, .FALSE. si elle est identique
+au maillage 2D et a pour cote ZINT(0)
+<LI> XYZ23<A NAME=4121>&#160;</A> et XYZ33<A NAME=4122>&#160;</A> : deux sous-programmes utilisés selon les cas (cf. BFONC ou TTYPE de NUCOU), à écrire de la
+façon suivante:  <P>
+<PRE> 
+       SUBROUTINE XYZ23(ISEC,NUMPOIN,NREF,x,y,z,X,Y,Z)
+</PRE> 
+avec
+<UL><LI> ISEC: l'indice de la section à construire
+<LI> NUMPOIN: le numéro du point 2D générique <b>m</b>
+<LI> NREF: sa référence
+<LI> x, y et z: ses coordonnées (z est sans effet dans le cas d'une donnée purement 2D)
+<LI> X, Y et Z: les coordonnées calculées à partir des données précédentes
+</UL> 
+et
+<PRE> 
+       SUBROUTINE XYZ33(ISEC,NUMPOIN,NREF,x,y,z,X,Y,Z)
+</PRE> 
+avec
+<UL><LI> ISEC: l'indice de la section à construire
+<LI> NUMPOIN: le numéro du point 2D générique <b>m</b>
+<LI> NREF: sa référence
+<LI> x, y et z: les coordonnées du point 3D de la section ISEC-1 associé au point générique
+ci-dessus
+<LI> X, Y et Z: les coordonnées calculées à partir des données précédentes (i.e celles du point
+de la section ISEC)
+</UL></UL>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1546 HREF="node55.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1552 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1554 HREF="node57.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1556 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1557 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node56.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node56.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node56.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1555 HREF="node57.html"> Le préprocesseur MA23XX</A>
+<B>Sup.: </B> <A NAME=tex2html1553 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B> Préc.: </B> <A NAME=tex2html1547 HREF="node55.html"> Définitions des données</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

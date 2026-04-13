@@ -1,0 +1,68 @@
+#!/bin/sh
+# chaine : Pascale Pate , INRIA, fevrier 91
+# Manipulation d'une chaine de caracteres 
+
+case $# in 
+  2) ;;
+  *) echo "Utilisation : chaine cle ch"
+esac
+
+case $1 in
+  +) # nom de la bibliotheque (avant de dernier /)
+     echo "$2" | awk -F/ '{printf "%s\n", $(NF-1)}'
+     exit 0 ;;
+  -) # nom de la version (on considere que les / separe les mots , c'est le 4eme
+     # mot em partant de la fin)
+     echo "$2" | awk -F/ '{printf "%s\n", $(NF-3)}'
+     exit 0 ;;
+  .) # si la chaine n'a pas de point,    on ajoute .f
+     # si la chaine a un point a la fin, on supprime ce point
+     # si la chaine a un point ailleurs, on laisse la chaine 
+     fic=`basename $2`
+     case $fic in
+       *.) base=`echo $2 | awk -F/ '{ for(i=1;i<=NF-1;i++)printf"%s/", $i}'`
+#          base=`dirname $2`
+           fic=`basename $2 .`
+           echo "$base$fic" ;;
+      *.*) echo "$2"         ;;
+        *) echo "$2.f"       ;;
+     esac
+     exit 0 ;;
+  a) # a = absolu : /udd/dir/toto/xx.3.f ==> /udd/dir/toto/xx.3 
+     base=`echo $2 | awk -F/ '{ for(i=1;i<=NF-1;i++)printf"%s/", $i}'`
+     fic=`basename $2`
+     case $fic in
+       *.*) ext=`echo $fic | awk -F. '{printf"%s", $NF}'`
+            fic=`basename $fic .$ext` ;;
+         *) ;;
+     esac
+     echo "$base$fic" 
+     exit 0 ;;
+  b) # b = base : /udd/dir/toto/xx.3.f ==> xx.3 
+     fic=`basename $2`
+     case $fic in
+       *.*) ext=`echo $fic | awk -F. '{printf"%s", $NF}'`
+            fic=`basename $fic .$ext` ;;
+         *) ;;
+     esac
+     echo "$fic" 
+     exit 0 ;;
+  d) # d = directory : /udd/dir/toto ==> /udd/dir 
+     fic=`basename $2`
+     case  $fic in
+      $2) echo . ;;
+       *) echo $2 | awk -F/ '{ for(i=1;i<=NF-2;i++)printf"%s/", $i;printf "%s\n",$(NF-1)}' ;;
+     esac
+     exit 0 ;;
+  e) # e = entry : /udd/dir/toto.f ==> toto.f 
+     basename $2
+     exit 0  ;;
+  s) # s = suffixe : /udd/dir/toto/xx.f.bak ==> f.bak 
+     # avec 3 arguments, on ajoute un suffixe s'il n'y en avait pas 
+     fic=`basename $2`
+     case $fic in
+       *.*) echo $fic | awk -F. '{ for(i=2;i<=NF-1;i++)printf"%s.", $i;printf"%s\n",$NF}' ;;
+     esac
+     exit 0 ;;
+  *) echo "chaine : cle $1 inconnue " ;;
+esac

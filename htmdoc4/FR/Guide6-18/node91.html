@@ -1,0 +1,402 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>7.2 Position et clipping</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="7.2 Position et clipping">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1639 HREF="node90.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1645 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1647 HREF="node92.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1649 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1650 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node91.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node91.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node91.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1648 HREF="node92.html">7.3 Affichages particuliers</A>
+<B>Sup.: </B> <A NAME=tex2html1646 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1640 HREF="node90.html">7.1 sous-programmes d'interrogation</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05720000000000000000>7.2 Position et clipping</A></H1>
+<P>
+<PRE>      SUBROUTINE POSIT(XIN, YIN, XOUT, YOUT, I)
+      REAL XIN, YIN, XOUT, YOUT
+      INTEGER I
+</PRE>
+<P>
+ Ce sous-programme convertit les<A NAME=3091>&#160;</A> coordonnées de l'objet en centimètres sur écran 
+ou l'inverse.       <P>
+<P>
+  En entrée XIN, YIN         <P>
+<P>
+<P>
+  En sortie XOUT, YOUT         <P>
+<P>
+<P>
+     Si I=0        XIN, YIN    point dans l'espace utilisateur       <P>
+<P>
+<P>
+                   XOUT, YOUT  homologue en centimètres          <P>
+<P>
+<P>
+     Si I=1        XIN, YIN    en centimètres      <P>
+  <P>
+<P>
+                   XOUT, YOUT  homologue dans l'espace utilisateur      <P>
+<P>
+<P>
+     Si I=2        XOUT, YOUT  point courant dans l'espace utilisateur      <P>
+ <P>
+<P>
+ Les sous-programmes qui suivent permettent de définir la position d'un point ou
+d'une droite relativement au masque défini pour l'objet :   <P>
+<P>
+<PRE>      SUBROUTINE QFEN(RECTI, F, RECT)
+      REAL RECTI(4), RECT(4), F(4)
+</PRE>
+<P>
+ Calcule le<A NAME=3092>&#160;</A> plus grand rectangle homologue à RECTI entrant dans F      <P>
+<P>
+<P>
+ Entrée:  
+  RECTI  rectangle initial (seuls les dx et dy sont importants)  et    <P>
+<P>
+<P>
+    F   rectangle dans lequel il tiendra       <P>
+<P>
+<P>
+ Sortie:  
+  RECT  rectangle homologue à RECTI entrant dans F.      <P>
+<P>
+<P>
+<PRE>      SUBROUTINE QMSQ(MASQUI, F, MASQUE)
+      REAL MASQUI(4), MASQUE(4), F(4)
+</PRE>
+<P>
+ Calcule un<A NAME=3093>&#160;</A> masque non déformant permettant de voir MASQUI dans la fenêtre F.     <P>
+<P>
+ Entrée:  
+   MASQUI  masque initial et      <P>
+<P>
+<P>
+   F       fenêtre dans laquelle on veut voir.      <P>
+<P>
+<P>
+ Sortie:  
+   MASQUE  masque non déformant pour la fenêtre.      <P>
+<P>
+<P>
+<PRE>      SUBROUTINE  SCSPT2(P, MASQ, FREJET)
+      REAL MASQ(4)
+      REAL P(4)
+      LOGICAL FREJET
+</PRE>
+<P>
+ MASQ est un<A NAME=3094>&#160;</A> masque rectangulaire défini par:   <P>
+<P>
+     MASQ(1) = XMIN    <P>
+<P>
+     MASQ(2) = XMAX   <P>
+<P>
+     MASQ(3) = YMIN   <P>
+<P>
+     MASQ(4) = XMAX  <P>
+<P>
+ P(1:2) sont les coordonnées d'un point dans un espace 2D.
+ P(3) = 0.
+ P(4) = 1.   <P>
+<P>
+ A la sortie on obtient :    <P>
+<P>
+<P>
+   FREJET =.TRUE. : P n'est pas à l'intérieur du rectangle défini par MASQ.  <P>
+<P>
+<P>
+   FREJET =.FALSE. :  P est à l'intérieur du  rectangle défini par MASQ.     <P>
+<P>
+<P>
+<PRE>     SUBROUTINE SCSPT3(P, MASQ, FREJET)
+     REAL P(4), MASQ(6) 
+     LOGICAL FREJET
+</PRE>
+<P>
+ MASQ est un<A NAME=3095>&#160;</A> masque parallelépipèdique défini par  : <P> 
+<P>
+<P>
+     MASQ(1) = XMIN        <P>
+<P>
+<P>
+     MASQ(2) = XMAX        <P>
+<P>
+<P>
+     MASQ(3) = YMIN        <P>
+<P>
+<P>
+     MASQ(4) = XMAX      <P>
+<P>
+<P>
+     MASQ(5) = ZMIN       <P>
+<P>
+<P>
+     MASQ(6) = ZMAX      <P>
+<P>
+<P>
+ P(1:3) sont les coordonnées d'un point dans un espace 3D.
+ P(4) = 1.    <P>
+<P>
+<P>
+ A la sortie on obtient :      <P>
+<P>
+<P>
+   FREJET =.TRUE.   P n'est pas à l'intérieur du  parallélépipède défini par MASQ.    <P>
+<P>
+<P>
+   FREJET =.FALSE.   P est à l'interieur du  parallélépipède défini par MASQ.    <P>
+<P>
+<P>
+<PRE>     SUBROUTINE SCSO2D(P1, P2, MASQ, FREJET, FCLIP2)
+     REAL P1(4), P2(4), MASQ(4) 
+     LOGICAL FREJET, FCLIP2
+</PRE>
+<P>
+ MASQ est un<A NAME=3096>&#160;</A> masque rectangulaire défini par:  <P>
+<P>
+     MASQU(1) = XMIN         <P>
+<P>
+<P>
+     MASQU(2) = XMAX         <P>
+<P>
+<P>
+     MASQU(3) = YMIN         <P>
+<P>
+<P>
+     MASQU(4) = XMAX         <P>
+<P>
+<P>
+ P1(1:3), P2(1:3) définissent un segment.
+ P1(4) = 1.
+ P2(4) = 1.      <P>
+<P>
+<P>
+ Au retour on obtient :   <P>
+<P>
+<P>
+ Dans P1 et P2 les extrémités de la partie du segment intérieure au rectangle défini
+par MASQ.          <P>
+<P>
+<P>
+ FREJET =.TRUE. si aucun point du segment n'appartient au rectangle. 
+         .FALSE. sinon                                               <P>
+<P>
+<P>
+ FCLIP2 =.TRUE. si le point P2 est en dehors du rectangle.   
+         .FALSE. sinon                               <P>
+<P>
+<P>
+<PRE>     SUBROUTINE SCSO3D(P1, P2, MASQ, FCLIPZ, FREJET, FCLIP2)
+     REAL P1(4), P2(4), MASQ(4) 
+     LOGICAL FREJET, FCLIP2, FCLIPZ
+</PRE>
+<P>
+ MASQ est un<A NAME=3097>&#160;</A> masque parallelépipèdique défini par :   <P>
+<P>
+<P>
+     MASQU(1) = XMIN     <P>
+<P>
+<P>
+     MASQU(2) = XMAX       <P>
+<P>
+<P>
+     MASQU(3) = YMIN      <P>
+<P>
+<P>
+     MASQU(4) = XMAX      <P>
+<P>
+<P>
+ Le cas échéant :   <P>
+<P>
+<P>
+     MASQU(5) = ZMIN    <P>
+<P>
+<P>
+     MASQU(6) = ZMAX     <P>
+<P>
+<P>
+ P1(1:3), P2(1:3) définissent un segment.
+ P1(4) = 1.
+ P2(4) = 1.         <P>
+<P>
+<P>
+ Ce sous-programme effectue un découpage pyramidal du segment P1 P2.   <P>
+<P>
+<P>
+ On suppose qu'on se trouve dans le cas normalisé où l'observateur est à l'origine et 
+regarde dans la direction de Z négatifs (voir la description du sous-programme NRMLST).   <P>
+<P>
+<P>
+ La pyramide de vision est limitée par les plans X-Z=0, X+Z=0, Y+Z=0, Y-Z=0.
+ au retour il renvoie :  <P>
+<P>
+<P>
+ Dans P1 et P2 les extrémités de la partie du segment intérieure au cône.   <P>
+<P>
+<P>
+ FCLIPZ =.TRUE. : le cône est en plus limité par les plans :  <P>
+<P>
+<P>
+                     Z = MASQ(5)                                 <P>
+<P>
+<P>
+                     Z = MASQ(6)                                  <P>
+<P>
+<P>
+ FREJET =.TRUE. si aucun point du segment n'appartient au cône. 
+         .FALSE. sinon                                             <P>
+<P>
+<P>
+ FCLIP2 =.TRUE. si le point P2 est en dehors du cône.     
+         .FALSE. sinon                                       <P>
+<P>
+<P>
+<PRE>     SUBROUTINE SCSC3D(P1, P2, MASQ, FREJET, FCLIP2)
+     REAL P1(4), P2(4), MASQ(4) 
+     LOGICAL FREJET, FCLIP2
+</PRE>
+<P>
+ Effectue un<A NAME=3098>&#160;</A> découpage par un parallélépipède rectangle du segment P1 P2.
+ MASQ est un masque parallelépipèdique défini par :       <P>
+<P>
+<P>
+     MASQU(1) = XMIN         <P>
+<P>
+<P>
+     MASQU(2) = XMAX             <P>
+<P>
+<P>
+     MASQU(3) = YMIN        <P>
+<P>
+<P>
+     MASQU(4) = XMAX          <P>
+<P>
+<P>
+ Le cas échéant :       <P>
+<P>
+<P>
+     MASQU(5) = ZMIN       <P>
+<P>
+<P>
+     MASQU(6) = ZMAX         <P>
+<P>
+<P>
+ P1(1:3), P2(1:3) définissent un segment.
+ P1(4) = 1.
+ P2(4) = 1.       <P>
+<P>
+<P>
+ au retour il renvoie:      <P>
+<P>
+<P>
+ Dans P1 et P2 les extrémités de la partie du segment intérieure au parallélépipède.      <P>
+<P>
+<P>
+ FREJET =.TRUE. si aucun point du segment n'appartient au parallélépipède. 
+         .FALSE. sinon                                                            <P>
+<P>
+<P>
+ FCLIP2 =.TRUE. si le point P2 est en dehors du parallélépipède.    
+         .FALSE. sinon                                                         <P>
+<P>
+<P>
+<PRE>      LOGICAL  FUNCTION  APPART(A, B, X, Y, DX, DY)
+      REAL A, B, X, Y, DX, DY
+</PRE>
+<P>
+ Le  point A, B  est-il dans le<A NAME=3099>&#160;</A> rectangle  X, Y, DX, DY ?
+ Si oui APPART vaut .TRUE.      <P>
+<P>
+<PRE>      LOGICAL FUNCTION TSTRJT(I)
+</PRE>
+<P>
+  Renvoie la valeur de FREJET après un<A NAME=3100>&#160;</A> appel de  LIN2TO ou LIN3TO.
+ .TRUE. si rejet total de la ligne.
+  I est un argument factice.       <P>
+<P>
+<PRE>      LOGICAL FUNCTION TSTRJX(I)
+</PRE>
+<P>
+ Teste si un texte est<A NAME=3101>&#160;</A> rejeté ou pas.
+ .TRUE. si rejet total ou rejet de la <b>2eme</b> extremité.
+ I est un argument factice.      <P>
+<P>
+<PRE>      SUBROUTINE SHUNT2(LOGIC)
+      LOGICAL LOGIC
+</PRE>
+<P>
+ si LOGIC=.TRUE. permet de<A NAME=3102>&#160;</A> ne pas exécuter la génération de code graphique des 
+images 2D  (LIN2TO, MOV2TO, .... Bibliothèque 2D ...).
+A la place on exécute le sous-programme ACTIO2 :  <P>
+<P>
+<PRE>      SUBROUTINE ACTIO2(X1, Y1, X2, Y2) 
+      REAL X1, X2, Y1, Y2
+</PRE>
+<P>
+ Cette procédure  est<A NAME=3103>&#160;</A> écrite par l'utilisateur.      <P>
+<P>
+ Les coordonnées (X1, Y1), (X2, Y2) sont en centimètres.     <P>
+<P>
+ Elle récupère ce qui aurait été tracé sans SHUNT2.      <P>
+<P>
+<PRE>      SUBROUTINE SHUNT3(LOGIC)
+      LOGICAL LOGIC
+</PRE>
+<P>
+ Si LOGIC=.TRUE. permet de<A NAME=3104>&#160;</A> ne pas exécuter la génération de code graphique des 
+images à 3 dimensions (LIN3TO, MOV3TO, ... Bibliothèque 3D ...)      <P>
+<P>
+ A la place on exécute le sous-programme ACTIO3 :
+<P>
+<PRE>      SUBROUTINE ACTIO3(X1, Y1, Z1, X2, Y2, Z2)
+      REAL X1, Y1, Z1, X2, Y2, Z2
+</PRE>
+<P>
+ Cette procédure est<A NAME=3105>&#160;</A> écrite par l'utilisateur.
+ Les coordonnées (X1, Y1, Z1), (X2, Y2, Z2) sont en centimètres.      <P>
+<P>
+ Elle récupère ce qui aurait été tracé sans SHUNT3.   <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1639 HREF="node90.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1645 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1647 HREF="node92.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1649 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1650 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node91.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node91.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node91.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1648 HREF="node92.html">7.3 Affichages particuliers</A>
+<B>Sup.: </B> <A NAME=tex2html1646 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1640 HREF="node90.html">7.1 sous-programmes d'interrogation</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

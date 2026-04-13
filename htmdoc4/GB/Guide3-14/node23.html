@@ -1,0 +1,396 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> The EDIT_MESH application</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" The EDIT_MESH application">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1129 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1135 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1137 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1139 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1140 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node23.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node23.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node23.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1138 HREF="node24.html">1.5.6 Example</A>
+<B>Up: </B> <A NAME=tex2html1136 HREF="node18.html"> The EMC≤
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1130 HREF="node22.html"> The PREP_MESH application</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00355000000000000000> The EDIT_MESH application</A></H2>
+<P>
+
+<H3><A NAME=SECTION00355100000000000000> Presentation</A></H3>
+<P>
+<A NAME=2259>&#160;</A><A NAME=2260>&#160;</A>
+This application is controlled by the application menu  (figure
+<A HREF="node23.html#menuedit">1.32</A>) on top of the screen and the selection menu  (figure
+<A HREF="node20.html#menudesignedit">1.20</A>) at the bottom of the screen. It is used to edit a 2D
+mesh constructed from triangles and quadrangles, obtained either by
+switching from the <b> CONSTRUCTION</b>  or <b> PREP_MESH</b> applications to
+the <b> EDIT_MESH</b> application, or by restoring a mesh (cf. general menus).
+Briefly, the possibilities are: adding, suppressing, moving the vertices of the
+mesh, reversing the edge that divides a quadrilateral, <i> quadrangulating,
+triangulating</i>, regularizing (placing the vertices at the barycenter of their
+neighbors), making the mesh  Delaunay, modifying the references of a mesh
+(boundaries and subdomains), transforming a subdomain geometrically, 
+renumbering, cracking. <P>
+
+<P><A NAME=3040>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img76.gif">
+<BR><STRONG>Figure:</STRONG> The EDIT_MESH application menu<A NAME=menuedit>&#160;</A><BR>
+<P>
+
+<H3><A NAME=SECTION00355200000000000000> General remarks</A></H3>
+<P>
+
+The new types of selection of the application are:  <P>
+<UL><LI> if the selection mode is  ELEMENT, we select an element of type
+ <BR>[4]<b> <tt> &lt;ELEMENT&gt;</tt><A NAME=3044>&#160;</A>
+</b>   which is a &quot;finite element&quot;
+(triangle<A NAME=2284>&#160;</A> or quadrangle<A NAME=2285>&#160;</A>)
+(just click in the finite element);  <P> 
+<LI> if the selection mode is
+EDGE, we select an element of type <b> <tt> &lt;EDGE&gt;</tt><A NAME=3046>&#160;</A>
+</b> which is an edge of a
+mesh element (just click in the  element that contains this edge or close
+to the latter);  <P>
+<LI> if the selection mode is  VERTEX,  we select an element of type  <b>
+<tt> &lt;VERTEX&gt;</tt><A NAME=3048>&#160;</A>
+</b>  which is a vertex of a
+mesh element (just click in the  element that contains this vertex or close
+to the latter);  <P>
+<LI> if the selection mode is  S_DOM,  we select an element of type  <b>
+S_DOM<A NAME=2289>&#160;</A></b> which is the  connex
+component bounded by the interior and exterior boundaries and contains
+the clicked finite element.  
+</UL>
+<P>
+Furthermore, we will often use the notation <tt> &lt;point&gt;</tt><A NAME=3050>&#160;</A>
+ to denote a point
+<tt> &lt;POINT&gt;</tt><A NAME=3052>&#160;</A>
+, <tt> &lt;COORD&gt;</tt><A NAME=3054>&#160;</A>
+ or <tt> &lt;VERTEX&gt;</tt><A NAME=3056>&#160;</A>
+.
+<P>
+<PRE> &lt;point&gt; = &lt;POINT&gt; | &lt;COORD&gt; | &lt;VERTEX&gt;.
+</PRE>
+
+<H4><A NAME=SECTION00355210000000000000> Definition of the state variables of the application</A></H4>
+<P>
+
+<P>
+<UL><LI>  <tt> MARK_ELEMENT</tt> <A NAME=2298>&#160;</A> is used to
+visualize the elements whose angles are out of bounds (minimum and
+maximum angles for triangles and quadrangles).
+<LI>  <tt> (TRIANGULATE|QUADRANGULATE) MIN_ANGLE<A NAME=2299>&#160;</A>     *&lt;VALUE&gt;</tt> is used to change the minimal value in degrees
+of angles for triangles or quadrangles.
+<LI>  <tt> (TRIANGULATE|QUADRANGULATE) MAX_ANGLE<A NAME=2300>&#160;</A>     *&lt;VALUE&gt;</tt> is used to change the maximum value in
+degrees  of angles for triangles or quadrangles.
+<LI> <tt> BOUNDARY<A NAME=2301>&#160;</A></tt> is used to move or not
+move the boundary points that are not extremities (flip flop). Initially,
+points cannot be moved with the MOVE<A NAME=2302>&#160;</A> or
+REGULARIZE<A NAME=2303>&#160;</A> operations. 
+</UL>
+<P>
+
+<H3><A NAME=SECTION00355300000000000000> Editing the mesh</A></H3>
+<P>
+
+<P>
+The mesh editing operations are:  <P>
+
+<H4><A NAME=SECTION00355310000000000000> Moving a vertex</A></H4>
+<P>
+
+<PRE>    MOVE   *(&lt;VERTEX&gt;  &lt;point&gt;  |  BOUNDARY)
+</PRE>
+This command is used to move<A NAME=2308>&#160;</A> the selected vertex
+(which can be on a boundary depending on the value of the state variable
+<tt> BOUNDARY</tt>) to the position of the selected point, which can either be a
+<i> mouse_point</i>    (defined with the mouse), an <i> xy_point</i>
+   (defined with two calculator values  (x,y)), a DB <i> point</i>
+or a <i> vertex</i>   (in the latter case, the new  vertex is located at the cursor
+position and not on the selected vertex).
+<BR> Remark: if we move a boundary point, the point moves on the boundary. 
+<P> 
+<H4><A NAME=SECTION00355320000000000000> Adding a vertex to the mesh</A></H4>
+<P>
+
+<PRE>    ADD *(&lt;VERTEX&gt;  |  &lt;ELEMENT&gt;)
+</PRE>
+This command is used to add<A NAME=2828>&#160;</A> a
+vertex in the mesh element that contains the selected point. If the selected
+element is a quadrangle, it is first split into two triangles. We add a vertex
+to the selected triangle by dividing it in three triangles. The coordinates of
+the new point are those of the cursor. Then the <i> triangular</i> mesh is
+made almost Delaunay. 
+
+<H4><A NAME=SECTION00355330000000000000> Suppressing a vertex to the mesh</A></H4>
+<P>
+
+<PRE>    SUPPRESS  *(&lt;VERTEX&gt;  |  &lt;S_DOM&gt;)
+</PRE>
+This command is used to suppress<A NAME=2320>&#160;</A>:
+<OL><LI> either a non boundary point of the mesh and to remesh the hole thus
+created,
+<LI>  or a subdomain.
+</OL>
+
+<H4><A NAME=SECTION00355340000000000000> Reversing an edge of the mesh</A></H4>
+<P>
+
+<PRE>    REVERSE *( &lt;EDGE&gt;)
+</PRE>
+<P>
+This command is used to reverse<A NAME=2325>&#160;</A> the internal
+edge of the quadrilateral defined by two adjacent triangles, on the condition
+that the triangles thus created be correct.  <P> 
+<H4><A NAME=SECTION00355350000000000000> Delaunay mesh</A></H4>
+<P>
+
+<PRE>    DELAUNAY  *(&lt;ELEMENT&gt; |  &lt;S_DOM&gt;  |  ALL )
+</PRE>
+This command is used to force the mesh to satisfy the Delaunay<A NAME=2328>&#160;</A> criterion for
+ triangles (the only vertices of the mesh contained in the circonscribed
+circle of a triangle are the vertices of this triangle),   <P>
+<OL><LI>  either in the vicinity of the selected triangle,
+<LI>  or in the whole selected subdomain,
+<LI>  or in the whole mesh.
+</OL>
+
+<H4><A NAME=SECTION00355360000000000000> Regularizing the mesh</A></H4>
+<P>
+
+<PRE>    REGULARIZE  *(    &lt;VERTEX&gt;  |  &lt;ELEMENT&gt;  |  &lt;S_DOM&gt;
+                     |   ALL |  ORIGINALS |  BOUNDARY)
+</PRE>
+This command is used to regularize the mesh or a part of it.  
+<A NAME=2333>&#160;</A> This means that we move all vertices of the
+part in question in turn to the barycenter of its neighbors. Boundary
+points are moved if this is permitted (cf. state variable).
+<P>
+Remark: if we move a boundary point, the point moves on the boundary.
+
+<H4><A NAME=SECTION00355370000000000000> Triangulating</A></H4>
+<P>
+
+<PRE>    TRIANGULATE *(  &lt;ELEMENT&gt;  |&lt;S_DOM&gt;  |   ALL |  ORIGINALS
+                 | MIN_ANGLE  | MAX_ANGLE  )
+</PRE>
+This command is used to triangulate<A NAME=2336>&#160;</A> the mesh
+or a part of it and to modify the minimum and maximum angle state
+variables
+ of the
+triangles.  <P>
+  <P>
+    <P>
+
+<H4><A NAME=SECTION00355380000000000000> Quadrangulating</A></H4>
+<P>
+
+<PRE>    QUADRANGULATE    *(  &lt;ELEMENT&gt;   | &lt;EDGE&gt;  | &lt;S_DOM&gt;
+                       |   ALL     |  ORIGINALS
+                       | MIN_ANGLE  | MAX_ANGLE )
+</PRE>
+This command is used to  <i> ``quadrangulate&quot;</i><A NAME=2340>&#160;</A>  the mesh or a part of it.
+  <P>
+<OL><LI> if an <i> element</i>  is selected and if this element is a triangle whose 
+3 adjacent elements are also triangles, then 3 quadrangles are
+created if these quadrangles are  <i>
+valid</i>, i.e., convex and whose angles are between the minimum
+and maximum angles (cf. state variable).
+<P>
+<LI> if an <i> edge</i> is selected and if the 2 adjacent elements are 
+triangles and  if the edge is not the boundary of a subdomain, then a
+quadrangle formed from these 2 triangles is created if the quadrangle is
+<i> valid</i>.
+<P>
+<LI> if a <i> subdomain</i>  is selected then the program will attempt to 
+quadrangulate the entire subdomain (the method depends on the element
+selected to define the subdomain). <i> Warning: the entire subdomain and
+even already existing quadrangles will be re-quadrangulated.</i>
+<P>
+<LI> clicking the ALL<A NAME=2348>&#160;</A>  item or the 
+ORIGINALS<A NAME=2349>&#160;</A> item  will cause the program to
+attempt  <i> quadrangulating</i> the entire mesh (triangles might remain if the
+number of boundary edges is odd or if the angles are incorrect).
+<P>
+<LI> clicking the MIN_ANGLE<A NAME=2351>&#160;</A>   item  (resp.
+MAX_ANGLE<A NAME=2352>&#160;</A>) modifies the minimum angle
+state variable of the quadrangles (resp. maximum).
+<P>
+</OL>
+
+<H4><A NAME=SECTION00355390000000000000> Cracking</A></H4>
+<P>
+
+<PRE>      CRACK *( &lt;ARC&gt; | &lt;SEGMENT&gt; | &lt;SPLINE&gt; )
+</PRE>
+ This command is used to create or suppress  
+cracks <A NAME=2356>&#160;</A> in the mesh. If the
+selected element of the DB (arc, segment or spline) is cracked, then it
+will be ``uncracked&quot;, otherwise it will be cracked.  A crack in a mesh
+is a line or a group of lines such that the nodes that are on one side or
+another of the line are different from each other.  <i> In the graphic
+representations the cracked nodes are separated from one another to
+demonstrate the crack. However, this is a purely graphic device.</i>
+
+<H4><A NAME=SECTION003553100000000000000> Modifying the mesh references</A></H4>
+<P>
+
+<PRE>    MODIF_REF *( &lt;VALUE&gt;
+                  *(  &lt;ARC&gt;    | &lt;SEGMENT&gt;  |  &lt;SPLINE&gt;
+                    | &lt;VERTEX&gt; | &lt;EDGE&gt;    |  &lt;S_DOM&gt;)  )
+</PRE>
+  <A NAME=2360>&#160;</A>
+  This command is used to modify the references of different parts of the
+mesh.
+<P>
+<i> Warning: the reference of a vertex is the reference of its supporting
+element in the DB (a point if it is an extremity) and similarly for edges. If
+the element is cracked, then there are two references, one on the left and
+the other one on the right. </i> 
+
+<H4><A NAME=SECTION003553110000000000000> Renumbering vertices</A></H4>
+<P>
+
+<PRE>    RENUMBER
+</PRE>
+<P>
+ This command is used to renumber the vertices of the mesh <A NAME=2364>&#160;</A> in order to decrease the bandwidth or profile of the
+corresponding Lagrange <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img77.gif"> or <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img78.gif"> finite element matrix.  <P>
+<P>
+
+<H3><A NAME=SECTION00355400000000000000> The transformations</A></H3>
+   <P>
+
+<P>
+  The transformations<A NAME=2366>&#160;</A> apply either
+ to subdomains or to the whole domain or only to the original subdomains,
+which is to say those that are drawn in continuous lines. <BR> 
+Note: a transformed, non original, subdomain is only defined by a pointer on
+the original subdomain and by the affine transformation (a <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img79.gif">
+matrix). This implies that all modifications, moving, adding, suppressing,
+etc., of the original subdomain will affect the transformed subdomains.
+Moreover, the original subdomains are displayed in continuous lines and the
+tranformed subdomains are displayed in dotted lines. To effectively
+generate all the transformed subdomains, we must click in the 
+<tt> EVALUATE</tt> <A NAME=2368>&#160;</A> box. 
+The transformed subdomains then become original subdomains since we
+have evaluated the expression that defines the mesh.
+<P>
+<i> Warning: as long as the tranformed subdomains are not evaluated, the
+DB boundary elements for these subdomains do not exist yet. </i>
+<P>
+ A point  point  will either denote a vertex or a mouse point, an xy
+point or a current point. The syntax is:
+<P>
+<PRE>    &lt;a_transformation&gt; ( ALL |  ORIGINALS | &lt;S_DOM&gt;*)
+</PRE>
+This means that after it is defined, a transformation will either apply to all
+subdomains or to the original subdomains<A NAME=2372>&#160;</A><A NAME=2373>&#160;</A> (in continuous lines) or to  explicitly
+selected subdomains.
+<P>
+   A transformation is either a translation, a symmetry,
+a rotation or a homothety. Syntactically:
+<PRE> &lt;a_transformation&gt;  =   &lt;translation&gt;  |  &lt;symmetry&gt;
+                          | &lt;rotation&gt;    |  &lt;homothety&gt;;
+</PRE>
+<P>
+which are defined as follows:
+<P>
+
+<H4><A NAME=SECTION00355410000000000000> Translation</A></H4>
+<P>
+
+<PRE>    &lt;translation&gt;  = TRANSLATION   &lt;point&gt;  &lt;point&gt;
+</PRE>
+Defines the translation<A NAME=2829>&#160;</A> going
+from the first point to the second point.  
+
+<H4><A NAME=SECTION00355420000000000000> Symmetry</A></H4>
+<P>
+
+<PRE>    &lt;symmetry&gt;  = SYMMETRY  (   &lt;point_coor&gt;  &lt;point_coor&gt;  
+                              | &lt;SEGMENT&gt;  | &lt;EDGE&gt;)
+</PRE>
+Defines the symmetry<A NAME=2830>&#160;</A> with respect
+to the straight line that supports the selected segment or edge, or that
+passes through the two selected points.  <P> 
+
+<H4><A NAME=SECTION00355430000000000000> Rotation</A></H4>
+<P>
+
+<PRE>    &lt;rotation&gt;  = ROTATION (&lt;point&gt;  &lt;VALUE&gt;  |  &lt;VALUE&gt;  &lt;point&gt;)
+</PRE>
+<P>
+Defines the rotation<A NAME=2831>&#160;</A> around the
+point and with angle equal to the value entered on the calulator.  <P>
+
+<H4><A NAME=SECTION00355440000000000000> Homothety</A></H4>
+<P>
+
+<PRE>    &lt;homothety&gt;  = HOMOTHETY  (&lt;point&gt; &lt;VALUE&gt; | &lt;VALUE&gt; &lt;point&gt;)
+</PRE>
+Defines the homothety<A NAME=2832>&#160;</A> of center
+the point and ratio equal to the value.  <P> 
+
+<H4><A NAME=SECTION00355450000000000000> Effectively generating the transformations</A></H4>
+<P>
+
+<PRE>    EVALUATE
+</PRE>
+<P>
+  This command is used to effectively generate <A NAME=2389>&#160;</A> all the transformed subdomains in order to edit them
+independently of their original. It also creates and transforms all the
+elements (segments, arcs, splines) that are referenced by the transformed
+subdomains. <P>
+<P>
+
+<H4><A NAME=SECTION00355460000000000000> An example of transformation</A></H4>
+<P>
+To create symmetrical subdomains we click in the SYMMETRY item, then we
+select either two points, a segment or an edge, then we select either all the
+subdomains to be transformed, or we click in the ALL item or in the
+ORIGINALS item. Finally, before saving the mesh under another format than
+&quot;mesh&quot;, we click in the EVALUATE item.
+<P>
+
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1129 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1135 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1137 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1139 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1140 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node23.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node23.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node23.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1138 HREF="node24.html">1.5.6 Example</A>
+<B>Up: </B> <A NAME=tex2html1136 HREF="node18.html"> The EMC≤
+  preprocessor </A>
+<B> Prev: </B> <A NAME=tex2html1130 HREF="node22.html"> The PREP_MESH application</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,36 @@
+C/MEMBR ADD NAME=COSICO,SSI=0
+      SUBROUTINE COSICO(NE,NPMAX,I,NOPOI,COORP,SIMP,COOR)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : COMPLETER LES TABLEAUX SIMP ET COOR ELEMENT PAR ELEMENT, POUR
+C ---   UN MAILLAGE CONSTITUE EXCLUSIVEMENT DE TRIANGLES.
+C
+C IN :
+C --
+C NE    : NOMBRE D'ELEMENTS DU MAILLAGE.
+C NPMAX : MAJORANT DU NOMBRE DE POINTS.
+C I     : NUMERO DE L'ELEMENT COURANT.
+C NOPOI : NUMEROS DES POINTS DE L'ELEMENT COURANT.
+C COORP : COORDONNEES DE CES POINTS.
+C
+C OUT : 
+C ---
+C SIMP  : TABLEAU DES NUMEROS DES POINTS DU MAILLAGE.
+C COOR  : TABLEAU DES COORDONNEES DES POINTS DU MAILLAGE.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : JF. BOUGEL  - 1993
+C ......................................................................
+      INTEGER NE,NPMAX,NOPOI(4)
+      REAL COORP(8)
+      INTEGER SIMP(3,NE)
+      REAL COOR(2,NPMAX)
+
+      IC = 0
+      DO 10 J = 1,3
+         SIMP(J,I) = NOPOI(J)
+         DO 20 K =1,2
+            IC = IC + 1
+            COOR(K,NOPOI(J)) = COORP(IC)
+ 20      CONTINUE
+ 10   CONTINUE
+       
+      END

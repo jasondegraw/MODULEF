@@ -1,0 +1,423 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.4 La SD BDCL</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.4 La SD BDCL">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html921 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html927 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html929 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html931 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html932 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node40.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node40.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node40.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html930 HREF="node41.html">1.5 La SD COOR</A>
+<B>Sup.: </B> <A NAME=tex2html928 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html922 HREF="node39.html">1.3 La SD B</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05150000000000000000>1.4 La SD BDCL</A></H1>
+<A NAME=4200>&#160;</A>
+<P>
+<H2><A NAME=SECTION05151000000000000000>1.4.1 Contenu</A></H2>
+<P>
+Cette SD est l'organisation permettant de stocker les
+informations relatives au blocage des conditions aux limites. Ceux-ci peuvent être de deux types : 
+<UL><LI> Valeur aux degrés de liberté (Dirichlet) : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img135.gif">
+<LI> Relation linéaire liant des degrés de liberté : 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img136.gif"></UL>
+<P> 
+Il y a quatre types de descriptions possibles pour définir les blocages. Chacune est constituée d'un descripteur
+permettant de connaître les noeuds et les degrés de liberté à bloquer. <P>
+<P>
+<P>
+<P>
+La SD <b> BDCL</b> est composée de sept tableaux dont l'organisation
+est prédéfinie. <P> 
+<P>
+Tableau <b> BDC0</b> : Informations générales. <P> 
+<P>
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> BDCL</b> (type, niveau, ...) et indique la présence
+ou non  du tableau <b> BDC1</b>. <P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'BDCL'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau <b> BDC1</b>).
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> BDC1</b> : Descripteur des éventuels  tableaux supplémentaires. <P> 
+<P>
+Ce tableau est analogue au tableau <b> B1</b> de la SD <b> B</b> (voir 
+cette SD). <P>
+<P>
+Tableau <b> BDC2</b> : Description générale des blocages. <P> 
+<P>
+Ce tableau de type entier contient 8 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NTYP</tt>
+<DD>
+<P>
+
+le type des coefficients de blocage,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NCART</tt>
+<DD>
+<P>
+
+le nombre de données décrivant les blocages du type <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img137.gif"> = <b> valeur</b>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NCLRL</tt>
+<DD>
+<P>
+
+le nombre de relations linéaires à décrire,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> NOPTFI</tt>
+<DD>
+<P>
+
+l'option de stockage,
+<UL><LI> NOPTFI = 0 :  les 4 tableaux <b> BDC3, BDC4, BDC5</b> et <b>
+BDC6</b> seront en M.C.
+<LI> NOPTFI = 1 :  un fichier sera utilisé.
+</UL> 
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NMOT3</tt>
+<DD>
+<P>
+
+le nombre de mots nécessaires pour stocker le tableau <b> BDC3</b>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NMOT4</tt>
+<DD>
+<P>
+
+le nombre de mots nécessaires pour stocker le tableau <b> BDC4</b>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> NMOT5</tt>
+<DD>
+<P>
+
+le nombre de mots nécessaires pour stocker le tableau <b> BDC5</b>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> NMOT6</tt>
+<DD>
+<P>
+
+le nombre de mots nécessaires pour stocker le tableau <b> BDC6</b>,
+<P>
+ </DL>
+<P>
+<P>
+Tableau <b> BDC3</b> : Descripteur du type des données pour les blocages par degré de liberté. <P>
+<P>
+Ce tableau, de type entier et de longueur NMOT3, contient :  <P>
+<P>
+<P>
+<UL><LI> si NOPTFI = 0 :
+Boucle de 1 à NCART
+<UL><LI> NTYCAR, le numéro du type de la donnée (1, 2, 3 ou 4),
+<UL><LI> 1 : blocage  au noeud <b>i</b> du degré de liberté <b>l</b> 
+<LI> 2 : blocage du noeud <b>i</b> au noeud <b>j</b> par pas de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img138.gif"> du degré de liberté <b>l</b> 
+<LI> 3 : blocage au noeud <b>i</b> des degrés de liberté <b>l</b> à <b>m</b> par pas de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif"> 
+<LI> 4 : blocage du noeud <b>i</b> au noeud <b>j</b>  par pas de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img138.gif">
+des degrés de liberté <b>l</b> à <b>m</b> par pas de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif"></UL>
+<LI> DCART, le descripteur de la donnée (i.e., 2, 4, 4 ou 6 entiers),
+<UL><LI> si NTYCAR = 1 : le numéro <b>i</b> du noeud et celui <b>l</b> du d.l.
+<LI> si NTYCAR = 2 : les numéros <b>i</b> et <b>j</b> des noeuds et le pas <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img138.gif"> et 
+le numéro <b>l</b> du d.l.
+<LI> si NTYCAR = 3 : le numéro <b>i</b> du noeud puis les numéros <b>l</b> et <b>m</b> des d.l. et le pas <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif">
+<LI> si NTYCAR = 4 : les numéros <b>i</b> et <b>j</b> des noeuds et le pas <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img138.gif">  puis
+les numéros <b>l</b> et <b>m</b> des d.l. et le pas <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif"></UL></UL>
+Fin de la boucle <P>
+<LI> si NOPTFI = 1, le tableau contient une carte : 
+<UL><LI> NTYCAR, le numéro du type de la donnée (1, 2, 3 ou 4),
+<LI> DCART, le descripteur de la donnée (i.e., 2, 4, 4 ou 6 entiers),
+</UL></UL>
+<P>
+<P>
+Tableau <b> BDC4</b> : Valeurs de blocage des degrés de liberté. <P>
+<P> 
+Ce tableau est de type NTYP, de longueur NMOT4,  et contient : <P> 
+<P>
+<P>
+<UL><LI> si NOPTFI = 0 :
+<UL><LI> les valeurs de blocage des NCART blocages
+</UL>
+<LI> si NOPTFI = 1 : 
+<UL><LI> le blocage de la carte considérée. Dans ce cas <b> BDC3</b> et <b> BDC4</b> sont lus
+séquentiellement sur le fichier, le premier tableau indique le type de la donnée et celui
+de son descripteur puis le second tableau donne la valeur de blocage correspondante. <P>
+</UL></UL>
+<P>
+<P>
+<P>
+Si NCLRL = 0, les tableaux <b> BDC5</b> et <b> BDC6</b> n'existent pas. Sinon, ils fonctionnent selon
+la valeur de NOPTFI comme ci-dessus. <P>
+<P>
+<P>
+<P>
+Tableau <b> BDC5</b> : Description des blocages en relations linéaires. <P> 
+<P>
+Ce tableau est de type entier et contient NMOT5 mots : <P> 
+<P>
+<P>
+<UL><LI> si NOPTFI = 0 :
+Boucle de 1 à NCLRL
+<UL><LI> N(i), le nombre de termes de la relation linéaire <b>i</b>, et pour chaque terme  donc
+pour <b>j=1,N(i)</b> :
+<UL><LI> NOEUD(j), le numéro de noeud 
+<LI> NDLI(j), le numéro local du degré de liberté 
+</UL></UL>
+Fin de la boucle <P>
+<LI> si NOPTFI = 1, le tableau contient une définition : 
+<UL><LI> N, le nombre de termes de la relation linéaire, et pour chaque terme (<b>j=1,N</b>) :
+<UL><LI> NOEUD(j), le numéro de noeud 
+<LI> NDLI(j), le numéro local du degré de liberté 
+</UL></UL></UL>
+<P>
+<P>
+Tableau <b> BDC6</b> : Valeurs des coefficients des relations linéaires. <P> 
+<P>
+De type NTYP, ce tableau contient les valeurs des coefficients des combinaisons linéaires : <P> 
+<P>
+<P>
+<UL><LI> si NOPTFI = 0 :
+Boucle de 1 à NCLRL
+<UL><LI> ALPHA(i), le second membre de la relation linéaire <b>i</b>, et pour chaque terme donc
+pour <b>j=1,N(i)</b> :
+<UL><LI> V(j), la valeur du coefficient <b>j</b> de la relation
+</UL></UL>
+Fin de la boucle <P>
+<LI> si NOPTFI = 1, le tableau contient une définition : 
+<UL><LI> ALPHA, le second membre de la relation linéaire, et pour chaque terme donc
+pour <b>j=1,N</b> :
+<UL><LI> V(j), la valeur du coefficient <b>j</b> de la relation. Dans ce cas <b> BDC5</b> et <b> BDC6</b> sont lus
+séquentiellement sur le fichier, et fonctionnent de manière synchronisée.
+</UL></UL></UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION05152000000000000000> Outils associés</A></H2>
+<P>
+<H3><A NAME=SECTION05152100000000000000> Ecriture et lecture d'une SD BDCL</A></H3>
+<P>
+Une SD, résidant en mémoire centrale, est écrite en M.S. sur fichier d'accès séquentiel. <P>
+<P>
+Cette SD est de catégorie 1 si NOPTFI = 0 et de catégorie 2 si NOPTFI = 1. Dans le premier cas tous les
+tableaux sont gérés automatiquement, dans le second cas, seuls les 3 premiers tableaux 
+ainsi que les éventuels tableaux associés (décrits dans le tableau <b> BDC1</b>) sont lus (module <b> SDLECT</b>) ou
+écrits  (module <b> SDECRI</b>) :<P>
+<UL><LI> en lecture, les tableaux 4 à 6 sont adressés seulement et leur lecture est à effectuer 
+par le programme via une instruction READ.
+<LI> en écriture, ils sont à reporter via une instruction WRITE.  <P>
+</UL>
+<P>
+Remarque : Dans le cas NOPTFI=1 et NCART ou NCLRL non nuls, les tableaux sont stockés sous la forme suivante : <P>
+<P>
+<UL><LI> tableaux 3 et 4 :
+<UL><LI>  NTYCAR = 1 : LE, 3, NTYCAR, NOEUD1, DL1, L4, V
+<LI>  NTYCAR = 2 : LE, 5, NTYCAR, NOEUD1, NOEUD2, NOEUD3, DL1, L4, V
+<LI>  NTYCAR = 3 : LE, 5, NTYCAR, NOEUD1, DL1, DL2, DL3, L4, V
+<LI>  NTYCAR = 4 : LE, 7, NTYCAR, NOEUD1, NOEUD2, NOEUD3, DL1, DL2, DL3, L4, V   <P>
+</UL></UL> 
+ où LE est le nombre de mots qui suivent, L4 le nombre de mots de la valeur V. 
+<UL><LI> tableaux 5 et 6 :
+<UL><LI> LE, L5, N, ((NOEUD(J),NDL(J)),J=1,N), L6, ALPHA, (V(J),J=1,N)
+</UL></UL>
+<P>
+ où LE est le nombre de mots qui suivent, L5 = 2N+1 et L6 le nombre de mots des valeurs de blocage.
+<P>
+<H3><A NAME=SECTION05152200000000000000> Impression d'une SD BDCL</A></H3>
+<P>
+Le contenu (total ou partiel)  d'une SD <b> BDCL</b>   peut être imprimé en utilisant le module 
+<b> IMBDCL</b>. Le préprocesseur <b> IMAGXX</b> permet l'appel conversationnel de <b> IMBDCL</b>. <P>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION05152300000000000000> Modules de création et de manipulation d'une SD BDCL</A></H3>
+<P>
+La SD <b> BDCL</b> est créée à partir d'une SD <b> MAIL</b> et éventuellement <b> COOR</b>, par 
+exemple via les modules <b> COBDCL, ...</b>. <P>
+<P>
+<H2><A NAME=SECTION05153000000000000000> Remarque sur les conditions en relation linéaire</A></H2>
+<P>
+Le traitement d'une telle condition, écrite sous forme simplifiée comme :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img140.gif"></DIV>
+conduit à effectuer le changement de variables :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img141.gif"></DIV>  
+et à bloquer cette dernière valeur à <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img142.gif">. <P>
+ Le système qui s'écrivait : 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img143.gif"></DIV>
+où <b>A</b> est la matrice du système, <b>b</b> son second membre, devient :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img144.gif"></DIV>
+après le changement de variable  de matrice <b>P</b>. <P> 
+<P>
+Selon la méthode de résolution choisie, le calcul de <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img145.gif"> est possible ou non. On note
+que le profil de la matrice est largement modifié par une telle relation qui, par ailleurs, est très mal
+acceptée par une méthode frontale. <P>
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html921 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html927 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html929 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html931 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html932 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node40.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node40.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node40.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html930 HREF="node41.html">1.5 La SD COOR</A>
+<B>Sup.: </B> <A NAME=tex2html928 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html922 HREF="node39.html">1.3 La SD B</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

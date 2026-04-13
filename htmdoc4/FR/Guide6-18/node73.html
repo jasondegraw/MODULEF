@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.4 Ecriture directe sur la surface de visualisation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.4 Ecriture directe sur la surface de visualisation">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1411 HREF="node72.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1415 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1417 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1419 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1420 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node73.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node73.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node73.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1418 HREF="node74.html"> Création d'une image 2D</A>
+<B>Sup.: </B> <A NAME=tex2html1416 HREF="node69.html"> Outils généraux</A>
+<B> Préc.: </B> <A NAME=tex2html1412 HREF="node72.html"> Association de noms aux composantes </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05240000000000000000>2.4 Ecriture directe sur la surface de visualisation</A></H1>
+<P>
+   Les sous-programmes suivants permettent d'écrire directement sur la surface de 
+visualisation. Les coordonnées sont exprimées en centimètres. 
+ Ces sous-programmes peuvent être utilisés durant la description de l'objet, car il 
+n'influencent pas la position courante du curseur.
+Graphisme et aspects (épaisseur, couleur ...) sont déterminés par les valeurs courantes. 
+ De même si un segment  est actuellement ouvert les composantes graphiques produites 
+par ces sous-programmes lui sont ajoutées.
+ Aucun découpage (masque, ...) n'est effectué sur les composantes graphiques définies
+par ces sous-programmes.  <P>
+<P>
+<PRE>      SUBROUTINE LINSRN(X1, Y1, X2, Y2)
+      REAL X1, Y1, X2, Y2
+</PRE>
+<P>
+ Trace un<A NAME=2846>&#160;</A> segment de droite<A NAME=2847>&#160;</A> d'origine (X1, Y1) et d'extremité (X2, Y2) en centimètres. <P>
+<P>
+<PRE>      SUBROUTINE TXTSRN(STRING, NB, X, Y)
+      CHARACTER*(*) STRING
+      INTEGER NB
+      REAL X, Y
+</PRE>
+<P>
+ Trace la<A NAME=2848>&#160;</A> chaîne de NB caractères contenue dans le tableau STRING à partir de la 
+position (X, Y).
+ Lorsque la chaîne ne comporte qu'un seul caractère appartenant à l'ensemble
+<b> O </b>   <b> o </b>   <b>0 </b>   <b> x </b>   <b> X</b>   <b> . </b>   <b> +</b>   <b> * </b>
+ il est interpreté comme un 
+caractère de marquage dont le<A NAME=2849>&#160;</A> centre est le point (X, Y).<P>
+<P>
+<PRE>      SUBROUTINE DRECT(X,Y,DX,DY)
+      REAL X,Y,DX,DY
+</PRE>
+ Trace un<A NAME=2850>&#160;</A> rectangle dont les 4 sommets sont (X, Y), (X+DX, Y), (X, Y+DY) et 
+(X+DX, Y+DY) (coordonnées en cm.).   <P>
+<P>
+<PRE>      SUBROUTINE RECT(X,Y,X2,Y2)
+      REAL X,Y,X2,Y2
+</PRE>
+<P>
+ Trace le<A NAME=2851>&#160;</A> rectangle défini par les 2 points (X, Y) et (X2, Y2) (coordonnées en cm.).  <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1411 HREF="node72.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1415 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1417 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1419 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1420 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node73.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node73.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node73.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1418 HREF="node74.html"> Création d'une image 2D</A>
+<B>Sup.: </B> <A NAME=tex2html1416 HREF="node69.html"> Outils généraux</A>
+<B> Préc.: </B> <A NAME=tex2html1412 HREF="node72.html"> Association de noms aux composantes </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

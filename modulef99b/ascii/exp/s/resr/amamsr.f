@@ -1,0 +1,189 @@
+      SUBROUTINE AMAMSR(MAT4,MAT5,AMAT6,IND,A,NEAMAT,
+     +   NTDL,LMAX,NCODSA,NFAMAS,IMPRE,IAR,LAREA,ARE)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT    ECRIRE SUR LE FICHIER NFAMAS LES TABLEAUX
+C  -----   MAT5 ET AMAT6 SELON LE CODE DECRIT DANS
+C          LE MODULE AMATMS
+C          VERSION DOUBLE PRECISION
+C
+C   PARAMETRES D'ENTREE
+C  ---------------------
+C   MAT4      MAT4(1)=0 ,  MAT4(I+1)=ADRESSE DANS AMAT6
+C                          DU I-EME COEFFICIENT DIAGONAL
+C   MAT5      MAT5(I)=NO DE LA COLONNE DU COEFFICIENT
+C                      AMAT6(I)
+C   AMAT6     TABLEAU REEL SIMPLE PRECISION CONTENANT LES
+C             COEFFICIENTS DE LA MATRICE DU SYSTEME
+C   NEAMAT    NO D'ENREGISTREMENTS LUS OU ECRITS
+C             DE LA S.D. AMAT
+C   NTDL      ORDRE DE LA MATRICE DU SYSTEME
+C   NCODSA    CODE DE STOCKAGE DE LA MATRICE  0=DIAGONALE
+C                                            >0=SYMETRIQUE
+C                                            <0=NON SYMETRIQUE
+C   NFAMAS    FICHIER DE LA S.D. AMAT
+C   IMPRE     PARAMETRE D'IMPRESSION DE AMAT5 ET AMAT6
+C             (SELON LE CODE DECRIT DANS LA DOCUMENTATION)
+C   LAREA     NOMBRE DE MOTS QUE ON VEUT RESERVER EN M.C.
+C             POUR LE STOCKAGE D'UN BLOC DU TABLEAU AMAT5
+C
+C   PARAMETRES DE SORTIE
+C   --------------------
+C   LMAX      NO MAXIMUM DE COEFFICIENTS NON NULS
+C             DANS CHAQUE LIGNE DE LA MATRICE
+C
+C   TABLEAUX DE TRAVAIL
+C   -------------------
+C
+C   IND       TABLEAU DE NTDL COMPOSANTES
+C    A        TABLEAU REEL DE NTDL COMPOSANTES
+C   IAR       TABLEAU DE LAREA COMPOSANTES
+C   ARE       TABLEAU REEL DE LAREA COMPOSANTES
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEURS       LUCIA DELLA CROCE - GIANNI SACCHI
+C                      IST.AN.NUM.  C.N.R.  -PAVIA-
+C                               MAI   1981
+C
+C ....................................................................
+      DIMENSION MAT4(*),MAT5(*),AMAT6(*),IND(*),A(*),IAR(*),ARE(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+ 1000 FORMAT(1X,'ERREUR DANS AMAMSR ***   ON NE PROCEDE PAS   ***')
+C
+      DO 1 I=1,LAREA
+      IAR(I)=0
+    1 ARE(I)=0.E+0
+      NR=0
+      NC=1
+      NB=0
+      LMAX=1
+      IF(NCODSA) 70,100,10
+C
+C     MATRICE SYMETRIQUE
+C     ------------------
+C
+   10 DO 60 IR=1,NTDL
+C
+            DO 15 IA=1,NTDL
+            IND(IA)=0
+            A(IA)=0.E+0
+   15       CONTINUE
+C
+      IIR=MAT4(IR)+1
+      IFR=MAT4(IR+1)
+      LLF=IFR-IIR
+      LF=LLF+1
+      IF(LLF) 90,20,20
+   20 L=0
+      DO 30 II=IIR,IFR
+      L=L+1
+      IND(L)=MAT5(II)
+      A(L)=AMAT6(II)
+   30 CONTINUE
+C
+C      RECHERCHE DES ADRESSES K DES COEFFICIENTS
+C      ----------------------------------------
+C      A(IR,J) , J>IR
+C      --------------
+C
+      IF (IR .EQ. NTDL) GOTO 55
+      IR1=IR+1
+      L=LF
+      DO 50 J=IR1,NTDL
+C
+C      EST-CE-QUE DANS LA LIGNE J IL Y A UN ELEMENT
+C      NON NUL A LA COLONNE IR ?
+C      OUI   K=ADRESSE DANS MAT5 ET AMAT6 DU COEFFICIENT A(J,IR)
+C      NON   K=0
+C
+      K1=MAT4(J)+1
+      IR3=IR
+      K=INDI(K1,MAT5,IR3)
+      IF(K) 50,50,40
+   40 L=L+1
+      IND(L)=J
+      A(L)=AMAT6(K)
+   50 CONTINUE
+C
+   55 IF(L.GT.LMAX) LMAX=L
+C
+C      CONSTRUCTION EN M.C. ET TRANSFERIMENT SUR LE FICHIER
+C      NFAMAS DES BLOCS
+C      EN SORTIE NB=NOMBRE DES BLOCS TRANSFERES
+C
+      NCL=NC+1
+      IF(NCL-LAREA) 53,53,51
+   51 L1=NC-1
+      WRITE(NFAMAS)NR,IUR,L1,(IAR(I),I=1,L1),L1,(ARE(I),I=1,L1)
+      NEAMAT=NEAMAT+1
+      NB=NB+1
+      IF(IMPRE.GT.1) CALL STAMR(NR,IUR,IAR,L1,ARE,NB)
+      DO 52 I=1,LAREA
+      IAR(I)=0
+   52 ARE(I)=0.E+0
+      NR=0
+      NC=1
+   53 IAR(NC)=L
+      ARE(NC)=L
+      DO 54 I=1,L
+      IAR(NC+I)=IND(I)
+   54 ARE(NC+I)=A(I)
+      NC=NC+L+1
+      NR=NR+1
+      IUR=IR
+      IF(IR.LT.NTDL) GO TO 60
+      L1=NC-1
+      WRITE(NFAMAS) NR,IUR,L1,(IAR(I),I=1,L1),L1,(ARE(I),I=1,L1)
+      NEAMAT=NEAMAT+1
+      NB=NB+1
+      IF(IMPRE.GT.1) CALL STAMR(NR,IUR,IAR,L1,ARE,NB)
+C
+   60 CONTINUE
+      RETURN
+C
+C     MATRICE NON SYMETRIQUE
+C     ----------------------
+C
+   70 DO 80 IR=1,NTDL
+C
+      IIR=MAT4(IR)
+      IFR=MAT4(IR+1)
+      L=IFR-IIR
+      IF(L.GT.LMAX) LMAX=L
+C
+C      CONSTRUCTION EN M.C. ET TRANSFERIMENT SUR LE FICHIER
+C      NFAMAS DES BLOCS
+C      EN SORTIE NB=NOMBRE DES BLOCS TRANSFERES
+C
+      NCL=NC+1
+      IF(NCL-LAREA) 73,73,71
+   71 L1=NC-1
+      WRITE(NFAMAS)NR,IUR,L1,(IAR(I),I=1,L1),L1,(ARE(I),I=1,L1)
+      NEAMAT=NEAMAT+1
+      NB=NB+1
+      IF(IMPRE.GT.1) CALL STAMR(NR,IUR,IAR,L1,ARE,NB)
+      DO 72 I=1,LAREA
+      IAR(I)=0
+   72 ARE(I)=0.E+0
+      NR=0
+      NC=1
+   73 IAR(NC)=L
+      ARE(NC)=L
+      DO 74 I=1,L
+      IAR(NC+I)=MAT5(IIR+I)
+   74 ARE(NC+I)=AMAT6(IIR+I)
+      NC=NC+L+1
+      NR=NR+1
+      IUR=IR
+      IF(IR.LT.NTDL) GO TO 80
+      L1=NC-1
+      WRITE(NFAMAS) NR,IUR,L1,(IAR(I),I=1,L1),L1,(ARE(I),I=1,L1)
+      NEAMAT=NEAMAT+1
+      NB=NB+1
+      IF(IMPRE.GT.1) CALL STAMR(NR,IUR,IAR,L1,ARE,NB)
+   80 CONTINUE
+C
+      RETURN
+C
+C
+   90 WRITE (IMPRIM,1000)
+  100 RETURN
+      END

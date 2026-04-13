@@ -1,0 +1,107 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Appel, bibliothèques et fichiers</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Appel, bibliothèques et fichiers">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1332 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1338 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1340 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1342 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1343 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node39.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node39.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node39.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1341 HREF="node40.html"> Mots-clés</A>
+<B>Sup.: </B> <A NAME=tex2html1339 HREF="node38.html">2.6 Mise en oeuvre du module </A>
+<B> Préc.: </B> <A NAME=tex2html1333 HREF="node38.html">2.6 Mise en oeuvre du module </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00561000000000000000> Appel, bibliothèques et fichiers</A></H2>
+<P>
+La bibliothèque Modulef [<A HREF="node76.html#bibmod">Bernadou et al. 1988</A>] est organisée en plusieurs ensembles de programmes ou 
+(sous) bibliothèques comme indiqué au chapitre 1. 
+ Ainsi, dans ce cas, les programmes traitant les maillages
+tridimensionnels sont dans NOP3, etc. <P>
+<P>
+<P>
+<P>
+Il y a 2 manières pour appeler le module <b> APNOP3</b>:
+<P>
+<UL><LI> via le préprocesseur <b> APN3XX</b>;
+<LI> directement.
+</UL>
+<P>
+<P>
+<P>
+Dans le premier cas, on devra réaliser l'édition de liens des bibliothèques CONV, CONW, NOP3,
+NOPO, UTSD, UTIL et UTIF (utilitaires généraux non portables) avec le programme <b> APN3XX</b>. <P>
+<P>
+<P>
+<P>
+Dans le second cas, les bibliothèques utiles sont les mêmes que ci-dessus, si ce n'est les bibliothèques
+ CONV  et CONW maintenant inutiles. <P>
+<P>
+<P>
+<P>
+Un programme d'appel, en FORTRAN 77, est à écrire  de la façon suivante: <P>
+<P>
+<UL><LI> COMMON M(LM) <P>
+Déclaration du super-tableau de travail M de LM mots
+<LI> EXTERNAL XYZ23,XYZ33,F2D3D <P>
+Déclaration des  &quot;functions&quot; utiles
+<LI> CALL INITI(M,LM,IMPRE,NNN) <P>
+Initialisation de tout travail MODULEF
+<LI> CALL APNOP3(M,M,XYZ23,XYZ33,F2D3D) <P>
+L'appel du module
+<LI> STOP
+<LI> END
+</UL>
+<P>
+<P>
+<P>
+Les seuls arguments de ce module sont le super-tableau M et le nom formel de trois éventuelles
+fonctions. Les données sont contenues dans un fichier de commandes sous la 
+forme de mots-clés et des valeurs associées.   <P>
+<P>
+<P>
+<P>
+Suit la liste des mots-clés dans l'ordre de leur niveau logique. Pour chacun est précisé le
+type de la valeur attendue (I: entier, A: character, ...).
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1332 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1338 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1340 HREF="node40.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1342 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1343 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node39.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node39.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node39.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1341 HREF="node40.html"> Mots-clés</A>
+<B>Sup.: </B> <A NAME=tex2html1339 HREF="node38.html">2.6 Mise en oeuvre du module </A>
+<B> Préc.: </B> <A NAME=tex2html1333 HREF="node38.html">2.6 Mise en oeuvre du module </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

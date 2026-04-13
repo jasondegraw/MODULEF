@@ -1,0 +1,80 @@
+      SUBROUTINE TR3R2C(M,NOCAL,NOTELM,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  NDSDE,X,NPO,VOLUM,LVOLUM,SURFAM,LSURFM,NOREF,
+     +                  NFPOBA,LCPT,AE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DE LA MATRICE DE RAIDEUR DE L ELEMENT PENT 3R2C
+C           PENTAEDRE R2C THERMIQUE
+C PARAMETRES D ENTREE : VOIR BROCHURE 95
+C -------------------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A PERRONNET   1981   D STEER INRIA 1987
+C ......................................................................
+      DIMENSION M(*),X(NPO,*),NOTELM(*),NOREF(*),NADRES(4)
+      DOUBLE PRECISION BL,POIDEL
+      DIMENSION VOLUM(*),SURFAM(*)
+      DIMENSION AE(*)
+C
+        COMMON/THELA0/INDICV,INDIC(9),BL(3,27),POIDEL(27),NTAB(778),
+     +                NBPOLY,NPI,IAPOID,IAPOL,IADPOL,IAFT,IADFT,
+     +                IAU1,IAU2,IAU3,NBPOL1,NPI1,IAPOI1,IAPOL1,IADPO1,
+     +                IAFT1,IADFT1,IAU11,IAU21,IAU31
+      DATA IA3R25/0/
+      DATA IA2Q25/0/
+      DATA IA6F25/0/
+      DATA IA2P25/0/
+      NMMAST   = 120
+      NSTOC    = 1
+      NTYTA    = 2
+      N3R25 = ICHAR4('3R25')
+      N2Q25 = ICHAR4('2Q25')
+      N2P25 = ICHAR4('2P25')
+      N6F25 = ICHAR4('6F25')
+C
+      IF ( NOCAL .LE. 1 ) THEN
+         NINDI    = 1
+         LVOLUM   = 1
+         IF( NOTELM(1) .LT. 0) LVOLUM = 6
+         LSURFM   = 9
+         CALL FINDEL(M,5,N2Q25,IA2Q25,NFPOBA)
+         CALL FINDEL(M,5,N2P25,IA2P25,NFPOBA)
+        CALL FINDEL(M,5,N3R25,IA3R25,NFPOBA)
+          CALL FINDEL(M,5,N6F25,IA6F25,NFPOBA)
+         RETURN
+      END IF
+C
+      CALL FINDIA(N3R25,IA3R25)
+      CALL FINDIA(N2Q25,IA2Q25)
+      CALL FINDIA(N2P25,IA2P25)
+      CALL FINDIA(N6F25,IA6F25)
+      IF (IA3R25.LE.0.OR.IA2P25.LE.0.OR.IA6F25.LE.0.OR.IA2Q25.LE.0)THEN
+         CALL FINDEL(M,5,N3R25,IA3R25,NFPOBA)
+         CALL FINDEL(M,5,N2P25,IA2P25,NFPOBA)
+        CALL FINDEL(M,5,N2Q25,IA2Q25,NFPOBA)
+         CALL FINDEL(M,5,N6F25,IA6F25,NFPOBA)
+      END IF
+C
+      NCOD1 =  23
+C
+      IF ( INDICV .LE. 0 ) THEN
+         IAUX=0
+         LAUX= 3300
+         CALL READRE(5,':AUX',IAUX,LAUX,M,I)
+C
+         NADRES(1)=IA2P25
+         NADRES(2)=IA3R25
+         NADRES(3)=IA6F25
+         NADRES(4)=IA2Q25
+         CALL THEAUX(M,NCOD1,NADRES,IAUX,LAUX,X,NPO,
+     +            NBPOLY,NPI,IAPOID,IAPOL,IADPOL,IAFT,IADFT,
+     +            IAU1,IAU2,IAU3,NBPOL1,NPI1,IAPOI1,IAPOL1,IADPO1,
+     +            IAFT1,IADFT1,IAU11,IAU21,IAU31)
+          INDICV=1
+      END IF
+      NBFACE=5
+      NPIQ=9
+      NBPOLQ=8
+      CALL TR3L2C(NCOD1,NDSDE,NBPOLY,NPI,X,VOLUM,
+     +            NBFACE,NOREF,NOTELM,SURFAM,M(IAU1),NBPOL1,NPI1,
+     +            M(IAPOI1),M(IAPOL1),M(IADPO1),NBPOLQ,NPIQ,
+     +            M(IAU11),M(IAU21),M(IAU31),AE)
+      END

@@ -1,0 +1,158 @@
+      SUBROUTINE EXTAEW(M,XM,DM)
+C **************************************************
+C ***         PROPAGATION GUIDES D'ONDE          ***
+C ***         ETAPE TABLEAUX ELEMENTAIRES        ***
+C ***         CREATION  SDS MAIL                 ***
+C ***                       COOR                 ***
+C ***                       TAE                  ***
+C **************************************************
+      INTEGER M(*)
+      REAL XM(*)
+      DOUBLE PRECISION DM(*)
+      DOUBLE PRECISION CARMIL,EPSR,VP,VP2,C,C2,CONV1,
+     +                 AK1,AK2,AK3,AK4
+      DIMENSION MCNOPO(19),NOSDC(1),NOSC(1),NOLC(1)
+      DIMENSION CARMIL(5,4),ICODEL(80)
+      COMMON /TRAVA1/ NTITRE(20),NDITE(2),NUMCRE(6),LONREE,
+     +                IMPRE,IMPLEC,INILEC,FILLER
+      COMMON /LEIM00/ LECCAR,IMPRIM,LECCON,IMPCON,
+     +                 IBATCH
+      COMMON /ALNOPO/ NENOPO,
+     +NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,NNOP2,IANOP2,LNOP2,
+     +NNOP3,IANOP3,LNOP3,NNOP4,IANOP4,LNOP4,NNOP6,IANOP6,LNOP6
+      COMMON /UNITES/ LEC,IFIL(31)
+      EQUIVALENCE (NENOPO,MCNOPO(1))
+      LOGICAL FONINT
+      EXTERNAL FFRONT
+ 1000 FORMAT (1X/' DEUX CAS DE CALCUL VOUS SONT OFFERTS :'/
+     +          /'    CAS 1 : LE GUIDE EST HOMOGENE.'/
+     +           '            ON CALCULE LA FREQUENCE DE COUPURE.'/
+     +           '            (REPONDRE : 1)'/
+     +          /'    CAS 3 : LE GUIDE EST HOMOGENE OU INHOMOGENE.'/
+     +           '            ON CALCULE LA COURBE DE DISPERSION : ',
+     +                       'LA FREQUENCE EN FONCTION DE VP.'/
+     +           '            (REPONDRE : 3)'//)
+ 2000 FORMAT (I1)
+ 3000 FORMAT (2X,'VITESSE DE PHASE EN M/S (REEL)' )
+ 5000 FORMAT (2X,' CONSTANTE DIELECTRIQUE DU SOUS-DOMAINE ',I4,
+     +       '(REEL)' )
+C
+      LEC = LECCON
+      IF (IBATCH.EQ.1) LEC = LECCAR
+      INILEC=0
+      IF (IBATCH.EQ.1)  GO TO 1
+      WRITE (IMPCON,1000)
+    1 CALL LIBENT(IPROB)
+C
+C  APPEL DU MODULE COMACO => SDS MAIL ET COOR
+C
+      LEC = 20
+      INILEC = 0
+      CALL LECTU3 (1,IMPLEC,IMPRE,NNN)
+      IDTECA=1
+      NDIM=2
+      NFNOPO=10
+      NINOPO=1
+C
+C  REACTIVATION DE NOPO EN MEMOIRE CENTRALE
+C
+      CALL SDREST (M,'NOPO',NFNOPO,NINOPO,MCNOPO,19,
+     +              NCNOPO,ICNOPO)
+      DO 100 I =1,20
+  100 NTITRE(I) = M(IANOP0-1+I)
+      DO 101 I = 1,2
+  101 NDITE(I) = M(IANOP0+I+19)
+      DO 102 I = 1,6
+  102 NUMCRE(I) = M(IANOP0+I+21)
+      NNR=M(IANOP2+1)
+      NDSD=M(IANOP2+2)
+      NOMBIB=ICHAR4('ELMA')
+C
+C  NOM DE LA BIBLIOTHEQUE : ELMA
+C                           EL => ELECTRO
+C                           MA => MAGNETISME
+C
+      DO 4 IC=1,NDSD
+      ID=4*(IC-1)
+      ICODEL(ID+1)=1
+      ICODEL(ID+2)=ICHAR4('TRIA')
+      ICODEL(ID+3)=ICHAR4('2P2D')
+      ICODEL(ID+4)=0
+    4 CONTINUE
+      NBSDC=0
+      NOSDC(1)=0
+      NBSC=0
+      NOSC(1)=0
+      NBLC=0
+      NOLC(1)=0
+      NPACD=1000
+      NDCSMC=1000
+      NOPOEX=1
+      NFMAIL=11
+      NIMAIL=1
+      NTMAIL=0
+      NFCOOR=12
+      NICOOR=1
+      NTCOOR=0
+      NOPTFI=0
+      FONINT = .FALSE.
+C
+      CALL COMACO(M,NDIM,NDSD,NBSDC,NOSDC,NNR,NBSC,NOSC,
+     +            NBLC,NOLC,IDTECA,NOMBIB,ICODEL,NOPOEX,
+     +            NFNOPO,NINOPO,NFMAIL,NIMAIL,NTMAIL,
+     +            NOPTFI,NFCOOR,NICOOR,NTCOOR,NPACD,
+     +            NDCSMC,FONINT,FFRONT)
+C
+C  LECTURE DES PARAMETRES CARACTERISANT LES MILIEUX
+C
+      LEC = LECCON
+      IF (IBATCH.EQ.1) LEC = LECCAR
+      INILEC = 0
+      IF(IPROB.EQ.1) GO TO 8
+C
+C  CAS 3
+C
+      CONV1=1.D+3
+      C=2.99792D+8*CONV1
+      IF (IBATCH.EQ.1)  GO TO 5
+      WRITE (IMPCON,3000)
+    5 CALL LIBRSP(VPH)
+      VP = VPH * CONV1
+      VP2=VP*VP
+      DO 7 I=1,NDSD
+      IF (IBATCH.EQ.1)  GO TO 6
+      WRITE (IMPCON,5000) I
+    6 CALL LIBRSP(EPS)
+      EPSR = 1.D+0 * EPS
+      C2=C*C
+      AK3=EPSR
+      IF(IPROB.EQ.3) AK2=C2/(EPSR*VP2-C2)
+      AK1=AK2*AK3
+      AK4=C*AK2/VP
+      CARMIL(I,1)=AK1
+      CARMIL(I,2)=AK2
+      CARMIL(I,3)=AK3
+      CARMIL(I,4)=AK4
+    7 CONTINUE
+      GO TO 11
+C
+C  CAS 1
+C
+    8 DO 10 I=1,NDSD
+      IF (IBATCH.EQ.1)  GO TO 9
+      WRITE (IMPCON,5000) I
+    9 CALL LIBRSP(EPS)
+      EPSR = 1.D+0 * EPS
+      CARMIL(I,1)=EPSR
+   10 CONTINUE
+   11 CONTINUE
+C
+C  APPEL DU SP CTAE => SDS TAE
+C
+      NFTAE=13
+      NITAE=1
+      NTTAE=0
+C
+      CALL CTAE(M,M,M,NFMAIL,NIMAIL,NFCOOR,NICOOR,NFTAE,
+     +          NITAE,NTTAE,NDSD,CARMIL)
+      END

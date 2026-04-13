@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5.3 Utilisation de  VIS3XX </TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5.3 Utilisation de  VIS3XX ">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1119 HREF="node49.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1125 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1127 HREF="node51.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1129 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1130 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node50.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node50.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node50.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1128 HREF="node51.html"> Description complète du module</A>
+<B>Sup.: </B> <A NAME=tex2html1126 HREF="node47.html">5 Visualisation de surfaces</A>
+<B> Préc.: </B> <A NAME=tex2html1120 HREF="node49.html">5.2 But et limites d'utilisation</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04630000000000000000>5.3 Utilisation de  VIS3XX </A></H1>
+<P>
+ Le préprocesseur <b> VIS3XX</b> permet l'appel du module de tracé. 
+Il s'agit du module VIS3D que l'on pourrait également appeler en écrivant
+ un programme principal de la forme suivante:
+<P>
+<PRE>           COMMON M(20 000)
+           LM=20 000
+           CALL INITIS(M,LM,0,0)
+           CALL VIS3D(M,LM,F)
+           STOP
+           END
+</PRE>
+<P>
+Si l'utilisateur veut utiliser une fonction EXTERNE F, il faut inclure dans
+le programme précédent l'instruction :
+<P>
+<PRE>           EXTERNAL F
+</PRE>
+<P>
+et adjoindre au programme principal, la description de la fonction:
+<P>
+<PRE>           FUNCTION F(X,Y)
+           ---
+           ---   description de la fonction
+           ---
+           RETURN
+           END
+</PRE>
+<P>
+Bien entendu, le programme précédent devra être édité de liens (linké) avec
+la ou les bibliothèques nécessaires à l'exécution.  <P>
+<P>
+<P>
+<P>
+Avant de voir comment se déroule le programme, nous donnons
+ici un rapide aperçu du dialogue obtenu quand on fait exécuter le programme ci-dessus. <P>
+<P>
+On a:
+<P>
+<UL><LI> les initialisations de VIS3D avec le choix :
+<P>
+  <UL><LI> du source des commandes          (clavier  , fichier) 
+     <LI> sauvegarde des données rentrées
+     <LI> du type du terminal graphique    
+  </UL>
+<P>
+  <LI> la définition de la fonction  avec :
+<P>
+  <UL><LI>  le choix du type d'utilisation : résultats éléments finis,
+           tableau T(NX,NY), fonction externe, fonction tapée au clavier.
+<P>
+     <LI> les commandes disponibles à ce niveau :
+           BORNES-XY, MAILLE-XY, GRAD-ECH-XYZ et (return)   <P>
+  </UL></UL>
+<P>
+<P>
+<P>
+    Pour chaque choix, un état initial (une ou plusieurs valeurs)  est proposé
+ qui pourra être modifié. <P>
+<P>
+<P>
+<P>
+    La touche  (return)  permet de sortir du sous-programme (ou 
+    du niveau de commandes) en cours. <P>
+<P>
+<P>
+<P>
+La section suivante donne le détail des possibilités offertes dans chacun des cas  
+mentionnés ci-dessus. Notons qu'un appel via <b> VIS3XX</b> conduit aux mêmes
+opérations à quelques détails près (au départ). <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1119 HREF="node49.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1125 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1127 HREF="node51.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1129 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1130 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node50.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node50.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node50.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1128 HREF="node51.html"> Description complète du module</A>
+<B>Sup.: </B> <A NAME=tex2html1126 HREF="node47.html">5 Visualisation de surfaces</A>
+<B> Préc.: </B> <A NAME=tex2html1120 HREF="node49.html">5.2 But et limites d'utilisation</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

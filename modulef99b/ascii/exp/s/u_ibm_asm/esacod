@@ -1,0 +1,22 @@
+         MACRO
+         ESACOD
+         GBLA  &DOCLVL,&DOCNO(10),&CASENO(10),&DOCELSE(10),&DOCNT
+         LCLA  &C
+         AIF   (&DOCLVL LT 1).ERR1
+CASEA&DOCNO(&DOCLVL) DS 0F
+         AIF   (&DOCELSE(&DOCLVL) GT 0).GENELSE
+         DC    A(DC&DOCNO(&DOCLVL).END)
+         AGO   .GENCASE
+..GENELSE ANOP
+         DC    A(DC&DOCNO(&DOCLVL).ELSE)
+..GENCASE ANOP
+&C       SETA  &C+1
+         AIF   (&C GT &CASENO(&DOCLVL)).GEND
+         DC    A(DC&DOCNO(&DOCLVL).C&C)
+         AGO   .GENCASE
+..GEND    ANOP
+DC&DOCNO(&DOCLVL).END EQU *
+&DOCLVL SETA &DOCLVL-1
+         MEXIT
+..ERR1    MNOTE 8,'ESACOD - MISSING DOCASE'
+         MEND

@@ -1,0 +1,7 @@
+      PROGRAM INVEXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('INVEXX')
+      CALL INITIS(M,LM,0,0)
+      CALL INVERW(M,M)
+      END

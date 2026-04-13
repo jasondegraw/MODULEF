@@ -1,0 +1,9 @@
+      PROGRAM PRSDOM
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      NNN   = 0
+      IMPRE = 1
+      CALL ESPION('PRSDOM')
+      CALL INITIS(M,LM,IMPRE,NNN)
+      CALL PRSDOW(M)
+      END

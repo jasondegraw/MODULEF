@@ -1,0 +1,84 @@
+      SUBROUTINE NOPGEW(M)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C APPEL DE NOPGEO
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*72 NOMFI1,NOMFI2
+      CHARACTER*7 CHAINE,CHAINS,TYPESD*4
+      CHARACTER*32 IMPRES
+      DIMENSION M(*)
+      COMMON/UNITES/LECTEU,IMPRIM,FILUNI(30)
+ 1000 FORMAT('  -- TAPEZ LE TYPE DE LA S.D.E ?'/
+     +       '                  S.D.E DE TYPE NOPO '/
+     +       '               OU S.D.E DE TYPE MAIL ?')
+ 2000 FORMAT('  -- ENTER THE TYPE OF THE D.S.I ?'/
+     +       '                  THE TYPE OF THE D.S.I IS NOPO '/
+     +       '               OR THE TYPE OF THE D.S.I IS MAIL ?')
+ 1001 FORMAT(A32,A7,A4,' ?')
+ 1002 FORMAT('  -- NOMBRE DE COMPOSANTES CONNEXES DE LA FRONTIERE ',
+     +       '( OU 0 ) ?')
+ 1003 FORMAT('  -- PARAMETRE D''IMPRESSION  ?')
+ 2003 FORMAT(' -- PRINTOUTS RATE ? ')
+ 1004 FORMAT('  -- ERREUR DANS LE TYPE DE LA S.D'/)
+ 2004 FORMAT('  -- ERROR IN THE TYPE OF THE D.S'/)
+C
+      IMPRIM = IINFO('I')
+      ILANG  = IINFO('LANGUE')
+      IF (ILANG .EQ. 0) THEN
+         WRITE(IMPRIM,1003)
+         IMPRES = '     ---- NOM DU FICHIER DE LA '
+         CHAINE = 'S.D.E. '
+         CHAINS = 'S.D.S. '
+      ELSE
+         WRITE(IMPRIM,2003)
+         IMPRES = '  ---- NAME OF THE FILE OF THE '
+         CHAINE = 'D.S.I. '
+         CHAINS = 'S.D.O. '
+      ENDIF
+      CALL LIBENT(IMPRE)
+      CALL BAVARD(IMPRE)
+    1 IF (ILANG .EQ. 0) THEN
+         WRITE(IMPRIM,1000)
+      ELSE
+         WRITE(IMPRIM,2000)
+      ENDIF
+      CALL LIBMAJ(TYPESD)
+      IF (TYPESD .NE. 'NOPO' .AND. TYPESD .NE. 'MAIL') THEN
+         IF (ILANG .EQ. 0) THEN
+            WRITE(IMPRIM,1004)
+         ELSE
+            WRITE(IMPRIM,2004)
+         ENDIF
+         GOTO 1
+      ENDIF
+    2 WRITE(IMPRIM,1001) IMPRES,CHAINE,TYPESD
+      CALL LIBCAR(NOMFI1)
+      CALL TRUNIT (NFIC1)
+      CALL OUVRIR(NFIC1,NOMFI1,'OLD,UNFORMATTED',0,IOSTAT)
+      IF (IOSTAT.NE.0) GOTO 2
+      IF (TYPESD .EQ. 'MAIL') THEN
+         TYPESD = 'COOR'
+    3    WRITE(IMPRIM,1001) IMPRES,CHAINE,TYPESD
+         CALL LIBCAR(NOMFI1)
+         CALL TRUNIT (NFIC3)
+         CALL OUVRIR(NFIC3,NOMFI1,'OLD,UNFORMATTED',0,IOSTAT)
+         IF (IOSTAT.NE.0) GOTO 3
+      ENDIF
+      WRITE(IMPRIM,1001) IMPRES,CHAINS,'GEOM'
+      CALL LIBCAR(NOMFI2)
+      CALL TRUNIT (NFIC2)
+      CALL OUVRIS(NFIC2,NOMFI2,'UNFORMATTED',0)
+      WRITE(IMPRIM,1002)
+      CALL LIBENT(NCCF)
+      NIGEOM = 1
+      IF (TYPESD .EQ. 'NOPO') THEN
+         NINOPO = 1
+         CALL NOPGEO(M,NFIC1,NINOPO,NFIC2,NIGEOM,NCCF)
+      ELSE
+         NIMAIL = 1
+         NICOOR = 1
+         CALL COMAGE(M,NFIC1,NIMAIL,NFIC3,NICOOR,NFIC2,NIGEOM,NCCF)
+         CLOSE(NFIC3)
+      ENDIF
+      CLOSE (NFIC1)
+      CLOSE (NFIC2)
+      END

@@ -1,0 +1,65 @@
+      SUBROUTINE MIXTE (ZONE,DEB,FIN,NNCV,IDNF,NBNZA,BDC3,BDC4,RANG)
+C
+C***********************************************************************
+C     BUT : VERIFICATION DE LA COHERENCE DES DESCRIPTIONS DES CONDITIONS
+C           AUX LIMITES AVEC CELLES DES CHANGEMENTS DE BASE LOCAUX :
+C           ON N'ADMET QU'UN SEUL TYPE DE 'MIXITE', C'EST LE CAS D'UN
+C           NOEUD DE CONTACT BLOQUE SUR SON D.L. DE FROTTEMENT.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, JANVIER 1990                 :
+C-----------------------------------------------------------------------
+C
+      INTEGER          DEB,FIN,IDNF(2,*),BDC3(3,*),NBNZA(2,NBZC),
+     .                 NNCV(2,NBNC),RANG(*),ZONE
+      DOUBLE PRECISION BDC4(*)
+      COMMON /CTFPAR/  CTFPA1(3),NB,CTFPA2,NBZC,CTFPA3,NBNC,CTFPA4(7)
+C
+      IW = IINFO ('I')
+C
+C - - RECHERCHE DE CONDITIONS MIXTES POUR LA ZONE
+C
+      NBNDMX = 0
+      DO 1 I=1,NB
+      NDB = BDC3(2,I)
+      DO 1 J=DEB,FIN
+      IF (NNCV(1,J).EQ.NDB)  THEN
+         NBNDMX = NBNDMX+1
+         RANG(NBNDMX) = I
+      END IF
+    1 CONTINUE
+C
+      WRITE (IW,'(/18X,''CONDITIONS MIXTES ROTATIONS/BLOCAGES :'')')
+C
+C - - RECHERCHE DE NOEUDS A CONDITIONS MIXTES :
+C - - D.L. 1 (EN X) DEVIENDRA 'TANGENTIEL' PAR ROTATION,
+C - - D.L. 2 (EN Y) DEVIENDRA 'NORMAL'     PAR ROTATION
+C
+      INDIC = 0
+      NDBP  = 0
+      DO 4 I=1,NBNDMX
+      J   = RANG(I)
+      NDB = BDC3(2,J)
+      IF (NDB.EQ.NDBP)  THEN
+         INDIC=INDIC+1
+         WRITE (IW,'(22X,''LE NOEUD'',I5,''  EST ANORMALEMENT BLOQUE SUR
+     . SES DEUX DEGRES DE LIBERTE'')')  NDB
+      ELSE IF (BDC3(3,J).EQ.2)  THEN
+         INDIC=INDIC+1
+         WRITE (IW,'(22X,''LE NOEUD'',I5,''  EST ANORMALEMENT BLOQUE SUR
+     . SON DEGRE DE LIBERTE''/41X,''NORMAL, A LA VALEUR :'',G13.5)')
+     .                 NDB,SNGL (BDC4(J))
+      ELSE
+         WRITE (IW,'(22X,''LE NOEUD'',I5,''  EST BLOQUE SUR SON DEGRE DE
+     . LIBERTE''/41X,''TANGENTIEL, A LA VALEUR :'',G13.5)')
+     .                 NDB,SNGL (BDC4(J))
+      END IF
+    4 NDBP = NDB
+C
+      IF (INDIC.GT.0)  THEN
+         WRITE (IW,'(//10X,''  %% ERREUR MIXTE :''/10X,''IL Y A CONFLIT 
+     .ENTRE LA DESCRIPTION DES CONDITIONS AUX LIMITES ET CELLE''/10X,''D
+     .ES ROTATIONS POUR'',I3,''  NOEUDS DE LA ZONE...'')')  INDIC
+         CALL ARRET (203)
+      END IF
+C
+      END

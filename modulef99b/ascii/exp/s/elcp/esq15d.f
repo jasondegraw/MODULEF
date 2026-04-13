@@ -1,0 +1,207 @@
+      SUBROUTINE ESQ15D(NOCAL,NOTELM,NOTELF,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  NDSDE,X,Y,SURM,LSURM,SURF,LSURF,NOPTIO,TETA,
+     +                  NDSM,BE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DES SECONDS MEMBRES ELEMENTAIRES DE L ELEMENT QUADQ15D
+C ---   ELASTIQUE (QUAD Q1 5 INCONNUES)
+C PARAMETRES D ENTREE :
+C ---------------------
+C NOCAL  : 1 POUR LE PREMIER PASSAGE , 2 ENSUITE
+C NOTELM : OPTION DE TRAITEMENT DE L ELEMENT (VOIR ERQ15D OU EMQ15D)
+C NOTELF : OPTION DE TRAITEMENT DES SECONDS MEMBRES
+C            NOTELF=2 OU 22 CAS THERMOELASTIQUE
+C NMMAST : NBRE DE MOTS DU TABLEAU
+C NTYTA  : TYPE DU TABLEAU (5:REEL DOUBLE PRECISION)
+C NINDI  : NBRE D INDICES (2)
+C NSTOC  : CODE DE STOCKAGE (-1 NON SYMETRIQUE)
+C NDSDE  : NO DE SOUS-DOMAINE DE L ELEMENT
+C X,Y    : COORDONNEES DES POINTS DE L ELEMENT
+C SURF   : VALEURS DES EFFORTS AUX POINTS D INTEGRATION
+C LSURF  : NBRE DE MOTS DU TABLEAU SUR
+C SURM   : DONNEES DU MILIEU (VOIR ERQ15D)
+C LSURM  : NBRE DE MOTS DU TABLEAU SURM
+C NOPTIO : OPTION DE TRAITEMENT (ELASTIQUE OU THERMOELASTIQUE)
+C TETA   : TEMPERATURE
+C NDSM   : NBRE DE SECONDS MEMBRES
+C PARAMETRES RESULTATS :
+C ----------------------
+C BE     : TABLEAUX DES SECONDS MEMBRES ELEMENTAIRES
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : F.TUPINIER    LYON1  MAI 84
+C ....................................................................
+      DOUBLE PRECISION BE(NDSM,*),SURM(*),DELTA(5),DF(2,2,5),VPQ1,
+     +                 DPQ1,DFINV(2,2,5),T,XG(5),YG(5),XL,YL,BETA1,BETA2
+     +                 ,SURF(NDSM,4,*),TETA(NDSM,*),EPSI,H,A1(2,4)
+      DIMENSION X(*),Y(*)
+      INTEGER IJT
+      COMMON/THELA0/INV,INDICS,INL,INP,DELTA,DFINV,NWW(970)
+      COMMON/CARQ15/VPQ1(4,5),DPQ1(2,4,5),IJT(20)
+C
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST=20*NDSM*NBREMO
+      NSTOC=-1
+      IF (NOCAL-1) 1,1,15
+    1 NINDI=2
+      LSURF=16*NBREMO*NDSM
+      LSURM=7*NBREMO
+      LOP2=MOD(NOTELF,2)
+      IF (LOP2.EQ.0) LSURM=8*NBREMO
+      IF (NOTELM.EQ.(-3).OR.NOTELM.EQ.(-4)) LSURM=13*NBREMO
+      AL=0.5D+00*(1.D+00-1.D+00/DSQRT(3.D+00))
+      BT=0.5D+00*(1.D+00+1.D+00/DSQRT(3.D+00))
+      VPQ1(1,1)=BT*BT
+      VPQ1(1,2)=1.D+00/6.D+00
+      VPQ1(1,3)=AL*AL
+      VPQ1(1,4)=1.D+00/6.D+00
+      DO 5 I=2,4
+         VPQ1(I,1)=VPQ1(I-1,4)
+         DO 3 J=2,4
+            VPQ1(I,J)=VPQ1(I-1,J-1)
+    3    CONTINUE
+    5 CONTINUE
+      DO 7 I=1,4
+         VPQ1(I,5)=0.25D+00
+    7 CONTINUE
+      DPQ1(1,2,1)=BT
+      DPQ1(1,2,2)=BT
+      DPQ1(1,2,3)=AL
+      DPQ1(1,2,4)=AL
+      DPQ1(1,2,5)=0.5D+00
+      DPQ1(1,3,1)=AL
+      DPQ1(1,3,2)=AL
+      DPQ1(1,3,3)=BT
+      DPQ1(1,3,4)=BT
+      DPQ1(1,3,5)=0.5D+00
+      DPQ1(2,3,1)=AL
+      DPQ1(2,3,2)=BT
+      DPQ1(2,3,3)=BT
+      DPQ1(2,3,4)=AL
+      DPQ1(2,3,5)=0.5D+00
+      DPQ1(2,4,1)=BT
+      DPQ1(2,4,2)=AL
+      DPQ1(2,4,3)=AL
+      DPQ1(2,4,4)=BT
+      DPQ1(2,4,5)=0.5D+00
+      DO 10 I=1,5
+         DPQ1(1,1,I)=-DPQ1(1,2,I)
+         DPQ1(1,4,I)=-DPQ1(1,3,I)
+         DPQ1(2,1,I)=-DPQ1(2,4,I)
+         DPQ1(2,2,I)=-DPQ1(2,3,I)
+   10 CONTINUE
+      DO 12 I=1,4
+         I1=5*(I-1)
+         IJT(I)=1+I1
+         IJT(I+4)=2+I1
+         IJT(I+8)=3+I1
+         IJT(I+12)=4+I1
+         IJT(I+16)=5+I1
+   12 CONTINUE
+      RETURN
+C
+C CALCUL DU JACOBIEN DE LA TRANSFORMATION
+   15 IF (INDICS) 20,20,48
+   20 CALL AZEROD(2,2,5,DF)
+      DO 40 L=1,5
+         DO 35 I=1,2
+            DO 30 N=1,4
+               DF(I,1,L)=DF(I,1,L)+DPQ1(I,N,L)*X(N)
+               DF(I,2,L)=DF(I,2,L)+DPQ1(I,N,L)*Y(N)
+   30       CONTINUE
+   35    CONTINUE
+   40 CONTINUE
+      DO 45 L=1,5
+         DELTA(L)=DF(1,1,L)*DF(2,2,L)-DF(1,2,L)*DF(2,1,L)
+         DFINV(1,1,L)=DF(2,2,L)
+         DFINV(1,2,L)=-DF(1,2,L)
+         DFINV(2,1,L)=-DF(2,1,L)
+         DFINV(2,2,L)=DF(1,1,L)
+   45 CONTINUE
+      INDICS=1
+   48 LOP1=IABS(NOTELM)
+      IF(LOP1.LT.20.AND.NOTELF.LT.20) GOTO 78
+C
+C CALCUL DES POINTS D INTEGRATION
+      DO 50 I=1,5
+         XG(I)=0.D+00
+         YG(I)=0.D+00
+   50 CONTINUE
+      DO 60 I=1,5
+         DO 55 J=1,4
+            XG(I)=XG(I)+X(J)*VPQ1(J,I)
+            YG(I)=YG(I)+X(J)*VPQ1(J,I)
+   55    CONTINUE
+   60 CONTINUE
+C
+C DONNEES RELATIVES AU EFFORTS
+      IF (NOTELF.LT.20) GOTO 75
+      Z=0.
+      NCOMP=4
+      LONG=NDSM*NCOMP
+      DO 70 L=1,4
+         XL=XG(L)
+         YL=YG(L)
+         CALL SPEFOO(NDSDE,XL,YL,Z,LONG,NCOMP,SURF(1,1,L))
+   70 CONTINUE
+C
+C DONNEES RELATIVES AU MILIEU
+   75 IF(LOP1.LT.20) GOTO 78
+      XL=XG(5)
+      YL=YG(5)
+      Z=0.
+      LVAL=3
+      IF(NOTELM.LE.0) LVAL=7
+      NCOMP=1
+      CALL SPELAS(NDSDE,XL,XL,Z,LVAL,NCOMP,SURM)
+   78 H=SURM(3)
+      IF(NOTELM.LE.0) H=SURM(7)
+C
+C CALCUL DES SECONDS MEMBRES DE SURFACE
+   80 CALL AZEROD(1,NDSM,20,BE)
+      DO 100 L=1,4
+         DO 95 J=1,4
+            T=VPQ1(J,L)*DELTA(L)*H*0.25D+00
+            I1=IJT(J)
+            I2=IJT(J+4)
+            I3=IJT(J+16)
+            DO 90 N=1,NDSM
+               BE(N,I1)=BE(N,I1)+SURF(N,1,L)*T
+               BE(N,I2)=BE(N,I2)+SURF(N,2,L)*T
+               BE(N,I3)=BE(N,I3)+SURF(N,3,L)*T
+   90       CONTINUE
+   95    CONTINUE
+  100 CONTINUE
+C
+C CALCUL DES CONTRIBUTIONS THERMIQUES
+C
+      LOP2=MOD(NOTELF,2)
+      IF (LOP2.NE.0) RETURN
+      BETA1=SURM(4)
+      IF(NOTELM.LE.0) BETA1=SURM(8)
+      IF(LOP1.LT.20) GOTO 105
+      LVAL=1
+      CALL SPDILA(NDSDE,XL,YL,Z,LVAL,LVAL,BETA1)
+  105 BETA2=BETA1
+      IF (NOTELM.NE.(-3).AND.NOTELM.NE.(-4)) GOTO 107
+      BETA1=SURM(12)
+      BETA2=SURM(13)
+  107 DO 130 L=1,4
+         CALL AB0D(2,2,4,DFINV(1,1,L),DPQ1(1,1,L),A1)
+         EPSI=DABS(DELTA(L))*H*0.25D+00/DELTA(L)
+         DO 130 J=1,4
+            I1=IJT(J)
+            I2=IJT(J+4)
+            DO 130 N=1,NDSM
+               IF (NOPTIO) 110,110,115
+  110          T=SURF(N,4,L)
+               GOTO 125
+  115          T=0.D+00
+               DO 120 I=1,4
+                  T=T+TETA(N,I)*VPQ1(I,L)
+  120          CONTINUE
+  125          BE(N,I1)=BE(N,I1)+BETA1*EPSI*T*A1(1,J)
+               BE(N,I2)=BE(N,I2)+BETA2*EPSI*T*A1(2,J)
+  130 CONTINUE
+      END

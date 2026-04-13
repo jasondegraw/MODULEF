@@ -1,0 +1,7 @@
+      PROGRAM GEODXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('GEODXX')
+      CALL INITIS(M,LM,0,0)
+      CALL GEODEW(M)
+      END

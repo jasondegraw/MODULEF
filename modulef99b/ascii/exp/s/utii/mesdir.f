@@ -1,0 +1,34 @@
+      SUBROUTINE MESDIR(IUNITA,I1,I2,ICODE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     ACCES DIRECT - MESSAGES D'ERREURS
+C
+C PARAMETRES D'ENTREE :
+C     IUNITA: NUMERO D'UNITE DU FICHIER CONCERNE (EN VALEUR ABSOLUE)
+C     I1,I2 : VARIABLES QUI DEPENDENT DE L'ERREUR DETECTEE
+C     ICODE : CODE DE L'ERREUR DETECTEE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : P. LAUG - INRIA - AVRIL 85
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1000 FORMAT (/' ERREUR ACCES DIRECT NUMERO',I3/
+     +        4X,'NUMERO D''UNITE DU FICHIER',I12)
+ 2001 FORMAT (4X,'CE NUMERO EST SUPERIEUR A',I12)
+ 2002 FORMAT (4X,'CE FICHIER EST DEJA OUVERT')
+ 2003 FORMAT (4X,'DANS LE S.P. ECPDIR, LONGUEUR DU BUFFER =',I12/
+     +        4X,'< LONGUEUR D''UNE PAGE =',I12)
+ 3000 FORMAT (/)
+C
+      IMPRIM = IINFO('I')
+      WRITE (IMPRIM,1000) ICODE,IUNITA
+C
+      GOTO (1,2,3) ICODE
+      GOTO 900
+    1 WRITE (IMPRIM,2001) I1
+      GO TO 900
+    2 WRITE (IMPRIM,2002)
+      GO TO 900
+    3 WRITE (IMPRIM,2003) I2,I1
+C
+  900 PRINT 3000
+      CALL ARRET(ICODE)
+      END

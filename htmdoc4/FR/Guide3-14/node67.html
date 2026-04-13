@@ -1,0 +1,2212 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.3 Modules de modification de maillages</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.3 Modules de modification de maillages">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1679 HREF="node66.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1683 HREF="node64.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1685 HREF="node68.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1687 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1688 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node67.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node67.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node67.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1686 HREF="node68.html">5 Exemples d'apprentissage</A>
+<B>Sup.: </B> <A NAME=tex2html1684 HREF="node64.html">4 Liste des modules</A>
+<B> Préc.: </B> <A NAME=tex2html1680 HREF="node66.html"> Modules de création de maillages</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION00730000000000000000>4.3 Modules de modification de maillages</A></H1>
+   <P>
+<P>
+ Suit la liste alphabétique des modules de modification de maillages (en
+premier est rappelé l'utilitaire <b> INITI</b>).  <P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<b> INITI </b> : <P>
+----------     <P>
+<P>
+<P>
+<P>
+<b> But </b> : Initialiser les variables utiles à toute utilisation d'un module de la bibliothèque Modulef, en
+particulier initialisation de la gestion dynamique. 
+L'appel de<A NAME=4724>&#160;</A> cet utilitaire est donc indispensable dans<A NAME=4725>&#160;</A> tout programme principal écrit par
+un utilisateur.
+<P>
+<P>
+<P>
+<b> Appel de l'utilitaire</b> : <P>
+<P>
+<P>
+<P>
+CALL INITI (M,LM,IMPRE,NNN) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau
+<LI> LM : le nombre de mots de ce tableau 
+<LI> IMPRE : le taux d'impression pour l'exécution (0 pas d'impression, ...., 10
+ le maximum d'impression)
+<LI> NNN : le taux d'impression des tables (0 pas d'impression, ... 3 le maximum d'impression), i.e.
+chaque opération concernant la gestion dynamique d'un tableau dans le super-tableau M est
+indiquée.<P>
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Données</b>: <P>
+<P>
+<P>
+<P>
+Ce sous-programme lit un TITRE selon les règles du format libre. <P>
+<P>
+<P>
+<P>
+<b> Remarque</b> : <P>
+<P>
+<P>
+<P>
+Le sous-programme <b> INITIS</b> a les mêmes arguments que <b> INITI</b> et remplit le même rôle mais ne demande pas de titre.
+<P>
+<b> ADPNOP </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Définir les noeuds des éléments quand ils différent des sommets de ceux-ci. Ce module permet donc 
+d'ajouter des noeuds sur les arêtes, les faces ou à l'intérieur des éléments; de plus
+il permet de préciser si les sommets sont des noeuds.   <P>
+<P>
+A partir d'un maillage de<A NAME=4738>&#160;</A> départ de type P1 i.e. noeuds = sommets, le module produit la liste
+des noeuds en<A NAME=4846>&#160;</A> affectant un numéro à chacun de ceux-ci (la position exacte des noeuds sera 
+calculée par le module d'interpolation); cette opération est effectuée afin de permettre une 
+renumérotation optimale des noeuds.   <P>
+<P>
+Pour des raisons de compatibilité, le nombre de noeuds dans un triangle ou sur une face 
+triangulaire doit être 1 ou un multiple de 3, de même dans un quadrangle ou sur une 
+face quadrangulaire il peut être 1 ou un multiple de 4.
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Mot-clé <b> ADPO</b> de <b> APNOPO</b> (cas 2D) ou de <b> APNOP3</b> (cas 3D) <P>
+<P>
+<P>
+<P>
+Ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL ADPNOP (M,ISEG,ISET,ISEQ,ISETE,ISEPE,ISEHE,NOESOM,<BR> 
+.  NFNOPE,NINOPE,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau
+<LI> ISEG :  le nombre de noeuds sur les arêtes (extrémités exclues)
+<LI> ISET : le nombre de noeuds internes à chaque triangle ou face triangulaire
+<LI> ISEQ : le nombre de noeuds internes à chaque quadrangle ou face quadrangulaire
+<LI> ISETE : le nombre de noeuds internes à chaque tétraèdre
+<LI> ISEPE : le nombre de noeuds internes à chaque pentaèdre
+<LI> ISEHE : le nombre de noeuds internes à chaque hexaèdre
+<LI> NOESOM :  1 si les sommets sont des noeuds, 0 sinon 
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO
+<P>
+</UL>
+<P>
+<b> AFFNOP </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Affiner un<A NAME=4760>&#160;</A> maillage de type P1 autour de sommets dont on donne la liste. Ce module permet 
+plusieurs affinages<A NAME=4761>&#160;</A> successifs autour d'un même sommet, il suffit de le répéter autant de fois 
+que voulu dans la liste des sommets fournie en donnée. <P>
+<P>
+La méthode n'est programmée que dans le cas bidimensionnel. <P>
+<P>
+<P><A NAME=4866>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img178.gif">
+<BR><STRONG>Figure 4.4:</STRONG> <i> Affinage autour de sommets</i><A NAME=4862iAffinageautourdesommetsi4862>&#160;</A><BR>
+<P>
+<P>
+Selon le type de l'élément dont au moins un point est donné dans la liste des points à traiter
+et selon la position des sommets à considérer plusieurs cas sont rencontrés (voir la
+figure <A HREF="#figaff">4.4</A>).  <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Mot-clé <b> AFFL</b> de <b> APNOPO</b> (cas 2D) <P>
+<P>
+<P>
+<P>
+Ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc) et les tableaux NSAT et  NNFRON, déclarer le logique FONINT, 
+déclarer l'external FFRONT, appeler INITI <P>
+<P>
+<P>
+<P>
+CALL AFFNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,NQUAD,LSAT,<BR> 
+.  NSAT,NBFRON,NNFRON,FONINT,FFRONT) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO
+<LI> NQUAD :  1 si on autorise la création de quadrangles lors du traitement d'un triangle,
+0 sinon
+<LI> LSAT : le nombre de sommets à considérer (comptés autant de fois que nécessaire)
+<LI> NSAT(.) : le tableau entier (dimensionné à LSAT) des numéros des sommets à traiter 
+(figurant autant de fois que nécessaire)
+<LI> NBFRON : le nombre de frontières courbes
+<LI> NNFRON(.) : le tableau entier (dimensionné à NBFRON) des numéros de référence de ces
+ frontières
+<LI> FONINT : un logique initialisé à .FALSE.
+<LI> FFRONT : le nom de la fonction permettant les éventuelles projections  sur les frontières courbes
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque </b>: <P>
+<P>
+<P>
+<P>
+la fonction <b> FFRONT</b> est celle définie au chapitre 1.
+<P>
+ affini.psfig:aff2Maillage initialaffout.psfig:aff21Après affinage
+<P>
+<b> AIGUNO </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Supprimer les<A NAME=4781>&#160;</A> angles obtus<A NAME=4782>&#160;</A> d'un maillage bidimensionnel composé de triangles. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Mot-clé <b> AIGU</b> de <b> APNOPO</b> (cas 2D) <P>
+<P>
+<P>
+<P>
+Ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL AIGUNO (M,NOPTION,NITER,NFNOPE,NINOPE,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NOPTION : option de traitement:
+<UL><LI> 1 : exécution du module
+<LI> 0 : le module n'est pas exécuté, on se contente de marquer les triangles dont un angle est
+obtu en affectant comme numéro de sous-domaine la valeur -10 (pour permettre une visualisation)
+</UL>
+<LI> NITER : le nombre d'itérations à effectuer (2,3,...)
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque </b>: <P>
+<P>
+<P>
+<P>
+En tableau associé, de nom IFRO, de type entier et de longueur NP+1 où NP est le nombre
+de sommets du maillage, sont stockées les informations suivantes:
+<UL><LI> IFRO(1) = MAX où MAX est le nombre maximum de  voisins d'un sommet;
+<LI> IFRO(I+1) = 0 si le sommet I est interne, k sinon où k est le numéro de la
+frontière sur laquelle est situé le sommet I.
+</UL>
+<P>
+<b> AKHHAT </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Renuméroter les<A NAME=4795>&#160;</A> noeuds ou les noeuds et les éléments d'un maillage. La méthode
+employée est celle de<A NAME=4798>&#160;</A> Akhras et Gouri d'Hatt. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL AKHHAT (M,NOCODE,NITER,NFNOPE,NINOPE,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NOCODE : option de renumérotation : 0 les noeuds seulement, 1 les noeuds et les
+éléments 
+<LI> NITER : le nombre d'itérations à effectuer (1 ou 2 suffit en général)
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque </b>: <P>
+<P>
+<P>
+<P>
+voir également le module <b> GIBBS</b>.
+<P>
+<b> CLNO** </b> : <P>
+---------------  <P>
+<P>
+<P>
+<P>
+<b> But </b> : Les utilitaires <b> CLNO5C</b><A NAME=4809>&#160;</A>, <b> CLNOIA</b><A NAME=4811>&#160;</A>, <b> CLNOIN</b><A NAME=4813>&#160;</A>
+ et <b> CLNOPO</b><A NAME=4815>&#160;</A> permettent de lire de façon aisée
+le tableau NOP5 d'une S.D. <b> NOPO</b> afin d'en extraire telle ou telle information sans se soucier de la
+gestion des adresses des éléments contenus dans ce tableau. <P>
+ <P>
+<P>
+<P>
+<P>
+<b> CLNO5C</b> : <P>
+<P>
+<P>
+<P>
+Avec en entrée NDIM, NCOPNP, le tableau NOP5, l'adresse IA d'un élément et le tableau NOP4, cet
+utilitaire permet de connaître NCGE, NDSDE, NNO et NONO(.) le nombre et la liste des noeuds
+de l'élément concerné, NPO et NOPOI(.) le nombre et la liste de ses points ainsi que leurs coordonnées. 
+<P>
+<P>
+Dimensionner les tableaux NONO, NOPOI, COORP et appeler <b> CLNO5C</b> comme suit:<P>
+<P>
+<P>
+<P>
+CALL CLNO5C (NDIM,NCOPNP,NOP5,IA,NCGE,NDSDE,NNO,NONO,<BR> 
+.  NPO,NOPOI,NOP4,COORP) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> NDIM : la dimension de l'espace
+<LI> NCOPNP : le code de coïncidence noeuds-points
+<LI> NOP5 : le tableau NOP5 de la S.D. à lire
+<LI> IA : in : l'adresse de l'élément concerné
+<LI> NOP4 : le tableau NOP4 (les coordonnées) de la S.D. 
+<LI> IA : out : l'adresse de l'élément suivant
+<LI> NCGE : out : le code géométrique de l'élément
+<LI> NDSDE : out : son numéro de sous-domaine
+<LI> NNO et NONO(.) : out : son nombre de noeuds et leur liste
+<LI> NPO et NOPOI(.) : out : son nombre de points et leur liste
+<LI> COORP(.) : out : les coordonnées des points ci-dessus (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img179.gif">)
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> CLNOIA</b> : <P>
+<P>
+<P>
+<P>
+Avec en entrée NCOPNP, le tableau NOP5 et l'adresse IA d'un élément, cet
+utilitaire permet de connaître NCGE, NPO et NOPOI(.) le nombre et la liste des points de l'élément
+ainsi que IAS, IAR, IAF les adresses dans NOP5 des références des points, arêtes et faces de cet élément.
+<P>
+<P>
+Dimensionner le tableau NOPOI et appeler <b> CLNOIA</b> comme suit:<P>
+<P>
+<P>
+<P>
+CALL CLNOIA (NCOPNP,NOP5,IA,NCGE,IAS,IAR,IAF,NPO,NOPOI) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> NCOPNP : le code de coïncidence noeuds-points
+<LI> NOP5 : le tableau NOP5 de la S.D. à lire
+<LI> IA : in : l'adresse de l'élément concerné
+<LI> IA : out : l'adresse de l'élément suivant
+<LI> NCGE : out : le code géométrique de l'élément
+<LI> IAS : out : l'adresse dans NOP5 de la référence du premier point de l'élément, si
+aucun point n'est référencé, IAS = 0
+<LI> IAR : out : l'adresse dans NOP5 de la référence de la première arête de l'élément, si
+aucune arête  n'est référencée, IAR = 0
+<LI> IAF : out : idem pour les faces de l'élément, si
+aucune face  n'est référencée, IAF = 0
+<LI> NPO et NOPOI(.) : out : son nombre de points et leur liste
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> CLNOIN </b>  : <P>
+<P>
+<P>
+<P>
+Similaire à CLNOIA, cet 
+utilitaire permet de connaître NNO et NONO(.) le nombre et la liste des noeuds de l'élément. <P>
+<P>
+Dimensionner le tableau NONO et appeler <b> CLNOIN</b> comme suit:<P>
+<P>
+<P>
+<P>
+CALL CLNOIN (NCOPNP,NOP5,IA,NCGE,IAS,IAR,IAF,NPO,NNO,NONO) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> NCOPNP : le code de coïncidence noeuds-points
+<LI> NOP5 : le tableau NOP5 de la S.D. à lire
+<LI> IA : in : l'adresse de l'élément concerné
+<LI> IA : out : l'adresse de l'élément suivant
+<LI> NCGE : out : le code géométrique de l'élément
+<LI> IAS : out : l'adresse dans NOP5 de la référence du premier point de l'élément, si
+aucun point n'est référencé, IAS = 0
+<LI> IAR : out : l'adresse dans NOP5 de la référence de la première arête de l'élément, si
+aucune arête  n'est référencée, IAR = 0
+<LI> IAF : out : idem pour les faces de l'élément, si
+aucune face  n'est référencée, IAF = 0
+<LI> NPO : out : son nombre de points 
+<LI> NNO et NONO(.) : out : son nombre de noeuds et leur liste
+<P>
+</UL>
+<P>
+ <P>
+<P>
+<b> CLNOPO</b> : <P>
+<P>
+<P>
+<P>
+Très similaire à CLNO5C, cet
+utilitaire utilise le super-tableau M et non directement le tableau NOP5. Il permet de connaître NCGE, NDSDE,
+ NNO et NONO(.) le nombre et la liste des noeuds
+de l'élément concerné, NPO et NOPOI(.) le nombre et la liste de ses points, leurs coordonnées et les
+références des sommets arêtes et faces de cet élément. 
+<P>
+<P>
+Dimensionner les tableaux NONO, NOPOI, NREF, COORP et appeler <b> CLNOPO</b> comme suit:<P>
+<P>
+<P>
+<P>
+CALL CLNOPO (M,M,IA2,IA4,IA,NCGE,NDSDE,NNO,NONO,<BR> 
+.  NPO,NOPOI,COORP,NREF) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau
+<LI> IA : in : l'adresse dans NOP5 de l'élément concerné
+<LI> IA2, IA4  : les adresses des tableaux NOP2 et NOP4 de la S.D. 
+<LI> IA : out : l'adresse de l'élément suivant
+<LI> NCGE : out : le code géométrique de l'élément
+<LI> NDSDE : out : son numéro de sous-domaine
+<LI> NNO et NONO(.) : out : son nombre de noeuds et leur liste
+<LI> NPO et NOPOI(.) : out : son nombre de points et leur liste
+<LI> COORP(.) : out : les coordonnées des points ci-dessus (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img179.gif">)
+<LI> NREF(.) : out : les références des sommets, puis celles des arêtes et enfin celles des faces
+<P>
+</UL> 
+<P>
+<P>
+<b> Remarques</b> :   <P>
+<P>
+<UL><LI> l'ordre du tableau NREF est l'ordre inverse de celui du tableau NOP5,
+<LI> NREF est rempli systématiquement, même si les références sont toutes nulles,
+<LI> en règle générale et pour tous les utilitaires CLNO**, les tableaux seront
+déclarés en majorant leur longueur.
+</UL>
+<P>
+<P>
+<P>
+<b> Un exemple</b> : <P>
+<P>
+<PRE> 
+      SUBROUTINE REFNOP(M,XM,DM,NFNOPE,NINOPE,NREFE,INDIC,LINDIC)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++  
+.
+.
+.
+C
+C     ------    ADRESSAGES   ------
+C     ON MAJORE LE NBRE DE NOEUDS ( DONC DE POINTS ) PAR 20 ...
+C
+      NDIM  = M(IANOP2)
+      NOE23 = NDIM * 20
+      CALL READRE(2,'XCOO',IACOO,NOE23,M,NRET)
+      NOE2  = 2 * 20
+      CALL READRE(1,'AUX ',IANOE,NOE2,M,NRET)
+      IAPOI = IANOE + 20
+      LREF  = 26
+      CALL READRE(1,'NREF',IAREF,LREF,M,NRET)
+C
+      LINDIC = 0
+      IANOP5 = M( ICNOPO + 17 )
+      IA     = IANOP5
+      DO 10 J=1,NE
+         CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,M(IANOE),
+     +               NPO,M(IAPOI),XM(IACOO),M(IAREF))
+         LONG  = NTOT(NCGE)
+         ITEST = 0
+         DO 1 K=1,LONG
+            IF ( M(IAREF+K-1) .NE. 0 ) ITEST = 1
+    1    CONTINUE
+         IF ( ITEST .EQ. 0 ) GO TO 10
+         IDEB = LONG - NFAC(NCGE) + 1
+         IF ( NDIM .EQ. 2) IDEB = LONG - NARE(NCGE) + 1
+         DO 2 K=IDEB,LONG
+            IF ( M(IAREF+K-1) .NE. NREFE ) GO TO 2
+            LINDIC = LINDIC + 1
+            INDIC(LINDIC) = J
+            GO TO 3
+    2    CONTINUE
+    3    CONTINUE
+   10 CONTINUE 
+.
+.
+.
+      END
+</PRE>
+<P>
+<b> COULE1 </b> :  S.D.E. NOPO <P>
+-------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Renuméroter les<A NAME=4869>&#160;</A> éléments d'un maillage de façon à former des ensembles
+disjoints d'éléments. La méthode revient donc à colorier judicieusement les éléments afin que
+2 éléments voisins n'aient pas<A NAME=4870>&#160;</A> la même couleur. <P>
+<P>
+Le but de ce traitement est de permettre des calculs vectoriels et/ou parallèles, par exemple au
+niveau du calcul des matrices associées aux éléments. <P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+Mot-clé <b> COUL</b> de <b> APNOPO</b> (cas 2D) ou de <b> APNOP3</b> (cas 3D)
+ou encore appel via le préprocesseur <b> COULXX</b>.
+ <P>
+<P>
+<P>
+<P>
+Ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer le tableau entier COURB de longueur NLC,
+appeler INITI <P>
+<P>
+<P>
+<P>
+CALL COULE1 (M,M,NFNOPE,NINOPE,NFNOPS,NINOPS,<BR> 
+.  LVECT,NOMCOU,COURB,NLC) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> LVECT :  nombre maximal d'éléments par couleur
+<LI> NOMCOU : nom du tableau associé
+<LI> COURB : le numéro de référence des lignes courbes 
+<LI> NLC : le nombre de lignes courbes
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque </b>: <P>
+<P>
+<P>
+<P>
+Le tableau associé contient un pointeur sur les couleurs, il indique que les éléments <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> à
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> sont dans la couleur 1, etc.
+<P>
+<b> DEFNOP </b> :  S.D.E. NOPO et B <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Construire la<A NAME=4881>&#160;</A> déformée d'un maillage (S.D.E. <b> NOPO</b>) en ajoutant aux coordonnées des sommets
+des éléments les valeurs d'un champ de déplacements (S.D.E. B). Il s'agit  donc d'un post-traitement 
+d'un problème en<A NAME=4883>&#160;</A> élasticité 2 ou 3D. Le résultat est une S.D. <b> NOPO</b> que l'on peut visualiser.  <P>
+<P>
+La méthode fonctionne pour les éléments de type
+Lagrange ou pour ceux dont les 2 (en 2D) ou 3 (en 3D) premiers d.l. correspondent à des
+déplacements. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Via le préprocesseur <b> DEFNXX</b>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL DEFNOP (M,M,M,NFNOPE,NINOPE,NFB,NIB,RAPORT,NO,<BR> 
+.  NFNOPS,NINOPS,NFNDL1,NINDL1) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)B : le numéro de support de la S.D.E. B et son niveau
+<LI> RAPORT : le rapport d'amplification des déplacements
+<LI> NO : le numéro du cas de charge à traiter (entre 1 et NDSM)
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> NF(NI)NDL1 : le numéro de support de la S.D.E. NDL1 et son niveau, S.D.
+nécessaire si ND = 0, sinon mettre NFNDL1 à 0.
+<P>
+</UL>
+<P>
+<b> DILNOP </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Construire la<A NAME=4891>&#160;</A> déformée d'un maillage (S.D.E. <b> NOPO</b>) par
+ dilatation<A NAME=4893>&#160;</A> anisotrope.
+La méthode fonctionne pour les éléments de type
+Lagrange P1. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clé <b> DILA</b> de <b> APNOPO</b> (2D) ou <b> APNOP3</b> (3D).
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer les tableaux entiers NNF et NNDSD de
+longueur 2 (si non utilisés) ou 2 LNNF et 2 LNDSD (voir ci-dessous),
+appeler INITI <P>
+<P>
+<P>
+<P>
+CALL DILNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,A,B,C,X0,Y0,Z0,<BR> 
+.  LNNF,NNF,LNDSD,NNDSD) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> A,B,C : les facteurs de dilatation dans les directions OX, OY, OZ
+<LI> X0,Y0,Z0 : les coordonnées d'un point invariant par la transformation
+<LI> LNNF : le nombre de références à modifier
+<LI> NNF : le tableau de correspondance entre les références : <P>
+Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> = NNF(1,j) et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> = NNF(2,j) alors les items de numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> (j-ème numéro à modifier)
+auront dans la S.D.S. le numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">
+<LI> LNDSD : le nombre de numéros de sous-domaines à modifier
+<LI> NNF : le tableau de correspondance entre ces numéros (même logique que ci-dessus)
+</UL>
+<P>
+<b> DTRI3D </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Découper les<A NAME=4902>&#160;</A> éléments d'un maillage 3D composé de tétraèdres, pentaèdres et 
+d'hexaèdres en tétraèdres sans rajouter de<A NAME=4903>&#160;</A> points. <P>
+<P>
+La S.D.E. est de type Lagrange P1. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clé <b> TETR</b> de <b> APNOP3</b> (3D).
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL DTRI3D (M,NFNOPE,NINOPE,NFNOPS,NINOPS,IOPT) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> IOPT : option de découpage : 5 si les hexaèdres sont découpés préférentiellement en 5 
+tétraèdres, différent de 5 sinon
+</UL>
+<P>
+<b> ELIMNO </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Eliminer un ou plusieurs éléments<A NAME=4911>&#160;</A> d'une<A NAME=4912>&#160;</A> S.D.E. de type 
+NOPO et créer la S.D.S. de type <b> NOPO</b> correspondante. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Via le préprocesseur <b> ELIMXX</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer le tableau LISTE et appeler INITI <P>
+<P>
+<P>
+<P>
+CALL ELIMNO (M,NFNOPE,NINOPE,NBRE,LISTE,NFNOPS,NINOPS,IAPOI) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NBRE : le nombre d'éléments à supprimer du maillage
+<LI> LISTE : le tableau contenant la liste de ces éléments
+<LI> NF(NI)NOPS : le numéro de support de la S.D.S. NOPO et son niveau
+<LI> IAPOI : out  : l'adresse dans M du tableau contenant la correspondance entre les
+anciens numéros et la nouvelle numérotation des sommets.
+</UL>
+<P>
+<b> GEONOP </b> :  S.D.E. GEOM <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Convertir<A NAME=4920>&#160;</A> une<A NAME=4921>&#160;</A> S.D.E. de type <b> GEOM</b><A NAME=4923>&#160;</A> en une
+ S.D.S. de type <b> NOPO</b>. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Via le préprocesseur <b> GEONXX</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL GEONOP (M,NFGEOM,NIGEOM,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)GEOM : le numéro de support de la S.D.E. GEOM et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+</UL>
+<P>
+<b> GIBBS </b> :  S.D.E. NOPO <P>
+-------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Renuméroter les<A NAME=4931>&#160;</A> noeuds ou les noeuds et les éléments d'un maillage. La méthode
+employée est celle de<A NAME=4934>&#160;</A> Gibbs. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+Mot-clé <b> RENC</b> de <b> APNOPO</b> (cas 2D) ou de <b> APNOP3</b> (cas 3D) pour renuméroter les noeuds
+d'un maillage ou mot-clé <b> RENE</b> des mêmes modules pour renuméroter les noeuds et les
+éléments ou encore appel via le préprocesseur <b> GIBBXX</b>. <P>
+<P>
+<P>
+<P>
+Ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL GIBBS (M,NOCODE,NFNOPE,NINOPE,NFNOPS,NINOPS,<BR> 
+.  NOMTAB,LONTAB,IANOUV) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NOCODE : option de renumérotation : 0 les noeuds seulement, 1 les noeuds et les
+éléments 
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> NOMTAB : out : nom du tableau de correspondance (voir la remarque ci-dessous)
+<LI> LONTAB : out : sa longueur
+<LI> IANOUV : out : son adresse dans M
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque </b> : <P>
+<P>
+<P>
+<P>
+<UL><LI> voir également le module <b> AKHHAT</b>
+<LI> le tableau de nom NOMTAB, de longueur LONTAB et d'adresse IANOUV permet de connaître
+la correspondance entre les nouveaux numéros des noeuds et les numéros qu'ils
+avaient avant renumérotation: <P>
+M(IANOUV+I-1) = nouveau numéro de l'ancien noeud I
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Un exemple</b> : l'exemple n°1 du chapitre 5.<P>
+<P>
+<PRE> &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE GIBBS : PARTIE_FOUR                                                                     
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE RENUM1 : PARTIE_FOUR                                                                     
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ PERMUTATION DES COORDONNEES
+ ---------------------------
+
+ RENUMEROTATION DES NOEUDS
+ -------------------------
+
+ NOMBRE DE NOEUDS :       166
+
+ ------------------------------------------------------------------
+ I CARACTERISTIQUES I AVANT RENUMEROTATION I APRES RENUMEROTATION I
+ ------------------------------------------------------------------
+ I LARGEUR DE BANDE I              120     I               16     I
+ ------------------------------------------------------------------
+ I PROFIL TOTAL     I             4247     I             2034     I
+ I PROFIL MOYEN     I               25.584 I               12.253 I
+ ------------------------------------------------------------------
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE RENUM1 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE GIBBS 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+</PRE>
+<P>
+<b> IMGEOM </b> :  S.D.E. GEOM <P>
+---------------   <P>
+<P>
+<P>
+<P>
+<b> But </b> : Imprimer le<A NAME=4956>&#160;</A> contenu<A NAME=4957>&#160;</A> d'une S.D.E. de type <b> GEOM</b><A NAME=4959>&#160;</A>. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Via le préprocesseur <b> IMAGXX</b>. <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL IMGEOM (M,NFGEOM,NIGEOM,IMPRE) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)GEOM : le numéro de support de la S.D.E. GEOM et son niveau
+<LI> IMPRE : le taux d'impression de 0 à 10
+</UL>
+<P>
+<b> IMNOPO </b> :  S.D.E. NOPO <P>
+---------------   <P>
+<P>
+<P>
+<P>
+<b> But </b> : Imprimer le<A NAME=4966>&#160;</A> contenu<A NAME=4967>&#160;</A> d'une S.D.E. de type <b> NOPO</b>. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clé <b> IMPR</b> de <b> APNOPO</b> ou <b> APNOP3</b> ou via le préprocesseur <b> IMAGXX</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL IMNOPO (M,NFNOPO,NINOPO,IMPRE) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPO : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> IMPRE : le taux d'impression de 0 à 10
+</UL>
+<P>
+<P>
+<P>
+<P>
+<P>
+Nous donnons maintenant la description complète de la structure de données <b> NOPO</b><A NAME=4977>&#160;</A>. <P>
+Bâtie selon le même principe que les autres structures de données, elle est
+ composée de six tableaux dont l'organisation est prédéfinie. <P> 
+<P>
+Tableau <b> NOP0</b> : Informations générales. <P>
+<P> 
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre,date, nom), de la S.D. NOPO (type, niveau, ...) et indique la présence du
+ tableau <i> NOP1</i>.<P>
+<P>
+<UL><LI> 1..20 TITRE, le titre du travail en 20 mots de 4 caractères,
+<LI> 21,22 DATE, la date de création en 2 mots de 4 caractères,
+<LI> 23.28 NOMCRE, le nom du créateur en 6 mots de 4 caractères,
+<LI> 29 'NOPO', le type de la structure,
+<LI> 30 NIVEAU, le paramètre de niveau de la S.D.,
+<LI> 31 ETAT, un paramètre réservé,
+<LI> 32 NTACM, le nombre de tableaux supplémentaires associés à la structure (ils seront
+décrits dans le tableau NOP1). 
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> NOP1</b> : Descripteur de tableaux supplémentaires. <P> 
+<P>
+Ce tableau de type entier existe si NTACM (cf. <i> NOP0</i>) est non nul. Il contient, pour
+chaque tableau à décrire, 22 variables. En règle générale, il n'y a pas de tableaux associés sauf
+pour certaines applications où l'on a besoin de conserver dans la structure de données des valeurs
+ n'entrant pas dans le cadre de sa définition standard. <P> 
+Si le tableau <i> NOP1</i> existe, il contient séquentiellement: <P>
+<P>
+Boucle I de 1 à NTACM
+<UL><LI> nom du tableau I sur 4 caractères,
+<LI> adresse dans le super-tableau M du tableau I,
+<LI> nombre de mots de ce tableau,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...) 
+<LI> commentaire sur le contenu du tableau I sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.
+<P>
+ <P>
+<P>
+Tableau <b> NOP2</b> : Description générale du maillage. <P> 
+<P>
+Ce tableau de type entier contient 27 valeurs. 
+<UL>
+<LI> 1 NDIM, la dimension de l'espace (2 ou 3), 
+<LI> 2 NDSR, le maximum des numéros de référence,
+<LI> 3 NDSD, le maximum des numéros de sous-domaine,
+<LI> 4 NCOPNP, le code de coïncidence des noeuds et des sommets: 1 si il y a coïncidence partout, 0 sinon,
+<LI> 5 NE, le nombre d'éléments du maillage,
+<LI> 6 NEPO, le nombre d'éléments réduits à un point,
+<LI> 7 NSEG, le nombre de segments,
+<LI> 8 NTRI, le nombre de triangles,
+<LI> 9 NQUA, le nombre de quadrangles,
+<LI> 10 NTET, le nombre de tétraèdres,
+<LI> 11 NPEN, le nombre de pentaèdres,
+<LI> 12 NHEX, le nombre d'hexaèdres,
+<LI> 13 NSUP, le nombre de super-éléments,
+<LI> 14 NEF, le nombre d'éléments frontaliers, 
+<LI> 15 NOE, le nombre de noeuds,
+<LI> 16 N1, le nombre de noeuds sur un segment ou une arête (hors extrémités),
+<LI> 17 ISET, le nombre de noeuds internes à un triangle ou une face triangulaire,
+<LI> 18 ISEQ, le nombre de noeuds internes à un quadrangle ou une face quadrangulaire, 
+<LI> 19 ISETE, le nombre de noeuds internes à un tétraèdre,
+<LI> 20 ISEPE, le nombre de noeuds internes à un pentaèdre,
+<LI> 21 ISEHE, le nombre de noeuds internes à un hexaèdre,
+<LI> 22 NP, le nombre de points,
+<LI> 23 NTYCOO, le type des valeurs des coordonnées (2 ici, cf. <i> NOP1</i>),
+<LI> 24 LPGDN, la plus grande différence entre les numéros des noeuds d'un élément +1,
+<LI> 25 NBEGM, le nombre de super-éléments ou de descriptions dans le tableau <i> NOP3</i>,
+<LI> 26 LNOP5, le nombre de mots du tableau <i> NOP5</i>,
+<LI> 27 NTACOO, le type des axes de coordonnées: 1 <b>x,y,z</b>; 2 <b>r</b>,<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">,<b>z</b>; 3  <b>r</b>,<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">,<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img180.gif">.
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> NOP3</b> : Pointeur éventuel. <P> 
+<P>
+<P>
+Si NBEGM (tableau <i> NOP2</i>) est non nul, ce tableau de type entier contient sur une variable
+ une information relative à chaque super-élément ou description (ce tableau n'est pas
+ actuellement utilisé).
+<P>
+<P>
+<P>
+Tableau <b> NOP4</b> : Coordonnées des sommets. <P> 
+<P>
+De type NTYCOO ce tableau contient les NDIM.NP coordonnées des sommets: <P>
+ X1, Y1, X2, Y2, ... ou X1, Y1, Z1, X2, ...
+<P>
+<P>
+<P>
+Tableau <b> NOP5</b> : Description séquentielle des éléments. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau décrit séquentiellement chaque élément du maillage, il contient: <P>
+<P>
+  Boucle I de 1 à NE
+  <UL><LI> NCGE, le code de la géométrie de l'élément (1 = noeud, 2 = segment, 3 = triangle,
+      4 = quadrangle, 5 = tétraèdre, 6 = pentaèdre, 7 = hexaèdre, 8 = super-élément, ...)
+     <LI> NMAE, le nombre de mots nécessaires au stockage des numéros de référence des faces, des
+      arêtes et des sommets,
+     <LI> NDSDE, le numéro de sous-domaine de l'élément,
+     <LI> NNO, le nombre de noeuds de l'élément, <P>
+     Boucle J de 1 à NNO
+     <UL><LI> NONO(J), le numéro du noeud J de l'élément,
+     </UL> 
+     Fin de la boucle J.
+     <LI> si NCOPNP (cf. tableau <i> NOP2</i>) est nul:  <P>
+     <UL><LI> NPO, le nombre de points de l'élément, <P>
+        Boucle J de 1 à NPO  
+        <OL><LI> NOPO(J), le numéro du point J de l'élément, 
+        </OL> 
+        Fin de la boucle J.
+     </UL>
+     <LI> si NMAE est non nul: <P>
+        <UL><LI> INING, l'indicateur de niveau des informations sur les numéros de référence.
+Si INING = 3 seuls les numéros de référence des sommets sont donnés, pour INING = 2 les numéros de 
+référence des arêtes puis des sommets sont donnés et pour INING = 1 seront présents les numéros
+des faces, des arêtes puis des sommets.    <P> 
+<P>
+           Boucle de 2 à NMAE
+           <OL><LI> si INING = 3, les références des sommets,
+              <LI> si INING = 2, les références des arêtes puis des sommets,
+              <LI> si INING = 1, les références des faces, des arêtes puis des sommets.
+           </OL> 
+           Fin de la boucle.
+        </UL></UL> 
+  Fin de la boucle I.
+<P>
+<b> INFOGE </b> :  S.D.E. GEOM <P>
+-------------    <P>
+<P>
+<P>
+<P>
+<b> But </b> : Imprimer certains items contenus dans une<A NAME=5024>&#160;</A> S.D. <b> GEOM</b> en fonction de critères de 
+sélection. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+Via le préprocesseur <b> INFOXX</b> <P>
+<P>
+<P>
+<P>
+Ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI, restaurer en mémoire centrale
+la S.D. GEOM à traiter (cf. SDREST [<A HREF="node76.html#bibnor">George et al. 1989d</A>]) afin de connaître les adresses des tableaux
+génériques GEO2, GEO3, ... GEO7, appeler le module comme suit:  <P>
+<P>
+<P>
+<P>
+CALL INFOGE (M,IOPT,TYPESD,NIVEAU,TAB2,TAB3,TAB4,<BR> 
+.  TAB5,TAB6,TAB7,NUMREC,XREC,YREC,ZREC) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> IOPT : option de sélection des items à imprimer (cf. INFONO qui propose les mêmes choix),
+ici, on peut avoir: 
+<UL><LI> 0 : rien
+<LI> -1 : appel de IMGEOM avec NUMREC comme taux d'impression
+<LI> 1 : impression du tableau GEO2
+<LI> 6 : impression du numéro des points de référence NUMREC
+<LI> 10 : impression des éléments de numéro de sous-domaine NUMREC
+<LI> 11 : impression des coordonnées du point de numéro NUMREC
+</UL>
+<LI> TYPESD : le type de la S.D., ici 'GEOM'
+<LI> NIVEAU : le niveau de la S.D.
+<LI> TAB2,...,TAB7 : les tableaux 'GEO2'...'GEO7'
+<LI> NUMREC : un entier servant à la recherche (cf. IOPT)
+<LI> XREC,YREC,ZREC : 3 réels servant à la recherche (cf. IOPT)
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Remarques </b>: <P>
+<P>
+<P> 
+ De par le mode de stockage des informations dans cette S.D., le choix gouverné par le paramètre IOPT
+peut induire des calculs délicats et longs, par suite  seules certaines sélections sont possibles. Pour
+accéder aux autres choix, on pourra:
+<P>
+<UL><LI> convertir la S.D. <b> GEOM</b> en une S.D. <b> NOPO</b>
+<LI> et utiliser <b> INFONO</b> ou <b> INFOXX</b> à partir de cette S.D. <b> NOPO</b>.
+<P>
+</UL>
+<P>
+<b> INFONO </b> :  S.D.E. NOPO <P>
+-------------    <P>
+<P>
+<P>
+<P>
+<b> But </b> : Imprimer certains items contenus dans une<A NAME=5043>&#160;</A> S.D. <b> NOPO</b> en fonction de critères de 
+sélection. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+Via le préprocesseur <b> INFOXX</b> <P>
+<P>
+<P>
+<P>
+Ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI, restaurer en mémoire centrale
+la S.D. NOPO à traiter (cf. SDREST [<A HREF="node76.html#bibnor">George et al. 1989d</A>]) afin de connaître les adresses des tableaux
+génériques NOP2, NOP4 et NOP5, appeler le module comme suit:  <P>
+<P>
+<P>
+<P>
+CALL INFONO (M,IOPT,TYPESD,NIVEAU,TAB2,TAB4,<BR> 
+.  TAB5,NUMREC,XREC,YREC,ZREC) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> IOPT : option de sélection des items à imprimer avec:
+<UL><LI> 0 : rien
+<LI> -1 : appel de IMNOPO avec NUMREC comme taux d'impression 
+<LI> -2 : vérification des éléments du maillage (test des surfaces et volumes)
+<LI> 1 : impression du tableau NOP2 
+<LI> 2 : impression de l'élément de numéro NUMREC
+<LI> 3 : impression des éléments contenant le point NUMREC
+<LI> 4 : impression des éléments contenant le point de coordonnées XREC, YREC, ZREC ou
+le plus le plus proche
+<LI> 5 : impression des éléments contenant le noeud NUMREC
+<LI> 6 : impression du numéro des points de référence NUMREC 
+<LI> 7 : idem à 6 pour les noeuds
+<LI> 8 : impression des éléments ayant une arête de référence NUMREC
+<LI> 9 : impression des éléments ayant une arête ou une face de référence NUMREC
+<LI> 10 : impression des éléments de numéro de sous-domaine NUMREC
+<LI> 11 : impression des coordonnées du point de numéro NUMREC 
+<LI> 12 : impression des éléments ayant une face de référence NUMREC
+</UL>
+<LI> TYPESD : le type de la S.D., ici 'NOPO'
+<LI> NIVEAU : le niveau de la S.D.
+<LI> TAB2,...,TAB5 : les tableaux 'NOP2'...'NOP5'
+<LI> NUMREC : un entier servant à la recherche (cf. IOPT)
+<LI> XREC,YREC,ZREC : 3 réels servant à la recherche (cf. IOPT)
+<P>
+</UL>
+<P>
+<b> INITI </b> : <P>
+----------     <P>
+<P>
+<P>
+<P>
+<b> But </b> : Initialiser les variables utiles à toute utilisation d'un module de la bibliothèque Modulef, en
+particulier initialisation<A NAME=5056>&#160;</A> de la gestion dynamique. 
+L'appel de cet utilitaire est donc indispensable dans tout programme principal écrit par
+un utilisateur.
+<P>
+<P>
+<P>
+<b> Appel de l'utilitaire</b> : <P>
+<P>
+<P>
+<P>
+CALL INITI (M,LM,IMPRE,NNN) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau
+<LI> LM : le nombre de mots de ce tableau 
+<LI> IMPRE : le taux d'impression pour l'exécution (0 pas d'impression, ...., 10
+ le maximum d'impression)
+<LI> NNN : le taux d'impression des tables (0 pas d'impression, ... 3 le maximum d'impression), i.e.
+chaque opération concernant la gestion dynamique d'un tableau dans le super-tableau M est
+indiquée.<P>
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Données</b>: <P>
+<P>
+<P>
+<P>
+Ce sous-programme lit un TITRE selon les règles du format libre. <P>
+<P>
+<P>
+<P>
+<b> Remarque</b>: <P>
+<P>
+<P>
+<P>
+Le sous-programme <b> INITIS</b><A NAME=5063>&#160;</A> a les mêmes arguments que <b> INITI</b><A NAME=5065>&#160;</A> et remplit le même rôle mais ne demande pas de titre.
+<P>
+<b> MODNOP </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Construire le<A NAME=5068>&#160;</A> maillage déduit d'un maillage (S.D.E. <b> NOPO</b>) par translation, dilatation anisotrope,
+rotation, symétrie, transformation<A NAME=5070>&#160;</A> linéaire quelconque ou combinaison des ces transformations.
+La méthode fonctionne pour les éléments de type
+Lagrange P1. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clés <b> TRAN</b>, <b> DILA</b>, <b> ROTA</b>, <b> SYMD</b> de <b> APNOPO</b> (2D) ou <b> APNOP3</b> (3D) ou utilisation du 
+préprocesseur <b> MODNXX</b>.
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer les tableaux entiers NNF
+et  NNDSD de
+longueur 2 (si non utilisés) ou 2 LNNF et 2 LNDSD (voir ci-dessous), déclarer
+le tableau entier ITYPE de longueur NTRANS, déclarer le tableau réel TRANS à
+la dimension 12 NTRANS, appeler INITI <P>
+<P>
+<P>
+<P>
+CALL MODNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,NTRANS,<BR> 
+.  ITYPE,TRANS,INVER,LNNF,NNF,LNDSD,NNDSD) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> NTRANS : le nombre de transformations successives à appliquer au maillage 
+<LI> ITYPE(1:NTRANS) : le type des NTRANS transformations:
+<UL><LI> 0 : identité
+<LI> 1 : translation de vecteur <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img181.gif"> = <b>(A,B,C)</b>
+<LI> 2 : symétrie par rapport à une droite d'équation  <b>Ax+By+C=0</b> ou un plan
+d'équation <b>Ax+By+Cz+D=0</b>
+<LI> 3 : rotation d'angle <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> autour d'un point (2D) ou d'un axe (3D)
+<LI> 4 : dilatation anisotrope de coefficients <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif">
+<LI> 10 : transformation linéaire quelconque définie explicitement
+</UL> 
+<LI> TRANS(1:12,1:NTRANS) : les valeurs définissant les transformations avec pour la
+transformation I:
+<UL><LI> identité : rien
+<LI> translation : TRANS(1,I)=A, TRANS(2,I)=B et TRANS(3,I)=C les composantes du vecteur
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img181.gif">
+<LI> symétrie 2D : TRANS(1,I)=A, TRANS(2,I)=B et TRANS(3,I)=C les paramètres définissant la 
+ symétrie
+<LI> symétrie 3D : TRANS(1,I)=A, TRANS(2,I)=B, TRANS(3,I)=C et <BR> 
+TRANS(4,I)=D les paramètres définissant la symétrie 
+<LI> rotation 2D : TRANS(4,I)=X0, TRANS(5,I)=Y0 et TRANS(7,I)=<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> le centre de rotation et son angle
+en degrés
+<LI> rotation 3D : TRANS(1,I)=A, TRANS(2,I)=B, TRANS(3,I)=C les
+composantes de l'axe de rotation et TRANS(4,I)=X0, TRANS(5,I)=Y0, <BR> 
+TRANS(6,I)=Z0, TRANS(7,I)=<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> les
+coordonnées d'un point invariant et l'angle de rotation en degrés 
+<LI> dilatation 2D : TRANS(1,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img182.gif">, TRANS(2,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img183.gif"> les coefficients de dilatation 
+et TRANS(4,I)=X0, TRANS(5,I)=Y0 un point invariant 
+<LI> dilatation 3D : TRANS(1,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img182.gif">, TRANS(2,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img183.gif">, TRANS(3,I)=<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img184.gif"> les
+coefficients de dilatation et TRANS(4,I)=X0, TRANS(5,I)=Y0, <BR> 
+TRANS(6,I)=Z0 les coordonnées d'un point invariant 
+<LI> transformation linéaire: A(1:3,1:3) et B(1:3) la matrice et le second membre de la
+transformation définie par X' = AX + B.<BR> 
+Les 9 termes de la matrice sont donnés ligne par ligne dans TRANS(1,I) à TRANS(9,I), les 3 termes
+de B sont donnés dans TRANS(10,I), ...
+</UL>
+<LI> INVER : inversion des éléments si 1, 0 sinon (cf. remarque ci-dessous)
+<LI> LNNF : le nombre de références à modifier
+<LI> NNF : le tableau de correspondance entre les références : <P>
+Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> = NNF(1,j) et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> = NNF(2,j) alors les items de numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> (j-ème numéro à modifier)
+auront dans la S.D.S. le numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">
+<LI> LNDSD : le nombre de numéros de sous-domaines à modifier
+<LI> NNF : le tableau de correspondance entre ces numéros (même logique)
+</UL>
+<P>
+<P>
+<P>
+<b> Remarques</b> : <P>
+<P>
+<UL><LI> dans le cas d'une isométrie négative, il est nécessaire d'inverser le sens de tous les
+éléments. Ceci est laissé à la charge de l'utilisateur: on aura inversion dans le cas où
+on fait une symétrie, une dilatation avec 1 ou 3 coefficients négatifs et pour toute
+transformation linéaire correspondant à une isométrie négative.
+<LI>  le maillage transformé peut être équipé d'autres attributs physiques en
+associant de nouvelles valeurs aux anciens numéros de référence ou de sous-domaine.
+<LI> ce module permet de changer les numéros physiques d'un maillage
+en définissant une identité comme transformation géométrique.
+</UL>
+<P>
+<b> NOP2P1 </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Transformer une S.D.E. <b> NOPO</b><A NAME=5093>&#160;</A> contenant des triangles de type P2 en
+ une S.D.S. <b> NOPO</b> formée
+de triangles P1. Chaque élément P2 est coupé<A NAME=5095>&#160;</A> en 3 triangles P1. La numérotation des noeuds 
+est inchangée. <P>
+<P>
+Ce module permet un post-traitement. En effet, si un problème présente des symétries, il
+est possible de le résoudre uniquement sur une partie du domaine. Il est par contre intéressant de 
+visualiser les résultats sur l'ensemble du domaine. Pour ce faire, on doit créer le maillage
+symétrique de la partie traitée et la solution obtenue par symétrie à partir de la solution
+effectivement calculée; ensuite on doit recoller les 2 maillages et les 2 solutions obtenus (cf.
+<b> RECOLC</b>). Ce type d'opérations n'étant possible que dans le cas de maillage P1 (ou Q1), il convient de
+convertir les données initiales en P1 (ou Q1), c'est le rôle de ce module. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL NOP2P1 (M,NFNOPE,NINOPE,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+</UL>
+<P>
+<b> NOPGEO </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. GEOM <P>
+<P>
+<P>
+<P>
+<b> But </b> : Convertir<A NAME=5103>&#160;</A> une S.D.E. de type <b> NOPO</b><A NAME=5105>&#160;</A> en une S.D.S. de type <b> GEOM</b>. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Via le préprocesseur <b> NOPGXX</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL NOPGEO (M,NFNOPO,NINOPO,NFGEOM,NIGEOM) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPO : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)GEOM : idem pour la S.D.S. GEOM 
+</UL>
+<P>
+<b> QUA4TR </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Transformer une<A NAME=5113>&#160;</A> S.D.E. <b> NOPO</b> contenant des triangles et des quadrangles en 
+une S.D.S. <b> NOPO</b> formée
+uniquement de triangles. Chaque élément quadrangulaire est découpé<A NAME=5116>&#160;</A> en 4 triangles. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Mot-clé <b> Q4T</b> de <b> APNOPO</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL QUA4TR (M,NFNOPE,NINOPE,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+</UL>
+<P>
+
+<P>
+<b> QUADRA </b> :  S.D.E. NOPO <P>
+---------------  S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Réaliser<A NAME=5124>&#160;</A>, à partir
+d'un maillage formé de triangles, un maillage formé de quadrangles
+(éventuellement quelques triangles peuvent subsister).
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+Appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL QUADRA (M,NFNOPE,NINOPE,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+</UL>
+<P>
+<b> QUALNO </b> :  S.D.E. NOPO <P>
+--------------- <P>
+<P>
+<P>
+<P>
+<b> But </b> : Mesurer la qualité d'un maillage<A NAME=5130>&#160;</A>.  Voir [<A HREF="node76.html#bibguide6"><A NAME=tex2html637 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>].
+<P>
+<P> 
+<b> Appel du module<A NAME=5132>&#160;</A></b> : <P>
+<P>
+<P>
+Via le préprocesseur <b> QUALXX</b>. <P>
+<P>
+
+<P>
+<b> RECOLC </b> :  S.D.E. NOPO et B <P>
+-------------    S.D.S. NOPO et B  <P>
+<P>
+<P>
+<P>
+<b> But </b> : Recoller<A NAME=5136>&#160;</A> 2 maillages (les 2 S.D.E. <b> NOPO</b>) afin de n'en former
+ qu'un seul (S.D.S. <b> NOPO</b>). <P>
+<P>
+De plus, ce module permet de recoller<A NAME=5139>&#160;</A> 2 S.D. <b> B</b>, contenant le champ de solutions associées aux 2 maillages
+de départ afin de former la S.D. <b> B</b> associée au  maillage résultant du recollement des 2 maillages
+initiaux. <P>
+<P>
+Maillages comme solutions sont de type P1. <P>
+<P>
+<P>
+<P>
+La méthode utilisée pour reconnaître les items (points, arêtes et faces) communs aux 2 maillages de départ
+est basée sur un codage par hachage de la position des points. Les points communs sont de 2 natures:
+<P>
+<UL><LI> identité géométrique: 2 points sont reconnus identiques s'ils ont les mêmes coordonnées,
+<LI> identité totale : 2 points sont reconnus totalement identiques si leurs positions sont les
+ mêmes et si, de plus, leur numéros de référence sont les mêmes.
+</UL>
+<P>
+Les arêtes et les faces sont reconnus identiques si leurs extrémités (en termes de points) sont les
+mêmes; on trouve également la distinction  vue ci-dessus faisant ou ne faisant pas intervenir le
+numéro de référence de l'item considéré. <P>
+<P>
+Un paramètre <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img185.gif"> définit la précision du recollement. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+Mot-clé <b> RECO</b> de <b> APNOPO</b> ou <b> APNOP3</b> ou via le préprocesseur <b> RECOXX</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL RECOLC (M,M,EPS,NFNOP1,NINOP1,NFNOP2,NINOP2,<BR> 
+.  IOPT,IEB,NFB1,NIB1,NFB2,NIB2,NFNOPS,NINOPS,NTNOPS,<BR> 
+.  NFBS,NIBS,NTBS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> EPS : précision du recollement 
+<LI> NF(NI)NOP1 : le numéro de support de la S.D.E. NOPO numéro 1 et son niveau
+<LI> NF(NI)NOP2 : le numéro de support de la S.D.E. NOPO numéro 2 et son niveau
+<LI> IOPT : option de recollement
+<UL><LI> 0 : recollement géométrique 
+<LI> 1 : recollement total i.e. en tenant compte des attributs physiques
+</UL> 
+<LI> IEB : recollement de 2 maillages si 0, de 2 maillages et des solutions si 1
+<LI> NF(NI)B1 : le numéro de support de la S.D.E. B numéro 1 et son niveau
+<LI> NF(NI)B2 : le numéro de support de la S.D.E. B numéro 2 et son niveau
+<LI> NF(NI)NOPS : le numéro de support de la S.D.S. NOPO et son niveau
+<LI> NF(NI)BS : le numéro de support de la S.D.S. B et son niveau 
+<LI> NT(NOPS)BS : le nombre de tableaux à associer aux S.D.S. (en général 0)
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Remarques</b> :   <P>
+<P>
+<P>
+<P>
+<UL><LI>  Pour recoller de gros maillages, on pourra utiliser 2 super-tableaux M, soient M1 et M2, et
+appeler le module par CALL RECOLC(M1,M2,...)
+<LI>  Si NTNOPS ou NTBS est non nul, il faut donner, en cartes données (format libre), les
+informations suivantes:   <P>
+<P>
+Boucle I de 1 à NTNOPS (NTBS)
+<UL><LI> nom du tableau I sur 4 caractères,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...)
+<LI> nombre de mots de ce tableau
+<LI> les variables de ce tableau 
+<LI> commentaire sur le contenu du tableau I sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.
+<P>
+</UL>
+<P>
+<b> REFNOP </b> :  S.D.E. NOPO <P>
+---------------    <P>
+<P>
+<P>
+<P>
+<b> But </b> : Trouver dans un<A NAME=5160>&#160;</A> maillage, les éléments dont une face est référencée à un
+numéro donné (cas 3D) ou dont une arête est référencée à un numéro donné (cas 2D).<P>
+<P>
+Sortir les numéros de ces éléments dans un tableau utilisable par la suite. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Via le préprocesseur <b> REFNXX</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer le tableau entier TABNUM de LTAB mots, appeler INITI <P>
+<P>
+<P>
+<P>
+CALL REFNOP (M,M,M,NFNOPE,NINOPE,NREF,TABNUM,LONG)
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NREF :  le numéro de référence cherché
+<LI> TABNUM : out : numéro des éléments trouvés
+<LI> LONG : out : nombre de tels éléments
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> :  <P>
+<P>
+<P>
+<P>
+LTAB sera majoré en entrée, LONG n'étant connu qu'après le calcul.
+<P>
+<b> REFPOI </b> :  S.D.E. NOPO <P>
+---------------    <P>
+<P>
+<P>
+<P>
+<b> But </b> : Trouver dans un<A NAME=5168>&#160;</A> maillage, les points de  référence de
+numéro donné. <P>
+<P>
+Sortir les numéros de ces points dans un tableau utilisable par la suite. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Via le préprocesseur <b> REFPXX</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer le tableau entier TABNUM de LTAB mots, appeler INITI <P>
+<P>
+<P>
+<P>
+CALL REFPOI (M,M,M,IACOOR,NP,NFNOPE,NINOPE,NREF,TABNUM,<BR> 
+.  LONG)
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NREF :  le numéro de référence cherché
+<LI> TABNUM : out : numéro des points trouvés
+<LI> LONG : out : nombre de tels points 
+<LI> IACOOR : out : adresse dans M du tableau NOP4
+<LI> NP : out : nombre de points du maillage
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> :  <P>
+<P>
+<P>
+<P>
+LTAB sera majoré en entrée, LONG n'étant connu qu'après le calcul.
+<P>
+<b> REGMA2 </b> :  S.D.E. NOPO <P>
+---------------  S.D.S. NOPO  <P>
+<P>
+<P>
+<P>
+<b> But </b> : Régulariser un<A NAME=5176>&#160;</A> maillage 2D en déplacant chaque sommet non frontalier
+ou non spécifié par<A NAME=5177>&#160;</A> barycentrage. <P>
+<P>
+Certains points ne sont pas affectés par la transformation:
+<UL><LI> les points situés sur la frontière du domaine
+<LI> tout point appartenant à 2 éléments de numéros de sous-domaine différents
+<LI> tout point spécifié par l'utilisateur
+<LI> tout point de référence non nulle
+</UL>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Mot-clé <b> REGU</b> de <b> APNOPO</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer le tableau entier NPFIX de LNBFIX mots, appeler INITI <P>
+<P>
+<P>
+<P>
+CALL REGMA2 (M,NFNOPE,NINOPE,NFNOPS,NINOPS,<BR> 
+.  NBI,NPFIX,NBFIX)
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : le numéro de support de la S.D.S. NOPO et son niveau
+<LI> NBI :  le nombre d'itérations à effectuer
+<LI> NPFIX : la liste des points fixés par l'utilisateur
+<LI> NBFIX : le nombre de tels points
+</UL>
+<P>
+<P>
+<P>
+ inter.psfig:regu2Maillage initialinterregu.psfig:regu21Régularisé
+<P>
+<b> RETRIN </b> :  S.D.E. NOPO <P>
+---------------  S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Découper<A NAME=5193>&#160;</A> les<A NAME=5194>&#160;</A> éléments d'un maillage en sous-éléments du même type. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Mot-clé <b> RETR</b> de <b> APNOPO</b> ou <b> APNOP3</b> ou via le préprocesseur <b> RETRXX</b> <P>
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer le tableau entier NNFRON de 1 ou NBFRON mots,
+ déclarer le logique FONINT et l'external FFRONT, appeler INITI <P>
+<P>
+<P>
+<P>
+CALL RETRIN (M,NFNOPE,NINOPE,NFNOPS,NINOPS,NAUXI,N,<BR> 
+.  NBFRON,NNFRON,FONINT,FFRONT) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : le numéro de support de la S.D.S. NOPO et son niveau  
+<LI> NAUXI : ne sert pas
+<LI> N :  le nombre de subdivisions, chaque élément donnera N² ou N³ éléments par découpage. Si
+N = -1 et pour un maillage composé seulement de triangles, chaque triangle est découpé en 3 sous-triangles
+ (on construit son barycentre).
+<LI> NBFRON : nombre de numéros de référence définissant des frontières courbes (cas 2D) ou 0 (cas 3D)
+<LI> NNFRON : la liste des numéros de référence à décrire dans la fonction FFRONT
+<LI> FONINT : initialisé à .FALSE.
+<LI> FFRONT : le nom de la subroutine servant aux éventuelles projections
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque </b> : <P>
+<P>
+<P>
+<P>
+la fonction <b> FFRONT</b> est celle définie au chapitre 1.
+<P>
+ afffin.psfig:retrMaillage initialretr.psfig:retr1Après découpe
+<P>
+<b> ROTNOP </b> :  S.D.E. NOPO <P>
+---------------  S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Construire la<A NAME=5212>&#160;</A> déformée d'un maillage (S.D.E. <b> NOPO</b>) par rotation<A NAME=5214>&#160;</A>.
+La méthode fonctionne pour les éléments de type
+Lagrange P1. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clé <b> ROTA</b> de <b> APNOPO</b> (2D) ou <b> APNOP3</b> (3D).
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer les tableaux entiers NNF et NNDSD de
+longueur 2 (si non utilisés) ou 2 LNNF et 2 LNDSD (voir ci-dessous),
+appeler INITI <P>
+<P>
+<P>
+<P>
+CALL ROTNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,A,B,C,X0,Y0,Z0,<BR> 
+.  TETA,LNNF,NNF,LNDSD,NNDSD) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> A,B,C : les composantes de l'axe de rotation
+<LI> X0,Y0,Z0 : les coordonnées d'un point de cet axe, centre de rotation 
+<LI> TETA : l'angle de rotation <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> en degrés
+<LI> LNNF : le nombre de références à modifier
+<LI> NNF : le tableau de correspondance entre les références : <P>
+Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> = NNF(1,j) et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> = NNF(2,j) alors les items de numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> (j-ème numéro à modifier)
+auront dans la S.D.S. le numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">
+<LI> LNDSD : le nombre de numéros de sous-domaines à modifier
+<LI> NNF : le tableau de correspondance entre ces numéros (même logique que ci-dessus)
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> : <P>
+<P>
+<P>
+<P>
+En 2D, A,B,C et Z0 ne servent pas
+<P>
+<b> SYMNOP </b> :  S.D.E. NOPO <P>
+---------------  S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Construire la<A NAME=5224>&#160;</A> déformée d'un maillage (S.D.E. <b> NOPO</b>) par symétrie<A NAME=5226>&#160;</A>.
+La méthode fonctionne pour les éléments de type
+Lagrange P1. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clé <b> SYMD</b> de <b> APNOPO</b> (2D) ou <b> SYMP</b> de <b> APNOP3</b> (3D).
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer les tableaux entiers NNF et NNDSD de
+longueur 2 (si non utilisés) ou 2 LNNF et 2 LNDSD (voir ci-dessous),
+appeler INITI <P>
+<P>
+<P>
+<P>
+CALL SYMNOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,A,B,C,D,<BR> 
+.  LNNF,NNF,LNDSD,NNDSD) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> A,B,C,D : les coefficients de l'équation de la droite ou du plan de symétrie
+<LI> LNNF : le nombre de références à modifier
+<LI> NNF : le tableau de correspondance entre les références : <P>
+Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> = NNF(1,j) et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> = NNF(2,j) alors les items de numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> (j-ème numéro à modifier)
+auront dans la S.D.S. le numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">
+<LI> LNDSD : le nombre de numéros de sous-domaines à modifier
+<LI> NNF : le tableau de correspondance entre ces numéros (même logique que ci-dessus)
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> : <P>
+<P>
+<P>
+<P>
+En 2D, D ne sert pas.
+<P>
+<b> TN3D2D </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Transformer un<A NAME=5237>&#160;</A> maillage 3D (S.D.E. <b> NOPO</b>) en un maillage 2D par mise à 0 des z.
+La méthode fonctionne pour les éléments de type
+Lagrange P1. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+<P>
+Appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), appeler INITI <P>
+<P>
+<P>
+<P>
+CALL TN3D2D (M,NFNOPE,NINOPE,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> : <P>
+<P>
+<P>
+<P>
+Aucune vérification n'est effectuée.
+<P>
+<b> TRANOP </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Construire la<A NAME=5245>&#160;</A> déformée d'un maillage (S.D.E. <b> NOPO</b>) par translation<A NAME=5247>&#160;</A>.
+La méthode fonctionne pour les éléments de type
+Lagrange P1. <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clé <b> TRAN</b> de <b> APNOPO</b> (2D) ou de <b> APNOP3</b> (3D).
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer les tableaux entiers NNF et NNDSD de
+longueur 2 (si non utilisés) ou 2 LNNF et 2 LNDSD (voir ci-dessous),
+appeler INITI <P>
+<P>
+<P>
+<P>
+CALL TRANOP (M,NFNOPE,NINOPE,NFNOPS,NINOPS,A,B,C,<BR> 
+.  LNNF,NNF,LNDSD,NNDSD) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO 
+<LI> A,B,C : les coefficients du vecteur de translation
+<LI> LNNF : le nombre de références à modifier
+<LI> NNF : le tableau de correspondance entre les références : <P>
+Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> = NNF(1,j) et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"> = NNF(2,j) alors les items de numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> (j-ème numéro à modifier)
+auront dans la S.D.S. le numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">
+<LI> LNDSD : le nombre de numéros de sous-domaines à modifier
+<LI> NNF : le tableau de correspondance entre ces numéros (même logique que ci-dessus)
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> : <P>
+<P>
+<P>
+<P>
+En 2D, C ne sert pas.
+<P>
+<b> TRCOAC </b> :  S.D.E. NOPO <P>
+---------------     S.D.S. NOPO <P>
+<P>
+<P>
+<P>
+<b> But </b> : Construire un<A NAME=5257>&#160;</A> maillage (S.D.S. <b> NOPO</b>) contenant comme éléments
+les faces (3D) ou les arêtes (2D) du maillage initial de numéro
+de référence donné.   <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clé <b> EXTR</b> de <b> APNOPO</b> (2D) ou de <b> APNOP3</b> (3D).
+<P>
+<P>
+<P>
+ou appel classique : <P>
+<P>
+<P>
+<P>
+Dimensionner le tableau M (dans le common blanc), déclarer le tableau entier REF de longueur NBREF,
+appeler INITI <P>
+<P>
+<P>
+<P>
+CALL TRCOAC (M,M,M,REF,NBREF,NFNOPE,NINOPE,NFNOPS,NINOPS) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau 
+<LI> REF : la liste des numéros de référence à extraire<A NAME=5264>&#160;</A>
+<LI> NBREF : nombre de références à extraire 
+<LI> NF(NI)NOPE : le numéro de support de la S.D.E. NOPO et son niveau
+<LI> NF(NI)NOPS : idem pour la S.D.S. NOPO
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> TRNOPO </b> :  S.D.E. NOPO ou GEOM <P>
+---------------  <P>
+<P>
+<P>
+<P>
+<b> But </b> : Dessiner<A NAME=5268>&#160;</A> un<A NAME=5269>&#160;</A> maillage 2D ou 3D (S.D.E. <b> NOPO</b> ou S.D.E. <b> GEOM</b>). <P>
+<P>
+<P>
+<P>
+<b> Appel du module</b> : <P>
+<P>
+<P>
+Mot-clé <b> DESS</b> de <b> APNOPO</b> (2D) ou de <b> APNOP3</b> (3D) (voir la remarque sur ces mots-clés).
+<P>
+<P>
+<P>
+ou appel via le préprocesseur <b> TRNOXX</b><A NAME=5277>&#160;</A> <P>
+<P>
+<P>
+<P>
+Voir, pour plus de détails,  le rapport Modulef [<A HREF="node76.html#bibtra">George et al. 1987</A>].
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1679 HREF="node66.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1683 HREF="node64.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1685 HREF="node68.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1687 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1688 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node67.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node67.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node67.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1686 HREF="node68.html">5 Exemples d'apprentissage</A>
+<B>Sup.: </B> <A NAME=tex2html1684 HREF="node64.html">4 Liste des modules</A>
+<B> Préc.: </B> <A NAME=tex2html1680 HREF="node66.html"> Modules de création de maillages</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

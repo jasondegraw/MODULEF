@@ -1,0 +1,30 @@
+#!/bin/sh
+# P Pate, INRIA, fevrier 1991
+# voir : editer un fichier texte
+
+# Proposition d'editeur sur quelques machine :
+# apollo  : /com/xdmc "$edita $1"
+# IBM     : e $1
+# silicon : jot $1 
+# sun     : $EDITOR $1 &
+# options et nom du fichier a editer
+
+option=$1
+case $1 in
+   -r) edita=cv ; edits='textedit -Er on'; shift ;;
+   -*) edita=ce ; edits=textedit ; shift ;;
+    *) edita=ce ; edits=textedit ;;
+esac
+
+# EDITOR  = '' 'vi' 'emacs' ... (cf "crontab -e")
+case $EDITOR in
+       '') case $1 in
+          *.f) EDITOR="$edits -Wp 460 87 -Wb 0 0 0 -Wf 255 255 250 -Ww 72 -Wh 49 -Wg" ;;
+          *)   EDITOR="$edits -Wp 460 87 -Wb 255 255 255 -Wf 180 0 180 -Ws 673 811" ;;
+       esac ;;
+/com/xmdc) EDITOR="$EDITOR $edita" ;;
+        *)  echo "EDITOR = $EDITOR" ;;
+esac
+
+# APPEL DE L'EDITEUR 
+$EDITOR $1 

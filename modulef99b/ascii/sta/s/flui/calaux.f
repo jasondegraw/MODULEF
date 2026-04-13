@@ -1,0 +1,83 @@
+      SUBROUTINE CALAUX(S,NU,LL,ITM,NUT,JT)
+C               S.P. CALAUX
+C               -----------
+C BUT DU S.P. :
+C -------------
+C CALCULER LES TABLEAUX AUXILLIAIRES ASSOCIES AU TRIANGLE DE NUMERO JT ,
+C EN VUE DU CALCUL DES CONTRIBUTIONS DU TRIANGLE AUX PRODUITS SCALAIRES
+C H10 ET L2 DES FONCTIONS DE BASE .
+C PARAMETRES D'ENTREE :
+C ---------------------
+C JT=NUMERO DU TRIANGLE
+C NU,LL,ITM=TABLEAUX-PARAMETRES DU MAILLAGE
+C PARAMETRES DE SORTIE :
+C ----------------------
+C ANX(K),ANY(K)=NORMALE UNITAIRE EXTERIEURE AU K-EME COTE
+C ATX(K),ATY(K)=VECTEUR UNITAIRE PARALLELE AU K-EME COTE
+C EPS(K)=+1 OU -1 :
+C IL Y A 2 TRIANGLES ADJACENTS AU K-EME COTE ,
+C  (DONT LE TRIANGLE JT) ;
+C  EPS(K)=+1 POUR L'UN DES TRIANGLES,EPS(K)=-1 POUR L'AUTRE
+C SCANN(K,L)=ANX(K)*ANX(L)+ANY(K)*ANY(L)
+C SQANN(K,L)=SCANN(K,L)**2
+C SCATN(K,L)=ATX(K)*ANX(L)+ATY(K)*ANY(L)
+C SQATN(K,L)=SCATN(K,L)**2
+C USCOT2(K)=1/(3*CARRE DE LA LONGUEUR DU K-EME COTE)
+C AIRE=AIRE DU TRIANGLE
+C USA=1/AIRE
+C X(K),Y(K)=COORDONNEES DU K-EME SOMMET DU TRIANGLE
+C NUT : NUT(K)=NU(K,JT),K=1,...,6
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : FRANCOIS THOMASSET . LABORIA .SEPTEMBRE 1979 .
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      DOUBLE PRECISION SCANN,SQANN,SCATN,SQATN,USCOT2,EPS,
+     +ATX,ATY,ANX,ANY,AIRE,USA,US3,TX,TY,Z
+      DIMENSION NU(6,*),LL(*),ITM(*),EPS(3),S(*),
+     +IP(3),X(3),Y(3),SCANN(3,3),SQANN(3,3),SCATN(3,3),SQATN(3,3),
+     +NUT(*),USCOT2(3),ATX(3),ATY(3),ANX(3),ANY(3)
+      COMMON/COMMAT/SCANN,SQANN,SCATN,SQATN,AIRE,USA,USCOT2,
+     +ANX,ANY,ATX,ATY,EPS,X,Y
+      DATA IP/2,3,1/
+      US3=1.D0/3.D0
+      DO 3 K = 1 , 3
+      I=NU(K,JT)
+      NUT(K)=I
+      IS=LL(I)
+      I2=IS*2
+      X(K)=S(I2-1)
+      Y(K)=S(I2  )
+    3 NUT(K+3)=NU(K+3,JT)
+      AIRE=.5D0*(X(1)*Y(2)-X(2)*Y(1)
+     +         + X(2)*Y(3)-X(3)*Y(2)
+     +         + X(3)*Y(1)-X(1)*Y(3)  )
+      USA=1.D0/AIRE
+      DO 5 K = 1 , 3
+      KP=IP(K)
+      TX=X(KP)-X(K)
+      TY=Y(KP)-Y(K)
+      Z=TX*TX+TY*TY
+      ZZ=US3/Z
+      USCOT2(K)=ZZ
+      Z=DSQRT(Z)
+      TX=TX/Z
+      TY=TY/Z
+      ATX(K)=TX
+      ATY(K)=TY
+      ANX(K)=+TY
+      ANY(K)=-TX
+      IM2=-LL(NUT(K+3))*2
+      IF(ITM(IM2).EQ.JT) GO TO 4
+      EPS(K)=+1.D0
+      GO TO 5
+    4 EPS(K)=-1.D0
+    5 CONTINUE
+C
+      DO 6 K = 1 , 3
+      DO 6 L = 1 , 3
+      Z=ANX(K)*ANX(L)+ANY(K)*ANY(L)
+      SCANN(K,L)=Z
+      SQANN(K,L)=Z*Z
+      Z=ATX(K)*ANX(L)+ATY(K)*ANY(L)
+      SCATN(K,L)=Z*EPS(K)
+    6 SQATN(K,L)=Z*Z
+      END

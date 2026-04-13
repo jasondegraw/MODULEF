@@ -1,0 +1,293 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Le préprocesseur MA23XX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Le préprocesseur MA23XX">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1558 HREF="node56.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1564 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1566 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1568 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1569 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node57.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node57.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node57.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1567 HREF="node58.html">3.3.6 Des exemples d'utilisation</A>
+<B>Sup.: </B> <A NAME=tex2html1565 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B> Préc.: </B> <A NAME=tex2html1559 HREF="node56.html">3.3.4 Appel du module MA2D3E</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00635000000000000000> Le préprocesseur MA23XX</A></H2>
+<P>
+Le préprocesseur <b> MA23XX</b><A NAME=4130>&#160;</A> permet l'appel du module <b> MA2D3E</b> de manière plus facile qu'en mode 'batch'. Le mot-clé
+<b> MA23</b> du préprocesseur <b> APN3XX</b> (module <b> APNOP3</b>, cf. chapitre 2) permet également l'utilisation de ce 
+mailleur sous forme conversationnelle. <P>
+<P>
+<P>
+<P>
+<b> MA23XX</b> suit la même organisation que <b> APNOXX</b> ou <b> APN3XX</b>: on commence (option Création) par créer un fichier de
+données puis (option Exécution) on demande l'exécution du module à partir des requêtes contenues dans ce
+fichier de données. <P>
+<P>
+<P>
+<P>
+Les valeurs à fournir (paramètre, mot-clé et valeurs associées) le sont en suivant le schéma donné
+ci-dessus. On pourra donc définir: <P>
+<P>
+<UL><LI> la géométrie avec:
+<UL><LI> la définition de la base inférieure du 'cylindre' (section 0)
+<LI> la définition des différentes sections (et donc des couches)
+</UL>
+<LI> les transferts d'attributs physiques du maillage 2D de départ aux items 3D du maillage résultat
+</UL>
+<P>
+<P>
+<P>
+Les mots-clés et les données associées aux définitions géométriques sont les suivants:
+<P>
+<UL><LI> <b> Construction de la base</b> : Deux possibilités sont présentes.
+<P>
+  <UL><LI>  <b> BASE</b> : La base est le maillage 2D avec comme cote <b>z=valeur</b>.
+<P>
+    <UL><LI> BASE (A) : le mot-clé à activer
+      <LI> ZINF (R) : la cote de cette section 0
+    </UL>
+<P>
+    <LI> <b> XYZ23</b> : La base est le résultat d'une transformation du maillage 2D via une
+     fonction (sous-programme XYZ23).
+<P>
+    <UL><LI> XYZ23 (A) : le mot-clé à activer
+      <LI> ISEC (I) : l'indice de la section supérieure à construire (i.e. 0 à ...)
+      <LI> FONINT (I) : option pour donner la fonction de projection définissant le passage
+      du maillage 2D à celui de la (des) section(s):
+      <UL><LI> 0 : la fonction de projection XYZ23 sera donnée sous forme de sous-programme
+        (cf. chapitre 4, module TN2D3D par exemple);
+        <LI> 1 : cette fonction sera interprétée; i.e. (cf. chapitre 1, mot-clé <b> COUR</b>) on devra fournir les 
+        données sous la forme suivante: <P>
+        <DL COMPACT><DT>.
+<DD> 'X01(N,X,Y)  =   fonction de X et de Y et de N l'indice de section;'  <BR> 
+          mettre l'expression entre ' et finir l'expression par ;
+          <DT>.
+<DD> 'Y01(N,X,Y)  =   fonction de X, de Y et de N ;'  <BR> 
+          <DT>.
+<DD> 'Z01(N,X,Y)  =   fonction de X, de Y et de N ;'  <BR> 
+          <DT>.
+<DD> FIN (A) : indique la fin des données de cette fonction
+<P>
+ </DL></UL></UL></UL>
+<P>
+  <LI> <b> Construction des sections 1 à <b>n</b></b> : Plusieurs possibilités sont offertes.
+<P>
+  <UL><LI> <b> XYZ23</b> :  <i> Définition totale</i> des sections <b>p+1</b> à <b>q</b> à partir du maillage 2D.
+    Les sections  <b>p+1</b> à <b>q</b> résultent d'une transformation du maillage 2D via la fonction 
+    XYZ23.  L'indice de départ est <b>p</b> , i.e. l'indice de la dernière section qui vient
+    d'être construite (à l'aide de ce mot-clé ou via un autre moyen)
+<P>
+    <UL><LI> XYZ23 (A) : le mot-clé à activer
+      <LI> ISEC (I) : l'indice de la dernière section à construire (i.e. q)
+      <LI> FONINT (I) : option pour donner la fonction de projection définissant le passage
+      du maillage 2D à celui des sections <b>p+1</b> à <b>q</b>:
+      <UL><LI> 0 : la fonction de projection XYZ23 sera donnée sous forme de sous-programme
+        <LI> 1 : cette fonction sera interprétée (cf. ci-dessus)
+      </UL></UL>
+<P>
+   <LI> <i> Définition globale</i> de <b>k</b> sections.  Deux cas de figures sont possibles:
+<P>
+   <UL><LI> construction à partir de la donnée d'une section et définition  de <b>k</b> sections par
+     translation, rotation, dilatation, etc de la section de départ (indice <b>p</b> de la dernière 
+     section venant d'être construite);  <P>
+     <P>
+     <UL><LI>  <b> TRAN</b> : Translation 
+         <LI> TRAN (A) : le mot-clé à activer
+         <LI> ISEC (I) : l'indice de la dernière section à construire 
+         <LI> TX, TY et TZ (R) : le vecteur translation (entre 2 sections) <P>
+     <P>
+       <LI>  <b> ROTA</b> : Rotation 
+         <LI> ROTA (A) : le mot-clé à activer 
+         <LI> ISEC (I) : l'indice de la dernière section à construire  (si la rotation vient
+          comme combinaison avec une translation, cette information est déjà connue et n'est pas demandée
+          pour ce mot-clé))
+         <LI> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> (R) : l'angle de rotation (entre 2 sections)
+         <LI> PX, PY et PZ (R) : les coordonnées d'un point de l'axe de 
+           rotation
+         <LI> AX, AY et AZ (R) : les composantes de l'axe de rotation   <P>
+     <P>
+       <LI>  <b> DILA</b> : Dilatation 
+         <LI> DILA (A) : le mot-clé à activer
+         <LI> ISEC (I) : l'indice de la dernière section à construire 
+         <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif"> (R) : les coefficients de 
+         dilatation
+         <LI> PX, PY et PZ (R) : les coordonnées d'un point invariant  <P>
+     <P>
+       <LI>  <b> COMBINE</b> : Combinaison 
+         <LI> COMBINE (A) : le mot-clé à activer. Mis entre 2 mots-clés (et leurs arguments), cette
+          requête combine les 2 transformations correspondantes. Par exemple TRAN COMBINE ROTA donne
+          une torsion.  <P>
+     <P>
+       <LI>  <b> MTRAN</b> : Translation verticale 
+         <LI> MTRAN (A) : le mot-clé à activer
+         <LI> ISEC (I) : l'indice de la dernière section à construire 
+         <LI> utilise le tableau ZINT pour les indices des sections à construire pour
+         préciser les cotes des sections (cf. <b> TABL</b> et <b> MANU</b>).
+     </UL>
+<P>
+     <LI> construction des <b>k</b> sections par interpolation entre une première section déjà créée
+     et une
+     section que l'on définit à ce moment via la fonction XYZ23 (permettant d'obtenir cette section par
+     transformation du maillage 2D générique).   <P>
+     <P>
+     <UL><LI>  <b> INTER</b> : Interpolation équidistante en z 
+         <LI> INTER (A) : le mot-clé à activer
+         <LI> ISEC (I) : l'indice de la dernière section à construire 
+         <LI> FONINT (I) :  façon dont est donnée XYZ23 (cf.  ci-dessus)
+         <LI> selon FONINT : donnée de XYZ23 (cf. ci-dessus également)  <P>
+     <P>
+       <LI>  <b> MINTER</b> : Interpolation avec des cotes données
+         <LI> MINTER (A) : le mot-clé à activer
+         <LI> ISEC (I) : l'indice de la dernière section à construire
+         <LI> FONINT (I) : 0 ou 1 et selon cette valeur donnée de XYZ23 (comme ci-dessus) 
+         <LI> utilise le tableau ZINT pour les indices des sections à construire pour
+         préciser les cotes des sections (cf. <b> TABL</b> et <b> MANU</b>). 
+     </UL></UL>
+<P>
+   <LI> <i> Définition locale</i> de la section <b>i</b> à partir de la section <b>i-1</b>.
+<P>
+   <UL><LI> <b> XYZ33</b> La  section <b>i</b> résulte de la transformation de la section <b>i-1</b> via 
+     la fonction XYZ33.
+    <UL><LI> XYZ33 (A) : le mot-clé à activer
+      <LI> ISEC (I) : l'indice de la section à construire (<b>i</b>)
+      <LI> FONINT (I) : option pour donner la fonction de projection définissant le passage
+      du maillage de la section <b>i-1</b> à celui de section <b>i</b>:
+      <OL><LI> 0 : la fonction de projection XYZ33 sera donnée sous forme de sous-programme
+        <LI> 1 : cette fonction sera interprétée (cf. ci-dessus l'exemple de XYZ23)
+      </OL></UL></UL></UL></UL>
+<P>
+<P>
+<P>
+Pour créer et remplir le tableau ZINT, utile dans certains cas, on a 2 mots-clés:
+<P>
+     <UL><LI>  <b> TABL</b> : Déclaration du tableau ZINT.
+       <UL><LI> TABL (A) : le mot-clé à activer
+         <LI> LONG (I) :  son nombre de mots
+       </UL> 
+       <LI>  <b> MANU</b> : Remplissage de ce tableau
+       <UL><LI> MANU (A) : le mot-clé à activer
+         <LI> N1 (I) : le premier indice de la valeur du tableau  que l'on va donner
+         <LI> N2 (I) : le dernier indice de la valeur que l'on va donner
+         <LI> VAL(.) (R) : les valeurs de ZINT pour les indices N1 à N2.
+       </UL></UL>
+<P>
+<P>
+<P>
+Par ailleurs,  on peut utiliser les options suivantes:
+<P>
+     <UL><LI>  <b> ANNULE</b> : pour annuler la dernière requête
+       <LI>  <b> ANNULE-TOUT</b> : pour annuler tout
+       <LI>  <b> ANNULE-COMBINE</b> : pour annuler la requête COMBINE
+     </UL>
+<P>
+<P>
+<P>
+Les mots-clés et les données associées aux définitions des attributs physiques sont les suivants:
+<P>
+<b> REF</b> : Définition d'une opération de type transfert d'attributs. Avec:
+<P>
+<UL><LI> <b> SDSD</b> : numéro de sous-domaine 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> numéro de sous-domaine 3D
+<LI> <b> SDFA</b> : numéro de sous-domaine 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence de faces horizontales 3D
+<LI> <b> ARFA</b> : référence d'arête 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  référence de faces verticales 3D
+<LI> <b> ARAR</b> : référence d'arête 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  référence d'arêtes horizontales 3D
+<LI> <b> ARAF</b> : référence d'arête 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  référence d'arêtes 
+horizontales et de faces verticales 3D
+<LI> <b> POAR</b> : référence de point 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence d'arêtes verticales 3D
+<LI> <b> POPO</b> : référence de point 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence de points 3D
+<LI> <b> POPA</b> : référence de point 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence de points et
+d'arêtes verticales 3D
+<LI> <b> FASU</b> : affectation d'un numéro à tous les items (faces, arêtes et points) de
+ la face supérieure
+<LI> <b> FAIN</b> : affectation d'un numéro à tous les items (faces, arêtes et points) de
+ la face inférieure (ou base)
+<LI> <b> GLOB</b> : correspondance directe des numéros de référence 2D (points et arêtes) aux items 3D des faces
+verticales.
+</UL>
+<P>
+<P>
+Pour chaque cas, on a comme données (exemple de ARFA): <P>
+     <UL><LI> REF (A) : le mot-clé à activer 
+       <UL><LI> .....  
+       </UL>
+       <UL><LI> ARFA (A) : le mot-clé à activer
+         <LI> ISEC1 (I) : l'indice de la section de départ pour l'affectation
+         <LI> ISEC2 (I) : l'indice de sa section d'arrivée
+         <LI> N2D (I) : le numéro 2D à considérer
+         <LI> N3D (I) : le numéro 3D associé aux items  déduits des
+          items 2D de numéro N2D.
+       </UL>
+       <UL><LI> .....  
+       </UL>
+       <LI> FIN (A) : le mot-clé terminant la description des transferts.
+     </UL>
+<P>
+<P>
+<P>
+Par ailleurs,  on peut utiliser les options suivantes:
+<P>
+     <UL><LI>  <b> ANNULE</b> : pour annuler la dernière requête
+       <LI>  <b> ANNULE-TOUT</b> : pour annuler tout  (dans l'option <b> REF</b>)
+     </UL>
+<P>
+<P>
+<P>
+Les options possibles (vérification, recollement, ..) sont demandées sous la forme de mots-clés:
+<P>
+     <UL><LI>  <b> VERVOL</b> :  vérification des volumes 
+       <LI>  <b> EPS</b> : tolérance pour cette vérification
+       <LI>  <b> COLLER</b> : recollement des 2 bases extrêmes
+       <LI>  <b> NON-VERVOL</b> : pour annuler VERVOL
+       <LI>  <b> NON-COLLER</b> : pour annuler COLLER 
+     </UL>
+<P>
+Enfin, pour finir:
+<P>
+     <UL><LI>  <b> FIN</b> : Fin de la construction du fichier de données.
+     </UL>
+<P>
+<P>
+<P>
+On se reportera aux exemples fournis ci-dessous, au chapitre 2 (<b> MA23</b>) et au chapitre 5.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1558 HREF="node56.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1564 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1566 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1568 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1569 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node57.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node57.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node57.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1567 HREF="node58.html">3.3.6 Des exemples d'utilisation</A>
+<B>Sup.: </B> <A NAME=tex2html1565 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B> Préc.: </B> <A NAME=tex2html1559 HREF="node56.html">3.3.4 Appel du module MA2D3E</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

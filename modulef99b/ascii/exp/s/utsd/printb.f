@@ -1,0 +1,71 @@
+      SUBROUTINE PRINTB(M,NFB,NIB,NFTYNO,NITYNO,TSIFO,IND1,ITAB,IND2,
+     +              NFNDL1,NINDL1,IMPR)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :   IMPRESSION DE LA S.D. B
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  IN :
+C  --
+C  M     : SUPER TABLEAU
+C  NF(NI)SD : SUPPORT ET NIVEAU DES SDE B ET TYNO ET NDL1
+C  TSIFO : TABLEAU QUI CONTIENT LA SIGNIFICATION EN CLAIR DES VARIABLES
+C          DANS LE CAS OU CELLE-CI DIFFERE DE CELLE DE MAIL
+C  IND1  : INDICATEUR  (1 SI TSIO=TSIF) , 0 SINON
+C  ITAB  : TABLEAU QUI CONTIENT LE TITRE DE L'IMPRESSION SI DIFFERENT
+C  IND2  : INDICATEUR (0 PAS DE TITRE DIFFERENT) , 1 SINON
+C  IMPR  : PARAMETRE D'IMPRESSION ( DIFFERENT DE IMPRE SI ON VEUT )
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : M. VIDRASCU INRIA
+C  ...................................................................
+      DIMENSION M(*),NZTYNO(25),NZB(16),ITAB(*)
+      INTEGER TSIFO(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NX(28),LONREE,IMPRE,IFILL(3)
+      COMMON/TRAVAI/IM,LM,NOMTAB,NNN,N1020(1020)
+      COMMON/ALB/NEB,NB1,IAB1,LB1,NB0,IAB0,LB0,NB2,IAB2,LB2,
+     +               NB3,IAB3,LB3,NB,IAB,LB
+      COMMON/ALTYNO/NETYNO,NTY1,IATY1,LTY1,NTY0,IATY0,LTY0,
+     +                     NTY2,IATY2,LTY2,NTSIF,IATSIF,LTSIF,
+     +                     NITA1,IAITA1,LITA1,NINDI,IAINDI,LINDI,
+     +                     NTY3,IATY3,LTY3,NTYNO,IATYNO,LTYNO
+      COMMON/ALNDL1/NENDL1,NNDL1,IANDL1,LNDL1,NNPSEG
+      EQUIVALENCE (NZTYNO(1),NETYNO),(NZB(1),NEB)
+  150 FORMAT(1X,78('&')/' MODULE PRINTB : ',20A4/1X,78('&'))
+  250 FORMAT(1X,78('&')/' FIN DU MODULE PRINTB  '/1X,78('&'))
+C
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,150) (NX(I),I=1,20)
+C
+C     ADRESSER LA S.D. TYNO
+C     ---------------------
+      CALL SDREST(M,'TYNO',NFTYNO,NITYNO,NZTYNO,25,
+     +            NCTYNO,IACTYN)
+      IF(NFTYNO.GT.0) READ(NFTYNO) LE,(M(IATYNO+I-1),I=1,LE)
+C
+      NOE    = M(IATY2)
+      NP1    = NOE + 1
+C
+C  ADRESSER LA S.D. B
+C  -------------------
+      CALL SDREST(M,'B   ',NFB,NIB,NZB,16,NCB,IACB)
+      IF(NFB.GT.0) READ(NFB) LE,(M(IAB+I-1),I=1,LE)
+C
+      ND    = M(IAB2+8)
+      NDSM  = M(IAB2+2)
+C
+C INITIALISER LA S.D NDL1
+C -----------------------
+      I     = LRNDL1(1,M,ND,NP1,NFNDL1)
+C
+      IF ( IND1 .EQ. 1) THEN
+         CALL PRIN1B(M,M(IAB),M(IAB),M(IAB0),M(IAB1),M(IAB2),M(IAB3),
+     +               NFNDL1,NOE,M(IATSIF),M(IATYNO),ITAB,IND2,NDSM,
+     +               M(IAITA1),M(IAINDI),IMPR)
+      ELSE IF ( IND1 .EQ. 0 ) THEN
+         CALL PRIN1B(M,M(IAB),M(IAB),M(IAB0),M(IAB1),M(IAB2),M(IAB3),
+     +               NFNDL1,NOE,TSIFO,M(IATYNO),ITAB,IND2,NDSM,
+     +               M(IAITA1),M(IAINDI),IMPR)
+      ELSE
+         STOP
+      END IF
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,250)
+      END

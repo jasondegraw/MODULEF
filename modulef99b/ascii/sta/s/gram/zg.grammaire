@@ -1,0 +1,2602 @@
+                       { ' | *  f '  } 
+/*  doit etre compilee avec  META1  */
+/*                           =====  */
+/*  ne sert que dans visu/gen_fonc.f pour generer les surfaces et les courbes */
+
+#<tete>=[init_compilation] :l0 (<prog> (<end> | ';'|<errmotcle> \l0\) | [errprog]);
+<end>= $'run'  [raz_ids;end]; /* fin de compilation */
+<prog>=          *(<procedure>   | <function> | <speciales> | ';' ) 
+                 *<instruction> 'end'[stop;raz_ids] (';' |")
+                 *(<procedure>   | <function> | <dcl> | <speciales> | ';' ) 
+             ;
+<procedure>= 'subroutine' [proc;in_proc;raz_ids] $id (<test_id> [resoudre_proc] | [dcl_funct]) [retour]#
+                                      <parametres> [deb_proc]
+                    *<instruction> 
+             'end'[return;out_proc;raz_ids];
+<parametres>= '('      $id ( <test_id>[err_id_deja_dcl]# | [dcl_id;fin_dcl_id;addparam]#)
+                *( ',' $id ( <test_id>[err_id_deja_dcl]# | [dcl_id;fin_dcl_id;addparam]#) ) ')' 
+              | " ;
+<instruction> =  
+              <label_instruction>   
+             | <dcl>  [dcl_vide]
+             | <parameters>
+             | <affectation>       
+             | <help>              
+             | <wait>              
+             | <trace>             
+             | <print>              
+             | <open>
+             | <close>
+             | <write>              
+             | <read>              
+             | <goto_instruction>   
+             | <if_instruction>
+             | <for_instruction>
+             | 'enddo'[end_for]
+             | 'return'[return]
+             | 'stop'  [stop]  ( <expression> | ")
+             | <run>             
+             | <call>
+             | <fortran>
+             | 'continue'
+             | 'program' id
+             | <external>
+             | <data>
+             | <common>
+             | 'pause'  (<expression> | ")
+             | 'save'
+             | <speciales>
+             | ';'
+                   ;
+<genere>= 'genere' [flip_flop_code_generer] ;
+<listing>='listing'[flip_flop_listing];
+<speciales> = <include> | <genere> | <listing> ;
+<external>='external' $id(<test_id> | [ref_avant_proc;external])#
+               *( ',' $id(<test_id> | [ref_avant_proc;external])# );
+<data>='data'  <data_corp> *(','<data_corp>);
+<data_corp>= <identificateur>[adr_data] '/' <data_val> *( ',' <data_val>) '/';
+<data_val>=  nombre [data_num]
+           | '-'nombre[data_numn] 
+           | string [data_string]
+           | $id( <test_id> (  <if_parameter>[val_parameter;data_num]#
+                              | #<errdata>)
+                 | #<errdata> )
+            ;
+<run>= 'run' [run] ;          /* demande l'execution de ce qui a ete compile */
+<call>='call' $id    (<test_id>[nam_proc] | [ref_avant_proc]  )#
+              ( '(' <param_actuel> ')' | " )[call];
+<fortran>='fortran'[init_fortran] '(' <param_fortran> ')'[fortran];
+<param_actuel>= [fausse_exp] (string [string;addparam] | <une_expres>[exp_non_const;type_exp;addparam])  
+           *(','[fausse_exp] (string [string;addparam] | <une_expres>[exp_non_const;type_exp;addparam]) );
+
+<param_fortran>=[fausse_exp] string [string;addparam]  
+           *(','[fausse_exp] (string [string;addparam] | <une_expres>[exp_non_const;type_exp;addparam]) );
+
+<common>='common' ('/' id '/' | ")[debut;in_common]   <declaration> *(',' <declaration>)[out_common];
+<dcl> = (  'real'               [dcl_real]
+         | 'integer'            [dcl_intg] 
+         | 'logical'            [dcl_intg] 
+         | 'character'          [dcl_char] ('*' (nombre[nbcarac] | '(' '*' ')' ) | ")
+         | 'double' 'precision' [dcl_double]
+        )
+        ( <function>
+         | ('*' nombre[dclsp] | " ) [debut]<declaration> *(',' <declaration>)
+        ) ;
+         
+<function>= 'function'[in_proc;raz_ids] 
+             $id (<test_id> [resoudre_proc] | [dcl_funct]) [retour]#
+             <parametres> [deb_proc]
+             *<instruction>
+            'end'[return;out_proc;raz_ids];
+<declaration>=   $id (  (<test_id> [re_dcl_id] | [dcl_id])
+                          (  <if_funct># 
+                           | #('*' nombre[re_dcl_chaine] | ") ('(' <list_bornes> ')' | ")  [fin_dcl_id]
+                          )
+                     )   
+                 | <errmotcle># ; 
+<list_bornes> = <bornes> *( ',' <bornes>) ;
+<bornes> = <une_expres>  (':'[borne] <une_expres> [borne] 
+                           | [borne1;borne] );
+<identificateur>= $id (  <test_id> [full_chaine]# <indices> 
+                       | [err_id_non_dcl;dcl_id;fin_dcl_id;ref_array;fin_ref_array]#); 
+
+<indices> = [ref_array] ( '(' <liste_indices> ')' (<sous_chaine> | " )[fausse_exp] | " )
+                         [fin_ref_array] ;
+
+<sous_chaine> =  '('[vrais_exp] <expression> ':' ( <expression>[substr2] | [substr1] ) ')' ;
+
+<liste_indices> = <expression> (  ',' [add_indice] *( <expression> [add_indice] (','|") )
+                                | ':'[exp_non_const] ( <expression>[exp_non_const;substr2] | "[substr1] )
+                                | [add_indice] ) ;
+
+
+<parameters> = 'parameter' '(' [deb_parameter] <parameter> *( ',' <parameter>) ')'[fin_parameter] ;
+<parameter> =  $id (<test_id>[adr_param]#  | [err_param_non_dcl;dcl_id;fin_dcl_id;ref_array;fin_ref_array;adr_param]#)
+                '=' <une_expres>[exp_non_const] ;
+                                     
+<label_instruction> =  nombre [dcl_label] ;
+<goto_instruction> = 'goto' ( nombre [goto]
+                             | '('[ini_goto] nombre[add_goto] *( ',' nombre[add_goto]) ')' ','<une_expres>[goto_index]
+                            );
+<ref_format>=('*' | string | nombre ) *( ',' (<goto_end_io> | <goto_err_io>) );
+<etiq_logique>=( '*' [set_io_etiq6] 
+               | $id ( <test_id> (  <if_parameter>[val_parameter;push_constante;vrais_exp]#
+                                  | ( <if_funct>[nam_proc]# '(' <param_actuel> ')' [call;incr_ptcst]
+                                     | [exp_non_const]#<indices>[push_id]
+                                    )
+                                 )
+                      | [err_id_non_dcl;dcl_id;fin_dcl_id;ref_array;fin_ref_array;push_id]#
+                     )[set_io]
+
+               | nombre[push_constante;vrais_exp;exp_non_const;set_io]
+             );
+<goto_err_io>='err' '=' nombre[goto_err_io];
+<goto_end_io>='end' '=' nombre[goto_end_io];
+<close>= 'close' '(' [vrais_exp]<une_expres>[exp_non_const;conv_int;close] ')';
+<open> = 'open' '(' <option_open> *( ','<option_open>) ')'[open];
+<option_open>=  'unit'   '=' [vrais_exp] <une_expres>[exp_non_const;conv_int]
+              | 'file'   '=' [vrais_exp] <une_expres>[exp_non_const]
+              | 'iostat' '=' id
+              | 'err'    '=' nombre
+              | 'status' '=' ([vrais_exp] <une_expres>[exp_non_const]  | <errmotcle>)
+              | 'access' '=' ([vrais_exp] <une_expres>[exp_non_const]  | <errmotcle>)
+              | 'form'   '=' ([vrais_exp] <une_expres>[exp_non_const]  | <errmotcle>)
+              | 'recl'   '='  [vrais_exp] <une_expres>[exp_non_const;conv_int]  
+              | 'blank'  '=' ([vrais_exp] <une_expres>[exp_non_const] | <errmotcle>)
+              | [vrais_exp] <une_expres>[exp_non_const;conv_int]
+              | <errmotcle>
+             ;
+<read>='read' '(' <etiq_logique> ',' <ref_format> *(',' (<goto_end_io> | <goto_err_io>) )  ')'
+               [read_buf] <exp_read> *(',' <exp_read>) ;
+
+<exp_read>= ( '('[init_for;for;for_print;affect_print] <exp_read>  *(','[affect_print] <exp_read> )
+                  '=' [back;fausse_exp;type_exp;updfor;vrais_exp] <une_expres>[adr_data;egal]
+                  (',' [until;vrais_exp]<une_expres>[exp_non_const] | <errmotcle>) 
+                  (',' [step]  <une_expres>[exp_non_const] | [step1] )
+                  [do_for;do_for_print;end_for]
+                 ( ')' | <errparenthese>)
+              | <identificateur> [push_adr;read]
+             );
+
+<write>='write' '(' <etiq_logique> ',' <ref_format> *(',' (<goto_end_io>|<goto_err_io>)) ')'
+                 <exp_print> *(',' <exp_print>)  [flush];
+<print> = 'print'[set_io_etiq6] ('*' | string | nombre )  ',' <exp_print> *(',' <exp_print>)  [flush];
+
+<exp_print>= ( '('[init_for;for;for_print;affect_print] <exp_print>  *(','[affect_print] <exp_print> )
+                  (  '=' [back;fausse_exp;type_exp;updfor;vrais_exp] <une_expres>[adr_data;egal]
+                         (',' [until;vrais_exp]<une_expres>[exp_non_const] | <errmotcle>) 
+                         (',' [step]  <une_expres>[exp_non_const] | [step1] )
+                         [do_for;do_for_print;end_for]
+                         ( ')' | <errparenthese>)
+                   | ')'<expression>[exp_non_const;print]
+                  )
+              | <une_expres> [exp_non_const;print]
+             );
+<trace> = 'trace' ( id [trace] | <errident> );
+<wait> = 'wait'  <une_expres> [exp_non_const;wait] ;
+<include> = 'include' ( string [include] | <errident>);
+<help> = 'help' (id [help] |  [help] ) ;
+<affectation> = <identificateur> [push_adr] '=' <une_expres> [egal];
+<if_instruction>= 'if' [if;vrais_exp] '(' <une_expres>[exp_non_const] ')'
+                  (<then> | [then]<instruction>[endif] | <errmotcle>);
+<then>= 'then' [then] 
+           *<instruction>
+        *('elseif' [elseif;vrais_exp] '(' <une_expres>[exp_non_const] ')'
+          ('then' [then] | <errmotcle>)
+           *<instruction>
+         )
+        ('else'   [elseif] *<instruction> | " )
+        'endif'  [endif];
+<for_instruction>= 'do'[init_for] 
+                     (  ($nombre [for_label]# | " ) <identificateur> [push_adr;for;vrais_exp] | <errident> )
+                                     '='  <une_expres> [egal] 
+                       (',' [until;vrais_exp]<une_expres>[exp_non_const] | <errmotcle>) 
+                       (',' [step]  <une_expres>[exp_non_const] | [step1] )
+                       [do_for] 
+                   ;
+/* */
+<une_expres> =[exp_const] ( <expression> | <errparenthese>);
+<expression> = <ou_term> *( or (<ou_term> [ou;vrais_exp]  | <errparenthese>) );
+<ou_term>    = <et_term> *( and (<et_term> [et;vrais_exp] |  <errparenthese>) );
+<et_term>=<n_term> 
+       *(   gt (<n_term> [gt;vrais_exp]  | <errparenthese>)
+          | lt (<n_term> [lt;vrais_exp]  | <errparenthese>)
+          | eq (<n_term> [eq;vrais_exp]  | <errparenthese>)
+          | ge  (<n_term> [ge;vrais_exp]  | <errparenthese>)
+          | le  (<n_term> [le;vrais_exp]  | <errparenthese>)
+          | ne  (<n_term> [ne;vrais_exp]  | <errparenthese>)
+         );
+<n_term> =  <a_term> 
+           | not <n_term> [not;vrais_exp];
+<a_term> =  <term> *( '+' (<term> [add2;vrais_exp] | <errparenthese>) 
+                    | '-' (<term> [sub2;vrais_exp] | <errparenthese>)
+                    | concat (<term> [conc2;vrais_exp] | <errparenthese>) );
+<term> = <factor>  *( '*' (<factor>[mul;vrais_exp] | <errparenthese>) 
+                    | '/' (<factor>[div;vrais_exp] | <errparenthese>) );
+<factor> = <premier>  
+          | '+' <factor>[add1;vrais_exp]  
+          | '-' <factor>[sub1;vrais_exp] ;
+<premier> = <pprem> *(exp (<pprem> [exp;vrais_exp] | <errparenthese>) );
+<pprem> = nombre [push_constante;vrais_exp] 
+        | $id ( <test_id> (  <if_parameter>[val_parameter;push_constante;vrais_exp]#
+                            | ( <if_funct>[exp_non_const;nam_proc]# '(' <param_actuel> ')' [call;incr_ptcst]
+                               | [exp_non_const;full_chaine]#<indices>[push_id]
+                              )
+                          )
+               | [err_id_non_dcl;dcl_id;fin_dcl_id;ref_array;fin_ref_array;push_id]#
+              )
+        | string [string;vrais_exp]
+        | '.true.'[valeur;push_constante;vrais_exp] 
+        | '.false.' [valeur;push_constante;vrais_exp] 
+        | 'pi'   [valeur;push_constante;vrais_exp]  
+        | <fonction_interne> 
+        | '('[vrais_exp] (<expression> | <errparenthese> )(')'|<errparenthese>);
+
+/*        | 'vrais'[valeur;push_constante;vrais_exp]   */
+/*        | 'faux' [valeur;push_constante;vrais_exp]   */
+
+/* */
+<fonction_interne> = <idfonction_interne>  <arguments> [fonction;vrais_exp] ;
+<arguments> =  '(' <actualiste> ')'  | "  ;
+<actualiste> = <expression> [addparam] *( ',' <expression> [addparam] )  ;
+<idfonction_interne> =
+                'sin'    [get_idfonction]
+              | 'cos'    [get_idfonction]
+              | 'tan'    [get_idfonction]
+              | 'atan'   [get_idfonction] 
+              | 'atan2'  [get_idfonction] 
+              | 'exp'    [get_idfonction]
+              | 'log'    [get_idfonction]
+              | 'log10'  [get_idfonction]
+              | 'sqrt'   [get_idfonction]
+              | 'mod'    [get_idfonction]
+              | 'abs'    [get_idfonction]
+              | 'sign'   [get_idfonction]
+              | 'int'    [get_idfonction]
+              | 'nint'   [get_idfonction]
+              | 'min'    [get_idfonction]
+              | 'max'    [get_idfonction]
+              | 'float'  [get_idfonction]
+              | 'dble'   [get_idfonction]
+              | 'aint'   [get_idfonction]
+              | 'anint'  [get_idfonction]
+              | 'char'   [get_idfonction]
+              | 'ichar'  [get_idfonction]
+              | 'len'    [get_idfonction]
+              | 'index'  [get_idfonction]
+              ;
+
+
+/******************* terminaux pour le scanner *********/
+id=400;     /* alpha-numerique et '@' et '_'  */
+string=401; /* '....' */
+nombre=300;
+exp=301;    /* ** */
+ge=302;     /* >= */
+le=303;     /* <= */
+ne=304;     /* <> */
+gt=305;     /* >  */
+lt=306;     /* <  */
+eq=307;     /* == */
+or=308;     /* |  */
+and=309;    /* &  */
+not=310;    /* ~  */
+concat=311;  /*  // */
+/****** mots cles dont on utilise la valeure comme index *********/
+'sin'=501;
+'cos'=502;
+'tan'=503;
+'atan'=504;
+'atan2'=505;
+'exp'=506;
+'log'=507;
+'log10'=508;
+'sqrt'=509;
+'mod'=510;
+'abs'=511;
+'sign'=512;
+'int'=513;
+'nint'=514;
+'min'=515;
+'max'=516;
+'float'=517;
+'dble'=518;
+'aint'=519;
+'anint'=520;
+'bool'=521;
+'char'=522;
+'ichar'=523;
+'len'=524;
+'index'=525;
+/******************** MOTS CLES REPRESENTANT UNE VALEURE ***************/
+ 'pi'=990;               /* 3.141592653 */
+'.true.'=991;              /* 1 */
+/* 'oui'=991;              /* 1 */
+/* 'vrais'=991;            /* 1 */
+'.false.'=992;             /* 0 */
+/* 'faux'=992;             /* 0 */
+/* 'non'=992;              /* 0 */
+/*********************** traitement des erreures *******************/
+<errmotcle>      =[errmotcle]     :l1( ';' | $')' | $'end'[stop;end] | \l1\);
+<errparenthese>  =[errparenthese] :l3( ';' | $')' | $'(' | \l3\);
+<errident>       =[errident]      :l2( ';' | $')' | $'end'[stop;end] | \l2\);
+<errdata>        =[errdata]       :l4( '/' | $'end'[stop;end] | \l4\);
+/**********************************************************************/
+/**********************************************************************/
+
+/*  declaration de la subroutine d'action */
+[=]={!
+      integer function zg(act,gener,sizgen,mem,rmem,dmem,sizmem)
+c     pour generation de code , tableau et pointeur courant
+      integer sizmem,sizgen
+      integer act,gener(sizgen),mem(sizmem)
+      real rmem(sizmem)
+      double precision dmem(sizmem/2)
+      include 'zgcommon.ins'
+c*****************************************************************
+      external zgtnam,zgtype
+      integer zgtnam
+      character*8  zgtype
+c*****************************************************************
+      save
+cccccc  pour recuperer les identificateurs en caracteres  cccc
+      character ciden1*80
+c     name :tableau des identificateurs
+c     nbcara :nombre total de caracteres utilises dans name
+      character name(mxcara)*1
+c     DESCRIPTION D'UN IDENTIFICATEUR.........................
+c     refnam :pointe sur name (debut de l'identificateur)
+c     siznam :nombre de caracteres de l'identificateur )
+c     typnam :type de l'identificateur(label/typ/proc...) si <0 param formel
+c                                                            ==================
+c     adrgen = adresse d'implantation de l'identificateur en code genere
+c     valid = si typnam=label  adresse du label
+c             si typnam=reel   adresse du descripteur dans descri
+c             si typnam=double adresse du descripteur dans descri
+c             si typnam=entier adresse du descripteur dans descri
+c             si typnam=chaine adresse du descripteur dans descri
+c             si typnam=proc   adresse du descripteur dans descri
+c             si typnam=fentier,...   adresse du descripteur dans descri
+c             si typnam=pxx    valeur dans xxvalnam ( cas des parameters)
+c     extern = si l'identificateur est external ( apartient a un common)
+c     nbname :nombre d'identificateurs memorises
+      integer refnam(mxname),siznam(mxname),nbname,nbcara
+      integer typnam(mxname),adrgen(mxname)
+      integer valid(mxname)
+      integer extern(mxname)
+c     descripteur de tableau : nb-indices *(borne inf,borne sup)
+c     descripteur de proc ou fentier    : nb param
+c     ptdesc= pointeur courant dans descri
+      integer descri(mxname*5),ptdesc
+c     tableaux des valeurs si l'identificateur est un parameter
+      integer          ivalnam(mxname)
+      real             rvalnam(mxname)
+      double precision dvalnam(mxname)
+      integer          fncara(mxname)
+c     si chaine ivalnam= nombre de caracteres      
+c     si function ivalnam=adresse de la valeur de la fonction
+c                  fncara= nombre de caracteres de la fonction
+c     nombre de caracteres declares pour les chaines
+      integer nbcarac
+c******************************************************************
+c           pour help
+      character help*77
+c     pile des operateurs
+      integer oper(mxoper),ptoper
+      integer adrval
+c     compte des parametres d'une fonction
+      integer cparam(mxoper)
+c     pile des refs et pointeur sur cette pile (sert pour fonction internes)
+      integer ptstk
+c     pile des etiquettes des if, et pointeur courant
+c     finif = adresse de fin if
+c     elseif = adresse des alternatives suivantes
+      integer finif(mxval),alors(mxval),ptif
+c     debfor = adresse debut instructions du for
+c     aduntl = adresse d'implementation du until
+c     adstep = adresse d'implementation du step
+c     adindx = adresse d'implementation de l'indx
+c     adiidx = adresse identificateur index de for
+c     adegal = adresse de l'identificateur auquel on affect
+c     adaffe = adresse debut affectation  (print)
+c     addeb  = adresse debut des instructions (print)
+c     adfin  = adresse goto fin des instructions (print)
+c     valab  = valeur du label du do
+c     ptfor  =pointeur sur piles du for
+      integer ptfor,debfor(mxval),adstep(mxval),aduntl(mxval)
+     &             ,adindx(mxval),adiidx(mxval)
+     +             ,adaffe(mxval),addeb(mxval),adfin(mxval)
+     +             ,valab(mxval)
+c     refara = pile de ref a un array (indices = tableaux)
+c     nbindi = pile du nombre d'indices
+c     ptrfar = pointeur sur ces piles
+      integer refara(mxval),nbindi(mxval),ptrfar
+c     pour savoir si on est en declaration de param formel
+      logical paramf
+c     pour savoir si on est en definition de parameter
+      logical fparameter
+c     adparame = adresse de l'identificateur parameter  auquel on affect
+      integer adparame
+c     pour savoir si param d'appel sont vrais expressions ou des
+c          variables simples
+      logical vexp
+c     indique si l'expression en cours d'evaluation  est une constante
+c     si oui les expressions sur constantes sont evalues dans la pile CONST
+c       pointer courant dans la pile const
+      integer ptcst
+c       pile
+      double precision const(mxoper)
+      integer typcst(mxoper)
+c       flag 
+      logical expcst
+c     pour savoir si on est dans la compile d'une proc ou d'une function
+      logical inproc
+c     pour lister code genere
+      logical codgen
+      integer ptgen
+c     adresse de debut d'interpretation
+      integer start
+c     pour savoir si l'on est dans un common
+      logical fcomon
+      integer adoffs
+      integer oldetiq
+      integer mxdirs
+      parameter(mxdirs=8)
+      character*80 dir(mxdirs)
+      data dir(1)/'include/'/
+      data dir(2)/'/udd/f3d/s/include/'/
+      data dir(3)/'/udd/saltel/'/
+      data dir(4)/'/udd/saltel/tools/s/'/
+      data dir(5)/'/udd/saltel/msh3/include/'/
+      data dir(6)/'/udd/saltel/bouts/include/'/
+      data dir(7)/'/udd/saltel/bouts/lg/include/'/
+      data dir(8)/'/udd/saltel/emc2/include/'/
+c-------------------------------------------------------------
+      integer iad,isize,idx,iadara,ist,i,j,k,l,n,iadpro,iadr
+      integer iretur,ii,is,nbcar,adegal,indx
+      double precision pi
+      character buf*80
+      logical ferr,fend
+c-------------------------------------------------------------
+c
+      integer typden 
+      integer typdcl ! type de la declaration 
+c=====================================================================
+c     indirection
+      character*1 indir
+c     nombre d'erreures
+      integer nberr
+c     nombre de d'objet non declares
+      integer nbudef
+c
+!};
+
+/* initialisation des data de action */
+[#]={!
+8888  format(10x,a80)
+
+      zg=vrais
+!};
+
+/*  initialisation du code des actions ( action d'initialisation) */
+[*]={! 
+      if(codgen)print*,'[init des actions]' 
+      ptgen=gener(2)
+      adrval=mem(1)
+      pi=3.141592653
+      ptstk=0
+      ptoper=0
+      ptbuf=80
+      zg=vrais
+      codgen=.false.
+      listing=.false.
+      tracet=0
+      nbcar=1
+      nbname=0
+      nbcara=1
+      do i=1,mxname
+        siznam(i)=0
+        typnam(i)=0
+        refnam(i)=0
+      enddo
+      ptif=0
+      ptfor=0
+      ptdesc=0
+      ptrfar=0
+      paramf=.false.
+      inproc=.false.
+      fparameter=.false.
+      typdcl=vide
+      ptcst=0
+      expcst=.true.
+      adegal=0
+      adparame=0
+      nberr=0
+      fcomon=.false.
+      adoffs=-3
+      start=-1
+!};
+
+
+/*********************** actions *********************/
+[init_compilation]      ={!
+      if(codgen)print*,'[init_compilation]'
+      call zgpshc(1.d00,entier,gener,sizgen,ptgen
+     +        ,rmem,mem,dmem,sizmem,adrval,codgen,vrais)
+!};
+[ou] ={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[ou] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(const(ptcst).eq.vrais.or.const(ptcst+1).eq.vrais)then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(ou,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[et]={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[et] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(const(ptcst).eq.vrais.and.const(ptcst+1).eq.vrais)then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(et,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[lt]={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[lt] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(const(ptcst).lt.const(ptcst+1))then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(lt,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[gt]={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[gt] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(const(ptcst).gt.const(ptcst+1))then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(gt,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[eq]={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[eq] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(const(ptcst).eq.const(ptcst+1))then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(eq,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[ge]={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[ge] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(const(ptcst).ge.const(ptcst+1))then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(ge,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[le]={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[le] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(const(ptcst).le.const(ptcst+1))then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(le,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[add1]={!
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[add1] ',const(ptcst)
+      else
+        call zggen1(add1,gener,sizgen,ptgen,codgen,typcst(ptcst),' ')
+      endif
+!};
+[sub1]={!
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[sub1] ',const(ptcst)
+        const(ptcst)=-const(ptcst)
+      else
+        call zggen1(sub1,gener,sizgen,ptgen,codgen,typcst(ptcst),' ')
+      endif
+!};
+[add2]={!
+      ptcst=ptcst-1
+      typcst(ptcst)=max(typcst(ptcst),typcst(ptcst+1))
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[add2] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        const(ptcst)=const(ptcst)+const(ptcst+1)
+      else
+        call zggen1(add2,gener,sizgen,ptgen,codgen,typcst(ptcst),' ')
+      endif
+!};
+[sub2]={!
+      ptcst=ptcst-1
+      typcst(ptcst)=max(typcst(ptcst),typcst(ptcst+1))
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[sub2] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        const(ptcst)=const(ptcst)-const(ptcst+1)
+      else
+        call zggen1(sub2,gener,sizgen,ptgen,codgen,typcst(ptcst),' ')
+      endif
+!};
+[mul]={!
+      ptcst=ptcst-1
+      typcst(ptcst)=max(typcst(ptcst),typcst(ptcst+1))
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[mul2] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        const(ptcst)=const(ptcst)*const(ptcst+1)
+      else
+        call zggen1(mul,gener,sizgen,ptgen,codgen,typcst(ptcst),' ')
+      endif
+!};
+[div]={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[div] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(typcst(ptcst).eq.entier.and.typcst(ptcst+1).eq.entier)then
+          const(ptcst)=int(const(ptcst))/int(const(ptcst+1))
+        else
+          const(ptcst)=const(ptcst)/const(ptcst+1)
+        endif
+        typcst(ptcst)=max(typcst(ptcst),typcst(ptcst+1))
+      else
+        typcst(ptcst)=max(typcst(ptcst),typcst(ptcst+1))
+        call zggen1(div,gener,sizgen,ptgen,codgen,typcst(ptcst),' ')
+      endif
+!};
+[exp]={!
+      ptcst=ptcst-1
+      typcst(ptcst)=max(typcst(ptcst),typcst(ptcst+1))
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[exponentielle] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        const(ptcst)=const(ptcst)**const(ptcst+1)
+      else
+        call zggen1(expo,gener,sizgen,ptgen,codgen,typcst(ptcst),' ')
+      endif
+!};
+[egal]={!
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[egal] '
+     + ,' "',(name(refnam(adegal)+i-1),i=1,siznam(adegal)),'"'
+     + ,' typ=',typnam(adegal)
+        if(typnam(adegal).ne.chaine)then
+          call zgpshc(const(ptcst),typcst(ptcst),gener,sizgen,ptgen
+     +      ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+        endif
+        expcst=.false.
+      endif
+      if(typnam(adegal).ne.chaine)then
+c       gener une convertion dans le type de la variable
+        call zgconv(typnam(adegal),gener,sizgen,ptgen,codgen)
+      endif
+      call zggen1(egal,gener,sizgen,ptgen,codgen,typnam(adegal),' ')
+      if(codgen)print*,ptgen,' : [egal] ','adegal=',adegal
+     +  ,' adrgen=',adrgen(adegal)
+!};
+[ne]={!
+      ptcst=ptcst-1
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[ne] ',const(ptcst+1)
+     +                  ,const(ptcst)
+        if(const(ptcst).ne.const(ptcst+1))then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(ne,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[not]={!
+      if(expcst)then
+        if(codgen)print*,ptcst,' // ','[not] ',const(ptcst)
+        if(const(ptcst).eq.faux)then
+          const(ptcst)=vrais
+        else
+          const(ptcst)=faux
+        endif
+      else
+        call zggen1(not,gener,sizgen,ptgen,codgen,bool,' ')
+      endif
+      typcst(ptcst)=entier
+!};
+[conv_int]={!
+      call zgconv(entier,gener,sizgen,ptgen,codgen)
+!};
+[push_id]={!
+      if(codgen)then
+         print*,ptcst,' // ','[push_id] ',adrgen(iadr)
+     +   ,' typnam=',typnam(iadr)
+         print*,'   adoffs=',adoffs,' ptgen=',ptgen
+      endif
+      indir=' '
+      if(typnam(iadr).lt.0)then
+       indir='*'
+      endif
+c     teste si est precede par offset
+      if(adoffs.eq.ptgen-2)then
+        call zggen2(pushta,adrgen(iadr),gener,sizgen,ptgen,codgen
+     +         ,typnam(iadr),indir)
+      else
+        call zggen2(pushid,adrgen(iadr),gener,sizgen,ptgen,codgen
+     +           ,typnam(iadr),indir)
+      endif
+      if(codgen)
+     +print*,'   name="',(name(refnam(iadr)+i-1),i=1,siznam(iadr)),'"'
+      ptcst=ptcst+1
+      typcst(ptcst)=typnam(iadr)
+!};
+[incr_ptcst]={!
+      if(codgen)print*,'[incr_ptcst]',ptcst
+      ptcst=ptcst+1
+      typcst(ptcst)=typnam(iadpro)
+!};
+[push_constante]={!
+      ptcst=ptcst+1
+      if(expcst)then
+        const(ptcst)=rval
+        if(codgen)print*,ptcst,' // ','[push_constante] ',rval
+     +    ,' typ=',typval,'  "',ident(1:sizden),'"'
+      else
+        call zgpshc(rval,typval,gener,sizgen,ptgen,rmem,mem,dmem,sizmem
+     +         ,adrval,codgen,faux)
+      endif
+      typcst(ptcst)=typval
+!};
+[get_idfonction]={!
+      ptoper=ptoper+1
+      oper(ptoper)=typval
+      cparam(ptoper)=0
+!};
+[fonction]={!
+      call zggen3(foncin,cparam(ptoper),oper(ptoper)
+     +     ,gener,sizgen,ptgen,codgen,entier,' ')
+      if(codgen)then
+        print*,ptgen-2,' : ','[fonction_interne] '
+        print*,ptgen-1,' : ','nombre de parametres',cparam(ptoper)
+        print*,ptgen,' : ','numero de la fonction',oper(ptoper)
+      endif
+      if( oper(ptoper).eq.513
+     +.or.oper(ptoper).eq.514
+     +.or.oper(ptoper).eq.521
+     +.or.oper(ptoper).eq.523)then
+        typcst(ptcst)=entier
+      elseif( oper(ptoper).eq.517
+     +.or.oper(ptoper).eq.519
+     +.or.oper(ptoper).eq.520)then
+        typcst(ptcst)=reel
+      elseif( oper(ptoper).eq.518)then
+        typcst(ptcst)=double
+      endif
+      if(codgen)print*,'  type=',typcst(ptcst),' ptcst=',ptcst
+      ptoper=ptoper-1
+!};
+[adr_data]={!
+      adegal=iadr
+      indx=0
+!};
+[data_num]={!
+      if(typnam(adegal).eq.entier)then
+        mem(adrgen(adegal)+indx)=rval
+      elseif(typnam(adegal).eq.reel)then
+        rmem(adrgen(adegal)+indx)=rval
+      elseif(typnam(adegal).eq.double)then
+        dmem((adrgen(adegal)+indx)/2+1)=rval
+      elseif(typnam(adegal).eq.bool)then
+        mem(adrgen(adegal)+indx)=rval
+      else
+        print*,'ERREUR type inconnu dans data',typnam(adegal)
+        nberr=nberr+1
+      endif
+      indx=indx+1
+!};      
+[data_numn]={!
+      if(typnam(adegal).eq.entier)then
+        mem(adrgen(adegal)+indx)=-rval
+      elseif(typnam(adegal).eq.reel)then
+        rmem(adrgen(adegal)+indx)=-rval
+      elseif(typnam(adegal).eq.double)then
+        dmem((adrgen(adegal)+indx)/2+1)=-rval
+      elseif(typnam(adegal).eq.bool)then
+        mem(adrgen(adegal)+indx)=-rval
+      else
+        print*,'ERREUR type inconnu dans data negative',typnam(adegal)
+        nberr=nberr+1
+      endif
+      indx=indx+1
+!};      
+[data_string]={!
+      k=mem(adrgen(adegal)) 
+      do i=1,min(sizden,k)
+        mem(adrgen(adegal)+indx*k +i)=ichar(ident(i:i))
+        if(codgen)then
+           print*,'    data string=',adrgen(adegal)+i+indx*k
+     +       ,' : carac="',char(mem(adrgen(adegal)+i+indx*k)),'"'
+        endif
+      enddo
+      indx=indx+1
+!};
+[adr_param]={!
+c     adresse de l'identificateur    parameter
+      adparame=iadr
+      if(typnam(iadr).eq.entier)then
+        typnam(iadr)=pentier
+      elseif(typnam(iadr).eq.reel)then
+        typnam(iadr)=preel
+      elseif(typnam(iadr).eq.double)then
+        typnam(iadr)=pdouble
+      elseif(typnam(iadr).eq.bool)then
+        typnam(iadr)=pbool
+      else
+        print*,'ERREUR adr_param type inconnu',typnam(iadr),iadr
+        nberr=nberr+1
+      endif
+!};
+[push_adr]={!
+      indir=' '
+      if(typnam(iadr).lt.0)then
+        indir='*'
+      endif
+      if(codgen)then
+         print*,'[push_adr] typnam=',typnam(iadr)
+     +         ,' ivalnam=',ivalnam(iadr),' adrgen=',adrgen(iadr)
+         print*,'ptgen=',ptgen,' adoffs=',adoffs
+      endif
+c     teste si est precede par offset
+      if(adoffs.ne.ptgen-2)then
+        if(  abs(typnam(iadr)).eq.fentier
+     +   .or.abs(typnam(iadr)).eq.freel
+     +   .or.abs(typnam(iadr)).eq.fbool
+     +   .or.abs(typnam(iadr)).eq.fdouble
+     +   .or.abs(typnam(iadr)).eq.fchaine
+     +  )then
+          call zggen2(pushad,ivalnam(iadr),gener,sizgen,ptgen,codgen
+     +        ,typnam(iadr),indir)
+        else
+          call zggen2(pushad,adrgen(iadr),gener,sizgen,ptgen,codgen
+     +              ,typnam(iadr),indir)
+        endif
+      else
+        call zggen2(pushat,adrgen(iadr),gener,sizgen,ptgen,codgen
+     +       ,typnam(iadr),indir)
+      endif
+      adegal=iadr
+!};
+[dcl_label]={!
+      if(codgen)print*,ptgen,' : ','[dcl_label]'
+      typden=label
+      write(ident,'(i5)')ival
+      sizden=5
+      i=zgtnam(ident,sizden,name,refnam,siznam,nbname,nbcara,iadr)
+      if(i.eq.vrais)then
+c       [resoudre_label]
+        if(valid(iadr).eq.vide)then
+          print*,'##########erreur , label deja declare'
+          nberr=nberr+1
+          mem(1)=adrval
+          gener(2)=ptgen
+          return
+        endif
+        adrgen(iadr)=ptgen+1
+        j=valid(iadr)
+        valid(iadr)=vide
+2200    continue
+        if(j.ne.vide)then
+          k=j
+          j=gener(j)
+          if(codgen)then
+            print*,'   dcl_label:en ',k,' on met: ',adrgen(iadr)
+          endif
+          gener(k)=adrgen(iadr)
+          goto 2200
+        endif
+      else
+        call zgdcl(ident,sizden,typden,typnam,name,refnam,
+     & siznam,nbname,nbcara,iadr,valid,adrgen)
+        adrgen(iadr)=ptgen+1
+      endif
+c     teste si c'est le label d'une boucle do
+      if(ptfor.gt.0)then
+        if(valab(ptfor).eq.ival)then
+          if(codgen)then
+            print*,'  dcl_label:on execute l''action [end_for]'
+          endif
+          goto 12345
+        endif
+      endif
+!};
+[goto]={!
+      if(codgen)print*,ptgen,' : ','[goto]'
+      write(ident,'(i5)')ival
+      sizden=5
+      i=zgtnam(ident,sizden,name,refnam,siznam,nbname,nbcara,iadr)
+      if(i.eq.faux)then
+c       ref_avant_label
+        typden=label
+        call zgdcl(ident,sizden,typden,typnam,name,refnam,
+     &  siznam,nbname,nbcara,iadr,valid,adrgen)
+      endif
+      if(adrgen(iadr).eq.vide)then
+c       chainage des goto sur valid
+        call zggen2(goto,valid(iadr),gener,sizgen,ptgen,codgen,adress
+     +           ,' ')
+        valid(iadr)=ptgen
+      else
+        call zggen2(goto,adrgen(iadr),gener,sizgen,ptgen,codgen,adress
+     +           ,' ')
+      endif
+!};
+[goto_err_io]={!
+      if(codgen)print*,ptgen,' : ','[goto_err_io]'
+      write(ident,'(i5)')ival
+      sizden=5
+      i=zgtnam(ident,sizden,name,refnam,siznam,nbname,nbcara,iadr)
+      if(i.eq.faux)then
+c       ref_avant_label
+        typden=label
+        call zgdcl(ident,sizden,typden,typnam,name,refnam,
+     &  siznam,nbname,nbcara,iadr,valid,adrgen)
+      endif
+      if(adrgen(iadr).eq.vide)then
+c       chainage des goto sur valid
+        call zggen2(ioerr,valid(iadr),gener,sizgen,ptgen,codgen,adress
+     +           ,' ')
+        valid(iadr)=ptgen
+      else
+        call zggen2(ioerr,adrgen(iadr),gener,sizgen,ptgen,codgen,adress
+     +           ,' ')
+      endif
+!};
+[goto_end_io]={!
+      if(codgen)then
+         print*,ptgen,' : ','[goto_end_io]'
+         print*,'   ival=',ival
+      endif
+      write(ident,'(i5)')ival
+      sizden=5
+      i=zgtnam(ident,sizden,name,refnam,siznam,nbname,nbcara,iadr)
+      if(i.eq.faux)then
+c       ref_avant_label
+        typden=label
+        call zgdcl(ident,sizden,typden,typnam,name,refnam,
+     &  siznam,nbname,nbcara,iadr,valid,adrgen)
+      endif
+      if(adrgen(iadr).eq.vide)then
+c       chainage des goto sur valid
+        call zggen2(ioend,valid(iadr),gener,sizgen,ptgen,codgen,adress
+     +           ,' ')
+        valid(iadr)=ptgen
+      else
+        call zggen2(ioend,adrgen(iadr),gener,sizgen,ptgen,codgen,adress
+     +           ,' ')
+      endif
+!};
+[ini_goto]={!
+      if(codgen)print*,ptgen,' : ','[ini_goto]'
+      ptoper=0
+!};
+[add_goto]={!
+      if(codgen)print*,ptgen,' : ','[add_goto]'
+      write(ident,'(i5)')ival
+      sizden=5
+      i=zgtnam(ident,sizden,name,refnam,siznam,nbname,nbcara,iadr)
+      if(i.eq.faux)then
+c       ref_avant_label
+        typden=label
+        call zgdcl(ident,sizden,typden,typnam,name,refnam,
+     &  siznam,nbname,nbcara,iadr,valid,adrgen)
+      endif
+      if(adrgen(iadr).eq.vide)then
+c       chainage des goto sur valid
+        call zggen2(pushid,valid(iadr),gener,sizgen,ptgen,codgen,adress
+     +           ,' ')
+        valid(iadr)=ptgen
+      else
+        call zggen2(pushid,adrgen(iadr),gener,sizgen,ptgen,codgen,adress
+     +           ,' ')
+      endif
+      ptoper=ptoper+1
+!};
+[goto_index]={!
+      if(codgen)print*,ptgen,' : ','[goto_index]',ptoper
+      call zggen2(gotoid,ptoper,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[run]={!
+       print*,'run: taille du code genere:',ptgen
+       print*,'run: taille memoire necessaire pour execution:',adrval
+       print*,'run: Adresse premiere instruction:',gener(1)
+      if((nuetiq.eq.consol.or.nuetiq.le.0)
+     +.and.ptif.eq.0.and.ptfor.eq.0.and..not.inproc
+     + .and.nberr.eq.0.and.nbudef.eq.0.and.adrval.lt.sizmem-1)then
+        mem(1)=adrval
+        gener(2)=ptgen
+        call zgrun(gener,sizgen,mem,rmem,dmem,sizmem,start)
+      else
+        if(nuetiq.eq.consol.or.nuetiq.le.0)then
+          n=1
+        else
+          n=20-nuetiq+1
+        endif
+        print*,'attention: run dans un ''include'' : imbrication=',n
+        print*,' ou  dans un ''if'' ou dans un ''for'' '
+        if(adrval.ge.sizmem-1)then
+          print*,'ou plus de place memoire!....'
+          nberr=nberr+1
+        endif
+        if(nberr.ne.0)then
+          print*,'ou nombre d''erreur(s):',nberr
+        endif
+        if(nbudef.ne.0)then
+          print*,'ou nombre d''objet(s) non declare(s):',nbudef
+        endif
+        print*,' on ne fait rien'
+      endif
+!};
+[string]={!
+c     adresse de la string
+      iad=adrval+1
+      adrval=adrval+1
+      if(adrval.ge.sizmem-1-sizden-1)then
+        print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+        nberr=nberr+1
+        return
+      endif
+      mem(adrval)=sizden
+      ptcst=ptcst+1
+      if(expcst)then
+        const(ptcst)=adrval
+      endif
+      typcst(ptcst)=chaine
+      do i=1,sizden
+        adrval=adrval+1
+        mem(adrval)=ichar(ident(i:i))
+        if(codgen)print*,'    mem=',adrval,' : carac='''
+     +                  ,char(mem(adrval)),''''
+      enddo
+c     extrema de la string
+cx      call zgpshc(1.d00,entier,gener,sizgen,ptgen
+cx     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+cx      call zgpshc(dble(sizden),entier,gener,sizgen,ptgen
+cx     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+      call zgpshc(0.d00,entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+      call zgpshc(-1.d00,entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+      call zggen1(substr,gener,sizgen,ptgen,codgen,chaine,' ')
+c     on empile la string (son adresse)
+      call zggen2(pushad,iad,gener,sizgen,ptgen,codgen,chaine,' ')
+      if(codgen)print*,ptgen,' : nombre de caracteres=',mem(iad)
+!};
+[conc2]={!
+      ptcst=ptcst-1
+      if(codgen)print*,ptcst,' // ','[conc2] '
+      call zggen1(conc2,gener,sizgen,ptgen,codgen,chaine,' ')
+!};
+/***********************   predicats ***************************/
+<test_id>={!
+      zg=
+     +  zgtnam(ident,sizden,name,refnam,siznam,nbname,nbcara,iadr)
+c      if(zg.eq.vrais)then
+c        print*,'   predicat <test_id> ',ident(1:sizden), ' existe'
+c      else
+c        print*,'   predicat <test_id> ',ident(1:sizden),' n''existe pas'
+c      endif
+!};
+
+<if_parameter>={!
+      if(    typnam(iadr).eq.pentier
+     +   .or.typnam(iadr).eq.preel
+     +   .or.typnam(iadr).eq.pdouble
+     +   .or.typnam(iadr).eq.pbool)then
+        zg=vrais
+      else
+        zg=faux
+      endif
+!};
+
+<if_funct>={!
+      if(typnam(iadr).eq.proc)then
+          i=refnam(iadr)
+          typnam(iadr)=freel
+          if( lge(name(i),'i').and.lle(name(i),'n'))then
+             typnam(iadr)=fentier
+          endif
+c         adresse memoire de la valeur de la function
+c         si function ivalnam=adresse de la valeur de la fonction
+          adrval=adrval+1
+          if(adrval.ge.sizmem-3)then
+            print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+            nberr=nberr+1
+            return
+          endif
+          if(typnam(iadr).eq.fdouble)then
+            if(mod(adrval+1,2).eq.0)then
+              adrval=adrval+1 
+            endif
+          endif
+          ivalnam(iadr)=adrval
+          if(codgen)print*,'      <if_func> adresse de la valeur',adrval
+          if(typnam(iadr).eq.fdouble)then
+            adrval=adrval+1 
+          endif
+          print*,'<if_funct>: change le type d''un external'
+          print*,'   "',(name(i+j-1),j=1,siznam(iadr))
+      endif
+
+      if(    typnam(iadr).eq.fentier
+     +   .or.typnam(iadr).eq.freel
+     +   .or.typnam(iadr).eq.fdouble
+     +   .or.typnam(iadr).eq.fbool
+     +   .or.typnam(iadr).eq.fchaine
+     +)then
+        zg=vrais
+      else
+        zg=faux
+      endif
+!};
+/**************************************************************/
+[val_parameter]={!
+      if(codgen)print*,'[val_parameter]',typnam(iadr)
+      if(typnam(iadr).eq.pentier)then
+        typval=entier
+        rval=ivalnam(iadr)
+      elseif(typnam(iadr).eq.preel)then
+        typval=double
+        rval =rvalnam(iadr)
+      elseif(typnam(iadr).eq.pdouble)then
+        typval=double
+        rval=dvalnam(iadr)
+      elseif(typnam(iadr).eq.pbool)then
+        typval=entier
+        rval=ivalnam(iadr)
+      endif
+!};
+[addparam]={!
+      if(codgen)print*,'[addparam]',cparam(ptoper)
+      cparam(ptoper)=cparam(ptoper)+1
+!};
+[dcl_vide]={!
+      if(codgen)print*,'[dcl_vide]'
+      typdcl=vide
+!};
+[dcl_real]={!
+      if(codgen)print*,'[dcl_real]'
+      typdcl=reel
+!};
+[dcl_intg]={!
+      if(codgen)print*,'[dcl_entier]'
+      typdcl=entier
+!};
+[dcl_double]={!
+      if(codgen)print*,'[dcl_double]'
+      typdcl=double
+!};
+[dcl_char]={!
+      if(codgen)print*,'[dcl_chaine]'
+      typdcl=chaine
+      nbcarac=0
+!};
+[nbcarac]={!
+      nbcarac=rval
+!};
+[dclsp] ={!
+      if(typdcl.eq.reel.and.rval.eq.8.d00)then
+        typdcl=double
+      elseif(typdcl.eq.reel.and.rval.eq.4.d00)then
+      else
+        print*,'######## warning: declaration speciale non interpretee'
+      endif
+!};
+[in_common]={!
+      fcomon=.true.
+      typdcl=vide
+!};
+[out_common]={!
+      fcomon=.false.
+!};
+[dcl_id]={!
+      typden=typdcl
+      if(typden.eq.vide)then
+        typden=reel
+        if( lge(ident(1:1),'i').and.lle(ident(1:1),'n')
+     +  )then
+           typden=entier
+        endif
+      endif
+      if(paramf)then
+         typden=-typden
+      endif
+      if(codgen)print *,'[dcl_id]  typden=',typden,' typdcl=',typdcl
+      call zgdcl(ident,sizden,typden,typnam,name,refnam,
+     & siznam,nbname,nbcara,iadr,valid,adrgen)
+      iadara=iadr
+      ptdesc=ptdesc+1
+      descri(ptdesc)=0
+      valid(iadara)=ptdesc
+      if(typnam(iadr).eq.chaine)then
+        ivalnam(iadr)=nbcarac
+      endif
+      if(fcomon)then
+        if(extern(iadr).eq.0)then
+          extern(iadr)=1
+        endif
+      endif
+!};
+[re_dcl_chaine]={!
+        ivalnam(iadr)=rval
+!};
+[re_dcl_id]={!
+      if(codgen)print*,'[re_dcl_id]   typdcl=',typdcl,iadr,typnam(iadr)
+c     cas de redeclaration ( on donne le type des parametres formels )
+      typden=typdcl
+      iadara=iadr
+      if(typnam(iadr).lt.0)then
+c       on change le type d'un param formel
+        typnam(iadr)=-abs(typden)
+      elseif(typnam(iadr).eq.proc
+     +  .or.typnam(iadr).eq.fentier
+     +  .or.typnam(iadr).eq.freel
+     +  .or.typnam(iadr).eq.fdouble
+     +  .or.typnam(iadr).eq.fbool
+     +  .or.typnam(iadr).eq.fchaine
+     +)then
+c       external function
+        if(abs(typden).eq.entier)then
+          typnam(iadr)=fentier      
+        elseif(abs(typden).eq.reel)then
+          typnam(iadr)=freel      
+        elseif(abs(typden).eq.double)then
+          typnam(iadr)=fdouble      
+        elseif(abs(typden).eq.chaine)then
+          typnam(iadr)=fchaine      
+          fncara(iadr)=nbcarac
+          ivalnam(iadr)=adrval
+          if(codgen)then
+            print*,'  fchaine nbcara=',fncara(iadr),' adresse resultat='
+     +          ,ivalnam(iadr)
+          endif
+          mem(ivalnam(iadr))=fncara(iadr)
+          do i=1,fncara(iadr)
+            mem(ivalnam(iadr)+i)=ichar(' ')
+          enddo
+          adrval=adrval+fncara(iadr)
+        elseif(abs(typden).eq.fbool)then
+          typnam(iadr)=fbool      
+        endif
+      else
+c       double declaration?
+        if(extern(iadr).eq.0)then
+          print*,'######## warning identificateur deja declare'
+          goto 9998
+        endif
+        if(typdcl.gt.0)typnam(iadr)=typdcl
+      endif
+!};
+[fin_dcl_id]={!
+      if(codgen)then
+        print*,' iadara=',iadara,' typnam=',typnam(iadara)
+      endif
+      if(typnam(iadara).lt.0)then
+c       cas des parametres formels:
+c       verification si pas deja declare
+        if(adrgen(iadara).ne.vide)then
+          if(codgen)
+     +     print*,'[fin_dcl_id] formel deja declare "'
+     +       ,(name(refnam(iadara)+i-1),i=1,siznam(iadara)),'"'
+     +     ,' en',adrgen(iadara)
+     +     ,' typ=',typnam(iadara)
+        else
+c         adresse de l'adresse de la variable
+          adrval=adrval+1
+          if(adrval.ge.sizmem-1)then
+            print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+            nberr=nberr+1
+            return
+          endif
+          adrgen(iadara)=adrval
+c         on sauve l'adresse de ce param formel dans les param de la proc
+          ptdesc=ptdesc+1
+          descri(valid(iadpro))=descri(valid(iadpro))+1
+          descri(ptdesc+1)=descri(valid(iadpro)+1)
+          descri(valid(iadpro)+1)=ptdesc
+          descri(ptdesc)=adrval
+          ptdesc=ptdesc+1
+          if(codgen)print*,'[fin_dcl_id] formel "'
+     +       ,(name(refnam(iadara)+i-1),i=1,siznam(iadara)),'"'
+     +       ,' adresse ',adrval
+     +       ,' typ=',typnam(iadara)
+        endif
+        do i=1,descri(valid(iadara)),2
+          if(codgen)
+     +     print*,i,'      ',' adresse du min:',descri(valid(iadara)+i)
+     +                     ,' adresse du max ',descri(valid(iadara)+i+1)
+        enddo
+      else
+        is=1
+c       calcul de la taille du tableau
+        do i=1,descri(valid(iadara)),2
+          k=descri(valid(iadara)+i+1)-descri(valid(iadara)+i)+1
+          is=is*k
+        enddo
+        if(adrval.ge.sizmem-1)then
+          print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+          nberr=nberr+1
+          return
+        endif
+        if(typnam(iadara).eq.double)then
+          if(mod(adrval+1,2).eq.0)then
+            adrval=adrval+1 
+          endif
+          is=is*2
+        elseif(typnam(iadara).eq.chaine)then
+          is=is*ivalnam(iadara)  +1
+        elseif(typnam(iadara).eq.fchaine)then
+          is=is*fncara(iadara)  +1
+        endif
+        if(extern(iadara).le.1)then
+          if(extern(iadara).eq.1)then
+            extern(iadara)=2
+          endif
+          if(adrval.ge.sizmem-is-2)then
+            print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+            nberr=nberr+1
+            return
+          endif
+          adrgen(iadara)=adrval+1
+          if(typnam(iadara).eq.chaine.or.typnam(iadara).eq.fchaine)then
+            if(codgen)then
+              print*,'on met la taille de la chaine en memoire'
+              print*,'nbcarac=',nbcarac,' iadara=',iadara,' adrgen()='
+     +          ,adrgen(iadara)
+            endif
+            mem(adrgen(iadara))=nbcarac    ! on met la taille en memoire
+            do i=adrgen(iadara)+1,adrval
+              mem(i)=ichar(' ') ! on met des blancs dans la chaine
+            enddo
+          endif
+          adrval=adrval+is
+        endif
+        if(codgen)
+     + print*,'[fin_dcl_id]  "'
+     + ,(name(refnam(iadara)+i-1),i=1,siznam(iadara)),'"'
+     + ,' array de ',is,' elements entre: ',adrgen(iadara),' et ',adrval
+     + ,' nb indices',descri(valid(iadara)),' / 2'
+     + ,' typ=',typnam(iadara)
+        do i=1,descri(valid(iadara)),2
+          if(codgen)
+     +     print*,i,'      ',' min:',descri(valid(iadara)+i)
+     +                      ,' max ',descri(valid(iadara)+i+1)
+        enddo
+
+      endif
+!};
+[if]={!
+      ptif=ptif+1
+      finif(ptif)=vide
+      alors(ptif)=vide
+!};
+[then]={!
+c     [if_not_goto]
+      call zggen2(ifnogo,vide,gener,sizgen,ptgen,codgen,adress,' ')
+c     on met vide car on ne sait pas ou est la fin des instructions du t
+c     sauve adresse du ifnogo
+      alors(ptif)=ptgen
+      if(codgen)print*,ptgen-1,' : ','[if_not_goto]',' en ',ptgen
+!};
+[elseif]={!
+      call zggen2(goto,finif(ptif),gener,sizgen,ptgen,codgen,adress,' ')
+c     chainage a l'envers des alternatives else ou elseif sur la fin du
+      finif(ptif)=ptgen
+      gener(alors(ptif))=ptgen+1
+      alors(ptif)=vide
+      if(codgen)print*,ptgen-1,' --> ','[elseif]',' en ',ptgen
+!};
+[endif]={!
+      if(alors(ptif).ne.vide)then
+c       il y a eu un then juste avant le endif
+        gener(alors(ptif))=ptgen+1
+      endif
+      if(finif(ptif).ne.vide)then
+c       il y a eu au moins un else ou un elseif
+        j=finif(ptif)
+3700    continue
+        if(j.ne.vide)then
+          k=j
+          j=gener(j)
+          gener(k)=ptgen+1
+          goto 3700
+        endif
+      endif
+      ptif=ptif-1
+!};
+[close]={!
+      if(codgen)print*,'[close]'
+      call zggen1(close,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[open]={!
+      if(codgen)print*,'[open]'
+      call zggen1(open,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[flush]={!
+      if(codgen)print*,'[flush]'
+      call zggen1(flush,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[read_buf]={!
+      if(codgen)print*,'[read_buf]'
+      call zggen1(readbf,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[read]={!
+      if(codgen)print*,'[read]'
+      call zggen1(read,gener,sizgen,ptgen,codgen,typnam(adegal),' ')
+!};
+[print]={!
+      if(codgen)print*,'[print]'
+      call zggen1(print,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[set_io_etiq6]={!
+      call zgpshc(6.d00,entier,gener,sizgen,ptgen
+     +        ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+      call zggen1(io,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[set_io]={!
+      call zggen1(io,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[init_for]={!
+      if(codgen)print*,ptgen,' : ','[init_for]',' en ',ptgen+1
+      ptfor=ptfor+1
+      debfor(ptfor)=vide
+      if(adrval.ge.sizmem-3)then
+        print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+        nberr=nberr+1
+        return
+      endif
+      adrval=adrval+1
+      adstep(ptfor)=adrval
+      adrval=adrval+1
+      aduntl(ptfor)=adrval
+      adindx(ptfor)=vide
+      adiidx(ptfor)=vide
+      adaffe(ptfor)=vide
+      addeb(ptfor)=vide
+      adfin(ptfor)=vide
+      valab(ptfor)=vide
+!};
+[for]={!
+      if(codgen)print*,ptgen,' : ','[for]',' en ',ptgen+1
+      adindx(ptfor)=adrgen(iadr)
+      adiidx(ptfor)=iadr
+!};
+[back]={!
+      if(codgen)print*,'[back]',ptgen
+      ptgen=ptgen-1
+!};
+[updfor]={!
+      if(codgen)print*,'[updfor]'
+c     update de l'adresse de l'index de boucle
+      adindx(ptfor)=adrgen(iadr)
+      adiidx(ptfor)=iadr
+!};
+[for_label]={!
+      if(codgen)print*,'[for_label]',ival,ptfor
+      valab(ptfor)=ival
+!};
+[affect_print]={!
+      if(codgen)print*,'[affect_print]'
+c     2 instructions nulles
+      if(ptgen.ge.sizgen-2)then
+        print*,'ERREUR:PLUS DE PLACE POUR CODE GENERE!...'
+        ptgen=sizgen+1
+        return
+      endif
+      ptgen=ptgen+1
+      gener(ptgen)=0
+      ptgen=ptgen+1
+      gener(ptgen)=0
+      adaffe(ptfor)=ptgen+1
+c     resout le goto indefini sur adaffe
+      gener(addeb(ptfor)-1)=adaffe(ptfor)
+!};
+[for_print]={!
+      if(codgen)print*,'[for_print]'
+c     goto sur affectation
+      call zggen2(goto,adaffe(ptfor),gener,sizgen,ptgen,codgen,adress
+     +          ,' ')
+c     adresse debut des objets a imprimes
+      addeb(ptfor)=ptgen+1
+!};
+[step1]={!
+      if(codgen)print*,'[step1]'
+      indir=' '
+c     gener la fin de l'affectation de l'expression a until
+      call zgconv(typnam(adiidx(ptfor)),gener,sizgen,ptgen,codgen)
+      call zggen1(egal,gener,sizgen,ptgen,codgen,typnam(adiidx(ptfor))
+     +        ,indir)
+c     debut step1
+      call zggen2(pushad,adstep(ptfor),gener,sizgen,ptgen,codgen,
+     +        typnam(adiidx(ptfor)),indir)
+      call zgpshc(1.d00,typnam(adiidx(ptfor)),gener,sizgen,ptgen
+     +           ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+!};
+[step]={!
+      if(codgen)print*,'[step]'
+      indir=' '
+c     gener la fin de l'affectation de l'expression a until
+      call zgconv(typnam(adiidx(ptfor)),gener,sizgen,ptgen,codgen)
+      call zggen1(egal,gener,sizgen,ptgen,codgen,typnam(adiidx(ptfor))
+     +       ,indir)
+c     debut step
+      call zggen2(pushad,adstep(ptfor),gener,sizgen,ptgen,codgen
+     +    ,typnam(adiidx(ptfor)),indir)
+!};
+[until]={!
+      if(codgen)print*,'[until]'
+c     gener debut affectation de l'expression au until
+      indir=' '
+      call zggen2(pushad,aduntl(ptfor),gener,sizgen,ptgen,codgen
+     +       ,typnam(adiidx(ptfor)),indir)
+!};
+[do_for]={!
+      if(codgen)print*,ptgen,' : ','[do_fort]',' en ',ptgen+1
+      indir=' '
+c       gener la fin de l'affectation du step
+      call zgconv(typnam(adiidx(ptfor)),gener,sizgen,ptgen,codgen)
+      call zggen1(egal,gener,sizgen,ptgen,codgen,typnam(adiidx(ptfor))
+     +       ,indir)
+c     debut for
+      if(debfor(ptfor).eq.vide)debfor(ptfor)=ptgen+1
+      if(codgen)print*,'  ptfor=',ptfor,' debfor=',debfor(ptfor)
+c     gener:
+c       pushid index
+c       pushid until
+c       pushid step
+c       for    label
+      indir=' '
+      if(typnam(adiidx(ptfor)).lt.0)then
+        indir='*'
+      endif
+      call zggen2(pushid,adindx(ptfor),gener,sizgen,ptgen,codgen
+     +        ,typnam(adiidx(ptfor)),indir)
+      call zggen2(pushid,aduntl(ptfor),gener,sizgen,ptgen,codgen
+     +        ,typnam(adiidx(ptfor)),' ') 
+      call zggen2(pushid,adstep(ptfor),gener,sizgen,ptgen,codgen
+     +        ,typnam(adiidx(ptfor)),' ')
+      call zggen2(for,vide,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[do_for_print]={!
+      if(codgen)print*,'[do_for_print]'
+c     goto debut des objets a imprimes
+      call zggen2(goto,addeb(ptfor),gener,sizgen,ptgen,codgen,adress
+     +          ,' ')
+c     adresse fin
+      adfin(ptfor)=ptgen+1
+c     resout le goto sur adfin 
+      gener(adaffe(ptfor)-2)=goto +1000*adress
+      gener(adaffe(ptfor)-1)=adfin(ptfor)
+!};
+[end_for]={!
+12345 continue
+      if(codgen)print*,ptgen,' : ','[end_for]',' en ',ptgen+1
+c        gener  indx=indx+step
+      if(ptfor.le.0)then
+        print*,'ERREUR: ENDDO D''UNE BOUCLE NON COMMENCEE'
+        nberr=nberr+1
+        return
+      endif
+      indir=' '
+      if(typnam(adiidx(ptfor)).lt.0)then
+        indir='*'
+      endif
+      call zggen2(pushad,adindx(ptfor),gener,sizgen,ptgen,codgen
+     +        ,typnam(adiidx(ptfor)),indir)
+      call zggen2(pushid,adindx(ptfor),gener,sizgen,ptgen,codgen
+     +        ,typnam(adiidx(ptfor)),indir)
+      call zggen2(pushid,adstep(ptfor),gener,sizgen,ptgen,codgen
+     +         ,typnam(adiidx(ptfor)),' ')
+      call zggen1(add2,gener,sizgen,ptgen,codgen,typnam(adiidx(ptfor))
+     +          ,' ')
+      call zgconv(typnam(adiidx(ptfor)),gener,sizgen,ptgen,codgen)
+      call zggen1(egal,gener,sizgen,ptgen,codgen,typnam(adiidx(ptfor))
+     +           ,' ')
+c     gener goto debfor
+      call zggen2(goto,debfor(ptfor),gener,sizgen,ptgen,codgen,adress
+     +          ,' ')
+c     resoudre ref au fin_for
+      if(codgen)then
+        print*,'   end_for: en ',debfor(ptfor)+7,' on met: ',ptgen+1
+      endif
+      gener(debfor(ptfor)+7)=ptgen+1
+      ptfor=ptfor-1
+!};
+[ref_array]={!
+      ptrfar=ptrfar+1
+      refara(ptrfar)=iadr
+      nbindi(ptrfar)=0
+!};
+[add_indice]={!
+      nbindi(ptrfar)=nbindi(ptrfar)+1
+!};
+[fin_ref_array]={!
+      iadr=refara(ptrfar)
+      if(codgen)print*,'[fin_ref_array]',iadr,nbindi(ptrfar)
+c     on gueule si le nombre d'indices declares est different du nombre
+c     d'indices utilises, sauf si ce dernier est nul
+      if(    nbindi(ptrfar).ne.descri(valid(iadr))/2
+     &  .and.nbindi(ptrfar).ne.0)then
+        print*,'#########ERREUR DE NOMBRE D"INDICES'
+        print*,'NOMBRE D''INDICES DECLARES:',descri(valid(iadr))/2
+        print*,'NOMBRE D''INDICES POUR LA REFERENCE:',nbindi(ptrfar)
+        print*,'"',(name(refnam(iadr)+i-1),i=1,siznam(iadr)),'"'
+        nberr=nberr+1
+      endif
+c     genere la mise en pile des extremas
+      do i=1,nbindi(ptrfar)*2
+        if(typnam(iadr).lt.0)then
+c         parametre formel, on ne connait que les adresses des extremas
+         call zggen2(pushid,descri(valid(iadr)+i),gener,sizgen,ptgen
+     +        ,codgen,entier,' ')
+        else
+c         variable normale, on connait la valeur des extremas
+          call zgpshc(dble(descri(valid(iadr)+i)),entier
+     +     ,gener,sizgen,ptgen,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+        endif
+      enddo
+c     genere calcul adresse element tableau, nombre d''indices
+      if(nbindi(ptrfar).eq.0)then
+        if(codgen)then
+          print*,'variable scalaire de type',typnam(iadr)
+     +          ,'   "',zgtype(typnam(iadr)),'"'
+        endif
+      else
+c       tableau   on sauve l'adresse de generation de l'offset
+        adoffs=ptgen+1
+        if(codgen)then
+          print*,'tableau variable d''adresse',adrgen(iadr)
+     +          ,' on genere offset'
+          print*,' de type',typnam(iadr),'   "',zgtype(typnam(iadr)),'"'
+
+        endif
+        call zggen3(offset,nbindi(ptrfar),adrgen(iadr),gener,sizgen
+     +            ,ptgen,codgen,typnam(iadr),' ')
+      endif
+      ptrfar=ptrfar-1
+!};
+[substr2]={!
+      if(codgen)print*,'[substr2]  i:j'
+      call zggen1(substr,gener,sizgen,ptgen,codgen,chaine,indir)
+!};
+[substr1]={!
+      if(codgen)print*,'[substr1]   i:',ivalnam(iadr)
+      call zgpshc(dble(ivalnam(iadr)),entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+      call zggen1(substr,gener,sizgen,ptgen,codgen,chaine,indir)
+!};
+[full_chaine]={!
+      if(codgen)print*,'[full_chaine]   i:',ivalnam(iadr)
+      if(abs(typnam(iadr)).eq.chaine.or.abs(typnam(iadr)).eq.fchaine)
+     +then
+        if(typnam(iadr).lt.0)then
+c         variable formelle
+          call zgpshc(0.d00,entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+          call zgpshc(-1.d00,entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+          call zggen1(substr,gener,sizgen,ptgen,codgen,chaine,' ')
+        else
+cx          call zgpshc(1.d00,entier,gener,sizgen,ptgen
+cx     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+cx          call zgpshc(dble(ivalnam(iadr)),entier,gener,sizgen,ptgen
+cx     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+          call zgpshc(0.d00,entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+          call zgpshc(-1.d00,entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+          call zggen1(substr,gener,sizgen,ptgen,codgen,chaine,' ')
+        endif
+      endif
+!};
+[borne]={!
+      if(codgen)print*,'[borne]  =',extern(iadara)
+      if(typnam(iadara).lt.0)then
+c       borne formelle
+        if(descri(valid(iadara)).eq.0)then
+c         on realloue un descripteur
+          ptdesc=ptdesc+1
+          valid(iadara)=ptdesc
+          descri(ptdesc)=0
+        endif
+        descri(valid(iadara))=descri(valid(iadara))+1
+        if(expcst)then
+          if(ptcst.gt.0)then
+            do i=1,ptcst
+              call zgpshc(const(i),typcst(i),gener,sizgen,ptgen
+     +        ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+            enddo
+          endif
+          expcst=.false.
+        endif 
+c       adresse de la valeur de la borne
+        adrval=adrval+1
+        if(adrval.ge.sizmem-1)then
+          print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+          nberr=nberr+1
+          return
+        endif
+        ptdesc=ptdesc+1
+        descri(ptdesc)=adrval
+c       gener le code pour mettre la valeur de la borne dans adrval et
+c       garder l'adresse en pile
+        if(codgen)print*,'[borne] formelle en adrval'
+        call zggen2(ranger,adrval,gener,sizgen,ptgen,codgen,entier,' ')
+      else
+c       borne reel
+        if(extern(iadara).le.1)then
+          descri(valid(iadara))=descri(valid(iadara))+1
+          if(expcst)then
+            ptdesc=ptdesc+1
+c           valeur de la borne
+            descri(ptdesc)=const(ptcst)
+            expcst=.false.
+          else
+            print*,'####### erreur on attendait un nombre pour la borne'
+            nberr=nberr+1
+            goto 9998
+          endif
+        endif
+      endif
+!};
+[borne1]={!
+      if(codgen)print*,'[borne1] ',extern(iadara)
+      if(typnam(iadara).lt.0)then
+c       borne formelle = 1
+        if(descri(valid(iadara)).eq.0)then
+c         on realloue un descripteur
+          ptdesc=ptdesc+1
+          valid(iadara)=ptdesc
+          descri(ptdesc)=0
+        endif
+        descri(valid(iadara))=descri(valid(iadara))+1
+c       adresse de la valeur de la borne
+        adrval=adrval+1
+        if(adrval.ge.sizmem-1)then
+          print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+          nberr=nberr+1
+          return
+        endif
+        mem(adrval) = 1
+        ptdesc=ptdesc+1
+        descri(ptdesc)=adrval
+        if(codgen)print*,'[borne1] formelle en adrval'
+      else
+c       borne reel = 1
+        if(extern(iadara).le.1)then
+          descri(valid(iadara))=descri(valid(iadara))+1
+          ptdesc=ptdesc+1
+c         valeur de la borne   mini
+          descri(ptdesc)=1
+        endif
+      endif
+!};
+[retour]={!
+c     adresse de l'adresse de retour
+      adrval=adrval+1
+      if(adrval.ge.sizmem-1)then
+        print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+        nberr=nberr+1
+        return
+      endif
+      iretur=adrval
+      if(ptgen.ge.sizgen-1)then
+        print*,'ERREUR:PLUS DE PLACE POUR CODE GENERE!...'
+        ptgen=sizgen+1
+        return
+      endif
+      ptgen=ptgen+1
+      gener(ptgen)=adrval
+      if(codgen)print*,ptgen,' --> adresse de l''adresse de retour'
+     +            ,gener(ptgen)
+!};
+[include]={!
+      if(codgen)print*,'[include]'
+      if(nuetiq.eq.consol.or.nuetiq.le.0)then
+        oldetiq=nuetiq
+      endif
+      if(nuetiq.eq.consol.or.nuetiq.le.0)then
+        nuetiq=20
+      else
+        nuetiq=nuetiq+1
+      endif
+      if(nuetiq.gt.98)then
+        print*,'#### ERREUR: TROP D''IMBRICATIONS D''INCLUDE'
+        nuetiq=98
+        mem(1)=adrval
+        gener(2)=ptgen
+        nberr=nberr+1
+        return
+      endif
+      i=0
+      open(nuetiq,file=ident(1:sizden),form='formatted',err=9401
+     & ,status='old',iostat=ist)
+9402  continue
+      mem(1)=adrval
+      gener(2)=ptgen
+      return
+9401  continue
+      if(i.lt.mxdirs)then
+        i=i+1
+        call zgpack(dir(i),l)
+        if(codgen)print*,'on essai:"',dir(i)(1:l)//ident(1:sizden),'"'
+        open(nuetiq,file=dir(i)(1:l)//ident(1:sizden)
+     +    ,form='formatted',err=9401,status='old',iostat=ist)
+        goto 9402
+      endif
+      print*,'#########erreur dans open de include: on ne fait rien'
+      print*,'############ sur etiquette logique:',nuetiq
+      print*,' status=',ist
+      if(nuetiq.le.20)then
+        nuetiq=oldetiq
+      else
+        nuetiq=nuetiq-1
+      endif
+      nberr=nberr+1
+!};
+[wait]={!
+      call zggen1(wait,gener,sizgen,ptgen,codgen,typcst(ptcst),' ')
+!};
+[trace]={!
+      if(codgen)print*,'[trace] '
+c     trace de ce que l'on tape sur la console
+      if(ident(1:sizden).eq.'tty')then
+        if(tracet.eq.99)then
+          close(99)
+        endif
+        tracet=0
+        mem(1)=adrval
+        gener(2)=ptgen
+        return
+      elseif(tracet.eq.99)then
+        print*,'####Warning vous aviez deja un fichier de trace'
+        close(99)
+      endif
+      tracet=99
+      open(99,file=ident(1:sizden),form='formatted',err=5502,iostat=ist)
+      mem(1)=adrval
+      gener(2)=ptgen
+      return
+5502  continue
+      print*,'##########erreur dans open de la trace, on ne fait rien'
+c      call error_$print(ist)
+      print*,'          status=',ist
+!};
+[help]={!
+c       si on n'est pas sur la console , on ne fait rien
+      if(nuetiq.ne.consol.and.nuetiq.gt.0)then
+        mem(1)=adrval
+        gener(2)=ptgen
+        return
+      endif
+      ciden1='@' // ident(:12)
+      open(2,file='/udd/saltel/language/zg.help')
+      rewind 2
+5600  continue
+      call zgread(2,'(a77)',ferr,fend,help)
+      if(fend)goto 5602
+      idx=index(help,ciden1(:sizden+1))
+      if(idx.eq.0) goto 5600
+      help(idx:idx)=' '
+      write(*,*)help
+      ii=1
+5601  continue
+      call zgread(2,'(a77)',ferr,fend,help)
+      if(fend)goto 5603
+      ii=ii+1
+      idx=index(help,'@')
+      if(idx.ne.0) then
+       help(idx:idx)=' '
+      endif
+      write(*,*)help
+      if(mod(ii,15).eq.0) then
+        call zgread(5,'(a77)',ferr,fend,help)
+        if(ferr)goto 5601
+        if(help(1:1).ne.' ')goto 5603
+      endif
+      goto 5601
+5602  continue
+      print *,' erreur help: mot cle inconnu :',ciden1,
+     & 'nombre de caracteres :',sizden
+      rewind 2
+c     on liste tout
+      goto 5601
+5603  continue
+      close(2)
+!};
+[end]={!
+      if(codgen)print*,ptgen,' : ','[end] nuetiq= ',nuetiq
+      call zggen1(stop,gener,sizgen,ptgen,codgen,entier,' ')
+      if(nuetiq.gt.consol)then
+        print*,'attention: end dans un include; imbrication='
+     &                       ,nuetiq-20+1
+        print*,'adresse de depart:',gener(1)
+      endif
+      if(gener(1).eq.0)then
+        print*,'ATTENTION: PAS ENCORE D''ADRESSE DE DEPART'
+        print*,'Code non executable.....'
+      endif
+      print*,'FIN DE LA COMPILATION!....'
+      if(adrval.ge.sizmem-1)then
+        print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+        nberr=nberr+1
+        adrval=sizmem+1
+      endif
+      if(nberr.ne.0)then
+        print*,'NOMBRE D''ERREUR(S):',nberr
+      endif
+      if(nbudef.ne.0)then
+        print*,'NOMBRE D''OBJET(S) NON DECLARE(S):',nbudef
+      endif
+      if(nbudef.ne.0.or.nberr.ne.0)then
+        print*,'CODE NON EXECUTABLE'
+        gener(1)=-abs(gener(1))
+      endif
+      mem(1)=adrval
+      gener(2)=ptgen
+      print*,'taille du code genere:',gener(2)
+      print*,'taille memoire necessaire pour execution:',mem(1)
+      print*,'adresse de depart:',gener(1)
+      if(tracet.eq.99)then
+        close (tracet)
+      endif
+      if(ptif.ne.0)then
+        print*,'ERREUR: END DANS UN "IF" NON FERME',ptif
+        nberr=nberr+1
+      endif
+      if(ptfor.ne.0)then
+        print*,'ERREUR: END DANS UN "FOR" NON FERME',ptfor
+        nberr=nberr+1
+      endif
+      if(codgen)then
+        print*,'.................... impression du code genere.........'
+        mem(1)=adrval
+        gener(2)=ptgen
+        call zgdbug(gener,sizgen,mem,rmem,dmem,sizmem)
+      endif
+!};
+[return]={!
+      if(codgen)print*,ptgen,' : ','[return]'
+      if(typnam(iadpro).ne.proc)then
+c       pour les functions on empile leur valeur
+        if(codgen)print*,' empile la valeur en',ivalnam(iadpro)
+        if(abs(typnam(iadpro)).eq.chaine
+     + .or.abs(typnam(iadpro)).eq.fchaine)then
+          if(codgen)print*,' Fonction character on met ses bornes'
+          call zgpshc(1.d00,entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+          call zgpshc(dble(fncara(iadpro)),entier,gener,sizgen,ptgen
+     +         ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+          call zggen1(substr,gener,sizgen,ptgen,codgen,fchaine,' ')
+        endif
+        call zggen2(pushid,ivalnam(iadpro),gener,sizgen,ptgen,codgen
+     +         ,typnam(iadpro),' ')
+      endif
+      call zggen2(goto,iretur,gener,sizgen,ptgen,codgen,adress,'*')
+!};
+[stop]={!
+      call zggen1(stop,gener,sizgen,ptgen,codgen,entier,' ')
+!};
+[in_proc]={!
+      ptoper=ptoper+1
+      if(typdcl.eq.entier)then
+        oper(ptoper)=fentier
+      elseif(typdcl.eq.reel)then
+        oper(ptoper)=freel
+      elseif(typdcl.eq.bool)then
+        oper(ptoper)=fbool
+      elseif(typdcl.eq.double)then
+        oper(ptoper)=fdouble
+      elseif(typdcl.eq.chaine)then
+        oper(ptoper)=fchaine  
+      else
+        oper(ptoper)=proc
+      endif
+      cparam(ptoper)=0
+c     les declarations suivantes sont celles des param formels
+      paramf=.true.
+      inproc=.true.
+c     adresse de retour
+      call zgpshc(1.d00,entier,gener,sizgen,ptgen
+     +        ,rmem,mem,dmem,sizmem,adrval,codgen,vrais)
+!};
+[out_proc]={!
+      ptoper=ptoper-1
+      inproc=.false.
+!};
+[call]={!
+      iadpro=oper(ptoper)
+      if(codgen)print*,'[call] nbparam=',cparam(ptoper),' adresse='
+     &                 ,adrgen(iadpro)
+      if(codgen)print*,'nombre para declares:'
+     &                ,descri(valid(iadpro))
+c     empile nombre de param effectifs (nombre entier)
+      call zgpshc(dble(cparam(ptoper)),entier,gener,sizgen,ptgen
+     +    ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+      if(adrgen(iadpro).gt.vide)then
+        call zggen2(call,adrgen(iadpro),gener,sizgen,ptgen,codgen,adress
+     +              ,' ')
+        if(descri(valid(iadpro)).ge.0)then
+          if(descri(valid(iadpro)).ne.cparam(ptoper))then
+             print*,'#########ERREUR DE NOMBRE DE PARAMETRES'
+             print*,'NOMBRE DE PARAMETRES EFFECTIFS=',cparam(ptoper)
+     +           ,' DIFFERENT'
+             print*,'DU NOMBRE DE PARAMETRES DECLARES='
+     +           ,descri(valid(iadpro))
+            nberr=nberr+1
+          endif
+        else
+          descri(valid(iadpro))=cparam(ptoper)
+          adrgen(iadpro)=-ptgen
+        endif
+      else
+c       call sur proc non encore definie, on chaine les call en negatif
+        call zggen2(call,adrgen(iadpro),gener,sizgen,ptgen,codgen,adress
+     +              ,' ')
+        adrgen(iadpro)=-ptgen
+      endif
+      ptoper=ptoper-1
+!};
+[dcl_funct]={!
+      if(typdcl.eq.entier)then
+        typden=fentier
+      elseif(typdcl.eq.reel)then
+        typden=freel
+      elseif(typdcl.eq.bool)then
+        typden=fbool
+      elseif(typdcl.eq.double)then
+        typden=fdouble
+      elseif(typdcl.eq.chaine)then
+        typden=fchaine  
+      elseif(typdcl.eq.vide)then
+        typden=proc
+      else
+        print*,'DCL_FUNCT:TYPE INCONNU POUR CETTE FONCTION',typdcl
+      endif
+      typdcl=typden
+      if(codgen)print*,'[dcl_funct]',typdcl,typden
+      call zgdcl(ident,sizden,typden,typnam,name,refnam,
+     & siznam,nbname,nbcara,iadr,valid,adrgen)
+      iadpro=iadr
+      adrgen(iadpro)=ptgen+1
+      ptdesc=ptdesc+1
+      descri(ptdesc)=0
+      valid(iadpro)=ptdesc
+c     pour pointeur sur descri sur adresse param formel
+      ptdesc=ptdesc+1
+      descri(ptdesc)=vide
+c     adresse memoire de la valeur de la function
+c     si function ivalnam=adresse de la valeur de la fonction
+      adrval=adrval+1
+      if(adrval.ge.sizmem-3)then
+        print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+        return
+      endif
+      if(typden.eq.fdouble)then
+        if(mod(adrval+1,2).eq.0)then
+          adrval=adrval+1 
+        endif
+      endif
+      ivalnam(iadpro)=adrval
+      if(codgen)print*,'      dcl_funct: adresse de la valeur',adrval
+      if(typden.eq.fdouble)then
+        adrval=adrval+1 
+      elseif(typden.eq.fchaine)then
+        if(codgen)print*,' Fonction carac nombre de caracteres:',nbcarac
+        fncara(iadpro)=nbcarac
+        mem(adrval)=nbcarac
+        do i=1,nbcarac
+           mem(adrval+i)=ichar(' ')
+        enddo
+        adrval=adrval+nbcarac
+      endif
+!};
+[proc]={!
+      typdcl=vide
+!};
+[nam_proc]={!
+      iadpro=iadr
+      ptoper=ptoper+1
+      oper(ptoper)=iadpro
+      cparam(ptoper)=0
+!};
+[external]={!
+c     pour dire que le nombre de parametres est inconnu
+      descri(valid(iadpro))=-1
+c     adresse memoire de la valeur de la function
+c     si function ivalnam=adresse de la valeur de la fonction
+      adrval=adrval+1
+      if(adrval.ge.sizmem-3)then
+        print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+        return
+      endif
+      if(typnam(iadpro).eq.fdouble)then
+        if(mod(adrval+1,2).eq.0)then
+          adrval=adrval+1 
+        endif
+      endif
+      ivalnam(iadpro)=adrval
+      if(codgen)print*,'      external: adresse de la valeur',adrval
+      if(typnam(iadpro).eq.fdouble)then
+        adrval=adrval+1 
+      endif
+!};
+[ref_avant_proc]={!
+      if(codgen)print*,'[ref_avant_proc]'
+      typden=proc
+      call zgdcl(ident,sizden,typden,typnam,name,refnam,
+     & siznam,nbname,nbcara,iadr,valid,adrgen)
+      iadpro=iadr
+      adrgen(iadpro)=vide
+      ptoper=ptoper+1
+      oper(ptoper)=iadpro
+      cparam(ptoper)=0
+      ptdesc=ptdesc+1
+      descri(ptdesc)=0
+      valid(iadpro)=ptdesc
+c     pour pointeur sur descri sur adresse param formel
+      ptdesc=ptdesc+1
+      descri(ptdesc)=vide
+!};
+[resoudre_proc]={!
+      if(codgen)print*,'[resoudre_proc]   iadr=',iadr
+      iadpro=iadr
+      j=adrgen(iadpro)
+      adrgen(iadpro)=ptgen+1
+7200  continue
+      if(j.lt.vide)then
+        if(codgen)
+     +  print*,'   on resout le call en:  j=',j,' par',adrgen(iadpro)
+        k=gener(abs(j))
+        gener(abs(j))=adrgen(iadpro)
+        j=k
+        goto 7200
+      endif
+      ptdesc=ptdesc+1
+      descri(ptdesc)=0
+      valid(iadpro)=ptdesc
+c     pour pointeur sur descri sur adresse param formel
+      ptdesc=ptdesc+1
+      descri(ptdesc)=vide
+!};
+[deb_parameter]={!
+      fparameter=.true.
+!};
+[fin_parameter]={!
+      fparameter=.false.
+!};
+[vrais_exp]={!
+      vexp=.true.
+!};
+[fausse_exp]={!
+      vexp=.false.
+!};
+[exp_const]={!
+      expcst=.true.
+      if(codgen)print*,ptcst,' // ','[exp_const] '
+      ptcst=0
+!};
+[exp_non_const]={!
+      if(expcst)then
+        if(fparameter)then
+          if(codgen)print*,ptcst,' // valeur du parameter ='
+     +                    ,const(ptcst),' pour',adparame
+          if(typnam(adparame).eq.pentier)then
+            ivalnam(adparame)=const(ptcst)
+          elseif(typnam(adparame).eq.preel)then
+            rvalnam(adparame)=const(ptcst)
+          elseif(typnam(adparame).eq.pdouble)then
+            dvalnam(adparame)=const(ptcst)
+          elseif(typnam(adparame).eq.pbool)then
+            ivalnam(adparame)=const(ptcst)
+          else
+            print*,'ERREUR exp_non_const type parameter inconnu'
+     +            ,typnam(adparame),adparame
+            nberr=nberr+1
+          endif
+          mem(1)=adrval
+          gener(2)=ptgen
+          return
+        endif
+        if(codgen)print*,ptcst,' // ','[exp_non_const] ',ptcst,ptgen
+        if(ptcst.gt.0)then
+          do i=1,ptcst
+            call zgpshc(const(i),typcst(i),gener,sizgen,ptgen
+     +      ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+          enddo
+        endif
+        expcst=.false.
+      endif 
+!};
+[type_exp]={!
+      if(vexp)then
+c       c'est une expression vrais, on cree une dummy, on y met
+c       sa valeur, et on passe son adresse
+        adrval=adrval+1
+        if(adrval.ge.sizmem-3)then
+          print*,'ERREUR:PLUS DE PLACE MEMOIRE!....'
+          return
+        endif
+        if(typcst(ptcst).eq.double)then
+          if(mod(adrval+1,2).eq.0)then
+            adrval=adrval+1 
+          endif
+        endif
+        call zggen2(ranger,adrval,gener,sizgen,ptgen,codgen
+     +             ,typcst(ptcst),' ')
+        call zggen2(pushad,adrval,gener,sizgen,ptgen,codgen
+     +              ,typcst(ptcst),' ')
+        if(typcst(ptcst).eq.double)then
+          adrval=adrval+1 
+        endif
+      else
+c       c'est juste un nom, on passe son adresse et non sa valeur
+        if(mod(abs(gener(ptgen-1)),1000).eq.pushid)then
+          i=(abs(gener(ptgen-1))-pushid)/1000
+          gener(ptgen-1)=pushad+1000*abs(i)
+          if(codgen)print*,ptgen-1,'--> PUSH_ADRESSE EN PLACE DU PUSHID'
+     +           ,' type=',i
+        elseif(mod(abs(gener(ptgen-1)),1000).eq.pushta)then
+          i=(abs(gener(ptgen-1))-pushta)/1000
+          gener(ptgen-1)=pushat+1000*abs(i)
+          if(codgen)print*,ptgen-1
+     +          ,' --> PUSH_ADRESSE_TABLEAU EN PLACE DU PUSH_TABLEAU'
+     +          ,' type=',i
+        endif
+      endif
+!};
+[deb_proc]={!
+      if(codgen)print*,'[deb_proc] on a ',cparam(ptoper),' parametres'
+      descri(valid(iadpro))=cparam(ptoper)
+c     les declarations suivantes seront normales
+      paramf=.false.
+      call zggen2(debpro,cparam(ptoper),gener,sizgen,ptgen,codgen,proc
+     +                     ,' ')
+c     a la suite de debpro et du nombre de parametres, liste des adresses des param formel
+      n=descri(valid(iadpro))
+      l=descri(valid(iadpro)+1)
+      if(ptgen.ge.sizgen-n-1)then
+        print*,'ERREUR:PLUS DE PLACE POUR CODE GENERE!...'
+        ptgen=sizgen+1
+        return
+      endif
+      do i=1,n
+         gener(ptgen+n-i+1)=descri(l)
+         if(codgen)print*,ptgen+n-i+1,'  -->',gener(ptgen+n-i+1)
+         l=descri(l+1)
+      enddo
+      ptgen=ptgen+n
+      typdcl=vide
+!};
+[debut]={!
+      if(gener(1).eq.0.and. .not. inproc)then
+         gener(1)=ptgen+1
+         start=gener(1)
+      endif
+c      print*,'nouveau debut de execution=',gener(1),' inproc=',inproc
+!};
+[raz_ids]={!
+      if(codgen)print*,'[raz_id]'
+      nbudef=0
+c     detruit touts les identificateurs sauf ceux de type procedure et ceux extern
+c          et verifie qu'ils ont ete declares, elle tasse tout
+      if(nbname.le.0)then
+        mem(1)=adrval
+        gener(2)=ptgen
+        return
+      endif
+      if(listing)call zglist(nbname,name,refnam,siznam,typnam,adrgen
+     +    ,extern
+     +    ,valid,descri,mem,rmem,dmem,sizmem,ivalnam,rvalnam,dvalnam
+     +    ,gener,sizgen,fncara)
+      isize=1
+      ii=0
+      i=1
+c     raz des descripteurs
+      ptdesc=0
+7001  continue
+      if(i.le.nbname)then
+        if(abs(typnam(i)).ne.proc
+     +  .and.abs(typnam(i)).ne.fentier
+     +  .and.abs(typnam(i)).ne.freel
+     +  .and.abs(typnam(i)).ne.fbool
+     +  .and.abs(typnam(i)).ne.fdouble
+     +  .and.abs(typnam(i)).ne.fchaine
+     +  .and.extern(i).eq.0
+     +  )then
+c         case de libre  i
+          if(abs(typnam(i)).eq.label)then
+            if(adrgen(i).eq.vide)then
+              print*,'###erreur: label non declare:',
+     &        (name(refnam(i)+k-1),k=1,siznam(i))
+              nbudef=nbudef+1
+            endif
+          endif
+c          print*,i,' detruit:"',(name(refnam(i)+k-1),k=1,siznam(i)),'"'
+c         on essai de recupere cettte case
+          j=i+1
+7002      continue
+          if(j.le.nbname)then
+            if(abs(typnam(j)).eq.proc
+     +      .or.abs(typnam(j)).eq.fentier
+     +      .or.abs(typnam(j)).eq.freel
+     +      .or.abs(typnam(j)).eq.fbool
+     +      .or.abs(typnam(j)).eq.fdouble
+     +      .or.abs(typnam(j)).eq.fchaine
+     +      .or.extern(j).gt.0
+     +      )then
+c             j doit etre garde. On recopie j dans i
+              typnam(i)=typnam(j)
+c             on ne garde que le nombre de param
+              ptdesc=ptdesc+1
+              descri(ptdesc)=descri(valid(j))
+              valid(i)=ptdesc
+c             teste si j est une variable externe
+              if(abs(typnam(j)).ne.proc
+     +        .and.abs(typnam(j)).ne.fentier
+     +        .and.abs(typnam(j)).ne.freel
+     +        .and.abs(typnam(j)).ne.fbool
+     +        .and.abs(typnam(j)).ne.fdouble
+     +        .and.abs(typnam(j)).ne.fchaine
+     +        .and.extern(j).ne.0
+     +        )then
+                n=descri(valid(j))
+                do k=1,n
+                  ptdesc=ptdesc+1
+                  descri(valid(i)+k)=descri(valid(j)+k)
+                enddo
+              else
+                ptdesc=ptdesc+1
+                descri(ptdesc)=0
+              endif
+              adrgen(i)=adrgen(j)
+              siznam(i)=siznam(j)
+              refnam(i)=refnam(j)
+              ivalnam(i)=ivalnam(j)
+              fncara(i)=fncara(j)
+              extern(i)=2
+              if(refnam(i).gt.isize)then
+c               tasse name
+                do  k=1,siznam(i)
+                  name(isize+k-1)=name(refnam(i)+k-1)
+                enddo
+                refnam(i)=isize
+              endif
+              isize=isize+siznam(i)
+c              print*,i,' copie"',(name(refnam(i)+k-1),k=1,siznam(i)),'"'
+c     +          ,' valid=',valid(i)
+c              print*,' son nombre de parametres est:',descri(valid(i))
+c             detruite la case j
+              typnam(j)=vide
+              siznam(j)=0
+              extern(j)=0
+c             derniere case recopiee
+              ii=i
+              i=i+1
+              goto 7001
+            endif
+            j=j+1
+            goto 7002
+          endif
+        else
+c         case occupee par proc ou function ou external  on la garde
+          if(refnam(i).gt.isize)then
+c           tasse name
+            do k=1,siznam(i)
+              name(isize+k-1)=name(refnam(i)+k-1)
+            enddo
+            refnam(i)=isize
+          endif
+          isize=isize+siznam(i)
+c         derniere case recopiee
+          ii=i
+          if(adrgen(i).le.vide.and.listing)then
+            print*,'#####ATTENTION: PROCEDURE NON DEFINIE:',
+     &      (name(refnam(i)+j-1),j=1,siznam(i))
+     +      ,' adrgen=',adrgen(i)
+            j=adrgen(i)
+1000        continue
+            if(j.lt.vide)then
+              print*,'     apellee en:',j
+              j=gener(abs(j))
+              goto 1000
+            endif
+            nbudef=nbudef+1
+          endif
+c         on ne garde que le nombre de param
+          ptdesc=ptdesc+1
+          descri(ptdesc)=descri(valid(i))
+          j=valid(i)
+          n=descri(valid(i))
+          valid(i)=ptdesc
+c         teste si i est une variable externe
+          if(abs(typnam(i)).ne.proc
+     +    .and.abs(typnam(i)).ne.fentier
+     +    .and.abs(typnam(i)).ne.freel
+     +    .and.abs(typnam(i)).ne.fbool
+     +    .and.abs(typnam(i)).ne.fdouble
+     +    .and.abs(typnam(i)).ne.fchaine
+     +    .and.extern(i).ne.0
+     +    )then
+c            print*,'    "',(name(refnam(i)+k-1),k=1,siznam(i)),'"'
+c     +            ,'  n=',n,' valid(i)=',valid(i),' j=',j
+            do k=1,n
+              ptdesc=ptdesc+1
+              descri(valid(i)+k)=descri(j+k)
+            enddo
+          else
+            ptdesc=ptdesc+1
+            descri(ptdesc)=0
+          endif
+c          print*,i,' garde:"',(name(refnam(i)+k-1),k=1,siznam(i)),'"'
+c     +          ,' valid=',valid(i)
+        endif
+        i=i+1
+        goto 7001
+      endif
+      nbname=ii
+      nbcara=isize
+c      print*,'nbname=',nbname,' nbcara=',nbcara
+!};
+[valeur]={!
+c     affect a rval une valeur
+      if(typval.eq.990)then
+c       pi
+        typval=double
+        rval=3.14159265358979
+      elseif(typval.eq.991)then
+c       true,oui,vrais
+        typval=entier
+        ival=oui
+        rval=oui
+      elseif(typval.eq.992)then
+c       false,faux,non
+        typval=entier
+        ival=non
+        rval=non
+      else
+c      inconnu?
+        print*,'erreur valeur de ce mot_cle non implementee?..',typval
+        nberr=nberr+1
+      endif
+!};
+[flip_flop_code_generer]={!
+      codgen=.not.codgen
+!};
+[flip_flop_listing]={!
+      listing=.not.listing
+!};
+[fortran]={!
+      iadpro=oper(ptoper)
+      if(codgen)print*,'[fortran] nbparam=',cparam(ptoper)
+c     empile nombre de param effectifs (nombre entier)
+      call zgpshc(dble(cparam(ptoper)),entier,gener,sizgen,ptgen
+     +     ,rmem,mem,dmem,sizmem,adrval,codgen,faux)
+      call zggen1(ftn,gener,sizgen,ptgen,codgen,entier,' ')
+      ptoper=ptoper-1
+!};
+[init_fortran]={!
+      ptoper=ptoper+1
+      oper(ptoper)=ftn
+      cparam(ptoper)=0
+!};
+
+/*********************** actions pour erreures *********************/
+[errprog]      ={!
+      print*,'######### erreur: program faux'
+      nberr=nberr+1
+      goto 9998
+!};
+[errdata]      ={!
+      print*,'######### erreur: dans definition des data'
+     &              ,' recuperation sur ''/'' ou ''end'' '
+      nberr=nberr+1
+      goto 9998
+!};
+
+[errmotcle]      ={!
+      print*,'######### erreur:de mots cles'
+     &              ,' recuperation sur '';'' ou ''end'' '
+      nberr=nberr+1
+      goto 9998
+!};
+
+[errparenthese]  ={!
+      print*,'######## erreur de parenthesage'
+     &              ,' recuperation sur '';'' ou '')'' ou ''('' '
+      nberr=nberr+1
+      goto 9998
+!};
+
+[errident]       ={!
+      print*,'######## erreur: manque identificateur'
+     &              ,' recuperation sur '';'' ou ''end'' '
+      nberr=nberr+1
+      goto 9998
+!};
+
+[err_id_non_dcl] ={!
+      print*,'######## warning: identificateur non declare'
+      goto 9998
+!};
+
+[err_param_non_dcl] ={!
+      print*,'######## erreur: parameter non declare avant son'
+     +        ,' affectation'
+      nberr=nberr+1
+      goto 9998
+!};
+
+[err_id_deja_dcl]={!
+      print*,'######## warning identificateur deja declare'
+      goto 9998
+
+9998  continue
+      print*,'typval=',typval
+      if(sizden.gt.0.and.sizden.lt.255)then
+        print*,'        identificateur:''',ident(1:sizden),''''
+      endif
+      do i=1,80
+        buf(i:i)=' '
+      enddo
+      buf(ptbuf:ptbuf)='!'
+      write(*,8888)buf
+      listing=.true.
+!};
+.             

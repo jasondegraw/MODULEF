@@ -1,0 +1,1232 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.4.3 Mise en oeuvre</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.4.3 Mise en oeuvre">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1031 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1037 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1039 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1041 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1042 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1040 HREF="node16.html">1.4.4 Un exemple complet</A>
+<B>Sup.: </B> <A NAME=tex2html1038 HREF="node12.html">1.4 Le module APNOPO</A>
+<B> Préc.: </B> <A NAME=tex2html1032 HREF="node14.html">1.4.2 Arbre de l'appel de  APNOPO</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00343000000000000000>1.4.3 Mise en oeuvre</A></H2>
+<P>
+Ce programme est basé sur des <i> MOTS CLE</i> et travaille à partir d'un fichier de
+données contenant la liste correspondante (Mots-clés et valeurs
+associées). Une option permet de créer le fichier de données (ou de 
+commandes), une autre option permet alors de lire ce fichier et d'activer les requêtes qui y sont
+stockées. <P>
+<P>
+<H3><A NAME=SECTION00343100000000000000> Appel, bibliothèques et fichiers</A></H3>
+<P>
+La bibliothèque Modulef [<A HREF="node76.html#bibmod">Bernadou et al. 1988</A>] est organisée en plusieurs ensembles de programmes ou 
+(sous-)bibliothèques. Chacun de ceux-ci contient les programmes relatifs à un type d'application
+déterminée. Ainsi les programmes utilitaires de champ général sont dans la bibliothèque
+UTIL, ceux dédiés à la manipulation des Structures de Données sont dans UTSD, les mailleurs
+et modules traitant les maillages bidimensionnels sont dans NOP2, ceux traitant les maillages
+tridimensionnels sont dans NOP3, les programmes de maillage d'application non dédiée sont dans NOPO, ...,
+les programmes principaux sont dans PPAL, les utilitaires employés dans le système 
+conversationnel sont dans CONV et CONW, etc. <P>
+<P>
+<P>
+<P>
+Il y a 2 manières pour appeler le module <b> APNOPO</b>:
+<P>
+<UL><LI> via le préprocesseur <b> APNOXX</b>;
+<LI> directement.
+</UL>
+<P>
+<P>
+<P>
+Dans le premier cas, on devra réaliser l'édition de liens des bibliothèques CONV, CONW, NOP2,
+NOPO, UTSD, UTIL et UTIF (utilitaires généraux non portables) avec le programme APNOXX<A NAME=542>&#160;</A>. <P>
+<P>
+<P>
+<P>
+Dans le second cas, les bibliothèques utiles sont les mêmes que ci-dessus, si ce n'est les bibliothèques
+ CONV et CONW maintenant inutiles. <P>
+<P>
+<P>
+<P>
+Un programme d'appel, en FORTRAN 77, est à écrire  de la façon suivante: <P>
+<P>
+<UL><LI> COMMON M(LM) <P>
+Déclaration du super-tableau de travail M de LM mots
+<LI> EXTERNAL FFRONT <P>
+Déclaration de la  &quot;function&quot; utile
+<LI> CALL INITI(M,LM,IMPRE,NNN) <P>
+Initialisation de tout travail MODULEF
+<LI> CALL APNOPO(M,M,FFRONT) <P>
+L'appel du module
+<LI> STOP
+<LI> END
+</UL>
+<P>
+<P>
+<P>
+Les seuls arguments de ce module sont le super-tableau M et le nom formel d'une éventuelle
+fonction de projection. Les données sont contenues dans un fichier de commandes sous la 
+forme de mots-clés et des valeurs associées.  <P>
+<P>
+<P>
+<P>
+Suit la liste des mots-clés classés selon le niveau mentionné ci-dessus. Pour chaque valeur, on
+précise le type attendu (I: entier, A: character, R: réel, ...).
+<P>
+<H3><A NAME=SECTION00343200000000000000> Mots-clés</A></H3>
+<P>
+<P>
+<P>
+<b> COUR </b> : Définition des fonctions descriptives des courbes présentes.  <P>
+Cette donnée sera utilisée lors de la construction des lignes ou lors d'un redécoupage
+d'un maillage.<P>
+<P>
+<P>
+<P>
+<UL><LI> COUR<A NAME=548>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution 
+  <LI> Boucle de J=1 au nombre de descriptions:
+  <UL><LI>  'COURB<b>NN</b>(X,Y)  =   X*X + (Y-2)*(Y-2) -0.125;'  <BR> 
+    par exemple, l'équation de la courbe repérée par le numéro NN <BR> 
+    mettre l'expression entre ' et finir l'expression par ;
+  </UL> 
+  <LI> FIN (A) : indique la fin des données de ce mot-clé.
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Si on utilise la fonction FFRONT, ce mot-clé est inutile;  <P>
+<P>
+<LI> Les courbes peuvent avoir un numéro NN quelconque (de 1 à 99). La courbe de numéro NN sera 
+utilisée lorsque la référence de lignes (ou d'arêtes) NN sera rencontrée (voir les mots-clés 
+<b> LIGN</b> et <b> RETR</b>).
+</UL>
+<P>
+<b> POIN </b> : Définition des points caractéristiques<A NAME=557>&#160;</A>.
+<P>
+<P>
+<P>
+<UL><LI> POIN<A NAME=559>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NPOINT (I) : le nombre de points à décrire
+  <LI> Boucle de J=1 à NPOINT le nombre de points caractéristiques
+  <UL><LI>  NOP (I) : le numéro du point
+    <LI>  NOREF (I) : sa référence
+    <LI>  X (R) : son abscisse
+    <LI>  Y (R) : son ordonnée
+  </UL>
+  <LI> fin de la boucle J 
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Les points peuvent être donnés dans le désordre (grâce à NOP);  <P>
+<P>
+<LI> Si les points ne se prêtent pas à une saisie manuelle (de par leur nombre ou leur position) mais
+sont plus facile à saisir via un sous-programme, on peut utiliser le sous-programme <b> SPDPTS</b> qui sera
+appelé par le module <b> APNOPO</b>. Pour ce faire on devra:  <P>
+<P>
+<UL><LI> fixer NPOINT à la valeur - NPOINT et ne pas taper la boucle ci-dessus,
+<LI> fournir le sous-programme SPDPTS comme suit:  <P> 
+<P>
+SUBROUTINE SPDPTS(NPOINT,MPPOI,MNRPC,XY) <P>
+<P>
+avec <P>
+<P>
+NPOINT : le nombre de points (input)  <BR> 
+MPPOI(*) : le tableau entier indiquant que le point local I est le
+point global <b> J=MPPOI(I)</b> <BR> 
+MNRPC(*) : le tableau des références des points (indicés par I) <BR> 
+XY(2,*)  : le tableau réel des coordonnées des points (indicés par I), i.e. <BR> 
+X = XY(1,.), Y = XY(2,.)
+</UL></UL>
+<P>
+<b> LIGN </b> : Définition des lignes caractéristiques<A NAME=571>&#160;</A> à partir des points
+ caractéristiques (donnés auparavant via le mot-clé <b> POIN</b>).  <P>
+Chaque ligne est  construite à partir des points caractéristiques et est découpée en
+segments en accord avec les prescriptions contenues dans sa description. <P>
+<P>
+<P>
+<P>
+<UL><LI> LIGN<A NAME=574>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NDLM (I) : le nombre de lignes à décrire
+  <LI> Boucle de J=1 à NDLM le nombre de lignes caractéristiques
+  <UL><LI>  NOLIG (I) : le numéro de la ligne 
+    <LI>  NOELIG (I) : le nombre de points de la partition de la ligne (extrémités incluses)
+    <LI>  NEXTR1 (I) : le numéro du point extrémité 1 de la ligne
+    <LI>  NEXTR2 (I) : le numéro du point extrémité 2 de la ligne
+    <LI>  NOREF (I) : la référence de la ligne 
+    <LI>  NFFRON (I) : l'option de description de la géométrie de la ligne (cf. plus bas)
+    <LI>  RAISON (R) : la raison de la progression géométrique entre les points à insérer sur la ligne
+    <LI> si NFFRON = -1, boucle de K=1 à NOELIG -2
+    <DL COMPACT><DT> 
+<DD> NOEL(K) (I) : numéro des points (extrémités exclues) de la ligne
+<P>
+ </DL>
+    <LI> si NFFRON = -3:
+    <DL COMPACT><DT> 
+<DD> NOCE (I) : numéro du centre du cercle (dans la liste des points caractéristiques)
+<P>
+ </DL></UL>
+  <LI> fin de la boucle J 
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Les lignes peuvent être données dans le désordre (grâce à NOLIG);  <P>
+<P>
+<LI> NFFRON précise la géométrie de la ligne (i.e. la manière dont seront créés ses points 
+intermédiaires). On trouve 5 options: <P>
+<P>
+<DL COMPACT><DT>i
+<DD> NFFRON = 0 : La ligne est la droite joignant les points NEXTR1 et NEXTR2;
+<DT>ii
+<DD> NFFRON <b>&gt;</b> 0 : la ligne est décrite par la fonction FFRONT pour l'indice NOREFL ou par
+la courbe COURBE<b>JJ</b> avec JJ = NOREFL; <BR> 
+Dans ces cas, la ligne doit être décrite dans le <b> sens trigonométrique</b>.
+<DT>iii
+<DD> NFFRON = -1 : la ligne est définie comme l'ensemble des segment formés par les points
+NEXTR1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  NOEL(1),  NOEL(1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  NOEL(2), ... <BR> 
+...,  NOEL(NOELIG-2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  NEXTR2.
+<DT>iv
+<DD> NFFRON = -2 : la ligne est le cercle centré à l'origine passant par les points NEXTR1 et NEXTR2
+(attention au sens).
+<DT>v
+<DD> NFFRON = -3 : la ligne est le cercle de centre l'un des points caractéristiques (dont on donne le
+ numéro NOCE) passant par les points NEXTR1 et NEXTR2 (attention au sens).
+<P>
+ </DL> 
+<LI> Pour NFFRON = -2 ou -3, on définit un cercle. Attention cette information ne sert
+qu'à construire le maillage des lignes et est perdue par la suite; en conséquence, ceci n'empêche pas de
+donner une 
+référence non nulle à la ligne et de donner l'équation du cercle associé (mot-clé <b> COUR</b>) qui,
+de ce fait, pourra être utilisé, par exemple, en cas de redécoupage ou d'adjonction de noeuds 
+(mots-clés <b> RETR</b> ou <b> ADPO</b>).
+</UL>
+<P>
+<P>
+<P>
+Utilisant leur définition, le module <b> COLIGN</b>,  appelé par <b> APNOPO</b>, va construire la forme 
+discrétisée des lignes, c'est-à-dire l'ensemble des NOELIG-1  segments de droite correspondants. <P>
+Les lignes permettront de définir les contours (discrétisés) des domaines à mailler. Un contour sera 
+formé d'un ensemble de lignes donc de l'ensemble de leurs items.
+<P>
+<b> QUAC </b> : Appel du mailleur <b> QUACOO</b> qui correspond à une méthode 
+algébrique<A NAME=597>&#160;</A>
+dans le cas d'un quadrangle généralisé. Les données utiles sont le contour du domaine en terme
+de lignes (mot-clé <b> LIGN</b>).
+<P>
+<P>
+<P>
+<UL><LI> QUAC<A NAME=600>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU (I) : le niveau de la S.D. résultat
+  <LI> NUDSD (I) : le numéro de sous-domaine à affecter aux éléments créés
+  <LI> NBRELI (I) : le nombre de lignes du contour du domaine
+  <LI> NS1L (I) : le sens de parcours de la première ligne du contour: si NS1L = 1 , la ligne
+  sera parcourue de  NEXTR1 vers  NEXTR2, si NS1L = -1, la ligne
+  sera parcourue en sens inverse (de NEXTR2 vers NEXTR1)
+  <LI> Boucle de J=1 à NBRELI le nombre de lignes du contour
+  <UL><LI>  NOLIG(J) (I) : le numéro de la ligne J
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> IMAX (I) : le nombre de points du premier côté du quadrangle à mailler (extrémités incluses)
+  <LI> NQUAD (I): option de découpage des éléments (voir figures <A HREF="#figquac1">1.2</A>
+ à  <A HREF="#figquac21">1.5</A>):
+  <UL><LI> 1 : maillage en quadrangles,
+    <LI> 0 : maillage en triangles (choix de la meilleure diagonale pour couper les quadrangles),
+    <LI> -1 : idem avec traitement des coins topologiques du quadrangle initial,
+    <LI> -2 (-3) : maillage régulier (choix de la même diagonale pour chaque découpe de quadrangles) avec
+    traitement des coins,
+    <LI> -4 (-5) : maillage régulier sans traitement particulier des coins.
+  </UL></UL>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Deux lignes se suivant doivent avoir une extrémité commune;  <P>
+<P>
+<LI> Le nombre de points sur le contour doit être pair. En fait le domaine est identifié à un quadrilatère
+et le nombre de points sur 2 de ses côtés opposés  doit être  le même, par suite la connaissance 
+de IMAX suffit à définir le découpage; <P>
+<P>
+<LI> IMAX <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> 2, idem pour JMAX (l'équivalent de IMAX pour les 2 autres côtés, implicitement calculé).
+</UL>
+<P>
+ fig5bd.psfig:quac1Découpage régulierfig5be.psfig:quac11Autre choix
+<P>
+ fig5bf.psfig:quac2Autre découpagefig5bh.psfig:quac21Autre choix
+<P>
+<b> TRIC </b> : Appel du mailleur <b> TRICOO</b> qui correspond à une méthode 
+algébrique<A NAME=624>&#160;</A>
+dans le cas d'un triangle généralisé. Les données utiles sont le contour du domaine en terme
+de lignes (mot-clé <b> LIGN</b>).
+<P>
+<P>
+<P>
+<UL><LI> TRIC<A NAME=627>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU (I) : le niveau de la S.D. résultat
+  <LI> NUDSD (I) : le numéro de sous-domaine à affecter aux éléments créés
+  <LI> NBRELI (I) : le nombre de lignes du contour du domaine
+  <LI> NS1L (I) : le sens de parcours de la première ligne du contour: si NS1L = 1 , la ligne
+  sera parcourue de son extrémité NEXTR1 vers son extrémité NEXTR2, si NS1L = -1, la ligne
+  sera parcourue en sens inverse (donc de NEXTR2 vers NEXTR1)
+  <LI> Boucle de J=1 à NBRELI le nombre de lignes du contour
+  <UL><LI> NOLIG(J) (I) : le numéro de la ligne J
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> IMAX (I) : le nombre de points du premier côté du triangle à mailler (extrémités incluses)
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Deux lignes se suivant doivent avoir une extrémité commune;  <P>
+<P>
+<LI> Le nombre de points sur le contour doit être un multiple de 3. En fait le domaine est identifié à
+ un triangle et le nombre de points sur  ses côtés topologiques  doit être le même, par suite la connaissance 
+de IMAX suffit à déterminer complètement le découpage; <P>
+<P>
+<LI> IMAX <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> 2.
+</UL>
+<P>
+<b> TRIA  </b> : Appel du mailleur <b> TRIFRO</b> qui correspond à une méthode<A NAME=635>&#160;</A> frontale.
+Les données utiles sont le contour du domaine en terme de lignes
+(mot-clé <b> LIGN</b>). Il est possible de forcer des points
+internes. Par ailleurs, ce mailleur accepte des contours  
+à plusieurs composantes et permet de créer des maillages triangles
+ ou quadrangles contrôlés ou non.
+<P>
+<P>
+<P>
+<UL><LI> TRIA<A NAME=638>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE, NIVEAU, NUDSD, NBRELI, NPROPA comme pour le mot-clé TRIH
+  <LI> Boucle de J=1 à NBRELI le nombre de lignes du contour
+  <UL><LI>  NOLIG(J) (I) : le numéro de la ligne J du contour.
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> NCOMP, NBRINT comme pour le mot-clé TRIH
+  <LI> IOPT (I) : option de gestion du front (choix du segment de départ)
+  <UL><LI> 0 : création de triangles - option lente
+    <LI> 1 : création de triangles - option rapide  (conseillé)
+    <LI> 10 : création de triangles - option lente - version
+      contrôlée 
+    <LI> 11 : création de triangles - option rapide (conseillé) - version
+       contrôlée 
+    <LI> 20 : création de quadrangles - option lente
+    <LI> 21 : création de quadrangles - option rapide  (conseillé)
+    <LI> 30 : création de quadrangles - option lente - version
+       contrôlée 
+    <LI> 31 : création de quadrangles - option rapide (conseillé) - version
+       contrôlée 
+  </UL>
+  <LI> Si IOPT = 10, 11, 30 ou 31
+        <UL><LI> NOMFIC (C) : nom du fichier contenant le maillage initial
+        <LI> NIVEAU (I) : niveau de ce maillage
+        <LI> NOMFIC (C) : nom du fichier contenant une structure de
+          données B, indiquant pour chaque sommet du maillage
+          initial la densité du maillage en son voisinage
+
+<P>
+        <LI> NIVEAU (I) : niveau de cette structure de données B
+        </UL>
+<P>
+  <LI> Boucle de K=1 à NCOMP le nombre de composantes du contour
+  <UL><LI>  NTACO(K) (I) : le nombre de lignes de la composante K du contour (voir TRIH également).
+  </UL>
+  <LI> fin de la boucle K 
+  <LI> Boucle de L=1 à NBRINT le nombre de points internes fixés (si <b>&gt;</b> 0)
+  <UL><LI>  NUMPIN(L) (I) : le numéro du point interne L (cf. TRIH);
+    <LI>  DIAM(L) (R) : le diamètre souhaitable pour les triangles créés autour du point L.
+  </UL>
+  <LI> fin de la boucle L 
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+Ce mot-clé nécessite les mêmes données que le mot-clé suivant (TRIH), hormis le
+paramètre IOPT décrit ci-dessus.
+<P>
+<P>
+<P>
+<b> TRIH </b> : Appel du mailleur <b> TRIHER</b> qui correspond à une
+ méthode<A NAME=652>&#160;</A> de Voronoï.
+Les données utiles sont le contour du domaine en terme de lignes
+(mot-clé <b> LIGN</b>).
+Il est possible de forcer des points internes. Par ailleurs, ce
+mailleur accepte des contours  à plusieurs composantes et permet de
+générer des maillages triangles   contrôlés ou non.
+Dans sa version standard (non contrôlée) il permet de forcer des arêtes
+internes.
+<P>
+<P>
+<P>
+<UL><LI> TRIH<A NAME=655>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU (I) : le niveau de la S.D. résultat
+  <LI> NUDSD (I) : le numéro de sous-domaine à affecter aux éléments créés
+  <LI> NBRELI (I) : le nombre de lignes du contour du domaine
+  <LI> NPROPA (I) : type et coefficient de propagation (1 est une valeur possible, voir remarque)
+  <LI> Boucle de J=1 à NBRELI le nombre de lignes du contour
+  <UL><LI>  NOLIG(J) (I) : le numéro de la ligne J du contour décrit dans le sens direct pour
+    sa partie extérieure et dans le sens rétrograde pour ses éventuelles parties internes.
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> NCOMP (I) : le nombre de composantes connexes de la frontière<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> I.e. le nombre de trous +1, dans le
+  préprocesseur on demande d'ailleurs le nombre de trous et non ce nombre de composantes.)</I></FONT> 
+  <LI> NBRINT (I) : le nombre de points internes fixés
+  <LI> IOPT (I) : option de création des points internes:
+  <UL><LI> 0 : le mailleur ne place aucun point interne
+    <LI> 1 : le mailleur insère tous les points internes
+    <LI> -1 : le mailleur crée des points internes  en plus de ceux donnés
+
+      
+    <LI> 11 : création de triangles -  version contrôlée 
+
+<P>
+  </UL>
+
+<P>
+  <LI> Si IOPT =  11
+        <UL><LI> NOMFIC (C) : nom du fichier contenant le maillage initial
+        <LI> NIVEAU (I) : niveau de ce maillage
+        <LI> NOMFIC (C) : nom du fichier contenant une structure de
+          données B, indiquant pour chaque sommet du maillage
+          initial la densité du maillage en son voisinage
+        <LI> NIVEAU (I) : niveau de cette structure de données B
+        </UL>
+  <LI> Boucle de K=1 à NCOMP le nombre de composantes du contour
+  <UL><LI>  NTACO(K) (I) : le nombre de lignes de la composante K du contour. Cette composante est parcourue
+    dans le sens NEXTR1 vers NEXTR2 pour sa première ligne si NTACO(K) <b>&gt;</b> 0, en sens inverse sinon.
+  </UL>
+  <LI> fin de la boucle K 
+  <LI> Boucle de L=1 à NBRINT le nombre de points internes fixés (si <b>&gt;</b> 0)
+  <UL><LI>  NUMPIN(L) (I) : le numéro du point interne L (pris dans la liste des points définis au mot-clé
+     <b> POIN</b>);
+    <LI>  DIAM(L) (R) : le diamètre souhaitable pour les triangles créés autour du point L.
+  </UL>
+  <LI> fin de la boucle L 
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Deux lignes se suivant (sur une même composante du contour)
+  doivent avoir une extrémité commune;   <P>
+<P>
+<LI> Une ligne ne peut pas apparaître 2 fois dans le contour; <P>
+<P>
+<LI> Les points internes fixés permettent d'une part de forcer le
+  maillage à s'appuyer sur ces points et d'autre part à
+  spécifier la densité du maillage en leur voisinage (selon la
+  valeur de DIAM); 
+<LI> Le paramètre NPROPA est utile lors de la création des points
+  internes. Ceux-ci sont répartis de  manière géométrique si
+  NPROPA est positif et de façon arithmétique s'il est
+  négatif. 
+
+<P>
+
+<LI> La position des points internes est fonction de celle des points
+  de la frontière donnée. Un maillage fin au niveau de la
+  frontière induira un maillage fin à l'intérieur. Pour diluer
+  l'influence des données sur l'intérieur du domaine, on pourra
+  jouer sur la valeur de NPROPA (en fait sa valeur absolue <b>a</b>).  A
+  partir de <b>a</b> on calcule le coefficient de propagation comme <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif">. <P> 
+Ainsi <b>a=1</b> donne un effet
+neutre; pour <b> a=2,3,4,5 ...</b> on obtient successivement
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img8.gif"><b> =1.05, 1.10, 1.15, 1.20 ...</b>.
+<LI> En version standard (non contrôlée) le mailleur TRIH permet de
+  forcer des arêtes internes (ces arêtes peuvent intersecter les
+  composantes connexes).
+<LI> En version contrôlée, l'utilisateur doit fournir
+<UL><LI> la géométrie du domaine à mailler : les points et lignes
+   permettant de décrire les différentes composantes (il est
+   impératif que la référence des points soit négative)
+ <LI> un premier maillage de ce domaine
+ <LI> une structure de donnée de type B précisant la densité de
+   maillage souhaité au voisinage de chaque sommet du premier maillage
+ </UL></UL> 
+
+<P>
+
+<P>
+<b> MANU </b> : Appel du mailleur <b> CONOPO</b> qui correspond à une description manuelle<A NAME=690>&#160;</A>, i.e. à partir
+de points (mot-clé <b> POIN</b>).
+<P>
+<P>
+<P>
+<UL><LI> MANU<A NAME=693>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU (I) : le niveau de la S.D. résultat
+  <LI> NE (I) : le nombre d'éléments à créer
+  <LI> Boucle de J=1 à NE le nombre d'éléments
+  <UL><LI> NCGE (I) : le type de l'élément: 1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> point, 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> segment,
+     3 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> triangle, <BR> 4 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> quadrangle;
+    <LI> NUDSD (I) : le numéro de sous-domaine de l'élément
+    <LI> Boucle de K=1 au nombre de sommets de l'élément
+    <DL COMPACT><DT>.
+<DD> NUMSOM(K) (I) : le numéro des sommets de l'élément
+<P>
+ </DL>
+    <LI> fin de la boucle K 
+    <LI> Boucle de L=1 au nombre d'arêtes de l'élément  (si NTYP <b>&gt;</b> 2)
+    <OL><LI> NREFA(L) (I) : le numéro de référence des arêtes de l'élément
+    </OL>
+    <LI> fin de la boucle L 
+  </UL>
+  <LI> fin de la boucle J 
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> NUMSOM(*) est l'un des points de la liste créée avec le mot-clé <b> POIN</b>;  <P>
+<P>
+<LI> L'ordre des sommets et des arêtes est l'ordre standard de la S.D. NOPO; <P>
+<P>
+<LI> Les numéros de référence des arêtes permettront éventuellement des
+retriangulations (mot-clé <b> RETR</b>) avec projections sur une courbe (<b> FFRONT</b> ou fonctions interprétées).
+</UL>
+<P>
+<b> OBJE </b>: Appel du mailleur <b> CONOPO</b> dans le cas d'un seul élément.
+<P>
+<P>
+<P>
+<UL><LI> OBJE<A NAME=709>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU (I) : le niveau de la S.D. résultat
+  <LI> NCGE (I) : le type de l'élément: 1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> point, 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> segment,
+     3 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> triangle, <BR> 4 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> quadrangle;
+  <LI> IREF (I) : l'option pour l'affectation des références 
+  <UL><LI>  0 : toutes les références sont mises à 0
+    <LI>  1 : les références sont différenciées:  par exemple pour un triangle:
+    <OL><LI>  pour les sommets :  1, 2, 3
+      <LI>  pour les arêtes : 4, 5, 6.
+    </OL>
+    tandis  que pour un quadrangle, on aura:
+    <OL><LI>  pour les sommets :  1, 2, 3, 4
+      <LI>  pour les arêtes : 5, 6, 7, 8.
+    </OL></UL></UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Le numéro de sous-domaine est mis à 1;  <P>
+<P>
+<LI> Le mot-clé <b> NUME</b> peut être utilisé pour modifier les numéros; <P>
+<P>
+<LI> Ce module sert à faire très vite des tests très simples.
+</UL>
+<P>
+<b> BARR </b> : Appel du mailleur <b> CONOPO</b> pour créer des segments<A NAME=722>&#160;</A> à partir de la donnée d'un contour
+défini en terme de lignes.
+<P>
+<P>
+<P>
+<UL><LI> BARR<A NAME=724>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU (I) : le niveau de la S.D. résultat
+  <LI> NUDSD (I) : le numéro de sous-domaine à affecter aux éléments créés
+  <LI> NBRELI (I) : le nombre de lignes du contour du domaine
+  <LI> NS1L (I) : le sens de parcours de la première ligne du contour: si NS1L = 1, la ligne
+  sera parcourue de son extrémité NEXTR1 vers son extrémité NEXTR2, si NS1L = -1, la ligne
+  sera parcourue en sens inverse (donc de NEXTR2 vers NEXTR1)
+  <LI> Boucle de J=1 à NBRELI le nombre de lignes du contour
+  <UL><LI>  NOLIG(J) (I) : le numéro de la ligne J
+  </UL>
+  <LI> fin de la boucle J 
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Le contour est fermé ou non; 
+<LI> Les lignes se suivent.
+</UL>
+<P>
+<b> TRAN </b> : Appel du module <b> MODNOP</b> pour réaliser le maillage issu d'une translation<A NAME=732>&#160;</A>
+d'un maillage donné.
+<P>
+<P>
+<P>
+<UL><LI> TRAN<A NAME=734>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> NBNNF (I) : le nombre de numéros de référence à changer
+  <LI> NBNNSD (I) : le nombre de numéros de sous-domaine à changer
+  <LI> Boucle de J=1 à NBNNF (si NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de référence à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)  
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> Boucle de J=1 à NBNNSD (si NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de sous-domaine à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> TRANX (R) : la composante en x de la translation
+  <LI> TRANY (R) : la composante en y de la translation
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Si un numéro de référence indique la présence d'une courbe, on
+veillera à établir la cohérence entre la courbe initiale et la courbe transformée.  <P>
+</UL>
+<P>
+<b> ROTA </b> : Appel du module <b> MODNOP</b> pour réaliser le maillage issu de la rotation<A NAME=744>&#160;</A> d'un
+maillage donné.
+<P>
+<P>
+<P>
+<UL><LI> ROTA<A NAME=746>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> NBNNF (I) : le nombre de numéros de référence à changer
+  <LI> NBNNSD (I) : le nombre de numéros de sous-domaine à changer
+  <LI> Boucle de J=1 à NBNNF (si NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de référence à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> Boucle de J=1 à NBNNSD (si NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de sous-domaine à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J  
+  <LI> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> (R) : l'angle de rotation en <b> degré</b> 
+  <LI> XC (R) : l'abscisse du centre de rotation
+  <LI> YC (R) : son ordonnée
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Si un numéro de référence indique la présence d'une courbe, on
+veillera à établir la cohérence entre la courbe initiale et la courbe transformée.  <P>
+</UL>
+<P>
+<b> SYMD </b> : Appel du module <b> MODNOP</b> pour réaliser le maillage issu d'une symétrie<A NAME=757>&#160;</A> par rapport 
+à une droite d'un maillage donné.
+<P>
+<P>
+<P>
+<UL><LI> SYMD<A NAME=759>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> NBNNF (I) : le nombre de numéros de référence à changer
+  <LI> NBNNSD (I) : le nombre de numéros de sous-domaine à changer
+  <LI> Boucle de J=1 à NBNNF (si NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de référence à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> Boucle de J=1 à NBNNSD (si NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de sous-domaine à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J  
+  <LI> A (R) : les paramètres définissant la droite de symétrie donnée sous la forme AX + BY + C = 0.
+  <LI> B (R) : le second coefficient de l'équation de la droite
+  <LI> C (R) : son troisième coefficient
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Si un numéro de référence indique la présence d'une courbe, on
+veillera à établir la cohérence entre la courbe initiale et la courbe transformée.  <P>
+</UL>
+<P>
+<b> DILA </b> : Appel du module <b> MODNOP</b> pour réaliser le maillage issu de la dilatation<A NAME=769>&#160;</A> d'un
+maillage donné.
+<P>
+<P>
+<P>
+<UL><LI> DILA<A NAME=771>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> NBNNF (I) : le nombre de numéros de référence à changer
+  <LI> NBNNSD (I) : le nombre de numéros de sous-domaine à changer
+  <LI> Boucle de J=1 à NBNNF (si NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de référence à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> Boucle de J=1 à NBNNSD (si NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de sous-domaine à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J  
+  <LI> DILX (R) : le coefficient de dilatation dans la direction x
+  <LI> DILY (R) : le coefficient de dilatation dans la direction y
+  <LI> XINV (R) : l'abscisse d'un point invariant par cette transformation
+  <LI> YINV (R) : son ordonnée
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Si un numéro de référence indique la présence d'une courbe, on
+veillera à établir la cohérence entre la courbe initiale et la courbe transformée.  <P>
+</UL>
+<P>
+<b> Q4T<A NAME=779>&#160;</A>  </b> : Appel du module <b> QUATRI</b> pour découper<A NAME=782>&#160;</A> chaque quadrangle d'un maillage
+donné en quatre triangles.
+<P>
+<P>
+<P>
+<UL><LI> Q4T  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+</UL>
+<P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<b> RETR </b> : Appel du module <b> RETRIN</b> pour découper<A NAME=788>&#160;</A> chaque élément d'un maillage
+donné en sous-éléments du même type.
+<P>
+<P>
+<P>
+<UL><LI> RETR<A NAME=790>&#160;</A> (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat   
+  <LI> N (I) : le paramètre de subdivision
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Chaque élément est découpé en <b> N²</b> éléments du même type (N dans le cas
+d'un segment).  <P> 
+<LI> Ce module est capable de projeter sur les frontières &quot;courbes&quot; les points qu'il crée dans le cas
+où un numéro de référence (d'arête) associé à une courbe est rencontré. 
+<LI> Pour N = -1 et un maillage composé de triangles seulement, on construit le barycentre et on
+coupe chaque triangle en trois sous-triangles appuyés sur ce point.
+</UL>
+<P>
+<b> REGU </b> : Appel du module <b> REGMA2</b> pour régulariser<A NAME=797>&#160;</A> un maillage donné (par barycentrage).
+<P>
+<P>
+<P>
+<UL><LI> REGU<A NAME=799>&#160;</A> (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+</UL>
+<P>
+<P>
+<P>
+Pour IMPRE <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> <b> 5</b>, on donne l'histogramme des qualités des éléments triangulaires avant et après
+régularisation (La qualité d'un triangle est définie comme la
+valeur <b> Q = <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img11.gif"></b>  où
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> est un coefficient de normalisation tel que Q=1 pour un triangle équilatéral, <b>h</b> est le diamètre
+ de l'élément mesuré, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img13.gif"> est le rayon de son cercle inscrit: notons que Q augmente quand le triangle
+s'aplatit).<P>
+<P>
+<P>
+<P>
+<P>
+<b> AIGU </b> : Appel du module <b> AIGUNO</b> pour supprimer les angles non aigus<A NAME=805>&#160;</A> d'un maillage donné 
+composé de triangles.
+<P>
+<P>
+<P>
+<UL><LI> AIGU<A NAME=807>&#160;</A> (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+</UL>
+<P>
+<b> AFFL </b> : Appel du module <b> AFFNOP</b> pour affiner<A NAME=811>&#160;</A> localement un maillage donné autour de certains de ses
+sommets.
+<P>
+<P>
+<P>
+<UL><LI> AFFL<A NAME=813>&#160;</A> (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> NQUAD (I) : 1 : en découpant des quadrangles, on peut créer des triangles, 0 sinon.
+  <LI> LSAT (I) : le nombre de sommets à traiter
+  <LI> Boucle de J=1 à LSAT
+  <UL><LI> NUMSOM(J) (I) : le numéro du sommet J autour duquel on veut affiner
+  </UL>
+  <LI> fin de la boucle J 
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Chaque sommet est compté et donné autant de fois que l'on désire affiner en son
+voisinage.  <P> 
+</UL>
+<P>
+<b> NUME </b> : Appel du module <b> MODNOP</b> pour modifier des attributs (numéro de référence ou de
+ sous-domaine) dans un maillage donné.
+<P>
+<P>
+<P>
+<UL><LI> NUME<A NAME=822>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> NBNNF (I) : le nombre de numéros de référence à changer
+  <LI> NBNNSD (I) : le nombre de numéros de sous-domaine à changer
+  <LI> Boucle de J=1 à NBNNF (si NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de référence à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> Boucle de J=1 à NBNNSD (si NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de sous-domaine à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J  
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Si un numéro de référence indique la présence d'une courbe, on
+veillera à établir la cohérence entre la courbe initiale et la courbe transformée
+(au niveau des numéros de référence).  <P>
+</UL>
+<P>
+<b> RECO </b> : Appel du module <b> RECOLC</b> pour recoller<A NAME=832>&#160;</A> deux maillages et créer ainsi un nouveau maillage.
+<P>
+<P>
+<P>
+<UL><LI> RECO<A NAME=834>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ numéro 1
+  <LI> NIVEAU2 (I) : le niveau de la S.D. de départ numéro 2
+  <LI> NIVEAU3 (I) : le niveau de la S.D. résultat du recollement 
+  <LI> EPS (R) :  la précision du recollement (0.01 par exemple)
+  <LI> IOPT (I) : l'option de recollement: 0 recollement géométrique, 1 recollement physique.
+  <LI> NBNNF (I) : le nombre de numéros de référence à changer
+  <LI> NBNNSD (I) : le nombre de numéros de sous-domaine à changer
+  <LI> Boucle de J=1 à NBNNF (si NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de référence à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J 
+  <LI> Boucle de J=1 à NBNNSD (si NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NANCIEN(J) (I) : le numéro de sous-domaine à changer
+    <LI> NOUVEAU(J) (I) : le numéro à associer aux items repérés <BR> par NANCIEN(J)
+  </UL>
+  <LI> fin de la boucle J  
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Le recollement géométrique consiste à identifier les points en ne tenant compte que de leurs
+positions. <P>
+<LI> Par opposition, le recollement physique consiste à identifier les points en tenant compte de leur
+position et de leur numéro de référence (deux points sont reconnus identiques si leurs
+positions sont les mêmes et si leurs références sont les mêmes). <P>
+<P>
+</UL>
+<P>
+<P>
+<P>
+En jouant sur l'option de recollement, on pourra réaliser des 'fissures'.
+<P>
+<P>
+<P>
+<b> ADPO </b> : Appel du module <b> ADPNOP</b> pour définir les noeuds<A NAME=976>&#160;</A> 
+sur un maillage donné (un maillage non traité de la sorte aura ses noeuds identiques à
+ses sommets).
+<P>
+<P>
+<P>
+<UL><LI> ADPO<A NAME=848>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> N1 (I) :  le nombre de noeuds sur les arêtes (extrémités exclues)
+  <LI> ISET (I) : le nombre de noeuds internes à chaque triangle
+  <LI> ISEQ (I) : le nombre de noeuds internes à chaque quadrangle
+  <LI> NOESOM (I) :  1 les sommets sont des noeuds, 0 sinon
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Il n'est plus possible d'activer les mots-clés précédents, par suite ce mot-clé est à
+appeler quand l'ensemble de la géométrie a été traité. <P> 
+<LI> Une renumérotation est souhaitable après cette opération
+<P>
+</UL>
+<P>
+<P> 
+<P>
+<P>
+<P>
+<P>
+<b> EXTR </b> : Appel du module <b> TRCOAC</b> pour construire une S.D. <b> NOPO</b> contenant les arêtes
+de numéro de  référence donné.
+<P>
+<P>
+<P>
+<UL><LI> EXTR<A NAME=860>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> NBNNF (I) : le nombre de numéros de référence d'arête à considérer
+  <LI> Boucle de J=1 à NBNNF (si NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NREF(J) (I) : le numéro de référence des arêtes à retenir
+  </UL>
+  <LI> fin de la boucle J 
+</UL>
+<P>
+<b> RENC </b> : Appel du module <b> GIBBS</b> pour renuméroter<A NAME=866>&#160;</A> les noeuds d'un maillage.
+<P>
+<P>
+<P>
+<UL><LI> RENC<A NAME=869>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Ce mot-clé vient généralement juste avant la sauvegarde du maillage final sur fichier. <P>
+<P>
+</UL>
+<P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<b> RENE </b> : Appel du module <b> GIBBS</b> pour renuméroter<A NAME=875>&#160;</A> les éléments et les noeuds d'un maillage.
+<P>
+<P>
+<P>
+<UL><LI> RENE<A NAME=878>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Ce mot-clé vient généralement juste avant la sauvegarde du maillage final sur fichier. <P>
+<P>
+</UL>
+<P>
+<b> COUL </b> : Appel du module <b> COULE1</b> pour renuméroter<A NAME=884>&#160;</A> les éléments par coloriage.
+<P>
+<P>
+<P>
+<UL><LI> COUL<A NAME=886>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NIVEAU1 (I) : le niveau de la S.D. de départ
+  <LI> NIVEAU2 (I) : le niveau de la S.D. résultat
+  <LI> LVECT (I) : le nombre maximal d'éléments par couleur
+  <LI> NLC (I) : le nombre de frontières courbes décrites
+  <LI> NOMTAB (A) : le nom du tableau qui sera associé à la S.D.
+  <LI> Boucle de J=1 à NLC le nombre de lignes courbes
+    <UL><LI> NREF(J) (I) le numéro de référence de la ligne J
+    </UL> 
+  <LI> fin de la boucle J
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Ce mot-clé permet de regrouper les éléments d'un maillage en paquets disjoints, par suite, il
+permet d'envisager un calcul, par exemple des matrices élémentaires, sur super-calculateurs.
+</UL>
+<P>
+<b> SAUV </b> : Appel du module <b> SAUVER</b> pour reporter<A NAME=894>&#160;</A> sur fichier un maillage résidant en mémoire centrale.
+<P>
+<P>
+<P>
+<UL><LI> SAUV<A NAME=896>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NINOPO (I) : le niveau de la S.D. à sauver sur fichier
+  <LI> NTNOPO (I) : le nombre de tableaux à associer à la S.D. (le plus souvent 0)
+  <LI> NOM    (A) : le nom du fichier de sauvegarde
+  <LI> Boucle de J=1 à NTNOPO  (si NTNOPO <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img14.gif">)
+  <UL><LI> NOMTAB (A) : le nom du tableau J (4 caractères)
+    <LI> NTYP (I) : son type
+    <LI> LONG (I) : son nombre de <b> mots</b> 
+    <LI> Boucle de K=1 au nombre de variables
+    <UL><LI>  VAL(K) (NTYP) : les variables du tableau
+    </UL>  
+    <LI> fin de la boucle K  
+    <LI> COMMENT (A) : commentaire sur le contenu du tableau J
+  </UL>
+  <LI> fin de la boucle J 
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Ce mot-clé peut être activé à tout moment pour sauver un maillage
+partiel ou final. <P>
+<P>
+<LI> Les éventuelles courbes définies en tant que fonctions interprétées sont stockées 
+automatiquement dans la S.D. en tant que tableaux associés.
+<P>
+</UL>
+<P>
+<b> INTR </b> : Appel du module <b> SDREST</b> pour introduire<A NAME=907>&#160;</A> en mémoire centrale un maillage résidant sur un 
+fichier.
+<P>
+<P>
+<P>
+<UL><LI> INTR<A NAME=909>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NINOPO (I) : le niveau de la S.D. après introduction en mémoire
+  <LI> NOM    (A) : le nom du fichier contenant la S.D.
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Pour être utilisables par les modules de transformations géométriques, les maillages
+ainsi introduits doivent être de type P1, i.e., leurs seuls noeuds sont leurs sommets. <P>
+<P>
+<LI> Les éventuelles courbes définies en tant que fonctions interprétées sont restaurées
+automatiquement et ajoutées à celles déjà présentes.
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> TUER </b> : Appel du module <b> TUERSD</b> pour supprimer de la mémoire une ou plusieurs Structures de Données
+de maillage.
+<P>
+<P>
+<P>
+<UL><LI> TUER<A NAME=917>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  pour l'exécution  
+  <LI> NBRE (I) : le nombre de S.D. à &quot;tuer&quot;
+  <LI> Boucle de J=1 à NBRE
+  <UL><LI> NIVEAU(J) (I) : le niveau de la S.D. J à supprimer des tables
+  </UL>
+  <LI> fin de la boucle J 
+</UL>
+<P>
+<P>
+<P>
+Remarque: <P>
+<P>
+<P>
+<P>
+<UL><LI> Ce mot-clé peut être activé pour économiser de la place mémoire.
+</UL>
+<P>
+<b> IMPR </b> : Appel du module <b> IMNOPO</b> pour imprimer<A NAME=925>&#160;</A> le contenu d'une Structure de Données de maillage.
+<P>
+<P>
+<P>
+<UL><LI> IMPR<A NAME=927>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> IMPRE (I) : paramètre d'impression  de la S.D. lors de l'exécution  
+  <LI> NINOPO (I) : le niveau de la S.D. à imprimer
+</UL>
+<P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<b> DESS </b> : Appel du module <b> TRNOPO</b> pour dessiner<A NAME=931>&#160;</A> un maillage.
+<P>
+<P>
+<P>
+<UL><LI> DESS<A NAME=933>&#160;</A>  (A) : le mot-clé à activer 
+  <LI> ITERM1  (I) : le numéro du terminal dans la nomenclature de <i> votre</i> 
+  installation du logiciel F3D
+  <LI> ITERM2  (I) : mettre 0
+  <LI> IOPT  (I) : l'option de tracé du maillage: 1 le maillage, 2 le contour, 3 les frontières 
+   référencées, 4 le maillage shrinké.
+  <LI> NIVEAU (I) : le niveau de la S.D. à dessiner
+</UL>
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> Le couple (ITERM1, ITERM2) sert à définir la console de visualisation. <P>
+<P>
+<LI> On utilisera plutot le préprocesseur <b> TRNOXX</b> pour visualiser ses maillages. <P>
+<P>
+<LI> Par suite, en supprimant ce mot-clé des possibilités de <b> APNOPO</b>, on évitera de charger les
+bibliothèques graphiques au moment où l'on conçoit les maillages.
+</UL>
+<P>
+<P>
+<P>
+<P>
+<P>
+<b> FIN  </b>  : requête pour terminer le travail.
+<P>
+<P>
+<P>
+<UL><LI> FIN<A NAME=942>&#160;</A>   (A) : le mot-clé à activer 
+</UL>
+<P>
+Dans le préprocesseur <b> APNOXX</b>, on trouve de plus les mots-clés suivants:  <P>
+<P>
+<P>
+<P>
+<b> LIRE </b>: requête pour demander la<A NAME=947>&#160;</A> lecture d'un autre fichier de données (construit selon le même format).
+<P>
+<b> CONT </b> : requête pour supprimer les contrôles<A NAME=949>&#160;</A> de cohérence entre les données fournies.
+<P>
+<b> MENU </b> : requête permettant d'obtenir la liste des mots-clés du menu<A NAME=951>&#160;</A>.
+<P>
+<P>
+<P>
+Remarques: <P>
+<P>
+<P>
+<P>
+<UL><LI> ? ou n'importe quoi : aiguille sur le mot-clé <b> MENU</b>.  <P>
+<P>
+<P>
+<P>
+<LI> En cas d'erreur, le mot-clé <b> MENU</b> est sélectionné. 
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1031 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1037 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1039 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1041 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1042 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1040 HREF="node16.html">1.4.4 Un exemple complet</A>
+<B>Sup.: </B> <A NAME=tex2html1038 HREF="node12.html">1.4 Le module APNOPO</A>
+<B> Préc.: </B> <A NAME=tex2html1032 HREF="node14.html">1.4.2 Arbre de l'appel de  APNOPO</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,125 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Notions de masques et de fenêtres</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Notions de masques et de fenêtres">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1435 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1441 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1443 HREF="node76.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1445 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1446 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node75.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node75.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node75.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1444 HREF="node76.html">3.2 Instructions graphiques  2D</A>
+<B>Sup.: </B> <A NAME=tex2html1442 HREF="node74.html"> Création d'une image 2D</A>
+<B> Préc.: </B> <A NAME=tex2html1436 HREF="node74.html"> Création d'une image 2D</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05310000000000000000> Notions de masques et de fenêtres</A></H1>
+<P>
+   Nous avons cité plus haut l'indépendance du logiciel FORTRAN 3D vis-à-vis du type
+de terminal utilisé. Nous avons également parlé d'écran virtuel où l'on construisait 
+l'objet avant de produire l'image.
+  Il s'agit ici dans un premier temps d'indiquer les coordonnées de cet écran dans un 
+système d'unités au choix de l'utilisateur (Angström, centimètre, kilomètre, 
+année-lumière !...) en rapport avec les dimensions de l'objet réel. C'est le MASQUE. <P>
+  Si on désire que l'objet tout entier soit visualisé, il faudra que tous ses points
+soient à l'intérieur du masque<A NAME=2858>&#160;</A>. Si le MASQUE est trop grand, l'objet paraîtra petit, et
+si les dimensions  de  l'objet  dépassent  celles du  MASQUE,  on ne le verra pas 
+en entier. Travaillant ainsi dans le système de coordonnées et d'unités de l'objet, 
+on supprime avantageusement la notion de coordonnées écran.  <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE MASQU2(XMIN, XMAX, YMIN, YMAX)
+      REAL XMIN, XMAX, YMIN, YMAX
+</PRE>
+<P>
+ Définit un<A NAME=2859>&#160;</A> masque rectangulaire dont le point bas gauche est le point (XMIN, YMIN)
+et le coin haut droit est le point (XMAX, YMAX).
+   Par défaut ce masque est égal au cadre défini sur la surface de visualisation.
+   On ne retient de l'objet que les parties intérieures à ce masque. <P>
+<P>
+ zoom1.pszoom2.psfig:471fig:471bDessin initialZoom par changement de masque
+<P>
+
+<P>
+  Il faut, dans un second temps, définir un cadre sur la surface de visualisation
+qui va contenir l'image contenue dans le masque. Dans le cas d'un objet plan, ce
+cadre est défini à l'aide des sous-programmes suivants : <P>
+<P>
+<PRE>      SUBROUTINE FENTR2(XMIN, XMAX, YMIN, YMAX)
+      REAL XMIN, XMAX, YMIN, YMAX
+</PRE>
+<P>
+   Définit un<A NAME=2866>&#160;</A> cadre sur<A NAME=2867>&#160;</A> la surface de visualisation dont le coin bas gauche est le 
+point (XMIN, YMIN) et le coin haut droit est le point (XMAX, YMAX). Ces 
+coordonnées sont exprimées en centimètres.  <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE RFENTR(PXMIN, PXMAX, PYMIN, PYMAX)
+      REAL PXMIN, PXMAX, PYMIN, PYMAX
+</PRE>
+<P>
+   Définit un<A NAME=2868>&#160;</A> cadre sur la surface de visualisation dont le coin bas gauche est le 
+point (PXMIN, PYMIN) et le coin haut droit est le point (PXMAX, PYMAX). Ces 
+coordonnées sont exprimées en pourcentage de l'écran réel.  <P>
+<P>
+<P>
+<P>
+   Pour certaines applications particulières, il peut être souhaitable de ne pas tenir 
+compte du découpage défini par MASQU2.  Il est possible de gérer cet indicateur par:
+<P>
+<PRE>      SUBROUTINE CLIP(FLAG)
+      LOGICAL FLAG
+</PRE>
+<P>
+   Permet de<A NAME=2869>&#160;</A> supprimer le découpage<A NAME=2870>&#160;</A>  défini  par  MASQU2 si FLAG vaut .FALSE. <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE CLIPHD(FLAG)
+      LOGICAL FLAG
+</PRE>
+<P>
+ Découpage hardware, c'est-à-dire découpage (clipping<A NAME=2871>&#160;</A>) sur la<A NAME=2872>&#160;</A> fenêtre (au lieu du masque).   <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1435 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1441 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1443 HREF="node76.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1445 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1446 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node75.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node75.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node75.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1444 HREF="node76.html">3.2 Instructions graphiques  2D</A>
+<B>Sup.: </B> <A NAME=tex2html1442 HREF="node74.html"> Création d'une image 2D</A>
+<B> Préc.: </B> <A NAME=tex2html1436 HREF="node74.html"> Création d'une image 2D</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

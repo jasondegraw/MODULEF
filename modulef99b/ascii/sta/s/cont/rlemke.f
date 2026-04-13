@@ -1,0 +1,145 @@
+      SUBROUTINE RLEMKE (M)
+C
+C***********************************************************************
+C     BUT : RESOLUTION PAR LA METHODE DE PIVOTAGE DE LEMKE POUR LES
+C           PROBLEMES DE CONTACT ET FROTTEMENT.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, JUIN 1990                    :
+C-----------------------------------------------------------------------
+C
+      LOGICAL          ACTGFR,CDFROT,CDUNS,PROF
+      INTEGER          M(*)
+      DOUBLE PRECISION DLAMDA
+      COMMON /ALMUA /  NEMUA , NMUA0,IAMUA0,LMUA0, NMUA1,IAMUA1,LMUA1,
+     .                         NMUA2,IAMUA2,LMUA2, NMUA3,IAMUA3,LMUA3,
+     .                         NMUA4,IAMUA4,LMUA4, NMUA5,IAMUA5,LMUA5
+      COMMON /ALB   /  NEB   , NB__0,IAB__0,LB__0, NB__1,IAB__1,LB__1,
+     .                         NB__2,IAB  2,LB__2, NB__3,IAB__3,LB__3,
+     .                         NB__4,IAB__4,LB__4
+      COMMON /ALCTFR/  NECTFR, NCTF0,IACTF0,LCTF0, NCTF1,IACTF1,LCTF1,
+     .                         NCTF2,IACTF2,LCTF2, NCTF3,IACTF3,LCTF3,
+     .                         NCTF4,IACTF4,LCTF4, NCTF5,IACTF5,LCTF5,
+     .                         NCTF6,IACTF6,LCTF6, NCTF7,IACTF7,LCTF7,
+     .                         NCTF8,IACTF8,LCTF8, NCTF9,IACTF9,LCTF9,
+     .                         NCTFA,IACTFA,LCTFA, NCTFB,IACTFB,LCTFB,
+     .                         NCTFC,IACTFC,LCTFC, NCTFD,IACTFD,LCTFD
+      COMMON /CTFPAR/  NTDL,CTFPA1(6),NBNC,CTFPA2(2),NBNS,CTFPA3(4)
+      COMMON /CTFLOG/  PROF,CTFLO1,CDUNS,CTFLO2,CDFROT,ACTGFR,CTFLO3(9)
+      COMMON /CTFRES/  IBID0,CTFRE1(15),DLAMDA,CTFRE2(3)
+      COMMON /CTFINT/  IBID1,CTFIN1,NLIGA1,NBELA1,CTFIN2(7)
+C
+      IMPRE = IINFO ('BAVARD')
+      IW    = IINFO ('I')
+      IF (IMPRE.GT.0)  WRITE (IW,'(1X,72(''&'')/'' MODULE RLEMKE : RESOL
+     .UTION PAR LA METHODE DE LEMKE''///)')
+C
+C - - IMPRESSIONS DE DEPART ET
+C - - EVENTUELLE LECTURE DU MAJORANT LAMBDA DES DEPLACEMENTS TANGENTIELS
+C
+      WRITE (IW,'(/8X,72(''+'')/8X,''* RESOLUTION DU SYSTEME LINEAIRE'',
+     .24X,''METHODE DE LEMKE'')')
+      IF (CDUNS .OR. .NOT.CDFROT)  THEN
+         CALL LIBRSP (SLAMDA)
+         DLAMDA = DBLE (SLAMDA)
+         WRITE (IW,'(49X,''PARAMETRE LAMBDA'',E15.6)')  SLAMDA
+      END IF
+C
+C - - RECUPERATION DE LA MATRICE A POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,11)
+      IF (PROF)  THEN
+         CALL TROUVE (NTY,'*LR0',IALIGN,LLIG,NUMC,M)
+         CALL TROUVE (NTY,'*CR0',IACOLN,LCOL,NUMC,M)
+      ELSE
+         WRITE (IW,'(///''  %% ERREUR RLEMKE : AMAT NON PREVUE...'')')
+         CALL ARRET (304)
+      END IF
+C
+C - - RECUPERATION DU SECOND MEMBRE SM (B-D) POUR LES RESIDUS
+C
+      CALL ANEMZO (M, 8)
+      IASM   = IAB__4
+C
+C - - RECUPERATION DU SECOND MEMBRE SMCL (B-R) POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,10)
+      IASMCL = IAB__4
+C
+C - - RECUPERATION DU VECTEUR DEPLACEMENTS UNT (B-S) POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,12)
+      IAUNT  = IAB__4
+C
+C - - RECUPERATION DES TABLEAUX DE LA S.D CTFR DU CONTACT/FROTTEMENT
+C
+      CALL ANEMZO (M,6)
+C
+C - - TABLEAUX RES DES RESIDUS
+C
+      NDTDL = 2*NTDL
+      CALL READRE (5,'*RE0',IARES ,NDTDL,M,NSS)
+C
+C - - ADRESSAGES COMPLEMENTAIRES
+C
+      LU3   = NLIGA1-2
+      LIC   = 2*LU3
+      LG1   = NBNS*NBNS
+      LB1   = NDTDL*NBNS
+*
+      CALL READRE (2,'*A_1',IAA1  ,NBELA1,M,NSS)
+      CALL READRE (2,'*F_1',IAF1  ,  NBNS,M,NSS)
+      CALL READRE (5,'*U_2',IAU2  , NDTDL,M,NSS)
+      CALL READRE (2,'*U_3',IAU3  ,   LU3,M,NSS)
+      CALL READRE (1,'*IC_',IAIC  ,   LIC,M,NSS)
+      CALL READRE (2,'*G_1',IAG1  ,   LG1,M,NSS)
+      CALL READRE (5,'*B_1',IAB1  ,   LB1,M,NSS)
+      CALL READRE (5,'*C_1',IAC1  ,   LB1,M,NSS)
+      CALL READRE (1,'*ICB',IABASE,   LIC,M,NSS)
+      CALL READRE (5,'**TR',IATRAV, NDTDL,M,NSS)
+C
+C - - RESOLUTION LEMKE
+C
+      INDICE = 1
+      IF (INDICE.EQ.1)  THEN
+         WRITE (IW,'(//''    %% RESOLUTION PAR LA METHODE DE LEMKE NON I
+     .MPLEMENTEE...'')')
+         CALL ARRET (310)
+      END IF
+**      CALL DLEMKE (M(IAMUA5),M(IAMUA4),M(IALIGN),M(IACOLN),M(IAUNT ),
+**     .             M(IASMCL),M(IACTFD),M(IACTF7),M(IACTFA),M(IACTFB),
+**     .             M(IAA1  ),M(IAF1  ),M(IAU2  ),M(IAU3  ),M(IAIC  ),
+**     .             M(IAG1  ),M(IAB1  ),M(IAC1  ),M(IABASE),M(IATRAV))
+C
+C - - RESIDUS ET IMPRESSIONS
+C
+      CALL ECRMAR (M,M(IAMUA5))
+      CALL RESIDP (M,M(IAMUA5),M(IAMUA4),M(IALIGN),M(IACOLN),M(IAUNT ),
+     .               M(IASM  ),M(IARES ))
+      CALL IMRESI (M,M(IACTFD),M(IARES ),M(IATRAV),M(IATRAV-1+NTDL))
+C
+**      IF (IMPRE.GE.6)  CALL IMPLMK (M,M(IAMUA5),M(IAMUA4),M(IALIGN),
+**     .                                M(IACOLN),M(IAUNT ),M(IASM  ),
+**     .                                M(IACTFA),M(IACTFB),M(IACTFC))
+C
+C - - TERMINAISON DU TRAVAIL
+C
+      CALL TUER   ('**TR',M)
+      CALL TUER   ('*A_1',M)
+      CALL TUER   ('*F_1',M)
+      CALL TUER   ('*U_2',M)
+      CALL TUER   ('*U_3',M)
+      CALL TUER   ('*IC_',M)
+      CALL TUER   ('*G_1',M)
+      CALL TUER   ('*B_1',M)
+      CALL TUER   ('*C_1',M)
+      CALL TUER   ('*ICB',M)
+      CALL ACABAM (M, 6,1)
+      CALL ACABAM (M, 8,0)
+      CALL ACABAM (M,10,0)
+      CALL ACABAM (M,11,0)
+      CALL ACABAM (M,12,1)
+C
+      IF (IMPRE.GT.0)  WRITE (IW,'(//'' FIN DU MODULE RLEMKE''/1X,72(''&
+     .'')/)')
+C
+      END

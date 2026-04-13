@@ -1,0 +1,67 @@
+      SUBROUTINE NOFORW(M)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : TRANSFORME UNE S.D  QUELCONQUE NON FORMATTEE EN UNE S.D
+C ---    FORMATTEE OU EFFECTUE L'OPERATION INVERSE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  RESTRICTION  : LA S.D DOIT ETRE EN ACCES SEQUENTIEL
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*72 NOMFI1,NOMFI2
+      CHARACTER*4 OUINON
+      LOGICAL ITEST,ISORT
+      DIMENSION M(*)
+   90 FORMAT(1X,15('*')/' APPEL DE NOFOSD : ( FORMATAGE-DEFORMATAGE',
+     +      ' DES S.D. ) ' /1X,15('*')/)
+  100 FORMAT(' --  CREER UNE S.D. NON FORMATEE A PARTIR D''UNE S.D.',
+     +       ' FORMATEE (OUI-NON) ? ')
+  110 FORMAT(' --  CREER UNE S.D. FORMATEE A PARTIR D''UNE S.D.',
+     +       ' NON FORMATEE (OUI-NON) ? ')
+  120 FORMAT(' -- NOM DU FICHIER DE LA S.D.E. INITIALE ')
+  130 FORMAT(' -- NOM DU FICHIER DE LA S.D.S. FINALE ')
+      IMPRIM  = IINFO('I')
+      WRITE(IMPRIM,90)
+   50 CONTINUE
+      WRITE(IMPRIM,100)
+      CALL LIBMAJ(OUINON)
+      CALL REPONS(OUINON,ITEST,ISORT)
+      IF (ISORT) GO TO 50
+      IF (ITEST) THEN
+         NOPT = -1
+      ELSE
+   20   CONTINUE
+        WRITE(IMPRIM,110)
+        CALL LIBMAJ(OUINON)
+        CALL REPONS(OUINON,ITEST,ISORT)
+        IF (ISORT) GO TO 20
+        IF (ITEST) THEN
+           NOPT = 1
+        ELSE
+           STOP
+        ENDIF
+      ENDIF
+    2 WRITE(IMPRIM,120)
+      CALL LIBCAR(NOMFI1)
+      WRITE(IMPRIM,130)
+      CALL LIBCAR(NOMFI2)
+      NIVSD = 1
+      NFIC1 = 50
+      NFIC2 = 51
+C
+C      OUVERTURE DES FICHIERS
+C      -----------------------
+      IF (NOPT .GE. 0) THEN
+         CALL TRUNIT(NFIC1)
+         CALL OUVRIR(NFIC1,NOMFI1,'OLD,UNFORMATTED',0,IOSTAT)
+         IF (IOSTAT.NE.0) GOTO 2
+         CALL TRUNIT(NFIC2)
+         CALL OUVRIS(NFIC2,NOMFI2,' ',0)
+      ELSE
+         CALL TRUNIT(NFIC1)
+         CALL OUVRIR(NFIC1,NOMFI1,'OLD',0,IOSTAT)
+         IF (IOSTAT.NE.0) GOTO 2
+         CALL TRUNIT(NFIC2)
+         CALL OUVRIS(NFIC2,NOMFI2,'UNFORMATTED',0)
+      ENDIF
+      CALL NOFOSD(M,M,M,NFIC1,NFIC2,NIVSD,NOPT)
+      CLOSE(NFIC1)
+      CLOSE(NFIC2)
+      END

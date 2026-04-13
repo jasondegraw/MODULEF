@@ -1,0 +1,623 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.2 Programmation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.2 Programmation">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html763 HREF="node27.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html767 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html769 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html771 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html772 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node28.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node28.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node28.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html770 HREF="node29.html">5 Utilitaires divers</A>
+<B>Sup.: </B> <A NAME=tex2html768 HREF="node26.html"> Structures de Données</A>
+<B> Préc.: </B> <A NAME=tex2html764 HREF="node27.html">4.1 Utilisation</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04420000000000000000>4.2 Programmation</A></H1>
+
+<A NAME=2088>&#160;</A>
+<P>
+Le <em> programmeur</em> doit
+connaître la représentation interne des SD,
+ainsi que les utilitaires qui les manipulent.
+<P>
+<H2><A NAME=SECTION04421000000000000000> Représentation interne des SD</A></H2>
+
+<A NAME=2091>&#160;</A>
+<A NAME=part2sdri>&#160;</A>
+<P>
+Une SD est un ensemble de tableaux,
+présents en mémoire centrale
+ou non. La signification des informations contenues dans ces tableaux
+dépend du type de la SD (partie <A HREF="node34.html#part3"> iii</A>). Ainsi,
+une SD de type <tt> NOPO</tt> contient un maillage,
+une SD de type <tt> MUA</tt> contient une matrice ``profil'',
+etc...
+<P>
+Cette section décrit les noms de ces tableaux et leurs contenus
+respectifs.
+<P>
+<H3><A NAME=SECTION04421100000000000000> Identification des tableaux d'une SD </A></H3>
+
+<A NAME=2098>&#160;</A>
+<P>
+Lorsqu'il est présent en mémoire centrale,
+un tableau faisant partie d'une SD est un tableau dynamique.
+Son nom est formé de quatre caractères :
+<P>
+<UL><LI> Les deux premiers caractères du type de la SD.
+<LI> Le caractère <tt> NUMALP(NI)</tt> (p. <A HREF="node31.html#UTNUMALP"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>),
+      où <tt> NI</tt> est le niveau de la SD.
+<LI> Le caractère <tt> NUMALP(I)</tt> (p. <A HREF="node31.html#UTNUMALP"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>),
+      où <tt> I</tt> est le rang du tableau
+      (compté à partir de 0).
+</UL>
+<P>
+Par exemple, lorsqu'une SD de type <tt> MAIL</tt> et de niveau 0
+est lue en mémoire centrale, 22 tableaux dynamiques sont présents :
+<tt> MA00</tt>, <tt> MA01</tt>, ..., <tt> MA09</tt>,
+<tt> MA0A</tt>, <tt> MA0B</tt>, ..., <tt> MA0L</tt>.
+<P>
+Les noms, adresses et longueurs de tous ces tableaux sont contenus dans
+un tableau unique, dont le nom se termine par le caractère pour-cent
+(dans notre exemple, <tt> MA0%</tt>).
+<P>
+En outre, le programmeur a la possibilité de créer des
+<em> tableaux associés</em> à la SD. Ces derniers sont repérés
+par le tableau de rang 1 (voir ci-dessous) et sont gérés
+par les différents utilitaires en
+même temps que les autres tableaux.
+Ceci permet le transfert d'informations entre des
+modules spécifiques.
+<P>
+Quel que soit le type de la SD,
+la signification des tableaux %, 0 et 1 est toujours identique.
+Celle des autres tableaux présente quelques similitudes.
+La description de tous ces tableaux est donnée ci-dessous.
+<P>
+<H3><A NAME=SECTION04421200000000000000> Le tableau  </A></H3>
+
+<A NAME=2119>&#160;</A>
+<A NAME=part2sdpc>&#160;</A>
+<P>
+Ce tableau est utile lorsque la SD est en mémoire centrale.
+Il contient <b>1 + 3 n</b> entiers,
+où <b>n</b> est le nombre de tableaux dynamiques qui forment la SD
+(sans compter le tableau % et les tableaux associés).
+Certains de ces entiers contiennent en
+fait 4 caractères, codés à l'aide de l'utilitaire
+<tt> ICHAR4</tt> (p. <A HREF="node31.html#UTICHAR4"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+La description suivante donne,
+pour chaque entier,
+son identificateur Fortran traditionnel,
+sa taille et son contenu.
+<P>
+<DL COMPACT><DT><tt> NEtysd</tt> (1 entier) :
+<DD>
+      nombre d'enregistrements déjà lus sur disque,
+      en accès séquentiel ou direct
+      (peu utilisé).
+<DT>Boucle <b>i</b> de 1 à <b>n</b>
+<DD>
+                                                                 
+      <DL COMPACT><DT><tt> N</tt> (1x4 caractères) :
+<DD>
+            nom du tableau dynamique de rang <b>(i-1)</b>.
+      <DT><tt> IA</tt> (1 entier) :
+<DD>
+            adresse dans <tt> M</tt> de ce tableau.
+      <DT><tt> L</tt> (1 entier) :
+<DD>
+            longueur (en mots) de ce tableau
+<P>
+ </DL>
+<DT>Fin de la boucle
+<DD>
+<P>
+ </DL><H3><A NAME=SECTION04421300000000000000> Le tableau 0 </A></H3>
+
+<A NAME=2133>&#160;</A>
+<P>
+Ce tableau contient 32 entiers :
+<P>
+<DL COMPACT><DT><tt> NTITRE</tt> (20x4 caractères) :
+<DD>
+      titre de la SD (le titre rappelle à l'utilisateur le
+      problème traité lors de la création de la SD).
+<DT><tt> NDATE</tt> (2x4 caractères) :
+<DD>
+      date de création de la SD.
+<DT><tt> NOMCRE</tt> (6x4 caractères) :
+<DD>
+      nom du créateur de la SD.
+<DT><tt> NTYSD</tt> (1x4 caractères) :
+<DD>
+      type de la SD.
+<DT><tt> NI</tt> (1 entier) :
+<DD>
+      niveau de la SD lors de sa dernière écriture
+      (inutilisé).
+<DT><tt> NETAT</tt> (1 entier) :
+<DD>
+      ``numéro d'état'' de la SD
+      (inutilisé).
+<DT><tt> NTASD</tt> (1 entier) :
+<DD>
+      nombre de tableaux associés à la SD.
+<P>
+ </DL><H3><A NAME=SECTION04421400000000000000> Le tableau 1 </A></H3>
+
+<A NAME=2144>&#160;</A>
+<P>
+Si <tt> NTASD</tt> = 0 (cf. ``Tableau 0''), ce tableau est absent.
+Sinon, il occupe 22x<tt> NTASD</tt> entiers et contient
+le descriptif des tableaux associés à la SD :
+<P>
+<DL COMPACT><DT>Boucle <b>i</b> de 1 à <tt> NTASD</tt>
+<DD>
+                                                                 
+      <DL COMPACT><DT><tt> NTAB</tt> (1x4 caractères) :
+<DD>
+            nom du <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img77.gif"> tableau associé.
+      <DT><tt> IATAB</tt> (1 entier) :
+<DD>
+            adresse dans <tt> M</tt> de ce tableau.
+      <DT><tt> LTAB</tt> (1 entier) :
+<DD>
+            nombre de mots de ce tableau.
+      <DT><tt> NTYTAB</tt> (1 entier) :
+<DD>
+            type de ce tableau.
+      <DT><tt> COMTAB</tt> (18x4 caractères) :
+<DD>
+            commentaire sur le contenu de ce tableau.
+<P>
+ </DL>
+<DT>Fin de la boucle
+<DD>
+<P>
+ </DL><H3><A NAME=SECTION04421500000000000000> Le tableau 2 </A></H3>
+
+<A NAME=2160>&#160;</A>
+<P>
+Ce tableau contient des informations générales
+(exemples : nombre d'éléments, nombre de degrés de liberté,
+tailles des tableaux qui suivent, ...).
+<P>
+<H3><A NAME=SECTION04421600000000000000> Les tableaux 3, 4, ... </A></H3>
+<P>
+Ces tableaux contiennent soit des ``pointeurs'' vers les tableaux
+suivants, soit des valeurs proprement dites (exemples :
+coordonnées des points d'un maillage,
+coefficients d'une matrice, ...).
+<P>
+<H3><A NAME=SECTION04421700000000000000> Les tableaux associés </A></H3>
+
+<A NAME=2165>&#160;</A>
+<P>
+Le nombre et le contenu des tableaux associés est tout à fait
+dépendant du programmeur.
+<P>
+<H2><A NAME=SECTION04422000000000000000> Utilitaires nécessaires au programmeur</A></H2>
+
+<A NAME=2167>&#160;</A>
+<A NAME=part2sdutr>&#160;</A>
+<P>
+Lors de la programmation d'un nouveau module,
+un certain nombre d'utilitaires sont nécessaires à
+la manipulation des SD.
+<P>
+D'une manière générale, un module lit des SDE,
+alloue des tableaux en vue de constituer des SDS,
+appelle un algorithme, et écrit des SDS (section <A HREF="node12.html#part1interne">1.7.2</A>).
+Les opérations de manipulation des SD sont réalisées à l'aide
+des utilitaires <tt> INICSD</tt>, <tt> SDREST</tt> et <tt> SDSAUV</tt>.
+<P>
+Lors de la création d'une nouvelle SD, les utilitaires
+<tt> COPISD</tt>, <tt> COTASD</tt> et <tt> INTAB0</tt>
+peuvent aussi être appelés.
+<P>
+Tous ces utilitaires manipulent à la fois le tableau %
+de la SD considérée
+(section <A HREF="node28.html#part2sdri">4.2.1</A>)
+et une copie de ce tableau.
+Le premier est un tableau dynamique
+dont le nom est contenu dans la variable <tt> NC</tt>
+et l'adresse dans la variable <tt> IC</tt>.
+Le second se trouve dans un tableau Fortran classique,
+déclaré par le programmeur, appelé traditionnellement <tt> NZ</tt>.
+Dans la suite, ces deux tableaux sont appelés respectivement
+<em> le tableau %</em> et <em> le tableau <tt> NZ</tt></em>.
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1 RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Les <b> notations</b> utilisées pour les utilitaires ci-dessous</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+sont les notations habituelles   (cf. Annexe <A HREF="node54.html#notations">A</A>).</TD></TR>
+</TABLE>
+ </TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<H3><A NAME=SECTION04422100000000000000> Utilitaire  COPISD</A></H3>
+<A NAME=2415>&#160;</A><A NAME=UTCOPISD>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE COPISD(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img78.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img79.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img80.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img81.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img82.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img83.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">
+)
+<P>
+      INTEGER M(*), NTAB, NI1, NC1, IC1, NI2, NC2, IC2
+<P>
+      CHARACTER*4 TYSD
+</tt>
+<P>
+<P>
+Cet utilitaire copie les <tt> NTAB</tt> premiers tableaux de la SD 1 vers la SD 2.
+<P>
+Soit <b>n</b> le nombre total de tableaux de la SD 1
+(la partie <A HREF="node34.html#part3"> iii</A> de ce guide donne le nombre total de tableaux
+d'une SD de type donné).
+Si <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">, la copie est totale.
+Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img86.gif">, la copie est partielle.
+<P>
+<H3><A NAME=SECTION04422200000000000000> Utilitaire  COTASD</A></H3>
+<A NAME=2439>&#160;</A><A NAME=UTCOTASD>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE COTASD(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img88.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img89.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img90.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img91.gif">
+)
+<P>
+      INTEGER M(*), NTAC, NBTASD, NTAB1, IATAB1, LTAB1
+</tt>
+<P>
+<P>
+Cet utilitaire crée les tableaux associés à une SD.
+Il alloue <tt> NTAC</tt> tableaux associés,
+les lit en format libre, et crée le tableau 1 de la SD.
+<P>
+<tt> NBTASD</tt> est le nombre total de tableaux associés.
+<tt> NTAC</tt> est égal à <tt> NBTASD</tt>
+sauf cas exceptionnel où les tableaux sont associés par programme.
+<P>
+<tt> NTAB1</tt>, <tt> IATAB1</tt>, <tt> LTAB1</tt> sont respectivement le nom,
+l'adresse et la longueur du tableau 1 de la SD.
+<P>
+<H3><A NAME=SECTION04422300000000000000> Utilitaire  INICSD</A></H3>
+<A NAME=2457>&#160;</A><A NAME=UTINICSD>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE INICSD(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img92.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img93.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img94.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif">
+)
+<P>
+      INTEGER M(*), NI, NZ(LZ), LZ, NC, IC
+<P>
+      CHARACTER*4 TYSD
+</tt>
+<P>
+<P>
+Cet utilitaire initialise le tableau <tt> NZ</tt> d'une SDS,
+c'est-à-dire :
+<P>
+<OL><LI> Construit l'identificateur du tableau %
+      et cherche un tableau dynamique portant ce nom.
+<LI> 
+      <DL COMPACT><DT>Si le tableau existe,
+<DD>
+            il est copié dans le tableau <tt> NZ</tt>.
+      <DT>Si le tableau n'existe pas,
+<DD>
+            le tableau <tt> NZ</tt>
+            est initialisé de la façon suivante :
+            les identificateurs des noms de tableaux sont construits à
+            partir du type de la SD et de son niveau
+            (section <A HREF="node28.html#part2sdri">4.2.1</A>) ;
+            les autres valeurs sont mises à zéro
+            (adresses et longueurs).
+<P>
+ </DL></OL><H3><A NAME=SECTION04422400000000000000> Utilitaire  INTAB0</A></H3>
+<A NAME=2477>&#160;</A><A NAME=UTINTAB0>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE INTAB0(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img88.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img96.gif">
+)
+<P>
+      CHARACTER*4 TYSD
+<P>
+      INTEGER NI, NBTASD, NTAB0(32)
+</tt>
+<P>
+<P>
+Cet utilitaire initialise les 32 éléments du tableau <tt> NTAB0</tt>,
+tableau 0 d'une nouvelle SD ayant <tt> NBTASD</tt> tableaux associés.
+<P>
+<H3><A NAME=SECTION04422500000000000000> Utilitaire  SDREST</A></H3>
+<A NAME=2491>&#160;</A><A NAME=UTSDREST>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE SDREST(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img92.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img93.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img94.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif">
+)
+<P>
+      INTEGER M(*), NF, NI, NZ(LZ), LZ, NC, IC
+<P>
+      CHARACTER*4 TYSD
+</tt>
+<P>
+<P>
+Cet utilitaire restaure une SDE, c'est-à-dire :
+<P>
+<OL><LI> 
+      <DL COMPACT><DT>Si <tt> NF</tt> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif"> 0,
+<DD>
+            alloue (utilitaire <tt> READRE</tt>, p. <A HREF="node23.html#UTREADRE"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>) et lit
+            (instruction <tt> READ</tt>) les tableaux de la SD.
+      <DT>Si <tt> NF</tt> = 0,
+<DD>
+            vérifie que tous les tableaux de la SD
+            sont déjà en mémoire centrale.
+<P>
+ </DL>
+<LI> Met à jour les tableaux % et <tt> NZ</tt>.
+</OL>
+<P>
+Dans certains cas, <tt> SDREST</tt> ne lit que les premiers
+tableaux de la SD (cf. section ``SD de catégorie 1 ou 2'' ci-dessous).
+<P>
+<H3><A NAME=SECTION04422600000000000000> Utilitaire  SDSAUV</A></H3>
+<A NAME=2513>&#160;</A><A NAME=UTSDSAUV>&#160;</A>
+<P>
+<tt>
+      SUBROUTINE SDSAUV(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img97.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img93.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img94.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img98.gif">
+)
+<P>
+      INTEGER M(*), NF, NI, NZ(LZ), LZ, NC, IC, NMO
+<P>
+      CHARACTER*4 TYSD
+</tt>
+<P>
+<P>
+Cet utilitaire sauvegarde une SDS, c'est-à-dire :
+<P>
+<OL><LI> 
+      <DL COMPACT><DT>Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img58.gif">,
+<DD>
+            écrit
+            (instruction <tt> WRITE</tt>) les tableaux de la SD.
+<P>
+ </DL>
+<LI> Alloue (utilitaire <tt> READRE</tt>, p. <A HREF="node23.html#UTREADRE"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+      le tableau %, et copie le tableau <tt> NZ</tt> dans ce tableau
+      dynamique.
+      <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Cette opération est réalisée par l'utilitaire
+      <tt> SAUCSD</tt>, qui peut éventuellement être appelé
+      directement lorsque <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img57.gif">.)</I></FONT>
+</OL>
+<P>
+Dans certains cas, <tt> SDSAUV</tt> n'écrit que les premiers
+tableaux de la SD (cf. section ``SD de catégorie 1 ou 2'' ci-dessous).
+<P>
+<H3><A NAME=SECTION04422700000000000000> Exemple : manipulation d'une SDE et d'une SDS</A></H3>
+<P>
+L'allure générale d'un module qui transforme une SDE <tt> AMAT</tt>
+en une SDS <tt> MUA</tt> est la suivante :<A NAME=2410>&#160;</A>
+<P>
+<PRE>      SUBROUTINE TAMMUA(M, NFAMAT, NIAMAT, NFMUA, NIMUA)
+C --- M : SUPER-TABLEAU
+C --- NFAMAT, NIAMAT : FICHIER ET NIVEAU DE LA SDE AMAT
+C --- NFMUA,  NIMUA  : FICHIER ET NIVEAU DE LA SDS MUA
+      INTEGER M(*)
+      INTEGER NZMUA(19),NZAMAT(22)
+      CHARACTER KINFO*80, CHAR4*4
+ 1000 FORMAT(1X,78('&amp;')/' MODULE TAMMUA : ',20A4/1X,78('&amp;'))
+C --- IMPRIMER LE TITRE
+      IMPRIM = IINFO('I')
+      IMPRE  = IINFO('BAVARD')
+      IF (IMPRE.NE.0) WRITE (IMPRIM,1000) KINFO('TITRE')
+C --- RESTAURER LA SDE AMAT
+      CALL SDREST(M,'AMAT',NFAMAT,NIAMAT,NZAMAT,22,NCAMAT,ICAMAT)
+C --- OBTENIR LES ADRESSES UTILES
+      IAMA0 = NZAMAT(3)
+      IAMA1 = NZAMAT(6)
+      IAMA2 = NZAMAT(9)
+      ...
+C --- ALLOUER LES TABLEAUX DE LA SDS MUA
+      CALL INICSD(M,'MUA ',NIMUA,NZMUA,19,NCMUA,ICMUA)
+      NZMUA(4) = 32
+      CALL READRE(1,CHAR4(NZMUA(2)),NZMUA(3),NZMUA(4),M,NRET)
+      ...
+C --- APPELER L'ALGORITHME
+      CALL ALGO(M(IAMA2), M(NZMUA(3)), ...)
+C --- SAUVEGARDER DE LA SDS MUA
+      CALL SDSAUV(M,'MUA ',NFMUA,NIMUA,NZMUA,19,NCMUA,ICMUA,I)
+      END
+
+      SUBROUTINE ALGO(AMA2, MUA0, ...)
+C --- ALGORITHME APPELE PAR LE MODULE TAMMUA
+      INTEGER AMA2(10), MUA0(32), ...
+      NTDL   = AMA2(1)
+      NTY    = AMA2(2)
+      NOE    = AMA2(8)
+      MUA0(32) = ...
+      ...
+      END
+</PRE><H3><A NAME=SECTION04422800000000000000> Remarque</A></H3>
+<P>
+Une astuce répandue, mais déconseillée, consiste
+à ajouter des instructions
+<tt> COMMON</tt> et <tt> EQUIVALENCE</tt>. Exemple :
+<P>
+<PRE>C ASTUCE DECONSEILLEE !!!
+      INTEGER NZMUA(19)
+      COMMON /ALMUA/ NEMUA,
+     &amp;   NMUA0, IAMUA0, LMUA0, NMUA1, IAMUA1, LMUA1,
+     &amp;   NMUA2, IAMUA2, LMUA2, NMUA3, IAMUA3, LMUA3,
+     &amp;   NMUA4, IAMUA4, LMUA4, NMUA5, IAMUA5, LMUA5
+      EQUIVALENCE (NZMUA(1), NEMUA)
+</PRE>
+<P>
+L'instruction <tt> EQUIVALENCE</tt> permet d'écrire
+<tt> NMUA0</tt>, <tt> IAMUA0</tt>, <tt> LMUA0</tt>, ...
+plutôt que
+<tt> NZMUA(2)</tt>, <tt> NZMUA(3)</tt>, <tt> NZMUA(4)</tt>, ...
+Mais cette écriture ne montre pas clairement que le tableau
+<tt> NZMUA</tt> est modifié lui aussi.
+<P>
+L'instruction <tt> COMMON /ALMUA/</tt>
+permet à tout sous-programme d'accéder au tableau
+<tt> NZMUA</tt>. Mais,
+lorsque plusieurs SD de même type sont en jeu,
+le tableau <tt> NZ</tt> peut être écrasé involontairement,
+et de plus il devient impossible de paralléliser le programme.
+<P>
+<H3><A NAME=SECTION04422900000000000000> SD de catégorie 1 ou 2</A></H3>
+
+<A NAME=2373>&#160;</A>
+<P>
+Il existe en fait deux catégories de SD :
+<P>
+<DL COMPACT><DT>Catégorie 1 :
+<DD>
+      lorsque la SD est en mémoire centrale,
+      tous ses tableaux sont présents
+      (SD de type
+      <tt> BDCL</tt>,
+      <tt> FORC</tt>,
+      <tt> GEOM</tt>,
+
+      <tt> MILI</tt>,
+      <tt> NOPO</tt>,
+      cf. partie <A HREF="node34.html#part3"> iii</A>).
+<DT>Catégorie 2 :
+<DD>
+      lorsque la SD est en mémoire centrale,
+      seuls quelques tableaux peuvent être présents
+      (SD de type
+      <tt> AMAT</tt>,
+      <tt> ATRI</tt>,
+      <tt> B</tt>,
+      <tt> COOR</tt>,
+      <tt> MUA</tt>,
+      <tt> TAE</tt>,
+      <tt> TYNO</tt>,
+      <tt> VVPR</tt>,
+      cf. partie <A HREF="node34.html#part3"> iii</A>).
+<P>
+ </DL>
+<P>
+Pour les SD de catégorie 2, le fonctionnement des utilitaires
+<tt> SDREST</tt> (p. <A HREF="node28.html#UTSDREST"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+et <tt> SDSAUV</tt> (p. <A HREF="node28.html#UTSDSAUV"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+est légèrement différent :
+<P>
+<DL COMPACT><DT>En entrée, <tt> SDREST</tt>
+<DD>
+ne lit que les premiers tableaux de la SD.
+Ces premiers tableaux contiennent des informations qui permettent
+de lire (instruction <tt> READ</tt>) et de
+manipuler les tableaux suivants.
+<DT>En sortie, <tt> SDSAUV</tt>
+<DD>
+n'écrit que les premiers tableaux de la SD.
+Les tableaux suivants doivent être écrits directement par
+l'instruction <tt> WRITE</tt>. En outre,
+lorsque la SD est totalement écrite, le tableau % doit
+être mis à jour pour rendre la SD cohérente
+en mémoire centrale. Cette opération est réalisée par un
+nouvel appel
+à <tt> SDSAUV</tt>, avec en paramètre <tt> NF</tt> = 0.
+<P>
+ </DL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html763 HREF="node27.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html767 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html769 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html771 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html772 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node28.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node28.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node28.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html770 HREF="node29.html">5 Utilitaires divers</A>
+<B>Sup.: </B> <A NAME=tex2html768 HREF="node26.html"> Structures de Données</A>
+<B> Préc.: </B> <A NAME=tex2html764 HREF="node27.html">4.1 Utilisation</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

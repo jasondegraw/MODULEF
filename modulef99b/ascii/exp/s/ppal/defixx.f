@@ -1,0 +1,7 @@
+      PROGRAM DEFIXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('DEFIXX')
+      CALL INITIS(M,LM,0,0)
+      CALL DEFINW(M)
+      END

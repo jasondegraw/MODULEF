@@ -1,0 +1,5 @@
+      INTEGER FUNCTION IEOR(I,J)
+      INTEGER I,J
+
+      IEOR=XOR(I,J)
+      END

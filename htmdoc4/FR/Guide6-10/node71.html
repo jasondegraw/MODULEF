@@ -1,0 +1,192 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Gestion de l'écran</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Gestion de l'écran">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1387 HREF="node70.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1393 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1395 HREF="node72.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1397 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1398 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node71.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node71.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node71.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1396 HREF="node72.html"> Association de noms aux composantes </A>
+<B>Sup.: </B> <A NAME=tex2html1394 HREF="node69.html"> Outils généraux</A>
+<B> Préc.: </B> <A NAME=tex2html1388 HREF="node70.html"> Définition du terminal de sortie</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05220000000000000000> Gestion de l'écran</A></H1>
+<P>
+  Afin de faciliter la programmation, FORTRAN 3D permet de regrouper les 
+composantes élémentaires en &quot;segments&quot;. Une fois constitué, un segment pourra alors
+être manipulé individuellement. Cette facilité n'est disponible que si le terminal 
+graphique utilisé le permet. Sinon les instructions suivantes seront toutes ou en 
+partie sans effets.  <P>
+<P>
+Remarque: Si on n'utilise pas les instructions de gestion de l'écran, tous les ordres
+graphiques sont à effet immédiat. <P>
+<P>
+<P>
+<P>
+La subroutine OPENG<A NAME=2827>&#160;</A> permet d'ouvrir un segment:
+<P>
+<PRE>      SUBROUTINE OPENG(NOM)
+      INTEGER NOM
+</PRE>
+<P>
+  Elle indique l'ouverture d'un segment de nom 'NOM'. Si ce segment n'existe pas, il
+sera créé. S'il existe, il sera complété. Toute composante graphique créée à la suite 
+de cette ordre sera ajoutée au contenu du segment  jusqu'à la rencontre d'un ordre 
+CLOSEG ou d'un autre ordre OPENG: En effet il est possible d'imbriquer les OPENG et 
+les CLOSEG selon une structure de parenthèses. Ainsi <P>
+<P>
+<PRE>     CALL OPENG(1)
+       .....
+       CALL OPENG(2)
+         .....
+         CALL OPENG(3)
+          ....
+         CALL CLOSEG
+         .....
+       CALL CLOSEG
+       .....
+     CALL CLOSEG
+</PRE>
+<P>
+ est identique à la séquence suivante:
+<P>
+<PRE>     CALL OPENG(1)
+      .....
+     CALL CLOSEG 
+
+     CALL OPENG(2)
+      .....
+     CALL CLOSEG
+
+     CALL OPENG(3)
+      .....
+     CALL CLOSEG
+
+     CALL OPENG(2)
+      .....
+     CALL CLOSEG
+
+     CALL OPENG(1)
+      .....
+     CALL CLOSEG
+</PRE>
+<P>
+ On peut avoir jusqu'à dix niveaux d'imbrication.
+ Suivant l'état du segment, visible ou non (voir les ordres DSPLAY et REMOVG), les 
+composantes graphiques apparaîtront dès leur description ou non. <P>
+<P>
+<P>
+<P>
+Les subroutines suivantes correspondent aux opérations utiles à la gestion de l'écran :
+<P>
+<PRE>      SUBROUTINE CLOSEG
+</PRE>
+<P>
+Indique la<A NAME=2828>&#160;</A> fermeture du segment actuellement ouvert.
+Si le segment n'existe pas, cet ordre est sans effet.  <P>
+<P>
+<PRE>      SUBROUTINE KILLG(NOM)
+      INTEGER NOM
+</PRE>
+<P>
+Détruit le<A NAME=2829>&#160;</A> segment de nom NOM. Si ce segment était affiché, il disparait de 
+l'écran. Si le segment n'existe pas, cet ordre est sans effet.  <P>
+<P>
+<PRE>      SUBROUTINE DSPLAY(NOM)
+      INTEGER NOM
+</PRE>
+<P>
+   Affiche le<A NAME=2830>&#160;</A> segment NOM sur l'écran. Si celui-ci est déjà affiché ou s'il n'existe pas,
+cet ordre est sans effet.   <P>
+<P>
+<PRE>      SUBROUTINE REMOVG(NOM)
+      INTEGER NOM
+</PRE>
+<P>
+   Efface le<A NAME=2831>&#160;</A> segment NOM de l'écran. Si celui-ci n'est pas affiché ou s'il n'existe 
+pas, cet ordre est sans effet.  <P>
+<P>
+<PRE>      SUBROUTINE HIGHLT(NOM, I)
+      INTEGER NOM, I
+</PRE>
+<P>
+   Assure la<A NAME=2832>&#160;</A> mise en évidence par un moyen quelconque (clignotement, changement de 
+couleur ou d'intensité) du segment NOM. Le choix entre ces différentes techniques
+est dépendant du terminal utilisé. On doit donc faire de sorte qu'il n'interfère pas
+avec les caractéristiques graphiques des composantes graphiques.
+  La valeur de 'I' indique s'il y a mise en évidence (valeur 1) ou non (valeur 0).
+  Si le segment n'existe pas cet ordre est sans effet. <P>
+<P>
+<PRE>      SUBROUTINE CLEAN
+</PRE>
+<P>
+  Assure l'effacement<A NAME=2833>&#160;</A> total de<A NAME=2834>&#160;</A> l'écran (Tous les segments existants à cet instant sont 
+effacés mais non détruits). Cet ordre doit être interpreté par tous les terminaux. <P>
+<P>
+<PRE>      SUBROUTINE UPDATE
+</PRE>
+<P>
+   Assure la<A NAME=2835>&#160;</A> mise à jour de l'écran. En effet certains terminaux nécessitent la 
+description complète de l'image avant de la produire. D'autres, pour des raisons 
+d'efficacité, ne réalisent les modifications que sur un ordre explicite. <P>
+<P>
+<PRE>      SUBROUTINE HARDCP(CHOIX1, CHOIX2)
+      INTEGER CHOIX1, CHOIX2
+</PRE>
+<P>
+Fait une hardcopie<A NAME=2836>&#160;</A> de l'écran du terminal<A NAME=2837>&#160;</A>.  <P>
+<P> 
+   CHOIX1  Un éventuel choix <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif"> 0 basé sur plusieurs possibilités de hardcopie. <P>
+<P>
+   <UL><LI>     0 : choix automatique, on laisse le driver choisir une sortie standard pour l'installation. <P>
+   </UL>  
+<P>
+   CHOIX2 Un éventuel choix <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif"> 0 basé sur les possibilités couleurs du terminal de sortie, avec: 
+   <UL><LI>    0 : choix automatique, on laisse le driver choisir selon l'écran.
+      <LI>    1 : sortie noir et blanc
+      <LI>    2 : sortie couleur.  <P>
+   </UL>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1387 HREF="node70.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1393 HREF="node69.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1395 HREF="node72.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1397 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1398 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node71.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node71.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node71.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1396 HREF="node72.html"> Association de noms aux composantes </A>
+<B>Sup.: </B> <A NAME=tex2html1394 HREF="node69.html"> Outils généraux</A>
+<B> Préc.: </B> <A NAME=tex2html1388 HREF="node70.html"> Définition du terminal de sortie</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

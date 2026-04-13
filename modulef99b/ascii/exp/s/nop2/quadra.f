@@ -1,0 +1,529 @@
+C/MEMBR ADD NAME=QUADRA,SSI=0
+      SUBROUTINE QUADRA(M,NFNOPE,NINOPE,NFNOPS,NINOPS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : TRANSFORMATION D'UN MAILLAGE COMPOSE DE TRIANGLES (AVEC 
+C  ---   EVENTUELLEMENT QUELQUES QUADRANGLES) EN UN MAILLAGE COMPOSE 
+C        DE QUADRANGLES  (2D)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  IN :
+C  --
+C  M          : LE SUPER TABLEAU
+C  NF(NI)NOPE : FICHIER ET NIVEAU DE LA S.D.E. NOPO
+C  NF(NI)NOPS : FICHIER ET NIVEAU DE LA S.D.S. NOPO
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR  :  JF. BOUGEL  - 1993
+C  ....................................................................
+      INTEGER NONO(20),NOPOI(4),NREF(8)
+      REAL COORP(8)
+      DIMENSION M(*),NZNOPO(19)
+      CHARACTER*80 KINFO, TITRE
+C
+      COMMON/ALNOPO/NENOPO,NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,
+     +                     NNOP2,IANOP2,LNOP2,NNOP3,IANOP3,LNOP3,
+     +                     NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      EQUIVALENCE (NZNOPO(1),NENOPO)
+ 1000 FORMAT (1X,78('&'),/,' MODULE QUADRA : ',20A4,/,1X,78('&'))
+ 1001 FORMAT (1X,78('&'),/,' FIN DU MODULE QUADRA : ',20A4,/,
+     +        1X,78('&'))
+ 1003 FORMAT(' %% ERREUR QUADRA : POINTS ET NOEUDS NE COINCIDENT PAS.')
+ 1004 FORMAT(' %% ERREUR QUADRA : M TROP PETIT ')
+ 1005 FORMAT(' ** WARNING QUADRA : NDIM = 3 ')
+ 1006 FORMAT(' %% ERREUR QUADRA : NBEGM ET LNOP3 NE COINCIDENT PAS.')
+ 1007 FORMAT(' %% ERREUR QUADRA : NEGM > NBEGM : NEGM = ',I6,
+     +       ' NBEGM = ',I6)
+ 1008 FORMAT(' %% ERREUR QUADRA : L''ELEMENT ',I6,' N''EST NI UN ',
+     +       'TRIANGLE, NI UN QUADRANGLE')
+ 1010 FORMAT(' S.P. QUADRA : NDIM   : ',I6,' NCOPNP : ',I6,' NE     ',
+     +       I6,/,15X,' NTRI   : ',I6,' NQUA   : ',I6,' NP     : ',I6,
+     +       ' NBEGM  : ',I6)
+C
+      IMP   = IINFO('I')
+      IMPRE = IINFO('BAVARD')
+      TITRE = KINFO('TITRE')
+C
+      IF (IMPRE .NE. 0) WRITE(IMP,1000) TITRE
+C
+C    RESTITUTION DE LA S.D. NOPO D'ENTREE
+C    ------------------------------------
+      IF ( NINOPE .NE. NINOPS ) CALL TUERSD(M,'NOPO',NINOPS,1)
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,19,NCNOPO,ICNOPO)
+      NDIM   = M(IANOP2  )
+      NCOPNP = M(IANOP2+3)
+      NE     = M(IANOP2+4)
+      NTRI   = M(IANOP2+7)
+      NQUA   = M(IANOP2+8)
+      NP     = M(IANOP2+21)
+      NBEGM  = M(IANOP2+24)
+      IF (IMPRE .LT. 0) THEN
+         WRITE(IMP,1010) NDIM,NCOPNP,NE,NTRI,NQUA,NP,NBEGM
+      END IF
+C
+C    TESTS
+C    -----
+      IF (NDIM .NE. 2) THEN
+         WRITE(IMP,1005)
+         RETURN
+      END IF
+      IF (NCOPNP .NE. 1) THEN
+         WRITE(IMP,1003)
+         STOP
+      END IF
+      IF (NBEGM .NE. LNOP3) THEN
+         WRITE(IMP,1006)
+         STOP
+      END IF
+C
+C     SUPPRESSION DES QUADRANGLES DU MAILLAGE
+C     ---------------------------------------
+      IMPRES = IMPRE
+      IMPRE = 0
+      CALL BAVARD(IMPRE)
+
+      CALL QUA2TR(M,M,NFNOPE,NINOPE,NFNOPS,NINOPS)
+
+      IMPRE = IMPRES
+      CALL BAVARD(IMPRE)
+C
+C    RESTITUTION DE LA S.D. NOPO D'ENTREE
+C    ------------------------------------
+      CALL SDREST(M,'NOPO',NFNOPS,NINOPS,NZNOPO,19,NCNOPO,ICNOPO)
+      NDIM   = M(IANOP2  )
+      NCOPNP = M(IANOP2+3)
+      NE     = M(IANOP2+4)
+      NTRI   = M(IANOP2+7)
+      NQUA   = M(IANOP2+8)
+      NP     = M(IANOP2+21)
+      NBEGM  = M(IANOP2+24)
+      IF (IMPRE .LT. 0) THEN
+         WRITE(IMP,1010) NDIM,NCOPNP,NE,NTRI,NQUA,NP,NBEGM
+      END IF
+C
+C     ADRESSAGE ET REMPLISSAGE DES TABLEAUX GEOM ET COOR
+C     --------------------------------------------------
+      CALL READRE(1,':GEO',IAGEOM,3*NE,M,IRET)
+      NPMAX = NP + NE / 4
+      CALL READRE(1,':COP',IACOOR,2*NPMAX,M,IRET)
+      IA = IANOP5
+      DO 10 I = 1,NE
+         CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,NONO,
+     +               NPO,NOPOI,COORP,NREF)
+         CALL COSICO(NE,NPMAX,I,NOPOI,COORP,M(IAGEOM),M(IACOOR))
+ 10   CONTINUE
+C
+C     CONSTRUCTION DU TABLEAU DES VOISINS
+C     -----------------------------------
+      NHCOD = 3 * NPMAX
+      CALL READRE(1,':VOI',IAVOIS,3*NE,M,IRET)
+      CALL READRE(1,':COD',IACOD,NHCOD,M,IRET)
+      CALL READRE(1,':ART',IAART,3*NE,M,IRET)
+      CALL TABVOI(NE,M(IAGEOM),NHCOD,M(IACOD),M(IAART),M(IAVOIS))
+      CALL TUER(':COD',M)
+      CALL TUER(':ART',M)
+C
+C     DETERMINATION DES POINTS DU CONTOUR
+C     -----------------------------------
+      CALL READRE(1,':PFR',IAPFR,NP,M,IRET)
+      CALL READRE(1,':FRO',IAFRO,NP,M,IRET)
+      NARMAX = 3*NE
+      CALL READRE(1,':PAR',IAPAR,2*NARMAX,M,IRET)
+      CALL POINFR(NE,M(IAGEOM),M(IAVOIS),NP,NBRNOE,M(IAPFR),M(IAFRO),
+     +            NARET,M(IAPAR))
+      CALL READRE(1,':PAR',IAPAR,2*NARET,M,IRET)
+      CALL TUER(':VOI',M)
+C     
+C     CODAGE ITEMS IMPOSES  :
+C     --------------------
+C     ( DECALAGE DE 4 )
+      CALL HEAP2I(M(IAPAR),NARET)
+      DO 5 I=1,NARET*2
+         M(IAPAR+I-1) = M(IAPAR+I-1) + 4
+ 5    CONTINUE
+      IF (NARET .GT. 0 ) THEN
+CPP         NP2   = 2 * (NP+4)
+         NP2   = 2 * (NP)
+         NAMAX = NARET
+         CALL READRE(1,'TCA2',IAAR2,    NP2,M,IRET)
+         CALL READRE(1,'TCAR',IAAR1,2*NAMAX,M,IRET)
+         CALL TRIH00(M(IAPAR),NARET,NA,M(IAAR1),M(IAAR2),NP2)
+         CALL READRE(1,'TCAR',IAAR1,  2*NA,M,IRET)
+      ELSE
+         NP2=1
+         NA = 1
+         IAAR1=1
+         IAAR2=1
+      END IF
+      DO 6 I=1,NARET*2
+         M(IAPAR+I-1) = M(IAPAR+I-1) - 4
+ 6    CONTINUE
+C
+C     DETERMINATION DES POINTS INTERNES REFERENCES
+C     --------------------------------------------
+      CALL READRE(1,':PFI',IAPFIX,NP,M,IRET)
+      CALL READRE(1,':FIX',IAFIXE,NP,M,IRET)
+      NBRINT = 0
+      CALL AZEROI(1,1,NP,M(IAPFIX))
+      CALL AZEROI(1,1,NP,M(IAFIXE))
+      IA = IANOP5
+      DO 15 I = 1,NE
+         CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,NONO,
+     +               NPO,NOPOI,COORP,NREF)
+         CALL POININ(NP,NOPOI,NREF,NBRINT,M(IAPFIX),M(IAFIXE),M(IAFRO))
+ 15   CONTINUE
+
+C     ------------------------------------------------------------------
+C     RENUMEROTATION ---------------------------------------------------
+C     ------------------------------------------------------------------
+      CALL READRE(1,':MNO',IAMNOU,NP,M,IRET)
+      CALL NOUVNO(NP,NBRNOE,M(IAPFR),M(IAFRO),NBRINT,M(IAPFIX),
+     +            M(IAFIXE),M(IAMNOU))
+C      CALL READRE(1,':MPT',IAMPTR,1,M,IRET)
+C      CALL READRE(1,':MVO',IAMVOIS,1,M,IRET)
+C      M(IAMPTR) = 0
+C      M(IAMVOIS) = 0
+C      CALL RENUM1(M,0,M(IAMPTR),M(IAMVOIS),M(IAMNOU),
+C     +            NFNOPS,NINOPS,NFNOPS,NINOPS)
+      IAUX = 0
+      CALL RENUM1(M,0,IAUX,IAUX,M(IAMNOU),NFNOPS,NINOPS,NFNOPS,NINOPS)
+      CALL TUER(':GEO',M)
+      CALL TUER(':COP',M)
+      CALL TUER(':PFR',M)
+      CALL TUER(':FRO',M)
+      CALL TUER(':PFI',M)
+      CALL TUER(':FIX',M)
+      CALL TUER(':MNO',M)
+C      CALL TUER(':MPT',M)
+C      CALL TUER(':MVO',M)
+C     ------------------------------------------------------------------
+C     DEUXIEME ETAPE DE LA RENUMEROTATION ------------------------------
+C     ------------------------------------------------------------------
+      CALL SDREST(M,'NOPO',NFNOPS,NINOPS,NZNOPO,19,NCNOPO,ICNOPO)
+C
+C     ADRESSAGE ET REMPLISSAGE DES TABLEAUX GEOM ET COOR
+C     --------------------------------------------------
+      CALL READRE(1,':GEO',IAGEOM,3*NE,M,IRET)
+      NPMAX = NP + NE / 4
+      CALL READRE(1,':COP',IACOOR,2*NPMAX,M,IRET)
+      IA = IANOP5
+      DO 11 I = 1,NE
+         CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,NONO,
+     +               NPO,NOPOI,COORP,NREF)
+         CALL COSICO(NE,NPMAX,I,NOPOI,COORP,M(IAGEOM),M(IACOOR))
+ 11   CONTINUE
+C
+C     CONSTRUCTION DU TABLEAU DES VOISINS
+C     -----------------------------------
+      NHCOD = 3 * NPMAX
+      CALL READRE(1,':VOI',IAVOIS,3*NE,M,IRET)
+      CALL READRE(1,':COD',IACOD,NHCOD,M,IRET)
+      CALL READRE(1,':ART',IAART,3*NE,M,IRET)
+      CALL TABVOI(NE,M(IAGEOM),NHCOD,M(IACOD),M(IAART),M(IAVOIS))
+      CALL TUER(':COD',M)
+      CALL TUER(':ART',M)
+C
+C     DETERMINATION DES POINTS DU CONTOUR
+C     -----------------------------------
+      CALL READRE(1,':PFR',IAPFR,NP,M,IRET)
+      CALL READRE(1,':FRO',IAFRO,NP,M,IRET)
+      
+      NARMAX = 3*NE
+      CALL READRE(1,':PAR',IAPARET,2*NARMAX,M,IRET)
+      CALL POINFR(NE,M(IAGEOM),M(IAVOIS),NP,NBRNOE,M(IAPFR),M(IAFRO),
+     +            NARET,M(IAPARET))
+      CALL READRE(1,':PAR',IAPARET,2*NARET,M,IRET)
+      CALL TUER(':VOI',M)
+C
+C
+C     DETERMINATION DU NOMBRE DE COMPOSANTES CONNEXES DE LA FRONTIERE 
+C     ET DU NOMBRE DE NOEUDS DE CHACUNE -----------------------------
+C
+      CALL READRE(1,':VAR',IAVARET,2*NARET,M,IRET)
+      CALL READRE(1,':FLA',IAFLAG,NBRNOE,M,IRET)
+CPP      CALL READRE(1,':NTA',IANTACO,NARET,M,IRET)
+      CALL READRE(1,':COM',IACOMPAR,NARET,M,IRET)
+      CALL COCOFR(NBRNOE,NARET,M(IAPARET),M(IAVARET),M(IAFLAG),
+     +            M(IACOMPAR))
+      CALL TUER(':VAR',M)
+      CALL TUER(':FLA',M)
+C
+C
+C     RENUMEROTATION
+C     --------------
+      CALL READRE(1,':MNO',IAMNOU,NP,M,IRET)
+      CALL READRE(1,':NAB',IANTAB,NBRNOE,M,IRET)
+      CALL NOUVPO(NP,NBRNOE,M(IAMNOU),NARET,M(IAPARET),M(IACOMPAR),
+     +            M(IANTAB))
+      CALL TUER(':NAB',M)
+
+CC      CALL READRE(1,':MPT',IAMPTR,1,M,IRET)
+CC      CALL READRE(1,':MVO',IAMVOIS,1,M,IRET)
+CC      M(IAMPTR) = 0
+CC      M(IAMVOIS) = 0
+CC      CALL RENUM1(M,0,M(IAMPTR),M(IAMVOIS),M(IAMNOU),
+CC     +            NFNOPS,NINOPS,NFNOPS,NINOPS)
+      IAUX = 0
+       CALL TRUNIT(NFNOP1)
+       CALL OUVRIS(NFNOP1,'renumerote','UNFORMATTED',0)
+      CALL RENUM1(M,0,IAUX,IAUX,M(IAMNOU),NFNOPS,NINOPS,NFNOP1,NINOPS)
+      CALL TUER(':GEO',M)
+      CALL TUER(':COP',M)
+      CALL TUER(':PFR',M)
+      CALL TUER(':FRO',M)
+      CALL TUER(':PFI',M)
+      CALL TUER(':FIX',M)
+      CALL TUER(':MNO',M)
+         CLOSE (NFNOP1)
+
+CC      CALL TUER(':MPT',M)
+CC      CALL TUER(':MVO',M)
+C
+C-----------------------------------------------------------------------
+C---- QUADRANGULATION --------------------------------------------------
+C-----------------------------------------------------------------------
+C
+C     ADRESSAGE ET REMPLISSAGE DES TABLEAUX GEOM ET COOR
+C     --------------------------------------------------
+      CALL SDREST(M,'NOPO',NFNOPS,NINOPS,NZNOPO,19,NCNOPO,ICNOPO)
+      CALL READRE(1,':GEO',IAGEOM,3*NE,M,IRET)
+      CALL READRE(1,':COP',IACOOR,2*NPMAX,M,IRET)
+      IA = IANOP5
+      DO 20 I = 1,NE
+         CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,NONO,
+     +               NPO,NOPOI,COORP,NREF)
+         CALL COSICO(NE,NPMAX,I,NOPOI,COORP,M(IAGEOM),M(IACOOR))
+ 20   CONTINUE
+C
+C     RECONSTRUCTION DU TABLEAU DES VOISINS
+C     -------------------------------------
+      CALL READRE(1,':VOI',IAVOIS,3*NE,M,IRET)
+      CALL READRE(1,':COD',IACOD,NHCOD,M,IRET)
+      CALL READRE(1,':ART',IAART,3*NE,M,IRET)
+      CALL TABVOI(NE,M(IAGEOM),NHCOD,M(IACOD),M(IAART),M(IAVOIS))
+      CALL TUER(':COD',M)
+      CALL TUER(':ART',M)
+
+C---- ADRESSAGE DU TABLEAU DESCRIPTIF DES ELEMENTS DE LA QUADRANGULATION
+
+      CALL READRE(1,':QUA',IAQUAD,4*NE,M,IRET)
+
+C---- ADRESSAGE DU TABLEAU DES ARETES VOISINES DES TRIANGLES -----------
+
+      CALL READRE(1,':AVO',IAAVOI,3*NE,M,IRET)
+
+C---- ADRESSAGE DU TABLEAU DE VISIBILITE DES ARETES D'UN TRIANGLE ------
+
+      CALL READRE(1,':VSB',IAVSBA,NE,M,IRET)
+
+C---- ADRESSAGE DU TABLEAU DES MARQUES ---------------------------------
+
+      CALL READRE(1,':MAR',IAMARQ,NE,M,IRET)
+
+C---- ADRESSAGE DU TABLEAU SERVANT DE PILE -----------------------------
+
+      CALL READRE(1,':PIL',IAPILE,3*NE,M,IRET)
+
+C---- ADRESSAGE DE TABLEAUX AUXILIAIRES POUR L'ETAPE DE SUPPRESSION ----
+C---- DE QUADRANGLES ---------------------------------------------------
+
+      CALL READRE(1,':NOE',IANOEL,10*NPMAX,M,IRET)
+      CALL READRE(1,':ELS',IAELMS,NE,M,IRET)
+      CALL READRE(1,':NNO',IANNOU,NPMAX,M,IRET)
+      CALL READRE(1,':MPT',IAMPTS,NPMAX,M,IRET)
+      CALL READRE(1,':MEL',IAMELS,NE,M,IRET)
+
+      NTRID = NE
+
+
+C---- CONSTRUCTION DE LA QUADRANGULATION -------------------------------
+
+      CALL QDRGLR(NBRNOE,NBRINT,NP,NPMAX,M(IACOOR),
+     +            NE,M(IAGEOM),M(IAVOIS),M(IAAVOI),
+     +            NQUAD,M(IAQUAD),M(IAVSBA),M(IANOEL),
+     +            M(IAMARQ),M(IAPILE),
+     +            M(IAMPTS),M(IAELMS),M(IAMELS),M(IANNOU)) 
+
+      CALL READRE(1,':QUA',IAQUAD,4*NE,M,IRET)
+      CALL TUER(':GEO',M)
+      CALL TUER(':AVO',M)
+      CALL TUER(':VSB',M)
+      CALL TUER(':MAR',M)
+      CALL TUER(':PIL',M)
+      CALL TUER(':NOE',M)
+      CALL TUER(':ELS',M)
+      CALL TUER(':NNO',M)
+      CALL TUER(':MPT',M)
+      CALL TUER(':MEL',M)
+
+C-----------------------------------------------------------------------
+C     CONSTRUCTION DE LA S.D. NOPO
+C-----------------------------------------------------------------------
+
+C---- DESCRIPTION DES ELEMENTS -----------------------------------------
+
+      IZ=0
+      CALL READRE(1,':DES',IADESC,6*NE,M,IRET)
+      IA1=IADESC
+      DO 201 J = 1,NE
+         IF (M(IAQUAD+4*(J-1)+3).EQ.0) THEN
+            NCGE = 3
+         ELSE
+            NCGE = 4
+         ENDIF
+         M(IA1) = NCGE
+         M(IA1+1) = NDSDE
+         M(IA1+2) = ABS(M(IAQUAD+4*(J-1)))
+         M(IA1+3) = ABS(M(IAQUAD+4*(J-1)+1))
+         M(IA1+4) = ABS(M(IAQUAD+4*(J-1)+2))
+         IF (NCGE.EQ.4) THEN
+            M(IA1+5) = ABS(M(IAQUAD+4*(J-1)+3))
+            IA1=IA1+6
+         ELSE
+            IA1=IA1+5
+         ENDIF
+ 201  CONTINUE
+      CALL TUER(':QUA',M)
+
+C---- PASSAGE DES REFERENCES -------------------------------------------
+
+      CALL READRE(1,':RFS',IAREFS,NBRNOE+NBRINT,M,IRET)
+      CALL READRE(1,':RFA',IAREFA,NBRNOE,M,IRET)
+c      IF (NBRINT .EQ. 0) THEN
+c         IAREFPC = 1
+c      ELSE
+c         CALL READRE(1,':RFP',IAREFPC,NBRINT,M,IRET)
+c      ENDIF
+C
+      IA = IANOP5
+      DO 25 I = 1,NTRID
+         CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,NONO,
+     +               NPO,NOPOI,COORP,NREF)
+         CALL PASREF(NTRID,NOPOI,NREF,NBRNOE,NBRINT,I,M(IAVOIS),
+     +               M(IAREFS),M(IAREFA))
+ 25   CONTINUE
+
+      CALL TUER(':VOI',M)
+
+      LNOFA = 4 * NE
+      CALL READRE(1,':REA',IANOFA,LNOFA,M,IRET)
+      CALL READRE(1,':RES',IANOFS,LNOFA,M,IRET)
+
+      IF (NBRINT .EQ. 0) THEN
+         IANUMP = 1
+      ELSE
+         CALL READRE(1,':NUM',IANUMP,NBRINT,M,IRET)
+         DO 26 I = 1,NBRINT
+            M(IANUMP+I-1) = I
+ 26      CONTINUE
+      ENDIF
+
+CPP      CALL READRE(1,':RFC',IAREFC,2*NCOMP,M,IRET)
+      IDECAL = 0
+CPP      CALL TRIHE4(M(IADESC),NE,M(IANTACO),M(IAREFC),NCOMP,
+      CALL TRIHE4(M(IADESC),NE,
+     +     M(IANOFA),M(IANOFS),LNOFA,NBRNOE,NBRINT,
+     +     M(IAREFS),M(IAREFA),M(IANUMP),IDECAL,
+     +     NA,M(IAAR1),NP2,M(IAAR2)) 
+
+      CALL TUER(':RFS',M)
+      CALL TUER(':RFA',M)
+      CALL TUER(':RFP',M)
+      CALL TUER(':NUM',M)
+      CALL TUER(':NTA',M)
+CPP      CALL TUER(':RFC',M)
+
+      IMPRES = IMPRE
+      IMPRE = 0
+      CALL BAVARD(IMPRE)
+
+      CALL CONOPO(M,M,NDIM,NE,NP,IADESC,IANOFS,IANOFA,IZ,IACOOR,
+     +            NFNOPS,NINOPS)
+
+      IMPRE = IMPRES
+      CALL BAVARD(IMPRE)
+      CALL TUER(':REA',M)
+      CALL TUER(':RES',M)
+      CALL TUER(':DES',M)
+      CALL TUER(':COP',M)
+
+      IF (NBRINT .EQ. 0) THEN
+         IAPINT = 1
+      ELSE
+         CALL READRE(1,':PIN',IAPINT,NBRINT,M,IRET)
+      ENDIF
+      DO 202 I = 1,NBRINT
+         M(IAPINT+I-1) = NBRNOE + I
+ 202  CONTINUE
+
+      CALL REGMA2(M,NFNOPS,NINOPS,NFNOPS,NINOPS,4,M(IAPINT),NBRINT)
+
+      DO 203 I = 1,2
+
+         CALL REGMA2(M,NFNOPS,NINOPS,NFNOPS,NINOPS,1,M(IAPINT),NBRINT)
+
+         CALL SUNOCO(M,M,NFNOPS,NINOPS,NFNOPS,NINOPS)
+
+ 203  CONTINUE
+
+      CALL TUER(':PIN',M)
+
+C-----------------------------------------------------------------------
+C     PREPARATION DES DONNEES EN VUE D'EFFECTUER DES RETOURNEMENTS 
+C     D'ARETES SUR DES TRIANGLES DE "MAUVAISE QUALITE", OBTENUS LE PLUS
+C     SOUVENT LORS DU DECOUPAGE DES QUADRANGLES NON CONVEXES.
+C-----------------------------------------------------------------------
+C
+C     RESTITUTION DE LA S.D. NOPO
+C     ---------------------------
+
+      CALL SDREST(M,'NOPO',NFNOPS,NINOPS,NZNOPO,19,NCNOPO,ICNOPO)
+      NE     = M(IANOP2+4)
+      NTRI   = M(IANOP2+7)
+      NQUA   = M(IANOP2+8)
+      NP     = M(IANOP2+21)
+C
+C     ADRESSAGE ET REMPLISSAGE DES TABLEAUX GEOM ET COOR
+C     --------------------------------------------------
+      CALL READRE(1,':GEO',IAGEOM,4*NE,M,IRET)
+      CALL READRE(1,':COP',IACOOR,2*NP,M,IRET)
+      CALL READRE(1,':NOE',IANOEL,10*NP,M,IRET)      
+      CALL AZEROI(1,10,NP,M(IANOEL))
+      IA = IANOP5
+      DO 300 I = 1,NE
+         CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,NONO,
+     +               NPO,NOPOI,COORP,NREF)
+         CALL COGECO(NE,NP,I,NCGE,NOPOI,COORP,
+     +               M(IAGEOM),M(IACOOR),M(IANOEL))
+ 300  CONTINUE
+C
+C     DETERMINATION DES TRIANGLES DE "MAUVAISE QUALITE", ET DE L'ELEMENT
+C     ADJACENT PAR LEQUEL ON EFFECTUERA LE RETOURNEMENT D'ARETE.
+C
+      IF (NTRI .EQ. 0) GOTO 310
+
+      CALL READRE(1,':ESW',IAELSW,2*NTRI,M,IRET)
+      CALL READRE(1,':MES',IAMELS,NE,M,IRET)
+      CALL LELSWA(NE,NP,NTRI,M(IAGEOM),M(IACOOR),M(IANOEL),
+     +            M(IAELSW),NBELSW,M(IAMELS))      
+      CALL TUER(':GEO',M)
+      CALL TUER(':COP',M)
+      CALL TUER(':NOE',M)
+      CALL TUER(':MES',M)
+
+      IF (NBELSW .EQ. 0) GOTO 310
+
+      CALL READRE(1,':ESW',IAELSW,2*NBELSW,M,IRET)
+C
+C     APPEL DE LA PROCEDURE DE SWAP
+C
+      CALL READRE (1,':ELM',IAELEM,14*NE,M,IRET)
+      CALL RETODI(M,M,NINOPS,NFNOPS,NINOPS,
+     +            NBELSW,M(IAELEM),M(IAELSW),NE,NRET)
+
+      CALL TUER(':ESW',M)
+
+ 310  CONTINUE
+
+      IF (IMPRE .GT. 1) CALL IMNOPO(M,0,NINOPS,IMPRE)
+      IF (IMPRE .GT. 0) WRITE(IMP,1001) TITRE
+
+      END
+

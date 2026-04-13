@@ -1,0 +1,50 @@
+      SUBROUTINE AB2D(I1,I2,A,B,C)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C             S.P  AB2D
+C             ---------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DU PRODUIT MATRICIEL [ A ] * [ B ] DANS LE CAS OU
+C ---   B EST SYMETRIQUE STOCKEE SOUS FORME TRIANGULAIRE
+C       [ C ] = [ A ] * [ B ]
+C         I1*I2   I1*I2     S
+C PARAMETRES D ENTREE
+C --------------------
+C  I1   : NOMBRE DE COLONNES  DE A
+C  I2   : NOMBRE DE LIGNES DE A ,DE LIGNES ET COLONNES DE B
+C  A ,B : MATRICES [ A ] ET [ B ] . B MATRICE SYMETRIQUE STOCKEE DE
+C         HAUT EN BAS ET DE LA GAUCHE VERS LA DROITE. SEULE LA PARTIE
+C         TRIANGULAIRE SUPERIEURE EST STOCKEE.
+C
+C PARAMETRES DE SORTIE
+C --------------------
+C  [ C ] : PRODUIT MATRICIEL [ C ] = [ A ] * [ B ]
+C                              I1*I2   I1*I2     S
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A. HASSIM INRIA
+C ....................................................................
+       DOUBLE PRECISION A,B,C,S
+       DIMENSION B(*),A(I1,I2),C(I1,I2)
+C
+       JC = 0
+              DO 1 J=1,I2
+              JJJ = JC + J
+              J1  = J  + 1
+                    DO 2 I=1,I1
+                    S = 0.D0
+                          DO 3 K=1,J
+                          S = S + B(JC + K) * A(I,K)
+    3                     CONTINUE
+C
+                    IF(J .EQ. I2) GOTO 5
+C
+                    JK = JJJ
+                          DO 4 K=J1,I2
+                          JK = JK + K - 1
+                          S  = S + B(JK) * A(I,K)
+    4                     CONTINUE
+    5               C(I,J) = S
+    2               CONTINUE
+              JC = JJJ
+    1         CONTINUE
+C
+        END

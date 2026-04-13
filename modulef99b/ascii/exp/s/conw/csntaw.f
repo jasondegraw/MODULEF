@@ -1,0 +1,47 @@
+      SUBROUTINE CSNTAW(M,DM)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  APPEL DE CSNTAE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*4 OUINON,NOMFIC*72,NOMMAT*72
+      LOGICAL ISORT,ITEST
+      DIMENSION M(*)
+      DOUBLE PRECISION DM(*)
+  100 FORMAT(1X,15('*')/' APPEL DE CSNTAE : ( TAE SYM ==> NON SYM ) '
+     +      /1X,15('*')/)
+  110 FORMAT(' --  NOM DU FICHIER DE LA S.D.E. TAE ? ')
+  120 FORMAT(' --  NOM DU FICHIER ET NIVEAU DE LA S.D.S. TAE ? '/
+     +       ' **  NIVEAU DIFFERENT DE : ',I6)
+  280 FORMAT(' --  PARAMETRE D''IMPRESSION ? ')
+  130 FORMAT(' --  MATRICE A TRAITER : '/
+     +       '     MASSE , RIGIDITE , COMBINAISON LINEAIRE ?'/
+     +       '     -       -          - ')
+C
+      IMPRIM = IINFO('I')
+      WRITE (IMPRIM,100)
+C
+C    LECTURE DES DONNEES
+C    -------------------
+      WRITE (IMPRIM,280)
+      CALL LIBENT(IMPRE)
+      CALL BAVARD(IMPRE)
+    2 WRITE (IMPRIM,110)
+      CALL LIBCAR(NOMFIC)
+      NFTAE = 13
+      CALL TRUNIT (NFTAE)
+      CALL OUVRIR(NFTAE,NOMFIC,'OLD,UNFORMATTED',0,IOSTAT)
+      IF (IOSTAT.NE.0) GOTO 2
+      CALL SDLEC2(M,NFTAE,':XTB',IATAB2,LONG2,OUINON,NBTA1,NITAE)
+      CALL TUER(':XTB',M)
+C
+      WRITE (IMPRIM,120) NITAE
+      CALL LIBCAR(NOMFIC)
+      CALL LIBENT(NITAES)
+      NFTAES = 23
+      CALL TRUNIT (NFTAES)
+      CALL OUVRIS(NFTAES,NOMFIC,'UNFORMATTED',0)
+      WRITE (IMPRIM,130)
+      CALL LIBMAJ(NOMMAT)
+      CALL CSNTAE(M,NOMMAT,NFTAE,NITAE,NFTAES,NITAES)
+      CLOSE (NFTAE)
+      CLOSE (NFTAES)
+      END

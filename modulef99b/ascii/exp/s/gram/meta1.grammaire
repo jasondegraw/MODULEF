@@ -1,0 +1,446 @@
+/*     GRAMMAIRE DE LA META_GRAMMAIRE EXPRIMEE EN ELLE MEME
+/*
+/*      Un commentaire est entre  /*    et    */
+/*
+/*     Le declenchement des debugs se fait en mettant optionellement
+/*       et avant toute instruction .
+/*                    #  $  |  c  f l     entre {'    '}
+/*           Ex:  {' # | '}   
+/*                {''}
+/*                {'# $ # | c' }
+/*                l listing de la grammaire
+/*                # listing debug avant optimisation
+/*                $ listing debug apres optimisation
+/*                * genere data des mots cles pour le scanner
+/*                c generation de la fonction d'actions en format c++        ( .cxx )
+/*                f generation de la fonction d'actions en format fortran    ( .f )
+/*                   si ni 'f' ni 'c' on ne genere pas de fonction d'actions
+/*                g generation de call sur les actions non definies
+/*                e Traitement des erreurs sur les non_terminaux
+/*                |   ecrit sur xxxx.datas.(f | cxx ) les tables d'analyse sous format data 
+/*                    ecrit sur xxxx.data les tables d'analyse formatees
+/*                  sinon
+/*                    ecrit sur xxxx.tab_analyse le binaire des tables d'analyse de la grammaire
+/*                ? on genere un debug dans la fonction d'actions generee
+/*                
+/*                        SYNTAXE DE LA META GRAMMAIRE
+/*       Toute regle de la grammaire se termine par ;  .
+/*       Un nombre est un entier sans signe (>=0 )
+/*       La fin de la grammaire est donne par .  .
+/*       Touts les identificateurs de la grammaire sont des alpha-numeriques avec _   .
+/*       Un non-terminal est de la forme <nom> .
+/*     #  Place devant une affectation de non-terminal signifie qu'il est la regle tete de la 
+/*        grammaire (celle par la quelle on commencera l'analyse).
+/*
+/*       Un terminal est reference par son nom ou 'caracteres' ou '1_caractere' .
+/*                 bell=7;      /*   bell a pour valeur 7   */
+/*                 gt='>';      /*   gt   a pour valeur  62 */
+/*                 id=4000;     /*   id   a pour valeur 400 */
+/*                'sin'=700;    /*  'sin' a pour valeur 700 */
+/*       Un terminal qui sera reference par son nom DOIT ETRE AFFECTE par: 
+/*                 terminal = nombre ;
+/*       Un terminal reference par '1_caractere' a la valeur de ce caractere,
+/*         ceci implique que l'affectation aux terminaux d'un autre type
+/*         ( nom ou 'carateres' ) doit l'etre a des nombre differents
+/*         de ceux crees automatiquement par '1_caractere' donc >255 .
+/*       Un terminal reference par 'caracters' est un mot cle ,il PEUT ETRE AFFECTE
+/*          par  :
+/*                 'caracters' = nombre ;
+/*          sinon le system lui affectera une valeur quelconque non ambigue avec d'autres valeurs
+/*
+/*       Une action est de la forme [ nom ] .
+/*         Dans le cas d'utilisation d'actions,il peut y avoir plusieur actions
+/*         entre [ et ] separees par ;  .
+/*       Une action peut etre affectee  :
+/*         La syntaxe {! ... !};
+/*         signifie que ce qui est compris entre {! et !} est du code a inserer
+/*         dans la fontion action que le meta generera
+/*                 [action] = {! ...  !};   /* code a generer pour l'action  */
+/*         Si option { 'g' }, on genere CALL nom_de_l'action
+/*         Il existe des formes particulieres d'affectation aux actions:
+/*                 [=] = {! ... !};   code de declaration de la fonction d'actions
+/*                    IL DOIT IMPERATIVEMENT APPARAITRE UN PARAMETRE   'ACT'
+/*                    DECLARE 'INTEGER'
+/*                    ET LA FONCTION D'ACTIONS DOIT ETRE DE LA FORME:
+/*                           LOGICAL FUNCTION XXX(ACT,....)
+/*                    IL FAUT AUSSI MODIFIER L'ANALYSEUR DE LA GRAMMAIRE
+/*                    POUR QU'IL APPELLE XXX AVEC LE BON NOMBRE DE PARAMETRES.
+/*                    par defaut on genere:
+/*                           LOGICAL FUNCTION ACTION(ACT)
+/*                 [#] = {! ... !};   declarations et data de la fonction d'actions
+/*                 [*] = {! ... !};   code d'initialisation des actions (action -1 )
+/*
+/*       Un terminal est une feuille de la grammaire.
+/*          Elle doit etre reconnue par le scanner qui retournera alors
+/*          sa valeur.
+/*          Ex: si nombre est un terminal de valeur 300, si le scanner 
+/*          detecte un nombre, il calculera sa valeur numerique et retournera 
+/*            300.
+/*          Ex: si SIN est un mot cle de valeur 700,si le scanner
+/*          detecte la chaine SIN ,il retournera 700.
+/*         Le terminal " est la chaine vide elle toujours reconnue.
+/*        Dans le cas ou on a trouve le terminal attendu, on appelle le
+/*         scanner pour lire l'entite syntaxique suivante, on effectue les
+/*          actions, et on avance dans la grammaire.
+/*        Dans le cas contraire on passe a l'alternative suivante.
+/*       Le terminal " n'appelle pas le scanner.
+/*       L'operateur $ bloque l'appel au scanner pour le terminal suivant.
+/*                                                       -------
+/*       L'operateur # force un appel au scanner apres l'evaluation de 
+/*       l'expression precedante si elle est vrais.
+/*
+/*       Un non_terminal est un sous arbre de la grammaire, il se comporte
+/*         comme un predicat rendant VRAIS si il a ete reconnu  et FAUX sinon.
+/*         Dans le cas ou il a rendu VRAIS, on n'appelle pas le scanner mais on
+/*         avance dans la grammaire .
+/*         Dans le cas contraire on passe a l'alternative suivante.
+/*         Un non_terminal peut etre defini de trois manieres differentes et doit
+/*         etre defini par l'une d'elles:
+/*              1)en lui affectant une expression syntaxique.
+/*                     <term>= <f> *( ( '*' | '/') <f> ) ;      /* multiplications ou divisions   */
+/*                Le non_terminal dans ce cas est un predicat syntactique.
+/*                A son appel on empile son adresse, on la desempilera a son 
+/*                retour.
+/*                 Si on a mis l'option  e  en tete:
+/*                   On peut definir un non_terminal de traitement d'erreur
+/*                  <NT> {ERREUR_NT}= ... ;
+/*                          ...
+/*
+/*                  <ERREUR_NT>=  ...  ;
+/*                  ERREUR_NT est un non_terminal qui sera appele si on trouve une erreur
+/*                  dans l'interpretation de <NT>
+/*              2)en lui affectant un nombre, ou du code executable entre {! ...  !}
+/*                    <pred>=33;
+/*                   dans le premier cas on appelera 
+/*                      la fonction d'action ecrite par l'utilisateur indexee par ce nombre et on
+/*                      testera le retour de cette action utilisateur 
+/*                   dans le deuxieme cas on executera le code affecte et on
+/*                      testera le retour de la fonction d'action 
+/*                      <pred>={!      if(...)then
+/*                                       action=.true.  
+/*                                     else
+/*                                       action=.false
+/*                                     endif
+/*                             !};
+/*                Le non_terminal dans ces cas est un PREDICAT utilisateur.
+/*                    il s'ecrit:
+/*                      <predicat>={!    CODE  FORTRAN    !};
+/*              3)en lui affectant la valeur '!' c'est a dire la valeur erreur
+/*                 la regle sortira en erreur ( voir en 1) le traitement des erreurs
+/*                      <bug>=!;
+/*
+/*       La grammaire definie la suite des terminaux et des non_terminaux 
+/*       decrivant le langage. 
+/*      Une alternative et definie par | .
+/*        Ex: <x>=(expre1) | (expre2) ;
+/*          Signifie que le non_terminal <x> sera VRAIS si (expre1) ou (expre2)
+/*          sont VRAIS.
+/*      Une concatenation est definie par la suite des operandes.
+/*        Ex: <x>=(expre1) (expre2) ;
+/*         Signifie que le non_terminal <x> sera VRAIS si (expre1) est VRAIS 
+/*         puis si (expre2) est VRAIS .
+/*      Une repetition de 0 fois ou plus est definie par l'operateur * .
+/*        Ex: <x>=*(expre1) ;
+/*         Signifie que le non_terminal <x> est defini comme etant une suite de
+/*         (expre1) eventuellement vide.
+/*      Une negation est definie par l'operateur - qui s'applique sur
+/*      l'expression suivante .
+/*        Ex: <x>= -(expre1) ;
+/*         Signifie que le non_terminal <x> est VRAIS si (expre1) est FAUX 
+/*              et reciproquement .
+/*      Apres avoir reconnu une expression on peut effectuer une action
+/*       en mettant entre [ et ] le nom de l'action a effectuer.
+/*       Ex: <x>= (expre1)[toto] (expre2)[tata;toto] ;
+/*      Une difference entre une action et un predicat utilisateur est que
+/*      l'action est VRAIS a priori.
+/*      %INCLUDE nom_fichier
+/*      Avec % en colonne 1, signifie l'include du fichier de nom nom_fichier.
+/*       (C'est recursif a 80 niveaux).
+/*      Priorites entre operateurs par ordre croissant: | # (* -)
+/*      ----------------------------------------------
+/*        Les parentheses permettent de changer les priorites.
+/*       Ex: <x>= *<a>[A] ; est identique a : <x>=*( <a> ) [A]  ; 
+/*                     mais est different de: <x>=*( <a> [A] ) ;
+/*       Ex: <x>= <a> ( <b><c> | <d><e> ) <f> ;
+/*      On peut definir une etiquette dans une expression  par :identificateur
+/*       et aller a une etiquette par /identificateur/ sans scan
+/*                                    \identificateur\ avec scan.
+/*        Ex <manger>= :L1 ( ';' | \L1\ ) ;           
+/*        ou <manger>= *( -';' #);
+/*        ou <manger>= *((-';')#);  
+/*        Ces regles permetent de manger toutes les entites syntaxiques 
+/*         jusqu'a un  ;  et de sortir en pointant sur le suivant du ; .
+/*       On peut aussi aller directement a un non_terminal en ecrivant:
+/*               /<identificateur>/      (sans scan)
+/*            ou
+/*               \<identificateur>\      (avec scan)
+/*        On y va sans empiler d'adresse, il faut donc se mefier du retour 
+/*         de la regle.
+/*        
+/* Commentaires associes en vue d'un help ou d'une documentation
+/* =============================================================     
+/*   Il est possible d'associer des commentaires a chaque:
+/*        -terminal
+/*        -non terminal ou predicat
+/*        -action
+/*  syntaxe:
+/* [action]={@ ... @};
+/* <nterm> ={@ ... @};
+/* term    ={@ ... @};
+/* META1 generera un fichier   xxxx.help
+/* ou chaque ligne de commentaire sera precede par le numero du terminal ou de l'action ou du non terminal.
+/* et  les blocs de commentaires seront separes par :
+/*     -2                 ..........................
+
+/*
+/* Quelques gags:
+/* =============
+/* 1)     Pas de back track:
+/*        <X>= A B C D | A B C E ;
+/*        On ne trouvera jamais A B C E . Car si D est faux on va au ; .
+/*        On devra ecrire: <X>=A B C (D | E) ;
+/*        ON DOIT DONC TOUJOURS FACTORISER A GAUCHE AU MAXIMUM .
+/*        ====================================================
+/* 2)     *<expression> est toujours vrai mais 
+/*                     a une sortie fausse sur le ; de la regle.
+/*             <x>=*(A B C D)  E F ;
+/*           si on trouve A puis B mais pas C on sort en faux sur le ;
+/* 3)     *<expr1> | <expr2> 
+/*                   <expr2> n'est  jamais atteint .
+/* 4)     <a> 'X' <b>    demande un scanner capable de reconnaitre le caractere
+/*                        X et de rendre sa valeur interne.Cela veut dire 
+/*                       qu'un identificateur ne pourra s'appeler X .
+/* 5)     Il n'est pas indifferent d'ecrire:
+/*       <x>= *(<id>[A]);    <id>= ident | " [erreur] ;
+/*     et
+/*       <y>= *( ident [A] | " [erreur] ) ;
+/*      car dans <id> si on trouve ident on va scanner avant de
+/*      retourner dans <x> pour faire [A] et si l'action A a besoin de l'ident
+/*      elle trouvera le resultat du second scan.
+/* 6)   <X>=*(-A);  boucle car:
+/*      si on teste quelque chose Y differente de A, comme ce n'est pas A,
+/*      on ne scan pas, et le -A est vrais
+/*      et on recommence * avec la meme chose Y donc on boucle.
+/*      On aurait pu ecrire:
+/*      <X>=*(-($A)#);   Si on a A on sort en vrais sans scan ( on pointe sur A)
+/*                       sinon on avance  jusqu'a un A et 
+/*                       on sort en vrais en pointant sur le A.
+/*      <X>= *(-(A)#);   Idem le precedant mais on sort de <X> en pointant sur 
+/*                       le suivant de A.
+/*                                                       
+/*
+/*
+/*
+/*    EXEMPLE DE GRAMMAIRE DES EXPRESSIONS ARITHMETIQUES
+/*    =======
+/*    Priorite des operateurs: en croissant:
+/*        (+,-) (*,/) (+,- UNAIRES) (**)
+/*
+/*    #<e> = <t> *( <sign> <t> ) ;          /* additions                      */
+/*     <t> = <f> *( <oper mul> <f> ) ;      /* multiplications ou divisions   */
+/*     <f> = *( <sign> ) <p> ;              /* signes unaires + -             */
+/*     <p> = <pp> *( <expon> <pp> ) ;       /* exponentielle                  */
+/*     <pp> = id 
+/*          | nombre 
+/*          | '(' <e> ')' 
+/*          | <id_fonction> '(' <liste_args> ')' ;/* utilisation de fonctions*/
+/*     <liste_args> = <e> *( ',' <e> ) ;          /* avec parametres         */
+/*     <sign> = '+' | '-' ;
+/*     <oper_mul> = '*' | '/' ;
+/*     <expon> = '|' | '**' ;
+/*     <id_fonction> = 'sin' | 'cos' | 'tan' ;
+/*     id=400;            /* le scanner est supose detecter des identificateurs
+/*                        /* et dans ce cas retourner la valeur 400        */
+/*     nombre=300;        /* le scanner est supose detecter des nombres et dans
+/*                        /* ce cas retourner la valeur 300  */
+/*     code  =301           code a generer il est precede par {! et termine par !} 
+/*     .
+/*       Exemple: Grammaire simplifiee de la meta grammaire en elle meme.
+/*       =======
+/*                                 { | }            
+/*  #<PROG>          = <DEBUG> <INSTRUCTIONS> 
+/*  <DEBUG>          = '{' *( '#' | '$' | '|' | 'l' | 'f' | 'c' | '?' ) '}' | " ;
+/*  <INSTRUCTIONS>   = *( <AFFECTATION> ';' | ';' |  '.' ) ;
+/*  <AFFECTATION>    = <AFFID> 
+/*                   | <AFFACTION> 
+/*                   | '#' <NON_TERM> ('{' ID '}' | ") <AFFNON_TERM>
+/*                   | <NON_TERM> ('{' ID '}' | ") <AFFNON_TERM>    /* ID = NON TERMINAL D'ERREUR  */
+/*                   | <AFFCLE> ;
+/*  <AFFCLE>         = CARACTERES '='    NOMBRE ;
+/*  <AFFID>          =     ID     '='    NOMBRE ;
+/*  <AFFACTION>      = '[' (ID | '#' | '*' | '=') ']' '=' ( NOMBRE | CODE ) ;
+/*  <AFFNON_TERM>    =            '=' (  NOMBRE | <EXPRESSION>  ) ;
+/*  <EXPRESSION>     = <T>  *( '|' <T> );
+/*  <T>              = <F>  *( <F> ) ;
+/*  <F>              =  ( '*'  | '-'  ) <F> | <P> ;
+/*  <P>              =  <NON_TERM> 
+/*                    | ID 
+/*                    | CARACTERES
+/*                    | '$' ( CARACTERES | ID )
+/*                    | '"' 
+/*                    | '#' 
+/*                    | '!'     /*  demande sortie erreur de la regle */
+/*                    | ':' ID
+/*                    | '/' ( ID | <nom_term> ) '/'
+/*                    | '\' ( ID | <nom_term> ) '\'
+/*                    | '(' <EXPRESSION> ')'  
+/*                    | <ACTION>  
+/*                    ;
+/*  <NON_TERM>       = '<' ID '>' ;
+/*  <ACTION>         = '[' ID *( ';' ID ) ']'   ;
+/*  NOMBRE           = 300 ;    /* nombre entier >=0       
+/*  ID               = 400 ;    /* alpha_nu  et _          
+/*  CARACTERES       = 500 ;    /* 'caracteres entre quotes'
+/*  .
+/*
+/*
+/*
+/*
+/*
+*/
+/*                   {'#$|'}       */
+                    { '|'  }
+#<PROG>          =  <DEBUG> <INSTRUCTIONS> ;
+/*<DEBUG>          = '{' *( '#' [DEBUG] | '$' [DEBUG1] | '|' [DATAS] )  */
+<DEBUG>          = '{' *(CARACTERES [DEBUG] | '#'[DEBUG] | '$'[DEBUG] | '|'[DEBUG])
+                       ('}' |  <ERRSYNTAX> ) | " ;
+<INSTRUCTIONS>   = *( <AFFECTATION> <PTVIRGULE>  | '.' [END] | <PTVIRGULE> ) ;
+<AFFECTATION>    = <AFFID> 
+                 | <AFFACTION> 
+                 | '#'  <NON_TERMG> [TETE] <AFFNON_TERM>
+                 | <NON_TERMG> <AFFNON_TERM> 
+                 | <AFFCLE> ;
+<AFFCLE>         =  CARACTERES [DCLMOTCLE] <EGAL>
+                         (  NOMBRE  [AFFECTMOTCLE]
+                          | CODE    [AFFECTMOTCLE]
+                          | TXTHELP [HELPNTERM]
+                          | " <ERRNOMBRE> ) ;
+<AFFID>          = ID [DCLTERM] <EGAL> 
+                         (  NOMBRE  [AFFECTTERM]
+                          | CODE    [AFFECTTERM]
+                          | TXTHELP [HELPNTERM]
+                          | " <ERRNOMBRE> ) ;
+<AFFACTION>      =  '[' (
+                         ID  [DCLACTION]
+                       | '*' [DCL_CODE_INIT] 
+                       | '#' [DCL_DATA_INIT] 
+                       | '=' [DCL_PROC_ACTION]
+                       | <ERRIDENT> )
+                   (']' |  <ERRCF> )
+                                     <EGAL> <VALEUR> [AFFECTTERM] ;
+<AFFNON_TERM>    = <EGAL> (  NOMBRE [PREDICAT]
+                           | CODE [PREDICAT]
+                           | TXTHELP [HELPNTERM]
+                           | <EXPRESSION> [QNUOPERATEUR]
+                           | " <ERREXPRESSION> );
+<EXPRESSION>     = <T>
+              *( '|' [OPERATEUROU] ( <T> [QNUOPERATEUR] |  <ERRSYNTAX> ) );
+<T>              = <F> *( <F> [OPERATEURCONC;QNUOPERATEUR]  ) ;
+<F>              =  ( '*' [OPERATEURASTER] | '-' [OPERATEURNOT] )
+                    <F> [QNUOPERATEUR]
+                 | <P> ;
+<P>              = <NON_TERM>
+                 | ( '$' ( CARACTERES [EMPTY;TERMINALC] 
+                          | (ID [EMPTY;TERMINAL] |  <ERRIDENT> ) )
+                     | ID [EMPTY;TERMINAL;SCAN]
+                     | CARACTERES [EMPTY;TERMINALC;SCAN] 
+                   ) (<ACTION_ID>|")
+                 | '"' [EMPTY] 
+                 | '!' [ERROR]    /*  demande sortie en erreur de la regle */
+                 | ':' ( ID [EMPTY;LABEL] | " <ERRIDENT> )
+                 | '/'
+                      ( ID [EMPTY;GOTONOSCAN]  
+                       | '<' ID [EMPTY;GOTONOSCAN_NO_TERM] ( '>' | <ERRGT> )
+                       |  <ERRIDENT> )
+                 ( '/' |  <ERRSLASH> )
+                 | '\'
+                      ( ID [EMPTY;GOTONOSCAN;SCAN]  
+                       | '<' ID [EMPTY;GOTONOSCAN_NO_TERM;SCAN] ( '>' | <ERRGT> )
+                       |  <ERRIDENT> )
+                 ( '\' |  <ERRRSLASH> )
+                 | '(' <EXPRESSION> ( ')' | " <ERRPF> )
+                 | '#' [EMPTY;SCAN]
+                 | <ACTION> 
+                 ;
+/*   non terminal a gauche de =   , on peut lui associer un traitement d'erreurs:  {id} */
+<NON_TERMG>       = '<' ( ID [DCLNTERM] | " <ERRIDENT> ) ( '>' |  <ERRGT> )
+                     ( '{' ID [NONTERMINALERR] '}' | ")    ;
+/*   non terminal a droite de =     */
+<NON_TERM>     = '<'  ( ID [EMPTY;NONTERMINAL] | " <ERRIDENT> ) ( '>' |  <ERRGT> ) ;
+<ACTION>         = '[' ( ID [EMPTY;ACTION] | " <ERRIDENT> )
+                     *(';' ( ID [ACTION] | " <ERRIDENT> ) )
+                      ( ']'[FINACTION] |  <ERRCF> );
+<ACTION_ID>         = '[' ( ID [ACTION] | " <ERRIDENT> )
+                     *(';' ( ID [ACTION] | " <ERRIDENT> ) )
+                      ( ']'[FINACTION] |  <ERRCF> );
+<EGAL>           = '='[OPERATEUREGAL] |  <ERREGAL> ; 
+<PTVIRGULE>      = ';' | " <ERPTVIRGULE> :L0 ( ';' | '.'[END] |\L0\ ) ;
+<VALEUR>         = NOMBRE | CODE | " <ERRNOMBRE> ;
+NOMBRE           = 300 ;
+ID               = 400 ;
+CARACTERES       = 500 ;    /*     '....'           */
+CODE             = 301 ;    /*    (!   ...   !}     */
+TXTHELP          = 302 ;    /*    {@   ...    @}    */
+/*                    TRAITEMENT DES ERREURS */
+<ERRSLASH>=[ERRSLASH] ;
+<ERPTVIRGULE>=[ERPTVIRGULE] ;
+<ERRRSLASH>=[ERRRSLASH] ;
+<ERRIDENT>=[ERRIDENT]   :L4 ( $';' | '.' [END] | \L4\ ) ;
+<ERRSYNTAX>=[ERRSYNTAX] :L5 ( $';' | '.' [END] | \L5\ ) [RAZ_PILES];
+<ERRCF>=[ERRCF] ;
+<ERREXPRESSION>=[ERREXPRESSION] 
+                        :L7 ( $')' | $';' [RAZ_PILES] | '.' [END] | \L7\ ) ;
+<ERRGT>=[ERRGT] ;
+<ERREGAL>=[ERREGAL]     :L9 ( $';' | '.' [END] | \L9\ ) ;
+<ERRNOMBRE>=[ERRNOMBRE] :L10( $';' | '.' [END] | \L10\ ) ;
+<ERRPF>=[ERRPF]         :L12( $'(' | $';' | '.' [END] | \L12\ ) ;
+/*                     ACTIONS D'ERREURS               */
+[ERRSLASH]=9001;
+[ERPTVIRGULE]=9002;
+[ERRRSLASH]=9003;
+[ERRIDENT]=9004;
+[ERRSYNTAX]=9005;
+[ERRCF]=9006;
+[ERREXPRESSION]=9007;
+[ERRGT]=9008;
+[ERREGAL]=9009;
+[ERRNOMBRE]=9010;
+[ERRPF]=9012;
+
+[RAZ_PILES]=9013;
+/*                    ACTIONS  */
+[ACTION]=1;
+[FINACTION]=2;
+[TERMINAL]=3;
+[TERMINALC]=4;
+[NONTERMINAL]=5;
+[DCLMOTCLE]=6;
+[AFFECTMOTCLE]=7;
+[DCLTERM]=8;
+[AFFECTTERM]=9;
+[DCLACTION]=10;
+[DCLNTERM]=11;
+[OPERATEUROU]=12;
+[OPERATEURCONC]=13;
+[OPERATEURASTER]=14;
+[OPERATEURNOT]=15;
+[OPERATEUREGAL]=16;
+[NONTERMINALERR]=17;
+[EMPTY]=18;
+[ERROR]=19;
+[QNUOPERATEUR]=20;
+[HELPNTERM]=21;
+[TETE]=22;
+[LABEL]=23;
+[GOTONOSCAN]=24;
+[DEBUG]=26;
+/*  [DEBUG1]=27;  */
+/*  [DATAS]=28;   */
+[PREDICAT]=29;
+[SCAN]=30;
+[GOTONOSCAN_NO_TERM]=31;
+[DCL_DATA_INIT] =32;
+[DCL_CODE_INIT] =33;
+[DCL_PROC_ACTION] =34;
+[END]=35;
+.

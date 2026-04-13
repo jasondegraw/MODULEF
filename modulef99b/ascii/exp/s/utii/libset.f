@@ -1,0 +1,197 @@
+      SUBROUTINE LIBSET(CAR,I,IOERR)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     FORMAT LIBRE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : F. HECHT - INRIA - AVRIL 86
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*(*) CAR
+      INTEGER I,IOERR,IINFO
+      EXTERNAL IINFO
+C //////////////////////////////////////////////////////////////////////
+C     DEBUT DES COMMON  DU FORMAT LIBRE
+C ----------------------------------------
+C
+      DOUBLE PRECISION RVAL
+      INTEGER PTBUF,IVAL,TYPVAL,SIZDEN,CARLUE
+C
+      INTEGER MXETIQ
+      PARAMETER (MXETIQ=20)
+      LOGICAL ECHO,SOUFFL
+      INTEGER PTETIQ,NUETIQ(MXETIQ),TRACE,LGNETI(MXETIQ),PPILE,KKMODE
+C
+C     MXID=NOMBRE MAXI D'ID
+C     MXVAL=TAILLE DE LA PILE D'EVALUATION DES EXPRESSIONS
+C     MXOPER = TAILLE DE LA PILE DES OPERATEURS
+C     ID=NOMS DES IDENTIFICATEURS (12 CARAC)
+C     VALID= VALEUR DE L'IDENTIFICATEUR
+C           C'EST LE NOMBRE D'ELEMENTS DE L'ID
+C
+      INTEGER MXVAL,MXID,MXOPER
+      PARAMETER(MXID=200,MXVAL=100,MXOPER=50)
+      DOUBLE PRECISION VALID(MXID)
+      INTEGER NBID
+      CHARACTER ID(MXID)*12
+C
+C
+      CHARACTER IDENT*256
+      CHARACTER IBUF(256)*1,BUF*256,CSTRNG*256
+C
+       DOUBLE PRECISION RESULT
+       INTEGER TYPEAT,LSTRNG
+       LOGICAL STRING,ERRLEC,IDEM,ERRSMT
+      INTEGER INISCN
+      COMMON /LIB001/ RESULT,VALID,RVAL
+     +               ,TYPEAT,LSTRNG
+     +               ,STRING,ERRLEC,ERRSMT,IDEM
+     +               ,INISCN,NBID
+     +               ,PTBUF,TYPVAL,IVAL,SIZDEN,CARLUE
+     +               ,ECHO,TRACE,PTETIQ,NUETIQ,LGNETI,SOUFFL,PPILE
+     +               ,KKMODE
+      COMMON /LIB002/ ID, IBUF,BUF,IDENT,CSTRNG
+C     FIN DES COMMON  DU FORMAT LIBRE
+C ----------------------------------------
+C //////////////////////////////////////////////////////////////////////
+      INTEGER IM,LM,NOMTAB,NNN,NZ(1020),NTITRE(20),NDATE(2)
+     +       ,NOMCRE(6),LONREE,IMPRE,IMPLEC,LECSUI,IFILL
+     +       ,LECTEU,IMPRIM,INTERA,IMPFIC,NFSAUV,PADUNI(27)
+      COMMON /TRAVAI/ IM,LM,NOMTAB,NNN,NZ
+      COMMON /TRAVA1/ NTITRE,NDATE,NOMCRE,LONREE,IMPRE,
+     +                IMPLEC,LECSUI,IFILL
+      COMMON /UNITES/ LECTEU,IMPRIM,INTERA,IMPFIC,NFSAUV,PADUNI
+      INTEGER J,L,III
+      IOERR=0
+      L=LEN(CAR)
+      IF(CAR(1:1).EQ.'B'.OR.CAR(1:1).EQ.'B') THEN
+        IMPRE=I
+      ELSEIF(CAR.EQ.'ADRESSAGE'.OR.CAR.EQ.'ADRESSAGE') THEN
+        NNN=3
+      ELSEIF(CAR.EQ.'TITRE'.OR.CAR.EQ.'TITRE') THEN
+        J=5
+    5   J=J+1
+        IF(CAR(J:J).EQ.' '.AND.J.LT.L) GOTO 5
+        CALL TRCHTA (CAR(J:L),NTITRE,20)
+      ELSEIF(CAR.EQ.'NOADRESSAGE'.OR.CAR.EQ.'NOADRESSAGE')THEN
+        NNN=0
+      ELSEIF(CAR(1:5).EQ.'TRACE'.OR.CAR(1:5).EQ.'TRACE') THEN
+        IF(TRACE.NE.0) THEN
+          IOERR=1
+          WRITE (IMPRIM,*)'WARNING LIBSET  ON TRACE DEJA SUR UN FICHIER'
+          WRITE (IMPRIM,*)'ON NE FAIT PAS LA COMMANDE ',CAR
+          RETURN
+        ENDIF
+        J=5
+   10   J=J+1
+        IF(CAR(J:J).EQ.' '.AND.J.LT.L) GOTO 10
+        CALL TRUNIT(TRACE)
+        CALL OUVRIR(TRACE,CAR(J:L),' ',0,IOERR)
+        IF(IOERR.NE.0) THEN
+          WRITE (IMPRIM,*)'WARNING LIBSET ERREUR OPEN TRACE '''
+     +                    ,CAR(J:L),''''
+         TRACE=0
+        ENDIF
+      ELSEIF(CAR.EQ.'NOTRACE'.OR.CAR.EQ.'NOTRACE') THEN
+        IF(TRACE.NE.0) THEN
+          CLOSE(TRACE)
+          TRACE=0
+        ENDIF
+      ELSEIF(CAR.EQ.'ECHO'.OR.CAR.EQ.'ECHO') THEN
+        ECHO=.TRUE.
+      ELSEIF(CAR.EQ.'NOECHO'.OR.CAR.EQ.'NOECHO') THEN
+        ECHO=.FALSE.
+      ELSEIF(CAR.EQ.'SOUFFLEUR'.OR.CAR.EQ.'SOUFFLEUR') THEN
+        SOUFFL=.TRUE.
+      ELSEIF(CAR.EQ.'MODELECTURE'.OR.CAR.EQ.'MODELECTURE') THEN
+        KKMODE = I
+      ELSEIF(CAR.EQ.'NOSOUFFLEUR'.OR.CAR.EQ.'NOSOUFFLEUR') THEN
+        SOUFFL=.FALSE.
+      ELSEIF(CAR.EQ.'RETOUR'.OR.CAR.EQ.'RETOUR') THEN
+        IF(PTETIQ.GT.1) THEN
+          IF(NUETIQ(PTETIQ).NE.NUETIQ(1)) CLOSE(PTETIQ)
+          PTETIQ=PTETIQ-1
+          LECTEU = NUETIQ(PTETIQ)
+        ELSE
+          WRITE(IMPRIM,*) 'LIBSET RETOUR IMPOSSIBLE PILE VIDE '
+          CALL LIBTBK (IMPRIM)
+          WRITE(IMPRIM,*) 'FATAL ERROR LIBSET ',CAR
+        ENDIF
+      ELSEIF(CAR.EQ.'TRACEBACK'.OR.CAR.EQ.'TRACEBACK') THEN
+        CALL LIBTBK (IMPRIM)
+      ELSEIF(CAR(1:4).EQ.'LIRE'.OR.CAR(1:4).EQ.'LIRE'
+     +    .OR.CAR(1:1).EQ.'<')THEN
+        PTETIQ=PTETIQ+1
+        IF(PTETIQ.GT.MXETIQ) THEN
+          WRITE (IMPRIM,*)'LA PILE DES ETIQUETTES EST PLEINE '
+     +       ,',IL Y A PLUS DE ',MXETIQ,' IMBRICATIONS '
+          WRITE (IMPRIM, *)' FATAL ERROR LIBSET ',CAR
+          CALL LIBTBK (IMPRIM)
+          STOP 'LIBSET'
+        ENDIF
+        J=4
+        IF(CAR(1:1).EQ.'<') J=1
+   20   J=J+1
+        IF(CAR(J:J).EQ.' '.AND.J.LT.L) GOTO 20
+        LGNETI(PTETIQ)=0
+        IF(CAR(J:L).EQ.'*') THEN
+          NUETIQ(PTETIQ)=NUETIQ(1)
+        ELSE
+          CALL TRUNIT(NUETIQ(PTETIQ))
+          CALL OUVRIR(NUETIQ(PTETIQ),CAR(J:L),'OLD',0,IOERR)
+          IF(IOERR.NE.0) THEN
+            WRITE (IMPRIM, *)'ERREUR LIBSET',IOERR
+     +                       ,' DANS L''OPEN DU FICHIER ',CAR(J:L)
+            PTETIQ=PTETIQ-1
+            WRITE (IMPRIM, *)' ON NE FAIT RIEN '
+            RETURN
+          ENDIF
+        ENDIF
+        LECTEU=NUETIQ(PTETIQ)
+        PTBUF=CARLUE
+      ELSEIF(CAR(1:6).EQ.'ECRIRE'.OR.CAR(1:10).EQ.'IMPRIMANTE'
+     +    .OR.CAR(1:1).EQ.'>')THEN
+        J=11
+        IF(CAR(1:6).EQ.'ECRIRE') J=7
+        IF(CAR(1:1).EQ.'>') J=1
+        IF(CAR(2:2).EQ.'>') J=2
+   30   J=J+1
+        IF(CAR(J:J).EQ.' '.AND.J.LT.L) GOTO 30
+        IF(CAR(J:L).EQ.'*') THEN
+          IMPRIM=IINFO('IMPRIMANTE INITIALE')
+        ELSE
+          CALL TRUNIT(III)
+          CALL OUVRIR(III,CAR(J:L),' ',0,IOERR)
+          IF(IOERR.NE.0) THEN
+            WRITE (IMPRIM,*)'WARNING LIBSET ERREUR OPEN ECRIRE '''
+     +                      ,CAR(J:L),''''
+          ELSE
+            IF(IMPRIM.NE.IINFO('IMPRIMANTE INITIALE')) CLOSE(IMPRIM)
+            IMPRIM=III
+            IF(CAR(1:2).EQ.'>>') THEN
+   40         READ(III,'(1X)',END=50)
+              GOTO 40
+   50         CONTINUE
+              BACKSPACE(III)
+            ENDIF
+          ENDIF
+        ENDIF
+      ELSEIF(CAR(1:5).EQ.'SAUVE'.OR.CAR(1:5).EQ.'SAUVE'
+     +    )THEN
+        J=6
+   60   J=J+1
+        IF(CAR(J:J).EQ.' '.AND.J.LT.L) GOTO 60
+        IF(CAR(J:L).EQ.'*') THEN
+          NFSAUV=IINFO('IMPRIMANTE INITIALE')
+        ELSE
+          CALL TRUNIT(III)
+          CALL OUVRIR(III,CAR(J:L),' ',0,IOERR)
+          IF(IOERR.NE.0) THEN
+            WRITE (IMPRIM,*)'WARNING LIBSET ERREUR OPEN SAUVE '''
+     +                      ,CAR(J:L),''''
+          ELSE
+            NFSAUV=III
+          ENDIF
+        ENDIF
+      ELSE
+       PRINT*,'ERREUR LIBSET COMMANDE INCONNUE ',CAR,' ',I
+      ENDIF
+      END

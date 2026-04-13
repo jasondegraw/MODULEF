@@ -1,0 +1,207 @@
+      SUBROUTINE SUPOBN(M,DM,NOMTAB,NFPOBA,LPAGE,NOPAGE,NDIM,
+     +                  IPOIDS,IPOLY,IDPOLY,ID2POL,
+     +                  NDEGRE,NBPOLY,NPI,POIDS,COORPI,POLY,
+     +                  DPXYZ,
+     +                  POLYPI,DPOLYP,D2POLY)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCULER PUIS PORTER SUR LE FICHIER POBA LE TABLEAU DES POIDS,
+C ----- DES VALEURS DES POLYNOMES ET DE LEURS DERIVEES AUX
+C       POINTS D INTEGRATION NUMERIQUE
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NOMTAB : NOM DU TABLEAU A PORTER SUR POBA (4 CARACTERES)
+C NFPOBA : NO DU FICHIER D ACCES DIRECT POBA
+C LPAGE  : NOMBRE DE MOTS D UNE PAGE DU FICHIER NFPOBA
+C NOPAGE : NO DE LA PAGE DU FICHIER POBA DU TABLEAU AVANT CELUI A AJOUTE
+C NDIM   : DIMENSION DE L ESPACE DE L ELEMENT ( 1 OU 2 OU 3 )
+C IPOIDS : INDICATEUR DE STOCKAGE(1) OU NON(0) DU TABLEAU POIDS SUR POBA
+C IPOLY  : INDICATEUR DE STOCKAGE(1) OU NON(0) DU TABLEAU POLYPI
+C IDPOLY : INDICATEUR DE STOCKAGE(1) OU NON(0) DU TABLEAU DPOLYP
+C ID2POL : INDICATEUR DE STOCKAGE(1) OU NON(0) DU TABLEAU D2POLY
+C NDEGRE : DEGRE DES POLYNOMES
+C NBPOLY : NOMBRE DE POLYNOMES DE L ELEMENT
+C NPI    : NOMBRE DE POINTS D INTEGRATION NUMERIQUE
+C POIDS  : POIDS DES POINTS DE LA FORMULE D INTEGRATION NUMERIQUE
+C COORPI : COORDONNEES DES POINTS D INTEGRATION
+C POLY   : COEFFICIENTS DES POLYNOMES
+C          POLY(I,J,K) COEFFICIENT DE X**(I-1) , Y**(J-1) , Z**(K-1)
+C          K EXISTE SEULEMENT SI NDIM = 3 , J EXISTE ...
+C
+C TABLEAUX AUXILIAIRES :
+C ----------------------
+C DPXYZ  : TABLEAU DES COEFFICIENTS DES POLYNOMES DERIVES
+C          DE NDIM * (NDEGRE+1) * (NDEGRE+1) VARIABLES
+C          REELLES DOUBLE PRECISION
+C
+C PARAMETRES RESULTATS :
+C ----------------------
+C POLYPI : VALEURS DES POLYNOMES AUX NPI POINTS D INTEGRATION
+C DPOLYP : VALEURS DES DERIVEES DES POLYNOMES AUX POINTS D INTEGRATION
+C D2POLY : VALEURS DU LAPLACIEN DES POLYNOMES AUX POINTS D INTEGRATION
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET INRIA  FEVRIER 1981
+C               MARINA VIDRASCU   OCTOBRE 1988 F. D'HENNEZEL MARS 1992
+C ......................................................................
+      CHARACTER*4 CHAR4,NOMTAB
+      DOUBLE PRECISION  POIDS(NPI),COORPI(NDIM,NPI),POLY(*),DPXYZ(*),
+     +                  POLYPI(*),DPOLYP(*),D2POLY(*)
+      DOUBLE PRECISION  DM(*)
+      DIMENSION           ITA(4,63)
+      INTEGER M(*)
+      COMMON / ELFINI / NELFI(256)
+      COMMON / UNITES / LECTEU,IMPRIM,NUNITE(30)
+      EQUIVALENCE       (NELFI(1),NBTAST) , (NELFI(2),NODEPA) ,
+     +                  (NELFI(3),ITA(1,1))
+10100 FORMAT(' TABLEAU ',A4,' ADRESSE DANS M ',I9,3X,' NBRE DE MOTS ',
+     +I7,3X,' NO DE SA 1-ERE PAGE ',I6/1X,130('=')//
+     +' DIMENSION=',I3,3X,' NB POLYNOMES=',I3,3X,' NB POINTS INTEGRATION
+     +=',I3,3X/' INDICATEUR DE PRESENCE DES POIDS=',I3,3X,' DES VALEURS
+     +DES POLYNOMES=',I3,3X,' DES DERIVEES=',I3,3X//)
+10110 FORMAT(' LES',I5,' POIDS'/1X,130('-')/(10G13.5))
+10114 FORMAT(' LES VALEURS DES POLYNOMES AUX POINTS D INTEGRATION'/
+     +1X,130('-'))
+10115 FORMAT(' POINT D INTEGRATION',I6/(10G13.5))
+10120 FORMAT(' LES VALEURS DES DERIVEES DES POLYNOMES AUX POINTS D INTEG
+     +RATION'/1X,130('-'))
+10130 FORMAT(' LES VALEURS DES DERIVEES SECONDE DES POLYNOMES AUX POINTS
+     + D INTEGRATION'/1X,130('-'))
+C
+C     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+C     LE TABLEAU CONTIENT : NDIM  = DIMENSION DE L ESPACE DE L ELEMENT
+C                           NBPOLY= NBRE DE POLYNOMES
+C                           NPI   = NBRE DE POINTS
+C                           IPOIDS= INDICATEUR DE PRESENCE DES POIDS
+C                           IPOLY = INDICATEUR DE PRESENCE DES POLYNOMES
+C                           IDPOLY= INDICATEUR DE PRESENCE DES DERIVEES
+C     SI IPOIDS = 1         POIDS(NPI) = POIDS DES POINTS
+C     SI IPOLY  = 1         POLY(NBPOLY,NPI) =   PI EN (XL,YL)
+C                           POLY(  I   , L ) =
+C     SI IDPOLY = 1         DPOLYP(NDIM,NBPOLY,NPI)=DPI/DXJ (XL,YL)
+C                           DPOLYP( I  , J    , L )=
+C     SI ID2POLY = 1        D2POLY(6,NBPOLY,NPI)=DPI/DXJXK (XL,YL)
+C                           D2POLY( I  , J    , L )=
+C     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+C
+      L      = NDEGRE + 1
+C
+      GOTO ( 10 , 20 , 30 ) , NDIM
+C
+   10 CALL ARRET(100)
+      GOTO 40
+C
+   20 CALL VAPOR2(NBPOLY,NPI,L,POLY,COORPI,DPXYZ(1),DPXYZ(1+L*L),
+     +            POLYPI,DPOLYP)
+      GOTO 40
+C
+   30 L1 = L * L * L
+      CALL VAPOR3(NBPOLY,NPI,L,L1,POLY,COORPI,DPXYZ(1),DPXYZ(1+L1),
+     +            DPXYZ(1+2*L1),DPXYZ(1+3*L1),POLYPI,DPOLYP,D2POLY)
+C
+   40 NBTAST        = NBTAST + 1
+      NTY   = IINFO('REEL2')
+      CALL TYPMOT(NTY,NBREMO)
+      ITA(1,NBTAST) = ICHAR4(NOMTAB)
+      L1            = NBREMO * ( IPOIDS * NPI             )
+      L2            = NBREMO * ( IPOLY  * NBPOLY * NPI    )
+      L3            = NBREMO * ( IDPOLY * NDIM   * NBPOLY * NPI )
+      L4            = NBREMO * ( ID2POL * 6 * NBPOLY * NPI )
+      L5            = NBREMO *  NDIM   *  NPI
+      L             = 6 +   L1     + L2     + L3    + L4   + L5
+      ITA(3,NBTAST) = L
+      CALL READRE(NTY,NOMTAB,IA,L,M,NRET)
+      ITA(2,NBTAST) = IA
+C
+C     INITIALISATION DU TABLEAU
+C     -------------------------
+C
+      M(IA  ) = NDIM
+      M(IA+1) = NBPOLY
+      M(IA+2) = NPI
+      M(IA+3) = IPOIDS
+      M(IA+4) = IPOLY
+      M(IA+5) = IDPOLY
+C
+C     COPIE DES POIDS
+C     ---------------
+C
+      IA1 = IA + 6
+      IF ( IPOIDS .NE. 0 )  THEN
+         CALL TRTATA ( POIDS  , M(IA1) , L1)
+         IA1 = IA1 + L1
+      END IF
+C
+C     COPIE DES VALEURS DES POLYNOMES AUX POINTS D INTEGRATION
+C     --------------------------------------------------------
+C
+      IF ( IPOLY  .NE. 0 ) THEN
+          CALL TRTATA ( POLYPI , M(IA1), L2)
+          IA1 = IA1 + L2
+      END IF
+C
+C     COPIE DES DERIVEES DES POLYNOMES AUX POINTS D INTEGRATION
+C     ---------------------------------------------------------
+C
+      IF ( IDPOLY .NE. 0 ) THEN
+         CALL TRTATA ( DPOLYP , M(IA1), L3)
+         IA1 = IA1 + L3
+      END IF
+C
+C     COPIE DE LA DIFFERENTIELLE SECONDE DES POLYNOMES AUX POINTS 
+C     D INTEGRATION
+C     ---------------------------------------------------------
+C
+      IF ( ID2POL .NE. 0 ) THEN
+         CALL TRTATA ( D2POLY , M(IA1), L4)
+         IA1 = IA1 + L4
+      END IF
+C
+C     COPIE DES COORDONNEES DES POINTS D INTEGRATION
+C     ----------------------------------------------
+         CALL TRTATA ( COORPI , M(IA1), L5)
+C         IA1 = IA1 + L5
+C
+C     MISE SUR LE FICHIER
+C     -------------------
+C
+      ITA(4,NBTAST) = NOPAGE + 1
+      CALL ESTASF(M,ITA(2,NBTAST),ITA(3,NBTAST),-1,NFPOBA,LPAGE,NOPAGE)
+C
+C     IMPRESSION
+C     ----------
+C
+      IA1     = ( IA + 5 ) / NBREMO
+      WRITE (IMPRIM,10100) (ITA(I,NBTAST),I=1,4),(M(IA-1+I),I=1,6)
+      IF ( IPOIDS .NE. 0 ) THEN
+         WRITE(IMPRIM,10110) NPI,(DM(IA1+I),I=1,NPI)
+         IA1 = IA1 + NPI
+      END IF
+C
+      IF ( IPOLY .NE. 0 ) THEN
+         WRITE(IMPRIM,10114)
+         DO 115 L=1,NPI
+           WRITE(IMPRIM,10115) L,(DM(IA1+I),I=1,NBPOLY)
+           IA1 = IA1 + NBPOLY
+  115    CONTINUE
+      END IF
+C
+      IF ( IDPOLY .NE. 0) THEN
+         WRITE(IMPRIM,10120)
+         L1 = NDIM * NBPOLY
+         DO 125 L=1,NPI
+           WRITE(IMPRIM,10115) L,(DM(IA1+I),I=1,L1)
+           IA1 = IA1 + L1
+  125    CONTINUE
+      END IF
+C
+      IF ( ID2POL .NE. 0) THEN
+         WRITE(IMPRIM,10130)
+         DO 126 L=1,NPI
+           WRITE(IMPRIM,10115) L,(DM(IA1+I),I=1,NBPOLY)
+           IA1 = IA1 + NBPOLY
+ 126     CONTINUE
+      END IF
+C
+      CALL TUER(CHAR4(ITA(1,NBTAST)),M)
+C
+      END

@@ -1,0 +1,113 @@
+      SUBROUTINE ORTHOR(NTDL,MUB,B,NCODSB,VPI,NCI,VP,NC,V,W, EIGV,R)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : B-ORTHONORMALISER LES VECTEURS DE VP PAR RAPPORT A EUX-MEMES
+C ----- ET AUX VECTEURS DE VPI RESULTAT DANS R
+C       SI UN VECTEUR EST NUL APRES B-ORTHONORMALISATION TOUTES LES
+C       VALEURS ET VECTEURS PROPRES SONT DECALES.LA DERNIERE VALEUR
+C       PROPRE EST FIXEE A 1.E-30 ET LE VECTEUR ASSOCIE EST GENERE
+C       DE FACON ALEATOIRE
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C NTDL  : ORDRE DE LA MATRICE B
+C MUB   : POINTEUR DU PROFIL DE B
+C B     : LA MATRICE (DE MASSE) B
+C NCODSB: CODE 0 => B DIAGONALE , 1=> B PROFIL SYMETRIQUE
+C VPI   : VECTEURS B-ORTHONORMALISES
+C NCI   : NBRE DE TELS VECTEURS
+C VP    : VECTEURS A B-ORTHONORMALISER
+C NC    : NBRE DE TELS VECTEURS
+C V,W   : TABLEAUX AUXILIAIRES
+C
+C PARAMETRE RESULTAT :
+C --------------------
+C EIGV  : LES VALEURS PROPRES
+C R     : LES NC VECTEURS B-ORTHONORMALISES
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 ET IRIA PARIS JANVIER 1979
+C PROGRAMMEUR : A.PERRONNET ANALYSE NUMERIQUE PARIS ET INRIA NOVEMBRE 89
+C ......................................................................
+      PARAMETER (PRECIS=1E-10)
+      DIMENSION MUB(*),B(*),VPI(NCI,NTDL),VP(NC,NTDL),R(NC,NTDL),
+     +          V(*),W(*),EIGV(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+CCCC  101 FORMAT(' ORTHOR:',I5,'-EME VECTEUR DE NORME',G15.6,' <',G15.6,
+CCCC     +' APRES M-ORTHONORMALISATION.REGENERATION ALEATOIRE'/)
+C
+      SMAX = 0
+      IF (NCI.EQ.1) NCI = 0
+      N1=1
+      DO 4 J=1,NC
+   20    JJ=J-1
+         DO 5 L=1,NTDL
+            V(L)=VP(J,L)
+    5    CONTINUE
+C
+C        W = B * V  ET V=VP(J)
+C
+         CALL APBEBR(NCODSB,MUB,B,V,1,NTDL,W)
+C
+C        B-ORTHOGONALISATION DE V=VP(J) AUX VPI(1),...,VPI(NCI)
+         IF(NCI.LE.0) GOTO 1
+         DO 2 I=1,NCI
+            S=0.
+            DO 3 L=1,NTDL
+               S=S+VPI(I,L)*W(L)
+    3       CONTINUE
+            DO 12 L=1,NTDL
+               V(L)=V(L)-S*VPI(I,L)
+   12       CONTINUE
+    2    CONTINUE
+C
+C        B-ORTHOGONALISATION DE V PAR RAPPORT AUX VP(1),...,VP(J-1)
+    1    IF(JJ .EQ. 0) GOTO 14
+         DO 6 I=1,JJ
+            S=0.
+            DO 7 L=1,NTDL
+               S=S+R(I,L) * W(L)
+    7       CONTINUE
+            DO 8 L=1,NTDL
+               V(L)=V(L)-S * R(I,L)
+    8       CONTINUE
+    6    CONTINUE
+C
+C        B-ORTHONORMALISATION DE V ET MISE DANS R(J)
+   14    CALL APBEBR(NCODSB,MUB,B,V,1,NTDL,W)
+         S=0.
+         DO 10 L=1,NTDL
+            S = S + V(L) * W(L)
+   10    CONTINUE
+         IF( S .GT. SMAX ) SMAX = S
+CCCC         WRITE(IMPRIM,*) ' ORTHOR: NORME VP',J,' = ',S
+         IF(S .GT. PRECIS*SMAX ) GOTO 13
+C
+C        VECTEUR NUL APRES B-ORTHONORMALISATION
+CCCC         WRITE (IMPRIM,101) J,S,PRECIS*SMAX
+C
+C        TRANSLATION DES VALEURS ET VECTEURS PROPRES
+         IF(J.EQ.NC) GOTO 18
+         JJ=J+1
+         DO 15 I=JJ,NC
+            EIGV(I-1) = EIGV(I)
+            DO 16 L=1,NTDL
+               VP(I-1,L) = VP(I,L)
+   16       CONTINUE
+   15    CONTINUE
+C
+C        GENERATION ALEATOIRE DU DERNIER VECTEUR PROPRE
+   18    EIGV(NC)=1.E-30
+         N1=N1+2
+         CALL ALEAR(N1,NTDL,V)
+         DO 17 L=1,NTDL
+            VP(NC,L) = V(L)
+   17    CONTINUE
+         GOTO 20
+C
+C        B-ORTHONORMALISATION DE V ET MISE DANS R
+   13    S=SQRT(S)
+         DO 11 L=1,NTDL
+            R(J,L)=V(L)/S
+   11    CONTINUE
+    4 CONTINUE
+      IF (NCI.EQ.0) NCI = 1
+      END

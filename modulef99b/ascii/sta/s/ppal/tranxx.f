@@ -1,0 +1,9 @@
+      PROGRAM TRANXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      DOUBLE PRECISION DM
+      EQUIVALENCE (M(1),DM)
+      CALL INITIS(M,LM,0,0)
+      CALL TRANSW(M,M)
+      END
+

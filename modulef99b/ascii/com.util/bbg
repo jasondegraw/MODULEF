@@ -1,0 +1,102 @@
+#!/bin/sh
+# Pascale Pate, INRIA, fevrier 91
+
+trap "exit 1" 1 2 3 15
+
+echo -- bbg $*
+
+case $# in
+
+   1) # exemple : bbg t
+      case $1 in
+         elm) bbg $1 $2 ppal ;;
+          co) for i in `<$MR/$MM/$MV/etc/liblist sort -u` ppal test
+              do  
+                entry=`chaine e $i`
+                bbg $1 $entry
+              done
+              exit ;; 
+           t) for i in `ls -d $MR/ascii/$MV/s/*`
+              do
+                entry=`chaine e $i`
+                bbg $1 $entry
+              done
+              exit ;;
+           *) echo "bbg $1 : commande inconnue " ; exit ;;
+      esac ;;
+
+   2) # exemple : bbg co util
+      vo=$MR/$MM/$MV
+      vs=$MR/ascii/$MV 
+      case $1 in
+
+         elm) case $2 in
+                ppal*|test*) ;;
+                          *) echo 'elm non execute' ; exit ;;
+              esac
+              for i in `ls $MR/ascii/$MV/s/$2/*.f |sort -u`
+              do
+                 case $i in
+                    __.*) ;;
+                       *) bb elm $2 $i ;;
+                 esac
+              done
+              exit ;;
+      
+         co) # compilation
+             if reponse 'Voulez-vous vraiment modifier la bibliotheque Modulef' non
+             then exit
+             fi
+#             echo 'Voulez-vous vraiment modifier la bibliotheque Modulef'
+#             read reponse
+#             case $reponse in
+#               oui) ;;
+#               non) echo 'Au revoir' ; exit ;;
+#                 *) echo "Repondez par 'oui' ou 'non'" ; exit ;;
+#             esac
+             # ne compiler que ce qui est utile !
+             case $2 in
+               ppal|test) ;;
+               *) if grep $2 $vo/etc/liblist >/dev/null
+                  then 
+                    echo >/dev/null
+                  else 
+                    echo '**' "bbg : $2 n'est pas dans $vo/etc/liblist" 
+                    exit
+                  fi ;;
+             esac 
+             # le working dir doit etre celui du source, (cf include)
+             cd $vs/s/$2
+
+             outdir=/tmp/bbg.$$
+             if [ -d $outdir ]
+             then
+               rm -rf $outdir
+             fi
+             mkdir $outdir
+             for i in *
+                do case $i in
+                     *.f|*.c) co1 -outdir $outdir $i  ;;
+                           *) echo " bbg : $i pas d'extension .f ou .c" ;;
+                   esac
+             done
+             cd $outdir
+             echo "bbg : destruction de $vo/lib/lib$2.a" 
+             rm -f $vo/lib/lib$2.a 
+             if ar_ rd $vo/lib/lib$2.a *.o
+             then cd ; rm -rf $outdir
+             fi
+             exit ;;
+      
+          t) # table
+             ls $vs/s/$2
+             exit ;;
+
+          *) echo bbg : commande inconnue : $1 ; exit ;;
+   
+      esac  ;;
+    
+   *) echo "bbg : nombre d'arguments incorrect" ; exit ;;
+
+esac 
+

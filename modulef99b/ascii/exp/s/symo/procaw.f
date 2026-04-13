@@ -1,0 +1,95 @@
+      SUBROUTINE PROCAW(M,LM)
+C PROGRAMMEUR : P. LAUG - INRIA - AVRIL 85
+      INTEGER M(LM)
+      CHARACTER ITEM*8,NOMTAB*4,KINFO*80,NOMFIC*80,BUFFER*80
+      INTEGER HOLLER(2)
+ 1000 FORMAT (' PROCAW : ',A,' ',2A4)
+ 2000 FORMAT (/' FICHIER DE DONNEES :'/1X,A)
+ 3000 FORMAT (/' BASE DES PROCEDURES :'/1X,A)
+C
+C OUVERTURE DU FICHIER DE DONNEES
+      NOMFIC=KINFO('SYMD ')
+      WRITE (*,2000) NOMFIC
+      CALL OUVRIS(10,NOMFIC,'OLD',0)
+      CALL LECTEU(10)
+C
+C OUVERTURE DE LA BASE DES PROCEDURES
+      NOMFIC = KINFO('PROC')
+      WRITE (*,3000) NOMFIC
+      CALL CATOUN(11,NOMFIC,ICODE)
+      IF (ICODE.NE.0) GOTO 900
+C
+C LECTURE DE LA COMMANDE
+  100 CALL LIBMAJ(ITEM)
+C
+C COMMANDE AJOUTER
+      IF (ITEM.EQ.'A') THEN
+         CALL LIBMAJ(NOMTAB)
+         CALL LIBMAJ(ITEM)
+         IM = 1
+C
+C TYPE CHARACTER
+         IF (ITEM.EQ.'C') THEN
+  210       CALL LIBMAJ(ITEM)
+            IF (ITEM.EQ.';') GOTO 290
+            READ (ITEM,'(2A4)') HOLLER
+            DO 215 I = 1,IM-2,2
+               IF (M(I)   .NE. HOLLER(1)) GOTO 215
+               IF (M(I+1) .NE. HOLLER(2)) GOTO 215
+               WRITE (*,1000) NOMTAB,HOLLER
+               GOTO 216
+  215       CONTINUE
+  216       M(IM)   = HOLLER(1)
+            M(IM+1) = HOLLER(2)
+            IM = IM + 2
+            GOTO 210
+C
+C TYPE INTEGER
+         ELSE IF (ITEM.EQ.'I') THEN
+            IF (NOMTAB.EQ.'PRAP') THEN
+               CALL CATDEC('NMPR',ITYPE,LPR)
+               IF (ITYPE.EQ.0) CALL ARRET(24)
+               CALL PRORES(M,LPR/2,LPR/2,LM-LPR,IM)
+               IM = IM + 1
+            ELSE IF (NOMTAB.EQ.'PRCO') THEN
+               CALL CATDEC('NMPR',ITYPE,LPR)
+               IF (ITYPE.EQ.0) CALL ARRET(24)
+               CALL CATDEC('NMCO',ITYPE,LEX)
+               IF (ITYPE.EQ.0) CALL ARRET(24)
+               CALL PRORES(M,LPR/2,LEX/2,LM-(LPR+LEX)/2,IM)
+               IM = IM + 1
+            ELSE
+  220          CALL LIBMAJ(ITEM)
+               IF (ITEM.EQ.';') GOTO 290
+               READ (ITEM,'(BN,I8)') M(IM)
+               IM = IM + 1
+               GOTO 220
+            END IF
+C
+C TYPE INCONNU
+         ELSE
+            WRITE (*,*) 'TYPE INCONNU : ',ITEM
+         END IF
+C
+C ON VIENT DE RENCONTRER UN POINT-VIRGULE (;)
+  290    WRITE (*,*) 'NOMBRE DE MOTS DANS ',NOMTAB,' : ',IM-1
+         CALL CATA(NOMTAB,M,IM-1,ICODE)
+         IF (ICODE.NE.0) GOTO 900
+         GOTO 100
+C
+C COMMANDE FINIR
+      ELSE IF (ITEM.EQ.'F') THEN
+         CALL PROCB(M,LM,ICODE)
+         GOTO 900
+C
+C COMMANDE INCONNUE
+      ELSE
+         WRITE (*,*) 'COMMANDE INCONNUE : ',ITEM
+         GOTO 900
+      END IF
+C
+C EPILOGUE
+  900 CALL CATERR(ICODE)
+      CALL CATFER
+      CLOSE (10)
+      END

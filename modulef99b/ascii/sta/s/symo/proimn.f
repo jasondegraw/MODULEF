@@ -1,0 +1,36 @@
+      SUBROUTINE PROIMN(INSTRU,NOM)
+C PROGRAMMEUR : P. LAUG - INRIA - AVRIL 85
+      IMPLICIT INTEGER (A-Z)
+      PARAMETER (LMAX=16)
+      DIMENSION NOM(*),TAB(LMAX)
+      SAVE TAB,LTAB,TOTAL
+C
+      GOTO (100,200) INSTRU
+C
+C INSTRUCTIONS 3, 4, 5
+      IF (LTAB.GT.0) WRITE (*,1000) (TAB(I),I=1,LTAB)
+      IF (INSTRU.EQ.4) WRITE (*,*) ' '
+      IF (INSTRU.EQ.5) WRITE (*,2000) TOTAL
+C
+C INSTRUCTION 1, OU SUITE DES INSTRUCTIONS 3, 4, 5
+  100 TOTAL = 0
+      LTAB  = 0
+      RETURN
+C
+C INSTRUCTION 2
+  200 TOTAL = TOTAL + 1
+      IF (LTAB.GE.LMAX) THEN
+         WRITE (*,1000) TAB
+         LTAB = 0
+      END IF
+      TAB(LTAB+1) = NOM(1)
+      TAB(LTAB+2) = NOM(2)
+      LTAB = LTAB + 2
+C
+C1000 FORMAT (1X,8(2A4,1X))                                             #GB
+C2000 FORMAT (/' NUMBER OF ENTRIES IN THE ABOVE TABLE :',I8)            #GB
+C
+ 1000 FORMAT (1X,8(2A4,1X))                                             #F
+ 2000 FORMAT (/' NOMBRE D''ELEMENTS DU TABLEAU PRECEDENT :',I8)         #F
+C
+      END

@@ -1,0 +1,93 @@
+      SUBROUTINE SIGMAN(M,NFNOPO,NINOPO,SIGMA,NREFIN,NDSD,NBN,IAXY,
+     &                  IAFORC)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      DIMENSION M(*)
+      DOUBLE PRECISION SIGMA(36,*)
+      COMMON/ALNOPO/NZNOPO(19)
+ 1000 FORMAT(////,5X,'SIGMAIJ.NJ SUR L''INTERFACE DE REFERENCE ',I2,
+     &       /,5X,'SOUS-DOMAINE CONSIDERE : ',I2,//)
+ 1001 FORMAT(/,5X,'S.P. POINEL : ',I3,' NOEUDS REFERENCES A ',I2,/)
+ 1002 FORMAT(2('NOEUD : ',I4,5X,I2,' ELEMENTS',5X))
+      IMPRIM = IINFO('IMPRIMANTE')
+C
+      NDSM = 6
+      IMPRE = IINFO('BAVARD')
+      CALL SDREST(M,'NOPO',NFNOPO,NINOPO,NZNOPO,19,NCNOPO,IACNOP)
+      IANOP2 = NZNOPO(9)
+      IANOP4 = NZNOPO(15)
+      IANOP5 = NZNOPO(18)
+      NE     = M(IANOP2+4)
+      NP     = M(IANOP2+21)
+C --- TABLEAUX PARAMETRES DE CLNOPO ( LONGUEUR MAJOREE )
+      LONG   = 50
+      CALL READRE(2,'XCOO',IACOOR,LONG,M,NRET)
+      CALL READRE(1,'POIN',IAPOIN,LONG,M,NRET)
+      CALL READRE(1,'NOEU',IANOEU,LONG,M,NRET)
+      CALL READRE(1,'NREF',IAREF,26,M,NRET)
+C
+      CALL READRE(1,':NPF',IANPF,NP,M,NRET)
+      CALL AZEROI(NP,1,1,M(IANPF))
+      NBN = 0
+      IA  = IANOP5
+      DO 2 I = 1 , NE
+        CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,M(IANOEU),
+     +              NPO,M(IAPOIN),M(IACOOR),M(IAREF))
+        DO 1 J=1,NPO
+          IF (M(IAREF-1+J) .NE. NREFIN) GO TO 1
+          IF (M(IANPF-1+M(IAPOIN-1+J)) .EQ. 0) NBN = NBN+1
+          M(IANPF-1+M(IAPOIN-1+J)) = M(IANPF-1+M(IAPOIN-1+J)) + 1
+ 1      CONTINUE
+ 2    CONTINUE
+      IF (IMPRE .LT. 0) THEN
+         WRITE(IMPRIM, 1001) NBN,NREFIN
+         WRITE(IMPRIM, 1002) (I,M(IANPF-1+I),I=1,NP)
+      END IF
+C
+      LVOIS = 0
+      DO 3 I = 1 , NP
+        NBELEM = M(IANPF-1+I)
+        IF (NBELEM .EQ. 0) GO TO 3
+        M(IANPF-1+I) = LVOIS + 1
+        LVOIS = LVOIS + 2*(NBELEM + 1)
+ 3    CONTINUE
+C
+      CALL READRE(1,'VOIS',IAVOIS,LVOIS,M,NRET)
+      DO 4 I = 1 , NP
+         IF (M(IANPF-1+I) .EQ. 0) GO TO 4
+         IADR  = M(IANPF-1+I)
+         M(IAVOIS-1+IADR) = I
+         M(IAVOIS-1+IADR + 1) = 0
+ 4    CONTINUE
+      IA = IANOP5
+      DO 6 I = 1 , NE
+        IA1  = IA
+        CALL CLNOPO(M,M,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,M(IANOEU),
+     +              NPO,M(IAPOIN),M(IACOOR),M(IAREF))
+         DO 5 J = 1 , NPO
+           IF (M(IAREF-1+J) .NE. NREFIN) GO TO 5
+           INOE  = M(IAPOIN-1+J)
+           IADR  = M(IANPF-1+INOE)
+           IADR1 = IADR + 1
+           IADR2 = IADR + 2 + 2*M(IAVOIS-1+IADR1)
+           IADR3 = IADR2 + 1
+           M(IAVOIS-1+IADR1) = M(IAVOIS-1+IADR1) + 1
+           M(IAVOIS-1+IADR2) = I
+           M(IAVOIS-1+IADR3) = IA1
+ 5       CONTINUE
+ 6    CONTINUE
+      CALL TUER('NOE ',M)
+C
+      LFORC  = 2 * 3 * NDSM * NBN
+      CALL READRE(5,'FORC',IAFORC,LFORC,M,NRET)
+      CALL READRE(2,'XYCO',IAXY,2*NBN,M,NRET)
+      IA = IAVOIS
+      IF (IMPRE .LT. 0) WRITE(IMPRIM, 1000) NREFIN,NDSD
+      DO 7 INO = 1 , NBN
+        IAFO  = IAFORC + (INO-1)*2* 3*NDSM
+        IAX   = IAXY + 2*(INO-1)
+        IAY   = IAXY + 2*(INO-1) + 1
+        CALL CONTR(M,M,IA,M(IA),SIGMA,NDSM,NREFIN,NDSD,M(IAX),M(IAY),
+     &             M(IAFO))
+ 7    CONTINUE
+      RETURN
+      END

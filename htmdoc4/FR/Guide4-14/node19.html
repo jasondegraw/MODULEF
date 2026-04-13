@@ -1,0 +1,3738 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.3 Les modules THENEW, COFORC et COMILI</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.3 Les modules THENEW, COFORC et COMILI">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html601 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html605 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html607 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html609 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html610 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html608 HREF="node20.html"> Conditions aux limites Forcées</A>
+<B>Sup.: </B> <A NAME=tex2html606 HREF="node16.html"> Calcul des tableaux élémentaires</A>
+<B> Préc.: </B> <A NAME=tex2html602 HREF="node18.html">3.2 Les modules THERCT et ELASCT</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04330000000000000000>3.3 Les modules THENEW, COFORC et COMILI</A></H1>
+ <A NAME=parthefomi>&#160;</A>
+<P>
+<H2><A NAME=SECTION04331000000000000000> Généralités</A></H2>
+<P>
+<H3><A NAME=SECTION04331100000000000000> Introduction</A></H3>
+<P>
+<P> Les modules THENEW, COMILI et COFORC forment une unité de
+calcul. Ils permettent de calculer les tableaux élémentaires<A NAME=2331>&#160;</A>
+lorsque les données physiques du problème traité
+(caractéristiques des matériaux, efforts appliqués ...) sont
+quelconques, ou encore, lorsque la bibliothèque d'éléments finis
+utilisée n'est ni thermique ni élastique.
+<P>
+<P> 
+ Les modules COMILI et COFORC créent respectivement les S.D.
+MILI et FORC, chacune de ces S.D. permet de retrouver les
+caractéristiques des matériaux composant le domaine et les efforts
+exercés sur ce domaine. Les données physiques du
+problème peuvent être fournies sous plusieurs formes :
+<UL><LI> un ou plusieurs <b> tableaux associés</b> à une S.D., ou
+  <LI> des <b> sous-programmes</b> fournis par l'utilisateur (MILIEV<A NAME=2335>&#160;</A> ou FORCEV<A NAME=2336>&#160;</A>),
+ou encore,
+   <LI> des <b> sous-programmes utilisateur</b>, chacun décrivant
+une caractéristique des matériaux utilisés ou des efforts
+appliqués.
+</UL> 
+Nous reviendrons plus en détail sur ces différentes façons  de
+fournir les données 
+dans le paragraphe <A HREF="node19.html#parstocdon">3.3.3</A>.
+<P>
+<P> Le module THENEW crée les tableaux élémentaires et les
+stocke
+dans la structure de données TAE. Pour créer ces
+tableaux, le module récupère les données qui lui sont
+nécessaires dans
+les structures de données :
+<UL><LI> MAIL et COOR, pour les données liées à
+l'interpolation,
+  <LI> MILI et FORC, afin d'accéder aux données physiques du
+problème.
+</UL><H3><A NAME=SECTION04331200000000000000> Mode de calcul</A></H3>
+<P>
+Le programme THENEW est maintenant adapté aux machines
+vectorielles,  c'est à dire qu'au lieu
+ de calculer un à un les tableaux élémentaires associés à chaque
+élément, on peut désormais calculer <i> simultanément</i> les
+tableaux élémentaires associés à un groupe composé de LVECT
+éléments :
+<UL><LI> si la machine est vectorielle, il est nécessaire que les éléments traités 
+simultanément soient <b> de la même couleur</b>, c'est à dire 
+<OL><LI> qu'ils appartiennent tous au même sous-domaine, 
+ <LI> qu'ils soient identiques (même élément fini), et 
+  <LI> qu'ils soient disjoints.
+</OL>
+La création d'un groupe
+d'éléments de même couleur s'effectue dès l'étape du maillage.
+Lorsque le maillage est terminé, avant la sauvegarde, il faut appeler le
+mot clé <b> COUL</b>, celui-ci
+ colorie tous les éléments du maillage,
+et les renumérote en fonction de leur couleur.
+<P>
+<LI> sinon (la machine n'est pas vectorielle), on peut malgré tout effectuer le calcul simultané
+de plusieurs éléments ; mais seules les deux premières conditions citées ci-dessus sont
+nécessaires.
+</UL>
+<P>
+Cette façon de procéder (coloriage des éléments) 
+influence la description des données uniquement lorsque celles-ci 
+sont décrites à l'aide des sous-programmes FORCEV<A NAME=2350>&#160;</A> ou MILIEV<A NAME=2351>&#160;</A> ou à l'aide des 
+sous-programmes  utilisateur.<BR> 
+En effet, lorsque les éléments sont coloriés, certaines  données 
+doivent être fournies pour tous les éléments appartenant à une
+même couleur, et non plus pour un seul élément.
+<BR>
+<P>
+Avant d'étudier en détail ces trois modules (programme d'appel -
+exemples d'exécution) nous allons consacrer les deux paragraphes suivants à
+la description des données, en  particulier nous décrirons la
+façon  de traiter les données qui a été adoptée dans 
+Modulef, puis nous regarderons  les différentes
+possibilités de fournir les données.
+<P>
+
+<H2><A NAME=SECTION04332000000000000000> Les différents types de données physiques d'un
+problème</A></H2>
+ <A NAME=partypdon>&#160;</A>
+<H3><A NAME=SECTION04332100000000000000> Généralités</A></H3>
+<A NAME=pardogen>&#160;</A>
+Les données physiques d'un problème sont traitées d'une manière
+très générale. 
+Ces données sont classées en fonction de trois critères :
+<OL><LI> les données nécessaires au calcul 
+   <UL><LI> des matrices élémentaires (masse - rigidité - contraintes),
+        <LI> des seconds membres élémentaires ;
+   </UL>
+  <LI> les données décrites :
+<UL><LI> par sous-domaines ou par numéros de références (Option 1),
+   <LI> par élément (Option 2) ;
+</UL>
+  <LI> elles sont enfin classées en fonction des entités géométriques
+qu'elles caractérisent :
+un volume (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">), une surface (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">), une ligne (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">), un
+point  (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">).<BR> 
+<b> Exemple :</b> Dans un problème élastique tridimensionnel <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> est une donnée
+volumique, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif">  est une donnée surfacique. Par contre, en 2D,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> est une donnée
+surfacique et, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif">  
+est une donnée linéique.
+</OL><H3><A NAME=SECTION04332200000000000000> Stockage des données</A></H3>
+<P>
+En fonction de leur utilisation (calcul de la masse, de la rigidité
+ou du second membre - critères 1. mentionné
+ci-dessus), les données fournies  par l'utilisateur  sont stockées dans deux
+structures de données :
+<UL><LI> MILI décrit toutes les données nécessaires au calcul
+des matrices élémentaires (masse - rigidité - contraintes),
+  <LI> FORC les données nécessaires au calcul des seconds membres
+ élémentaires.
+</UL>
+Dans ces deux S.D. on trouve aussi des informations sur la  manière dont sont fournies
+les données :
+<OL><LI> dans des tableaux,
+<LI> à l'aide des sous-programmes FORCEV<A NAME=2369>&#160;</A> (pour la S.D. FORC) et
+MILIEV<A NAME=2370>&#160;</A> (pour la S.D. MILI).
+<LI> à l'aide de sous-programmes utilisateur<A NAME=2371>&#160;</A>.
+</OL> 
+La structure des S.D. MILI et FORC est identique.
+ Le tableau <A HREF="node19.html#figoptfomi">3.1</A> illustre le remplissage des tableaux contenus dans
+ces structures de données  en fonction des entités géométriques
+que décrivent les données physiques. Pour plus de détails sur ces
+deux S.D. vous pouvez consulter le [<A HREF="node49.html#bibguide2"><A NAME=tex2html128 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>].
+<P>
+<P><A NAME=2807>&#160;</A> <A NAME=pageoptfomi>&#160;</A>
+<P>
+<P> 
+<TABLE COLS=5 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=CENTER><COLGROUP><COLGROUP><COL ALIGN=JUSTIFY WIDTH="1.9cm"><COLGROUP><COL ALIGN=JUSTIFY WIDTH="1.9cm"><COLGROUP><COL ALIGN=JUSTIFY WIDTH="1.9cm"><COLGROUP><COL ALIGN=JUSTIFY WIDTH="1.9cm">
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>
+          </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+   Option </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2> Option 1</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2> Option 2</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+          </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2> (par numéros de référence)</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2> 
+(par élément)</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+          </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=2>  </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">     </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+   Structure de Données </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FORC </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MILI </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FORC </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MILI </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">     </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">     </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif"> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FOR3  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MIL3  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FOR7 </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MIL7 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">     </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FOR4  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MIL4  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FOR8 </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MIL8 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">     </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FOR5  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MIL5  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FOR9 </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MIL9 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">     </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif"> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FOR6  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MIL6  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> FORA </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54"> MILA </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">      </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="54">     </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<P>
+<P>
+où 
+ <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">  sont des tableaux qui contiennent 
+respectivement des données qui caractérisent  un volume, une surface, 
+une ligne ou un point.
+
+<P>
+<BR><STRONG>Table 3.1:</STRONG> Remplissage des S.D. MILI et FORC<A NAME=figoptfomi>&#160;</A><BR>
+<P>
+<P>
+<P>
+
+<P>
+<H3><A NAME=SECTION04332300000000000000> Description des données par l'utilisateur</A></H3>
+<P>
+<P> Nous nous intéressons maintenant à la façon  dont l'utilisateur 
+ entre ses données.<BR> 
+Les données <b> dépendent de l'élément fini</b> utilisé. Il
+faut donc <b> consulter la fiche technique</b> de l'élément utilisé, 
+celle-ci  indique :
+<UL><LI> quels tableaux parmi <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">,
+sont à fournir,
+  <LI> le nombre de variables de chacun d'eux,
+  <LI> la signification de chaque variable, et enfin,
+  <LI> l'ordre des variables dans chacun des tableaux.
+</UL> 
+C'est <b> l'auteur</b> de chaque élément fini qui <b> fixe les
+modalités d'emploi</b> après avoir lui-même fixé :
+<UL><LI> la formulation variationnelle de l'élément,
+  <LI> l'interpolation de chaque variable <i> continue</i>,
+  <LI> les formules d'intégration numérique, et enfin
+  <LI> les données à fournir.
+</UL> 
+L'utilisateur quand à lui se borne à indiquer de quelle manière
+sont fournies  les données :
+<UL><LI> par sous-domaines, numéros de
+référence et/ou élément par élément ;
+<LI>  dans des tableaux, à l'aide des sous-programmes FORCEV ou MILIEV,
+ou à l'aide de sous-programmes utilisateur.
+</UL>
+<P>
+Pour illustrer  ces propos nous allons nous appuyer sur un exemple.
+<P>
+ <H3><A NAME=SECTION04332400000000000000> Exemple</A></H3>
+<P>
+Soit à résoudre le problème thermique classique bidimensionnel suivant :
+<P><A NAME=eqpbther1>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img90.gif"><P>
+où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img91.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> frontière de <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> ;
+avec :
+<UL><LI> <b>u</b> : température du point courant à chaque instant t ,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> : coefficients du tenseur  de conductivité thermique,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> : coefficient de transfert à travers <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif">,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img11.gif"> : la quantité de chaleur fournie en chaque point du domaine <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif">,
+   <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img92.gif"> : la température du fluide dans
+lequel baigne <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif">.
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img93.gif"> : <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img94.gif"> composante de la normale à la frontière 
+    <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"></UL>
+Le schéma <A HREF="#desexther">3.1</A>  nous montre sur quel domaine s'effectue
+l'étude du problème thermique <A HREF="node19.html#eqpbther1">3.1</A>.
+<P>
+<P><A NAME=2817>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif">
+<BR><STRONG>Figure:</STRONG> <i> Domaine d'étude du problème</i><A NAME=2813iDomainedtudeduproblmei2813>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+Maintenant, écrivons la formulation variationnelle en température associée au
+problème thermique  <A HREF="node19.html#eqpbther1">3.1</A> :
+<P><A NAME=eqfvther1>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img96.gif"><P>
+On choisit alors un élément fini : TRIA
+2P1D,   afin d'approcher le
+problème continu <A HREF="node19.html#eqfvther1">3.2</A>   par un problème discret.
+  L'interpolation est donc de type P1 - Lagrange (cf fiche technique
+de l'élément).
+La formulation variationnelle indique que l'on calcule uniquement
+la matrice de rigidité et le (ou les) seconds membres élémentaires.
+A partir de cette remarque, une consultation  de la fiche
+technique de l' élément  indique quelles sont les données 
+à fournir pour créer  chacun des  tableaux élémentaires :
+<P>
+<DL COMPACT><DT><DD> Structure de donnée MILI : <BR> 
+Les données  nécessaires au calcul de la matrice de rigidité sont
+   <UL><LI> une donnée surfacique (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img97.gif">)  : <b>K</b>
+  (coefficients du tenseur de conductivité thermique), suivant la nature du milieu les données
+à entrer sont différentes :
+<UL><LI>  milieu isotrope  : <b>K = k I</b>, où I est la matrice identité
+ <LI> milieu anisotrope  : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img98.gif"></UL>
+     <LI> une donnée linéique (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img99.gif">)  : <b>g</b> 
+(coefficient de transfert),
+   </UL>
+  <DT><DD> Structure de données FORC :
+   <UL><LI> une donnée surfacique (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img97.gif">)  : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif">,  
+     <LI> une donnée linéique (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img99.gif">)  : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img101.gif"></UL> 
+ </DL>
+<P>
+Le tableau <A HREF="node19.html#figremfomi">3.2</A>  contient les renseignements techniques de 
+l'élément TRIA 2P1D, il  indique en
+fonction de leur type (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif"> ,) toutes les 
+données qu'il faut  fournir (et leur ordre) lorsque
+l'on traite m cas de charge.
+<P>
+<P><A NAME=2819>&#160;</A>
+<P>
+<P>
+<TABLE COLS=3 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=CENTER><COLGROUP><COLGROUP><COL ALIGN=JUSTIFY WIDTH="4cm"><COLGROUP><COL ALIGN=LEFT>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>      </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1> 
+  Entité</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1>
+MILI</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=1>
+FORC</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+  géométrique     </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>      </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>      </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+    <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">   rien      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> rien     </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>      </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+    <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113"> k, 0., 0. (isotrope)    ou    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+   <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img102.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img103.gif">,
+                ...,<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img104.gif">,</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img98.gif"> (anisotrope) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img105.gif">, ...,<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif">,
+   <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">,...,<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img108.gif">   </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>      </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+    <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img109.gif">,<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img110.gif">      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+   <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img111.gif">,    <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img112.gif">,...
+   <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img113.gif">,  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113"> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img114.gif">, ...
+   <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img115.gif">,      </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>      </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+    <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">        </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">   rien      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> rien     </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>      </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<P>
+où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img116.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img117.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"> désignent
+respectivement le <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img94.gif"> cas de charge (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif">) de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif">, <b>g</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img120.gif">.
+<P>
+<BR><STRONG>Table:</STRONG> Données à fournir pour chacun des tableaux <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif"><A NAME=figremfomi>&#160;</A><BR>
+<P>
+<P>
+
+Il  reste alors à définir en fonction de quel critère et
+comment  sont fournies les données, les quelques lignes
+qui suivent indiquent 
+
+quels sont
+les meilleurs choix à effectuer :
+<P>
+<UL><LI> données constantes sur un sous-domaine : <BR> 
+il est plus aisé de les fournir
+sous-domaine  par sous-domaine et de les ranger dans des tableaux.
+  <LI> données fonction de x,y,z :<BR> 
+on fournit les données par sous-domaines ou par numéro de référence et 
+l'on utilise les sous-programmes MILIEV -
+FORCEV, ou les sous-programmes utilisateur.
+<P>
+</UL>
+La possibilité de  fournir les données  élément par élément
+est essentiellement utilisée lorsque des données sont spécifiques 
+à un seul élément.
+
+<P>
+<BR>
+<P>
+Avant d'aborder en détail les modules COFORC, COMILI
+et THENEW nous  donnons quelques conseils et faisons quelques
+remarques sur la description des données.
+<P>
+ <H3><A NAME=SECTION04332500000000000000> Remarques</A></H3>
+<P>
+<UL><LI> Les données physiques décrites sont uniquement
+celles 
+ qui sont nécessaires au calcul des matrices élémentaires qui
+sont calculées dans THENEW
+(les autres données ne sont pas demandées par THENEW). Parmi celles-ci, 
+il suffira de décrire les données non nulles, car les données nécessaires
+au calcul des matrices élémentaires qui ne sont pas décrites sont 
+initialisées a zéro.
+<P>
+<LI> Les tableaux contenant les valeurs des efforts et des caractéristiques
+physiques du domaine sont construits comme l'utilisateur le désire
+(programme, lecture personnelle,...). <b> La seule obligation réside
+dans leur présence en mémoire centrale lors de l'exécution de THENEW.</b>
+Une façon  simple de procéder consiste à les associer à une
+des structures de données MILI ou FORC. Dès lors, tout module
+réclamant MILI ou FORC  recopiera ces tableaux en
+mémoire centrale.
+<P>
+<LI>  Si plusieurs types d'éléments finis résident dans un
+même sous-domaine leurs données doivent :
+<UL><LI> soit être calculées par un sous-programme MILIEV ou FORCEV,
+  <LI> soient être compatibles, c'est à dire que le type
+d'élément fini ne doit pas faire varier l'ordre des variables
+supposées constantes d'un élément à l'autre. On peut avoir, par exemple, 
+ dans le même  sous-domaine  des éléments P2 Lagrange
+courbe et droit sans que cela ne pose de problèmes.
+</UL> 
+
+<P>
+  <LI> Si les caractéristiques physiques d'un élément sont décrites à la 
+fois par son numéro de sous-domaine et par son numéro d'élément, et
+ que les données diffèrent en fonction du critère
+de description, ce sont les données numériques associées au 
+numéro d'élément qui sont
+retenues. Pour simplifier (cf table <A HREF="node19.html#figoptfomi">3.1</A>)  on peut dire
+que les tableaux :
+<UL><LI> FOR7 à FORA priment sur FOR3 à FOR6,
+  <LI> MIL7 à MILA priment sur MIL3 à MIL6.
+</UL>
+<P>
+<LI> La façon de  traiter les données, sans considérer leur sens physique
+ mais plutôt en fonction de critères géométriques,  
+permet de traiter n'importe quel type de problème.
+
+<P>
+<LI> Il est nécessaire de fournir les données dans le même
+ordre que celui indiqué dans les fiches techniques.<BR> 
+<b> Exemple :</b>
+Considérons un problème de calcul de valeurs propres, il est
+nécessaire de 
+calculer les matrices élémentaires de masse et de
+rigididité. Lors de la création de la S.D. MILI il faut donc
+fournir les caractéristiques des
+données volumiques (ie la masse volumique (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif">), le tenseur
+d'élasticité , soit <b>E</b> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif"> pour un milieu isotrope). 
+On fournit donc dans l'ordre    les données nécessaires au calcul des matrices
+élémentaires de masse (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif">), puis les données  nécessaires au calcul des matrices
+élémentaires de rigidité <b>E</b> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif">.
+
+<P>
+ 
+<P>
+<LI> Toutes les données liées à une même entité
+géométrique ( <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">) et à un
+même numéro  de référence ou
+sous-domaine seront fournies de la même façon (tableau ou
+sous-programmes). 
+</UL>
+<P>
+
+<H2><A NAME=SECTION04333000000000000000> Le stockage des données</A></H2>
+<A NAME=parstocdon>&#160;</A>
+Nous  regardons maintenant de quelle manière peuvent 
+être fournies les données physiques d'un problème :
+<P>
+<OL><LI> dans des tableaux, 
+<LI> à l'aide des programmes FORCEV ou MILIEV,
+<LI> à l'aide des sous-programmes utilisateur. 
+</OL> 
+
+<P>
+<P> Ces tableaux ou sous-programmes <b> ne sont pas</b> <i> lus</i> ni <i>
+exécutés</i> par
+les  modules COFORC et COMILI, mais ce sont les structures de données FORC et MILI
+produites par ces modules qui indiquent pour chaque donnée nécessaire
+au calcul des tableaux élémentaires, quel mode de stockage est  choisi.
+ <P> Ces   tableaux ou sous-programmes sont nécessaires à l'exécution du module THENEW :
+<UL><LI> les tableaux  doivent être présents en mémoire centrale lors de l'exécution 
+de ce module, on les associera donc à une S.D. lue par THENEW ; en général, les tableaux
+sont associés aux structures de données  FORC ou  MILI.
+<LI> les sous-programmes doivent être présents lorsque l'on crée le programme exécutable
+qui appelle le module THENEW ; ces sous-programmes sont donnés sous forme de
+modèle  dans la bibliothèque zzzz_mod.
+</UL>
+<P>
+ <P> Les tableaux ou paramètres de sortie des sous-programmes doivent
+être déclarés, 
+suivant la nature du problème traité, en  réels simple ou double 
+précision. En  règle
+générale, mais il est préférable de le vérifier sur la fiche technique des Eléments
+Finis utilisés, dans un problème thermique on travaille avec des  réels en simple 
+précision, et l'on 
+utilise plutôt les réels double précision pour les problèmes élastiques. 
+Cette <i> convention</i> est valable sur un ordinateur avec des mots stockés
+sur 32 bits. Sinon, la simple précision suffit sur les ordinateurs à 64 bits.
+ <P> 
+<P>
+<P> Il est souvent utile de connaître  la numérotation des faces
+et des arêtes des éléments en fonction de la numérotation
+<i> locale</i> des noeuds pour fournir les données surfaciques ou linéiques, 
+c'est ce qui sera développé dans le dernier
+paragraphe.
+<P>
+<H3><A NAME=SECTION04333100000000000000> Les tableaux</A></H3>
+<A NAME=parstoctab>&#160;</A> 
+Lorsque l'on choisit de fournir les données dans un tableau,
+il est commode d'associer ce tableau à une structure de données. Tous les modules 
+de création de structures de données (COMACO, COFORC, THENEW ...) donnent à l'utilisateur la possibilité
+d'associer NTASD tableaux à la structure qui est créée. Si cette option est choisie, pour chaque
+tableau les  
+informations suivantes doivent être données :<BR> 
+<b> Pour</b> I de 1 au  <i> nombre de tableaux</i>,
+<UL><LI> <b> NOM :</b> nom du tableau ;
+  <LI> <b> TYPE :</b> type du tableau (1 : entier, 2 : réel, 3 : logique, 4 : caractère, 5 : réel
+     double précision, 6 : complexe, 7 : complexe double précision );
+  <LI>  <b> NBREMO :</b> nombre de <b> mots</b> du tableau (et non pas nombre de variables) ;
+  <LI>  lecture des L mots du tableaux, si L1 est le nombre de variables, 
+    <b> L =</b><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> * L1 </b> où
+    <DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 1</b>
+<DD>  si le type du tableau est  1, 2, 3 ou 4
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 2</b>
+<DD>  si le type du tableau est  5 ou 6
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 4</b>
+<DD>  si le type du tableau est  7
+<P>
+ </DL>
+  <LI> <b> CONTENU: </b> Commentaire de 18 mots de 4 caractères sur le contenu du I-ème tableau
+</UL>
+<b> Fin Pour</b> <BR> 
+<P>
+
+<P>
+<P> Ce mode de stockage est essentiellement réservé à des données constantes,
+dans le cas contraire, on utilise le sous-programme FORCEV
+(respectivement MILIEV) ou les sous-programmes utilisateur.
+<P>
+<P> Quelle que soit la valeur de LVECT (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img82.gif"> 2 : plusieurs éléments sont traités
+ simultanément), lorsque la description des données est faite par tableau,  
+  les données <b> nécessaires à un seul
+élément</b>  sont fournies (cf fiches techniques). La S.D. FORC (ou MILI) contient des informations concernant le nom du tableau
+ainsi que l'adresse dans ce tableau des différentes données
+<P>
+
+<P>
+<H3><A NAME=SECTION04333200000000000000> Les sous-programmes FORCEV et MILIEV</A></H3>
+ <A NAME=2627>&#160;</A> <A NAME=2628>&#160;</A> <A NAME=parstocfomi>&#160;</A> 
+<H4><A NAME=SECTION04333210000000000000> Généralités : </A></H4>
+ <BR> 
+<P> Ces sous-programmes sont très généraux,
+pour tout type de problème (élastique, thermique ou autre), ils  permettent
+de décrire  toutes les données nécessaires au
+calcul  des seconds membres élémentaires (FORCEV)
+et des matrices élémentaires (MILIEV).
+<P> Ces deux sous-programmes ont une stucture et une fonctionnalité identiques,
+toutes les informations qui sont données dans ce paragraphe sont donc valables pour chacun 
+de ces sous-programmes.
+<P> Ils sont appelés par le module THENEW. Les
+paramètres d'entrées sont donc initialisés  dans
+le programme d'appel (THENEW). Lors de leur écriture, 
+ il faut donc considérer les paramètres
+d'entrée comme des valeurs connues. Ces paramètres devraient
+permettre d'évaluer toutes les données nécessaires au
+calcul du (ou des) second(s) membres(s) et des matrices
+élémentaires. Si ce n'est pas le cas, 
+l'utilisateur a en outre accès à tous les
+tableaux existants en mémoire centrale au moment de l'exécution
+de THENEW.<BR>
+<P>
+<P> Méthode de travail :<BR> 
+On décrit les données par élément, face ou arête.
+Lorsque l'utilisateur écrit son programme, entre autres informations 
+il connaît :
+<UL><LI> les coordonnées des points géométriques du (ou des) élément(s)
+(LVECT <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img121.gif"> 2)  en cours de traitement,
+  <LI> le numéro de la face ou de l'arête traitée
+  <LI> ...
+</UL>
+A partir de ces informations, et au vu de la fiche technique de
+l'élément fini choisi, il est parfois nécessaire de recalculer les coordonnées des points d'intégration numérique,
+lorsque ceux-ci ne correspondent pas   aux points géométriques.<BR>
+<P>
+Nous décrivons maintenant les paramètres d'appel 
+de ces sous-programmes.
+<H4><A NAME=SECTION04333220000000000000> Description des sous-programmes</A></H4>
+<P>
+<DL COMPACT><DT>
+<DD> <b> FORCEV  (M, LOPT, X, NDIM, NPO, TAR, LTAR, LVECT, IADR,
+<BR>[4] I1, NARE, IA)</b><A NAME=2636>&#160;</A>
+<DT>
+<DD> <b> MILIEV (M, LOPT, X, NDIM, NPO, TAR, LTAR, LVECT, IADR, 
+<BR>[4] I1, NARE, IA)</b><A NAME=2638>&#160;</A>
+<P>
+ </DL> 
+<b> Les paramètres d'entrée :</b>
+<DL COMPACT><DT>M :
+<DD> (I)   super-tableau de travail. Il 
+permet d'accèder à n'importe quel tableau qui réside en
+mémoire centrale à l'aide d'un appel au sous-programme TROUVE.
+  <DT>LOPT :
+<DD> (I) numéro d'option indiqué dans la S.D. FORC
+(ou  la S.D. MILI). Cette option permet de décrire des
+données associées à  des entités géomètriques différentes
+(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> ou <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">), ou encore de décrire des
+données associées à des sous-domaines ou à des références
+différents.
+<P>
+<DT>X(LVECT, NPO, NDIM) :
+<DD> (R) tableau  contenant les coordonnées des
+éléments en cours de traitement,
+<DT>NDIM :
+<DD> (I) dimension de l'espace,
+<DT>NPO :
+<DD> (I) nombre de points décrivant l'élément,
+<DT>LTAR :
+<DD> (I) <b> nombre de mots</b> RéSULTATS à fournir
+pour <b> chaque</b> élément,
+(en double précision, le nombre de variables à fournir est égal
+à  LTAR / 2,
+en simple il a pour valeur LTAR).<BR> 
+LTAR  est calculé dans THENEW en examinant le type
+l' élément courant.<BR> 
+Dans le sous-programme FORCEV, LTAR dépend aussi du nombre de cas de
+charge (NDSM),
+
+<DT>LVECT :
+<DD> (I)  nombre d'éléments traités simultanément (nombre d'éléments
+dans une même couleur),
+<DT>IADR :
+<DD> (I) première adresse dans le tableau TAR des variables
+concernées ; cette valeur est contenue dans la S.D. FORC
+(respectivement MILI),
+<DT>I1 :
+<DD> (I) en utilisation standard I1 vaut zéro, sinon ce
+paramètre permet de faire une translation dans l'un des tableaux
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img122.gif"> internes de THENEW en injectant une
+valeur lors de l'écriture du programme FORCEV ou MILIEV,<BR> 
+si IAD est l'adresse de début de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img122.gif">,
+(cette valeur est contenue dans les S.D. FORC ou MILI), dans THENEW
+on fait <b>IAD = IAD + I1</b>,
+<DT>NARE :
+<DD> (I) numéro, dans la numérotation locale de l'élément,
+<UL><LI> de la surface si  NDIM = 3 ,
+  <LI> de l'arête si  NDIM = 2 ou  3 ,
+ <LI> ou du point 
+</UL> 
+en cours de traitement
+<DT>IA :
+<DD> (I) adresse -1 du premier mot contenant les informations sur
+l'élément courant dans le tableau MAIL de la S.D. MAIL.
+Cette adresse, fournie par THENEW permet de retrouver aisément
+toutes les caractéristiques de l'élément en cours de traitement,
+ie code de la géométrie, type, nombre de noeuds et/ou de points
+ainsi que leurs numéros, tableau des arêtes, ... <BR> 
+Ce paramètre est particulièrement important lorsque les données sont calculées 
+à partir de valeurs obtenues lors d'un précédent calcul.
+
+<P>
+ </DL> 
+<b> Paramètre de retour :</b>
+<DL COMPACT><DT>TAR(LTAR/NBREMO * LVECT) :
+<DD><FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> lorsque l'on
+travaille en double précision, sur des machines 32 bits NBREMO a pour valeur 2 !!!)</I></FONT>  (R OU D) contient
+les  valeurs de l'un des <BR>[4] tableaux 
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">,  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">, nécessaires au calcul des seconds membres
+élémentaires (respectivement matrices élémentaires).
+L'utilisateur, tout en respectant l'ordre des données,
+peut dimensionner TAR à sa convenance ceci afin d'avoir des programmes faciles à lire.
+<P>
+ </DL>
+<P>
+<P> Dans les cas simples, il semble que les paramètres LOPT,
+X(LVECT,NPO,NDIM), NARE, TAR, LTAR, LVECT soient suffisants pour écrire le
+sous-programme FORCEV (respectivement MILIEV).<BR> 
+On considère comme cas simples les cas où les données
+recherchées sont
+<UL><LI> des constantes,
+<LI> contenues dans un tableau,
+<LI> données par leur expression analytique (fonction des
+coordonnées).
+</UL> 
+ <P> La description des données doit respecter l'ordre figurant dans la fiche 
+technique de élément fini utilisé.
+<P>
+<H3><A NAME=SECTION04333300000000000000> Les sous-programmes utilisateur</A></H3>
+<P>
+Dans un premier temps nous énonçons  les principales différences
+entre ce mode de stockage et les modes de stockage cités
+précédemment
+(paragraphe <A HREF="node19.html#parstoctab">3.3.3</A> et <A HREF="node19.html#parstocfomi">3.3.3</A>) puis, nous donnons
+la liste des sous-programmes utilisateur disponibles.
+<P>
+<H4><A NAME=SECTION04333310000000000000> Principales caractéristiques de ce mode de stockage :</A></H4>
+ <BR> 
+<P> Ce dernier mode de stockage est plus aisé à utiliser que les
+précédent, il évite la gestion de tableaux ou l'emploi de
+sous-programmes très généraux (FORCEV ou MILIEV) dont
+l'utilisation se révèle parfois difficile.
+<P> Ce mode de traitement est assez différent des deux précédents :
+<UL><LI> Le traitement des données  se fait point par point, et non
+plus par élément par face ou par arête comme c'est le cas pour
+les tableaux et les sous-programmes FORCEV et MILIEV.<BR> 
+Cette façon de procéder présente un grand avantage :
+l'utilisateur ne doit plus calculer les coordonnées <b> des points
+d'intégration</b> car ces points sont
+les <b> paramètres d'entrée</b> des sous-programmes utilisateur.
+<P>
+<LI> Il existe deux  sous-programmes utilisateur, l'un
+dédié aux problèmes thermiques (<b> SPUVTH</b>), et le
+second dédié aux problèmes élastiques (<b> SPUVEL</b>).
+<P>
+</UL><H4><A NAME=SECTION04333320000000000000> Les sous-programmes utilisateur SPUVTH et SPUVEL : </A></H4>
+<P>
+<A NAME=2678>&#160;</A>  <BR> 
+<P> 
+<UL><LI> problème thermique <BR> 
+<b> SPUVTH</b> (<b> NOM, NUMERO, X, Y, Z, LVAL, LV, VAL</b>)<A NAME=2682>&#160;</A><BR> 
+<b> Paramètres d'entrée :</b>
+<DL COMPACT><DT>NOM :
+<DD> (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif">)  mnémonique indiquant les données à fournir,
+(par exemple NOM a pour valeur COND lorsque l'on décrit 
+ la matrice de conductivité thermique, SOUR 
+correspond au second membre <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif">
+  <DT>NUMERO :
+<DD> (I) numéro de sous-domaine de l'élément, ou  
+référence de la frontière en cours de traitement,
+  <DT>X, Y, Z :
+<DD> (R) tableaux de dimension (LV, NPI) contenant les coordonnées des LV 
+éléments courants aux NPI points d'intégration, 
+  <DT>LVAL :
+<DD> (I) le nombre de valeurs à calculer.
+  <DT>LV :
+<DD> (I)  a pour valeur LVECT (nombre d'éléments appartenant à la couleur courante) 
+lorsque les données peuvent être décrites par groupe 
+d'éléments (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif">, <b>E</b>, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif">),
+sinon il vaut 1 (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif">),
+<P>
+ </DL> 
+<b> Paramètre de sortie :</b>
+<DL COMPACT><DT>VAL :
+<DD> (R ou D) 
+tableau (LVAL, LV) contenant pour les LV points
+d'entrée les  LVAL valeurs des données.
+<P>
+ </DL>
+<P>
+<LI> problème élastique<BR> 
+<b> SPUVEL</b> (<b> NOM, NUMERO, X, Y, Z, LVAL1, NCOMP, LV, VAL, NPI</b>)<A NAME=2701>&#160;</A><BR> 
+<b> Paramètres d'entrée :</b>
+<DL COMPACT><DT>NOM :
+<DD> comme ci-dessus, mais mnémoniques  différents,
+  <DT>NUMERO :
+<DD> (I) numéro de sous-domaine de l'élément, ou  
+référence de la frontière en cours de traitement,
+  <DT>X, Y, Z :
+<DD> (R) tableaux de dimension (LV, NPI) contenant les coordonnées,
+des LV éléments courants aux NPI points d'intégration, 
+  <DT>LVAL1 :
+<DD> (I) le nombre de cas de charge (NDSM) lorsque la donnée  décrite dépend de NDSM,
+ sinon il vaut 1,
+  <DT>NCOMP  :
+<DD> (I) nombre de composantes permettant de décrire la donnée,
+<DT>LV :
+<DD> a pour valeur LVECT (nombre d'éléments appartemnant à la couleur courante) lorsque les données peuvent être décrites par groupe 
+d'éléments (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif">),
+sinon il vaut 1 (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif">),
+<DT>NPI :
+<DD> (I) nombre de points d'intégration
+<P>
+ </DL> 
+<b> Paramètre de sortie :</b>
+<DL COMPACT><DT>VAL :
+<DD> (R ou D) 
+tableau (LVAL, LV) contenant pour les LV points
+d'entrée les  LVAL valeurs des données.
+<P>
+ </DL></UL>                                                             
+Dans les tableaux <A HREF="node19.html#figsputher">3.3</A> et <A HREF="node19.html#figspuelas">3.4</A>, nous 
+ donnons une liste non exhaustive de tous les
+mnémoniques existants pour chacun des deux programmes, et leur
+signification. Ces tableaux contiennent aussi la valeur des paramètres des
+sous-programmes SPUVEL et SPUVTH en fonction des données décrites.
+Cette liste peut être complétée en fonction des besoins nouveaux.
+<P><A NAME=2821>&#160;</A>
+<P>
+<P> 
+<TABLE COLS=4 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ Calcul de  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> Données  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> mnémonique </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> LVAL1  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ la masse </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> CAPA </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+la rigidité </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <b>k</b> ou <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img123.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> COND  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1 (matériau isotrope)  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+           </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>         </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 2 (2D  anisotrope)  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+           </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>                 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>         </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 6 (3D  anisotrope)</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+           </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <b>g</b>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> ECHA </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+           </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img124.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> DEFO </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+le second membre  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> SOUR </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NDSM  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+               </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> FLUX </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NDSM  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P>
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+           </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img125.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> SOUR </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NDSM </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<P>
+ avec <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img124.gif"> le coefficient de couplage thermique,
+et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img125.gif"> la température imposée <BR>[4] 
+ sur <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img126.gif"> (cette donnée 
+est nécesaire lorsque l'on travaille avec des éléments finis mixtes).
+<P>
+<BR><STRONG>Table 3.3:</STRONG> Les sous-programmes utilisateur en thermique<A NAME=figsputher>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+<P><A NAME=2823>&#160;</A>
+<P>
+<P> 
+<TABLE COLS=6 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>   </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> Données   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> mnémonique </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> LVAL1 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NCOMP </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> LV  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+la masse </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> ROTC </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  LVECT </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>    </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+la rigidité </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img127.gif">  ou <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img128.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> ELAS  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  1 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img129.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> LVECT  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>    </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+     </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img124.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> DILA </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 1 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img130.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  LVECT  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>    
+ </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+le second   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> EFOO </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NDSM </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NDIM </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  LVECT </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+membre </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>    </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+              </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img131.gif">  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> SIGM </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NDSM </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img132.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  LVECT </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+              </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> EFOF </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NDSM </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> NDIM </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  1  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>  </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<P>
+<P>
+ avec :
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img129.gif"> :
+<DD> le nombre de variables à entrer pour décrire <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img128.gif"> :
+<UL><LI> 2 pour un matériau isotrope 
+<LI> 6 en 2D pour un matériau anisotrope
+<LI> 9 en 3D pour un matériau orthotrope
+<LI> 21 en 3D pour un matériau anisotrope
+<LI> 9 en axisymétrique pour un matériau anisotrope
+</UL>
+<DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img124.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img130.gif"> :
+<DD> le coefficient de dilatation, et le nombre de variable permettant
+de le décrire : 
+<UL><LI> 1  pour un matériau isotrope
+<LI> 3 en 2D pour un matériau anisotrope
+<LI> 4 en axisymétrique pour un matériau anisotrope
+</UL>
+
+<P>
+<DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img131.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img132.gif"> :
+<DD> les contraintes initiales, et le nombre de variable permettant 
+de les décrire : 
+<UL><LI> 3 en 2D 
+<LI> 6 en 3D
+<LI> 4 en axisymétrique
+</UL> 
+ </DL> 
+<P>
+<b> Remarque :</b><BR> 
+Les valeurs des paramètres du programme <tt> SPUVEL</tt> décrites dans le tableau <A HREF="node19.html#figspuelas">3.4</A> 
+correspondent  à des éléments finis volumiques axisymétriques
+ou bidimensionnels ; 
+ si l'on travaille sur d'autres  types d'éléments finis (plaques ou segments), la valeur de NCOMP
+ pour les mnémoniques ROTC et ELAS 
+pourra être différente  de celle donnée dans le
+tableau <A HREF="node19.html#figspuelas">3.4</A>.
+<P>
+<BR><STRONG>Table:</STRONG> Les sous-programmes utilisateur en élasticité<A NAME=figspuelas>&#160;</A><BR>
+<P>
+<P>
+<H4><A NAME=SECTION04333330000000000000> Quelques limites d'utilisation :</A></H4>
+  <BR> 
+<UL><LI> Seuls les sous-programmes utilisateur correspondant aux
+données physiques de problèmes thermiques ou élastiques ont
+été écrits.
+<LI> Tous les éléments finis ne sont pas encore dotés de cette
+possibilité (les fiches techniques des éléments précisent ce point).
+</UL>
+<P>
+Lorsque l'on utilise cette méthode de description des données, il
+<b> est nécessaire</b> que dans les structures de données FORC ou MILI la
+valeur absolue de la variable NOPT (option indiquant si le matériau
+est isotrope (NOPT <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"> 1), ou anisotrope (NOPT <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img82.gif"> 1)) soit
+ supérieure ou égale à 20. Si cette condition
+n'est pas réalisée, les sous-programmes utilisateur ne seront
+jamais appelés lors de l'exécution de <BR>[4] THENEW.
+<P>
+
+<P>
+
+<P>
+<H2><A NAME=SECTION04334000000000000000>3.3.4 Exemple</A></H2>
+<P>
+<P> Au cours des paragraphes suivants nous décrivons les modules
+<BR>[4] COFORC,
+COMILI et  THENEW. Cependant, avant d'aborder ces paragraphes, nous
+posons un problème sur lequel s'appuient la plupart des 
+exemples qui sont traités par la suite.<BR> 
+L'exemple sur lequel nous travaillons est un problème d'élasticité bidimensionnel en contraintes planes.<BR> 
+La figure <A HREF="node19.html#desexelas">3.2</A> représente le  domaine d'étude  du problème. Le domaine est composé 
+de matériaux isotropes.
+En annexe <A HREF="node47.html#annela2d">C</A>, vous trouverez les fichiers de données permettant
+d'effectuer les étapes de maillage et d'interpolation.
+<P>
+<P><A NAME=3277>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img133.gif">
+<BR><STRONG>Figure:</STRONG> Domaine d'étude du problème<A NAME=desexelas>&#160;</A><BR>
+<P>
+<P>
+Formulation du problème :
+<P><A NAME=eqpbelas1>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img134.gif"><P>  
+avec
+<UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img135.gif">, les domaines 1 et 2 sont respectivement 
+composés d'aluminium et de cuivre, 
+  <LI> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img29.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img30.gif"> sont les coefficients de Lamé,  reliés au
+module d'Young E et au coefficient de Poisson <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif"> par les relations :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img136.gif"></DIV>
+
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img137.gif"> : le déplacement du point courant suivant les directions x, y (i=1,2),
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img138.gif"> : les coefficients du tenseur des contraintes,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img139.gif"> : les coefficients du tenseur des déformations linéarisés,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img140.gif"> : le tenseur d'élasticité,
+  <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img141.gif"> : les efforts surfaciques
+appliqués sur <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif">, <b>k=1,2</b> 
+  <UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img142.gif">
+      <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img143.gif"></UL> 
+ <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img144.gif"> : les efforts linéiques  appliqués sur <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img145.gif">,  <b>k=1,2</b>
+  <UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img146.gif">
+      <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img147.gif"></UL></UL>
+<P> L'élément fini  ELAS TRIA 2P2D est choisi pour  résoudre ce problème.
+<P> LVECT est différent de 1 (plusieurs éléments sont traités
+simultanément). Le maillage est colorié
+ ceci afin de ne pas avoir des éléments de même
+couleur dans les deux sous-domaines. Le fichier de commande permettant
+de réaliser le maillage est  donné en  annexe <A HREF="node47.html#annela2d">C</A>.
+<P> Nous allons maintenant décrire les modules COFORC, COMILI et THENEW ;
+pour chacun  de ces modules nous suivons le plan suivant :
+<OL><LI> but et limites d'utilisation,
+  <LI> mise en oeuvre du module (programme d'appel -  fichiers
+nécessaires -
+     cartes de données),
+  <LI> exemple d'utilisation.
+</OL><H2><A NAME=SECTION04335000000000000000>3.3.5 Description du module COFORC</A></H2>
+ <A NAME=2935>&#160;</A> <A NAME=parcoforc>&#160;</A>
+<P>
+   <H3><A NAME=SECTION04335100000000000000> But et limites d'utilisation</A></H3>
+<P>
+<P> Le module COFORC construit, à partir de <i> cartes données </i> fournies par
+ l'utilisateur, la structure de données FORC. Cette S.D. permet de <b> localiser</b> les 
+   efforts, les quantités de chaleur fournies ou, plus
+généralement tout autre 
+<b> caractéristique nécessaire au calcul des seconds membres
+élémentaires</b>. 
+<P> L'ordre dans lequel l'utilisateur fournit les données est
+imposé (cf fiches techniques des Eléments Finis).<BR> 
+<P> Les éléments qui ont des caractéristiques
+spéciales doivent intervenir
+dans l'ordre croissant de leur numérotation.
+<P>
+   <H3><A NAME=SECTION04335200000000000000> Mise en oeuvre du module COFORC</A></H3>
+<P>
+     <H4><A NAME=SECTION04335210000000000000> Le programme d'appel :</A></H4>
+  <BR> 
+<P>
+Il doit contenir les instructions suivantes :
+<UL><LI> <b> COMMON M(LM)</b>   déclaration du super-tableau  M de longueur  LM mots
+  <LI> <b> DOUBLE PRECISION DM</b> ou bien  <b> DOUBLE COMPLEX CM</b>
+   <LI> <b> CHARACTER*72 NOMFIC</b>  déclaration de la chaîne de caractères
+NOMFIC
+  <LI> <b> EQUIVALENCE (DM, M(1))</b> ou bien <b> EQUIVALENCE (CM,
+M(1))</b> alignement avec les entiers des réels double précision ou des complexes
+<P>
+  <LI> <b> CALL INITIS(M, LM, IMPRE, NNN)</b> <BR> 
+initialisation des COMMONS de  TRAVAIL avec
+          <DL COMPACT><DT>IMPRE :
+<DD> taux d'impression lors de l'exécution des modules
+            <DT>NNN :
+<DD> taux d'impression des adressages  dans le
+super-tableau
+<P>
+ </DL>
+  <LI> Si l'on désire sauvegarder sur fichier la S.D. FORC 
+          <UL><LI> <b> CALL TRUNIT(NFFORC)</b> <BR> 
+recherche d'un numéro d'unité logique
+libre (pour sauvegarder la S.D. FORC)
+            <LI> <b> CALL LIBCAR(NOMFIC)</b>  <BR> 
+nom du fichier de sauvegarde de la S.D. FORC
+   <LI> <b> CALL OUVRIS(NFFORC,NOMFIC,'UNFORMATTED',0)</b> <BR> 
+ouverture du fichier non formaté NOMFIC sur l'unité logique NFFORC
+</UL>
+sinon
+   <UL><LI> <b> NFFORC = 0</b>    la S.D. FORC réside en mémoire centrale
+<P>
+</UL>
+  <LI> <b> CALL COFORC(M, NFFORC, NIFORC, NTFORC)</b>
+          <DL COMPACT><DT>M :
+<DD> super-tableau de travail,
+             <DT>NFFORC :
+<DD> indicateur du support de la structure de données de sortie
+                        FORC,<BR> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img148.gif">
+             <DT>NIFORC :
+<DD> numéro de niveau de la S.D. FORC
+             <DT>NTFORC :
+<DD> nombre de tableaux associés à la S.D. FORC  (à lire
+sur cartes)
+<P>
+ </DL>
+   <LI> <b> IF (NFFORC .GT. 0) CALL CLOSE(NFFORC) </b><BR> 
+fermeture du fichier de numéro d'unité logique  NFFORC.
+ <LI>  appel d'autres modules ou fin du programme 
+</UL><H4><A NAME=SECTION04335220000000000000> Sous-programmes et fonctions supplémentaires : </A></H4>
+ <BR> 
+<P> Le module COFORC n'appelle aucun module supplémentaire (le
+sous-programme FORCEV et les sous-programmes utilisateur sont
+uniquement utilisés par THENEW).
+<P>
+     <H4><A NAME=SECTION04335230000000000000> Les fichiers et bibliothèques nécessaires :</A></H4>
+  <BR> 
+<P> Le fichier contenant la S.D. FORC (de support NFFORC), mais
+il n'est pas toujours  
+nécessaire car cette S.D. peut rester en mémoire centrale.
+<P>
+
+<P>
+ <P> Les bibliothèques Modulef utilisées par le module
+COFORC sont (dans l'ordre) :<BR> 
+           <b> COSD</b>, <b> UTSD</b>, <b> UTII</b>, <b> U_</b><i> xxx</i><FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> utilitaire spécifique à la machine
+utilisée)</I></FONT>
+<P>
+    <H4><A NAME=SECTION04335240000000000000> Les cartes de données : </A></H4>
+ <BR> 
+La notion de carte perd son sens lorsque le format libre est
+utilisé, par carte on désigne ici un ensemble logique.
+<H5><A NAME=SECTION04335241000000000000> Les cartes décrivant les tableaux associés :</A></H5>
+<P>
+Si NTFORC, le nombre de tableaux associés  à la S.D. FORC,  est
+non nul  on lira NTFORC tableaux sur des cartes de
+données.<BR> 
+<b> Pour</b> I de 1 à  NTFORC,
+<UL><LI> <b> NOM :</b> nom du tableau ;
+  <LI> <b> TYPE :</b> type du tableau (1 : entier, 2 : réel, 3 : logique, 4 : caractère, 5 : réel
+     double précision, 6 : complexe, 7 : complexe double précision );
+  <LI>  <b> NBREMO :</b> nombre de <b> mots</b> du tableau (et non pas nombre de variables) ;
+  <LI>  lecture des L mots du tableaux, si L1 est le nombre de variables, 
+    L = <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> * L1 </b> où
+    <DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"> = 1
+<DD>  si le type du tableau est  1, 2, 3 ou 4
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"> = 2
+<DD>  si le type du tableau est  5 ou 6
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"> = 4
+<DD>  si le type du tableau est  7
+<P>
+ </DL>
+  <LI> <b> CONTENU: </b> Commentaire de 18 mots de 4 caractères sur le contenu du I-ème tableau
+</UL>
+<b> Fin Pour</b> <BR> 
+<P>
+<P>
+<H5><A NAME=SECTION04335242000000000000> Les cartes décrivant la S.D. FORC :</A></H5>
+ <BR> 
+<OL><LI> <b> NDSM</b> : le nombre de seconds membres,
+<LI> <b> FOR2(I), I=1,8</b><BR> 
+8 tableaux  permettent de décrire les données : FOR3,
+FOR4,  ..., FOR9, FORA.<BR> 
+FOR2(I) indique l'existence (ou l'absence)  de ces tableaux :<BR> 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img149.gif"></DIV>          
+où n représente le nombre de sous-domaines, de numéros de
+références ou d'éléments qui sont décrits dans le tableau.
+<P>
+Avant de poursuivre la description des cartes de données, nous
+ rappelons quel type de données sont décrites dans  chacun des
+tableaux FOR3,
+FOR4,  ..., FOR9, FORA <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> ces tableaux correspondent aux
+tableaux du même nom contenu dans la S.D. FORC)</I></FONT> (vous pouvez aussi
+consulter la figure  <A HREF="node19.html#figoptfomi">3.1</A> page <A HREF="node19.html#pageoptfomi"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).<BR>
+<P>
+<TABLE COLS=5 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+FOR3 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données volumiques par sous-domaine</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+FOR4 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> données surfaciques </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> par numéro de référence (NDIM = 2) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  par sous-domaine (NDIM =3) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+FOR5 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données linéiques par numéro de référence</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+FOR6 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données ponctuelles par numéro de référence</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+FOR7 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données volumiques par élément</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+FOR8 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données surfaciques par élément</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+FOR9 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données les linéiques par élément</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+FORA </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données ponctuelles par élément</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif"> </TD></TR>
+</TABLE>
+<P>
+<LI> <b> description des sous-domaines volumiques (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">)</b> <BR> 
+<BR>
+si FOR2(1) = 0, aller à la séquence suivante (cette carte n'existe
+pas lorsque NDIM = 2)<BR> 
+<tt> Boucle de 1 à FOR2(1)</tt><BR> 
+Chaque sous-domaine est décrit par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de sous-domaine,
+<DT>NFRO 
+<DD> = 0 (par homogénéité),
+<DT>NOPT : 
+<DD>  option de calcul 
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img150.gif"></DIV>
+<DT>ITRAIT : 
+<DD> code de traitement. Les informations sont fournies
+dans 
+<DL COMPACT><DT>1 :
+<DD>  un tableau,
+  <DT>2 :
+<DD>  le sous-programme FORCEV,
+  <DT>3 :
+<DD>  le sous-programme utilisateur SPUVEL,
+<P>
+ </DL> 
+ </DL> 
+<i> Le format du deuxième ensemble de données dépend de la
+valeur de ITRAIT</i>
+<LI> NTABL, IADR  <b> si ITRAIT =1</b> <BR> 
+où
+<DL COMPACT><DT>NTABL :
+<DD> nom du tableau qui contient les informations,
+<DT>IADR : 
+<DD>  adresse (en nombre de mots), dans le tableau NTABL, de
+la première variable concernée.
+<P>
+ </DL> 
+<LI> LOPT, IADR  <b> si ITRAIT =2</b> <BR> 
+où
+<DL COMPACT><DT>LOPT : 
+<DD>  numéro d'option dans le sous-programme FORCEV,
+<DT>IADR : 
+<DD>  adresse (en nombre de mots), dans le tableau de retour
+du sous-programme de
+la première variable concernée.
+<P>
+ </DL> 
+<LI> I1,I2      <b> si ITRAIT =3</b> <BR> 
+où
+<DL COMPACT><DT>I1 
+<DD> = 0 par homogénéité
+<DT>I2 
+<DD> = 0 par homogénéité
+<P>
+ </DL></UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des numéros de référence des surfaces si NDIM
+= 3, des sous-domaines surfaciques si NDIM = 2 (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">) </b> <BR> 
+<BR>
+si FOR2(2) = 0, aller à la séquence suivante<BR> 
+<tt> Boucle de 1 à FOR2(2)</tt><BR> 
+Chaque surface est décrite par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD 
+<DD> : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img151.gif">
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des numéros de référence des lignes (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">) </b><BR> 
+<BR>
+si FOR2(3) = 0, aller à la séquence suivante <BR> 
+<tt> Boucle de 1 à FOR2(3)</tt><BR> 
+Chaque ligne  est décrite par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de référence de l'arête 
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des numéros de référence des points (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">)</b> <BR> 
+<BR>
+si FOR2(4) = 0, aller à la séquence suivante <BR> 
+<tt> Boucle de 1 à FOR2(4)</tt><BR> 
+Chaque point est décrit par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de référence du point (NDIM = 2, 3)
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des éléments volumiques (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">)</b> <BR> 
+<BR>
+si FOR2(5) = 0, aller à la séquence suivante (cette carte n'existe
+pas lorsque NDIM = 3) <BR> 
+<tt> Boucle de 1 à FOR2(5)</tt><BR> 
+Chaque élément est décrit par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de l'élément à décrire
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des surfaces (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">) par élément</b> <BR> 
+<BR>
+si FOR2(6) = 0, aller à la séquence suivante <BR> 
+<tt> Boucle de 1 à FOR2(6)</tt><BR> 
+ Chaque surface est décrite par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de l'élément dont on décrit la surface 
+<DT>NFRO : 
+<DD>  <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif"></DIV>
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des lignes  (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">) par élément <BR> 
+si FOR2(7) = 0, aller à la séquence suivante</b> <BR> 
+<BR>
+<tt> Boucle de 1 à FOR2(7)</tt><BR> 
+ Chaque ligne est décrite par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD :
+<DD>  numéro de l'élément dont on décrit l'arête,
+<DT>NFRO :
+<DD>  numéro de l'arête dans l'élément (consultez la
+S.D. MAIL),
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+    <tt> Fin de la boucle</tt>
+<P>
+  <LI> <b> description des points  (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">) par élément <BR> 
+si FOR2(8) = 0, aller à la séquence suivante</b> <BR> 
+<BR>
+<tt> Boucle de 1 à FOR2(8)</tt><BR> 
+Chaque point est décrit par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD :
+<DD>  numéro de l'élément à décrire
+<DT>NFRO :
+<DD>  numéro du noeud dans l'élément (consultez la
+S.D. MAIL),
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+    <tt> Fin de la boucle</tt>
+<P>
+</OL> 
+<b> Remarque :</b><BR> 
+
+<P>
+ Les données nécessaires au calcul de <BR> 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img153.gif"></DIV>
+
+<P>
+<H3><A NAME=SECTION04335300000000000000> Exemple d'utilisation du module COFORC</A></H3>
+ <A NAME=pageex_coforc>&#160;</A>
+L'exemple développé ci-dessous correspond au
+problème <A HREF="node19.html#eqpbelas1">3.3</A> qui a été décrit
+page <A HREF="node19.html#eqpbelas1"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>.<BR> 
+  Au regard de la fiche technique de l'élément fini ELAS TRIA 2P2D, les données
+à fournir pour créer la structure de données FORC sont :
+<DL COMPACT><DT><DD> <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img154.gif"></DIV>
+  <DT><DD> <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img155.gif"></DIV> 
+ </DL>
+<P>
+Ces données seront décrites sous-domaine par sous-domaine.
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img156.gif"> sont des données constantes,
+on pourra donc indifféremment stocker ces données à l'aide d'un tableau
+ou de sous-programmes ; par  contre  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"> dépend de x,y donc cette
+force ne pourra pas être décrite à l'aide d'un tableau.
+Nous allons décrire les données  de trois manières différentes :
+<OL><LI> Test 1	  <UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img160.gif">  sont rangés respectivement dans les
+ tableaux ALU2, CUI2 et ALU3,
+         <LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"> est décrit dans le sous-programme FORCEV ;
+   </UL>
+  <LI> Test 2 <UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif"> est rangé dans le tableau ALU2,
+         <LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img160.gif"> est décrit dans le sous-programme
+FORCEV,
+         <LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"> sont décrits à
+l'aide du sous-programme utilisateur SPUVEL ;
+   </UL>
+  <LI> Test 3 <BR> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img160.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif">
+sont  décrits dans le sous-programme FORCEV (respectivement avec
+les options 1, 2, 3 et 4).
+</OL>
+<P>
+<b> Avertissement :</b><BR> 
+Lors de la réalisation de ces trois tests, on suppose que l'on travaille sur une machine 
+32 bits, c'est à dire qu'un réel double précision occupe deux mots mémoire. Par contre,
+sur une machine 64 bits, on assimile généralement  un réel double précision  à un
+réel simple précision donc celui-ci occupe un seul mot mémoire. 
+<P>
+<P> Pour chacun de ces cas test, le programme appelant le module COFORC
+est le programme D7FORC défini comme suit :
+{ 
+<PRE>     1	      PROGRAM D7FORC
+     2	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     3	C  BUT : APPEL DE COFORC : CREATION D'UNE S.D. FORC
+     4	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     5	C   PROGRAMMEUR : P. PATE     INRIA - SIMULOG  92
+     6	C  ....................................................................
+     7	      CHARACTER*72 NOMFIC
+     8	      PARAMETER (LM = 30000)
+     9	      COMMON M(LM)
+    10	      DOUBLE PRECISION DM
+    11	      EQUIVALENCE (M(1),DM)
+    12	C
+    13	  140 FORMAT(' -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?')          #F     
+    14	  150 FORMAT(' -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. FORC ?')       #F     
+    15	  160 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. FORC ?')             #F     
+    16	C 140 FORMAT(' -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?')          #GB     
+    17	C 150 FORMAT(' -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. FORC ?')       #GB     
+    18	C 160 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. FORC ?')             #GB     
+    19	C
+    20	C    INITIALISATION
+    21	C    --------------
+    22	      NNN = 0
+    23	      IMPRE = 5
+    24	      CALL INITIS (M, LM, IMPRE, NNN)
+    25	      IMPRIM = IINFO('I')
+    26	C
+    27	C    OUVERTURE DU FICHIER DE DONNEES
+    28	C    -------------------------------
+    29	    2 WRITE (IMPRIM,140)
+    30	      CALL LIBCAR(NOMFIC)
+    31	      CALL TRUNIT (NFDATA)
+    32	      CALL OUVRIR(NFDATA,NOMFIC,'OLD',0,IOSTAT)
+    33	      IF (IOSTAT.NE.0) GOTO 2 
+    34	C
+    35	C    NOMBRE DE TABLEAUX A ASSOCIER A LA S.D. FORC
+    36	C    --------------------------------------------
+    37	      WRITE (IMPRIM, 150)
+    38	      CALL LIBENT(NTFORC)
+    39	C
+    40	C    STOCKAGE DE LA S.D. FORC SUR FICHIER
+    41	C    ------------------------------------
+    42	      NIFORC = 1
+    43	      WRITE (IMPRIM,160)
+    44	      CALL LIBCAR(NOMFIC)
+    45	      CALL TRUNIT (NFFORC)
+    46	      CALL OUVRIS(NFFORC,NOMFIC,'UNFORMATTED',0)
+    47	C
+    48	      REWIND NFDATA
+    49	      CALL LECTEU(NFDATA)
+    50	C
+    51	C    CREATION DE LA S.D. FORC
+    52	C    ------------------------
+    53	      CALL COFORC(M,NFFORC,NIFORC,NTFORC)  
+    54	
+    55	C    IMPRESSION DE LA S.D. FORC
+    56	C    --------------------------
+    57	      CALL IMFORC(M,NFFORC,NIFORC,IMPRE)
+    58	C
+    59	C    FERMETURE DES FICHIERS
+    60	C    ----------------------
+    61	      CLOSE(NFFORC)
+    62	      CLOSE(NFDATA)
+    63	C
+    64	      END
+</PRE>
+}
+<P>
+<b> Remarques : </b>
+<UL><LI> ligne 31 - 32 : recherche d'un numéro d'unité logique libre
+pour le fichier de données  (CALL TRUNIT),
+et ouverture de ce fichier de données (CALL OUVRIR),
+<LI> ligne 49 (<tt> CALL LECTEU</tt>) : après cette instruction, toutes les lectures sont effectuées sur le
+numéro d'unité logique NFDATA. 
+Pour plus de commodité les données sont lues
+dans un fichier mais on peut aussi les lire sur l'entrée standard.
+<LI> ligne 57 (<tt> CALL IMFORC</tt>) : visualisation du contenu de la
+structure de données FORC.
+</UL> 
+<OL><LI> <b> Test 1 </b> <UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img160.gif">  sont rangés respectivement dans les
+ tableaux ALU2, CUI2 et ALU3,
+         <LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"> est décrit dans le sous-programme FORCEV ;
+   </UL>
+Les données à fournir sont les suivantes :
+{ 
+<PRE> $  DONNEES RELATIVES A LA S.D. FORC  $
+  ALU2       5      12                  $ NOM TYPE NBREMOT
+       0.000000000D+00                  $ ALU2(  1)
+      -0.124000000D+03                  $ ALU2(  2)
+       0.000000000D+00                  $ ALU2(  3)
+      -0.124000000D+03                  $ ALU2(  4)
+       0.000000000D+00                  $ ALU2(  5)
+      -0.124000000D+03                  $ ALU2(  6)
+  ' F OMEGA ALU                                                   '  $ CONTENU
+  ALU3       5      12                  $ NOM TYPE NBREMOT
+       0.000000000D+00                  $ ALU3(  1)
+       0.100000000D+03                  $ ALU3(  2)
+       0.000000000D+00                  $ ALU3(  3)
+       0.100000000D+03                  $ ALU3(  4)
+       0.000000000D+00                  $ ALU3(  5)
+       0.100000000D+03                  $ ALU3(  6)
+  ' F GAMMA FRONTIERE 1                                           '  $ CONTENU
+  CUI2       5      12                  $ NOM TYPE NBREMOT
+       0.000000000D+00                  $ CUI2(  1)
+      -0.230000000D+03                  $ CUI2(  2)
+       0.000000000D+00                  $ CUI2(  3)
+      -0.230000000D+03                  $ CUI2(  4)
+       0.000000000D+00                  $ CUI2(  5)
+      -0.230000000D+03                  $ CUI2(  6)
+  ' F OMEGA CUIVRE                                                '  $ CONTENU
+     1                                  $ NDSM 
+     0     2     2     0     0     0     0     0
+     1     0     1     1                $ NOSD NFRO NOPT ITRAIT 
+ALU2     1                              $ NTABL IADR 
+     2     0     1     1                $ NOSD NFRO NOPT ITRAIT 
+CUI2     1                              $ NTABL IADR 
+     1     0     1     1                $ NOSD NFRO NOPT ITRAIT 
+ALU3     1                              $ NTABL IADR 
+     2     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     1     1                            $ LOPT IADR
+</PRE>
+ }
+Ces données peuvent être entrées au clavier, mais pour plus de
+commodité nous les mettons dans un fichier. <BR> 
+<P>
+Sous-programme FORCEV
+{ 
+<PRE>     1	      SUBROUTINE FORCEV(M,LOPT,X,NDIM,NPO,TAR,LTAR,LV,IADR,I1,NARE,IA)
+     2	C ...................................................................
+     3	C BUT : DONNER LES EFFORTS, QUANTITES DE CHALEUR, OU CARACTERISTIQUES
+     4	C ---   NECESSAIRES AU CALCUL DES SECONDS MEMBRES ELEMENTAIRES POUR
+     5	C       UN PROBLEME D'ELASTICITE OU DE THERMIQUE.
+     6	C ...................................................................
+     7	C   PARAMETRES D'ENTREE
+     8	C   -------------------
+     9	C
+    10	C    M     : SUPER TABLEAU DE TRAVAIL
+    11	C    LOPT  : NUMERO D'OPTION  DEMANDEE DANS COFORC
+    12	C    X     : TABLEAUX REEL X(LVECT,NPO,NDIM )CONTENANT LES COORDONNEES
+    13	C             DES ELEMENTS EN COURS DE TRAITEMENT
+    14	C    NDIM  : DIMENSION DE L'ESPACE 
+    15	C    NPO   : NOMBRE DE POINTS DECRIVANT L'ELEMENT
+    16	C    LTAR  : NOMBRE DE MOTS RESULTATS A FOURNIR POUR UN SEUL ELELMENT
+    17	C    LVECT : NOMBRE D'ELEMENTS DANS UNE MEME COULEUR
+    18	C    IADR  : ADRESSE DANS LE TABLEAU TAR DES VARIABLES CONCERNEES 
+    19	C            (DEMANDE DANS COFORC)
+    20	C    I1    : EN STANDARD I1 VAUT 0 
+    21	C    NARE  : NUMERO DANS LA NUMEROTATION LOCALE DE L'ELEMENT DE LA 
+    22	C            FACE (EN 3D), DE L'ARETE (EN 2D) OU DU POINT
+    23	C    IA    : ADRESSE -1  DU PREMIER MOT CONTENANT LES INFORMATIONS 
+    24	C            SUR L'ELEMENT COURANT DANS LE TABLEAU MAIL DE LA S.D. 
+    25	C            MAIL
+    26	C    
+    27	C   PARAMETRES DE SORTIE
+    28	C   --------------------
+    29	C    TAR   : TABLEAU DE DIMENSION (LTAR,LVECT) CONTENANT LES DONNEES 
+    30	C            NECESSAIRES AU CALCUL DES SECONDS MEMBRES ELEMENTAIRES
+    31	C
+    32	C ...................................................................
+    33	C
+    34	C      PROGRAMMEUR             P. PATE     INRIA - SIMULOG   JUIN 92
+    35	C ...................................................................
+    36	C
+    37	      INTEGER M(*), NDIM,NPO,LTAR,LVECT,IADR,I1,NARE,IA,LOPT
+    38	      REAL X(NPO,NDIM) 
+    39	      DOUBLE PRECISION TAR(LTAR/2)
+    40	C    ON TRAVAILLE  SUR UNE MACHINE 32 BYITS DONC UN REEL DOUBLE
+    41	C    PRECISION EST STOCKE SUR DEUX MOTS
+    42	      INTEGER IP(3)
+    43	      DATA IP/2,3,1/
+    44	C
+    45	C    ON TRAITE UN SECOND MEMBRE EN 2D  CORRESPONDANT A UNE FORCE 
+    46	C    LINEIQUE (DONC LV = 1) 
+    47	C    
+    48	C
+    49	C    LA COMPOSANTE EN Y EST NULLE DONC TAR(2) = TAR(4) = TAR(6) = 0
+    50	C
+    51	      DO 10 J=2,LTAR/2,2
+    52	         TAR (J) = 0.
+    53	 10   CONTINUE
+    54	C
+    55	C    LA COMPOSANTE EN X EST NON NULLE TAR(1) = TAR(3) = TAR(5) = 100*Y
+    56	C    LES POINTS D'INTEGRATION SONT LES EXTREMITES DE L'ARETE ET
+    57	C    SON MILIEU
+    58	      TAR (1) = 100 * X(NARE,2 )
+    59	      TAR (3) = 100 * X(IP(NARE),2)
+    60	      TAR (5) = 50. * (X(NARE,2) + X(IP(NARE),2))
+    61	C
+    62	      END
+</PRE>
+ }
+Listing d'exécution
+{ 
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F      VERSION 92
+
+ DATE   : 19/02/93
+ AUTEUR : pate                    
+ -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?
+test1d.dat
+ ++ OPEN(10,FILE='test1d.dat',SPEC='OLD',RECL=0)
+ -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. FORC ?
+3
+ -- NOM DU FICHIER CONTENANT LA S.D. FORC ?
+sd.forc
+ ++ OPEN(11,FILE='sd.forc',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COFORC :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ S.D.S. FORC      ( NFFORC ET NIFORC ) :     11     1
+ NOMBRE DE TABLEAUX ASSOCIES ( NTFORC) :      3
+
+ NOM  ALU2 VALEURS   0.000000000000E+00 -0.124000000000E+03  0.000000000000E+00
+                    -0.124000000000E+03  0.000000000000E+00 -0.124000000000E+03
+
+ LE TABLEAU     1 CONTIENT :  F OMEGA ALU                                                            
+ NOM  ALU3 VALEURS   0.000000000000E+00  0.100000000000E+03  0.000000000000E+00
+                     0.100000000000E+03  0.000000000000E+00  0.100000000000E+03
+
+ LE TABLEAU     2 CONTIENT :  F GAMMA FRONTIERE 1                                                    
+ NOM  CUI2 VALEURS   0.000000000000E+00 -0.230000000000E+03  0.000000000000E+00
+                    -0.230000000000E+03  0.000000000000E+00 -0.230000000000E+03
+
+ LE TABLEAU     3 CONTIENT :  F OMEGA CUIVRE                                                         
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE COFORC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. FORC DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 19/02/93  pate                    
+ TYPE DE LA STRUCTURE DE DONNEES : FORC
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      3
+
+ LE  TABLEAU  1 : ALU2 DE TYPE REEL2MOT    A     12 MOTS
+ CONTENU DE CE TABLEAU  :    F OMEGA ALU                                                            
+ NOM  :   ALU2 TYPE :  5 VALEURS : 
+    0.00000000000000000E+00 -0.12400000000000000E+03  0.00000000000000000E+00
+   -0.12400000000000000E+03  0.00000000000000000E+00 -0.12400000000000000E+03
+ LE  TABLEAU  2 : ALU3 DE TYPE REEL2MOT    A     12 MOTS
+ CONTENU DE CE TABLEAU  :    F GAMMA FRONTIERE 1                                                    
+ NOM  :   ALU3 TYPE :  5 VALEURS : 
+    0.00000000000000000E+00  0.10000000000000000E+03  0.00000000000000000E+00
+    0.10000000000000000E+03  0.00000000000000000E+00  0.10000000000000000E+03
+ LE  TABLEAU  3 : CUI2 DE TYPE REEL2MOT    A     12 MOTS
+ CONTENU DE CE TABLEAU  :    F OMEGA CUIVRE                                                         
+ NOM  :   CUI2 TYPE :  5 VALEURS : 
+    0.00000000000000000E+00 -0.23000000000000000E+03  0.00000000000000000E+00
+   -0.23000000000000000E+03  0.00000000000000000E+00 -0.23000000000000000E+03
+
+ TABLEAU  F O R 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSE IGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          2      |          0      |
+               |  LIGNES    |          2      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  F O R 4
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES SURFACES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  TABLEAU            
+ NOM DU TABLEAU : ALU2
+ ADRESSE DANS CELUI-CI :      1
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  TABLEAU            
+ NOM DU TABLEAU : CUI2
+ ADRESSE DANS CELUI-CI :      1
+
+
+ TABLEAU  F O R 5
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES LIGNES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  TABLEAU            
+ NOM DU TABLEAU : ALU3
+ ADRESSE DANS CELUI-CI :      1
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  SUBROUTINE FORCE   
+ OPTION DU SOUS-PROGRAMME :      1
+ ADRESSE DANS LE TABLEAU DE RETOUR DU SP :      1
+</PRE>
+}
+<b> Remarques :</b><BR> 
+<UL><LI>  Le sous-programme FORCEV :
+<P> Lorsque l'on décrit              
+une force linéique en 2D (ou surfacique en 3D) il est inutile
+d'effectuer une boucle sur LV, et de faire apparaître cette dimension dans la déclaration des tableaux, car 
+dans ce cas le paramètre
+d'entrée  LV a pour valeur 1. En effet, les éléments d'une
+même couleur ont tous le même numéro de sous-domaine mais leurs
+arêtes (ou faces en 3D) n'ont pas les mêmes numéros de
+références, donc la description des données se fait élément
+par élément.
+<LI> <P> Le tableau résultat est 
+déclaré sous la forme TAR(LTAR/2) (LTAR est divisé par deux car on travaille
+en double précision sur une machine 32 bits), on peut supprimer LV car, pour cette donnée
+(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif">), celui-ci vaut 1 ;
+on aurait pu le déclarer de manière différente,
+  par exemple :
+<UL><LI> TAR (NDIM, LTAR/(NDIM*2))  (pour plus de détails voir page  <A HREF="node19.html#pageex_coforc"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+</UL>
+<LI>  Dans le fichier de données le paramètre NOPT permet de décrire
+la nature du matériau : isotrope (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img82.gif"><b> 1</b>) ou anisotrope (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"><b>
+-1</b>) ; le paramètre ITRAIT indique comment les données seront
+fournies (1 : par tableau ; 2 : par sous-programme FORCEV ; 3 : par
+sous-programme utilisateur  SPUVEL).
+</UL> 
+<LI> <b> Test 2</b>
+  <UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif"> est rangé dans le tableau ALU2,
+         <LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img160.gif"> est décrit dans le sous-programme
+FORCEV,
+         <LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"> sont décrits à
+l'aide du sous-programme utilisateur SPUVEL ;
+   </UL>
+Fichier de données 
+{ 
+<PRE> $  DONNEES RELATIVES A LA S.D. FORC  $
+  ALU2       5      12                  $ NOM TYPE NBREMOT
+       0.000000000D+00                  $ ALU2(  1)
+      -0.124000000D+03                  $ ALU2(  2)
+       0.000000000D+00                  $ ALU2(  3)
+      -0.124000000D+03                  $ ALU2(  4)
+       0.000000000D+00                  $ ALU2(  5)
+      -0.124000000D+03                  $ ALU2(  6)
+  ' F OMEGA ALU                                                '  $ CONTENU
+     1                                  $ NDSM 
+     0     2     2     0     0     0     0     0
+     1     0     1     1                $ NOSD NFRO NOPT ITRAIT 
+  ALU2     1                            $ NTABL IADR 
+     2     0    21     3                $ NOSD NFRO NOPT ITRAIT 
+     0     0                            $ LOPT IADR 
+     1     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     1     1                            $ LOPT IADR 
+     2     0    21     3                $ NOSD NFRO NOPT ITRAIT 
+     0     0                            $ LOPT IADR
+</PRE>
+ }
+Sous-programme FORCEV
+{ 
+<PRE>     1	      SUBROUTINE FORCEV(M,LOPT,X,NDIM,NPO,TAR,LTAR,LV,IADR,I1,NARE,IA)
+     2	C ...................................................................
+     3	C BUT : DONNER LES EFFORTS, QUANTITES DE CHALEUR, OU CARACTERISTIQUES
+     4	C ---   NECESSAIRES AU CALCUL DES SECONDS MEMBRES ELEMENTAIRES POUR
+     5	C       UN PROBLEME D'ELASTICITE OU DE THERMIQUE.
+     6	C ...................................................................
+     7	C   PARAMETRES D'ENTREE
+     8	C   -------------------
+     9	C
+    10	C    M     : SUPER TABLEAU DE TRAVAIL
+    11	C    LOPT  : NUMERO D'OPTION  DEMANDEE DANS COFORC
+    12	C    X     : TABLEAUX REEL X(LVECT,NPO,NDIM )CONTENANT LES COORDONNEES
+    13	C             DES ELEMENTS EN COURS DE TRAITEMENT
+    14	C    NDIM  : DIMENSION DE L'ESPACE 
+    15	C    NPO   : NOMBRE DE POINTS DECRIVANT L'ELEMENT
+    16	C    LTAR  : NOMBRE DE MOTS RESULTATS A FOURNIR POUR UN SEUL ELELMENT
+    17	C    LVECT : NOMBRE D'ELEMENTS DANS UNE MEME COULEUR
+    18	C    IADR  : ADRESSE DANS LE TABLEAU TAR DES VARIABLES CONCERNEES 
+    19	C            (DEMANDE DANS COFORC)
+    20	C    I1    : EN STANDARD I1 VAUT 0 
+    21	C    NARE  : NUMERO DANS LA NUMEROTATION LOCALE DE L'ELEMENT DE LA 
+    22	C            FACE (EN 3D), DE L'ARETE (EN 2D) OU DU POINT
+    23	C    IA    : ADRESSE -1  DU PREMIER MOT CONTENANT LES INFORMATIONS 
+    24	C            SUR L'ELEMENT COURANT DANS LE TABLEAU MAIL DE LA S.D. 
+    25	C            MAIL
+    26	C    
+    27	C   PARAMETRES DE SORTIE
+    28	C   --------------------
+    29	C    TAR   : TABLEAU DE DIMENSION (LTAR,LVECT) CONTENANT LES DONNEES 
+    30	C            NECESSAIRES AU CALCUL DES SECONDS MEMBRES ELEMENTAIRES
+    31	C
+    32	C ...................................................................
+    33	C ...................................................................
+    34	C
+    35	C      PROGRAMMEUR             P. PATE     INRIA - SIMULOG
+    36	C ...................................................................
+    37	C
+    38	      INTEGER M(*), NDIM,NPO,LTAR,LVECT,IADR,I1,NARE,IA,LOPT
+    39	      REAL X(NPO,NDIM) 
+    40	      DOUBLE PRECISION TAR(NDIM,LTAR/(2*NDIM))
+    41	C    ON TRAVAILLE  SUR UNE MACHINE 32 BITS DONC UN REEL DOUBLE
+    42	C    PRECISION EST STOCKE SUR DEUX MOTS
+    43	C
+    44	C    ON DECRIT UN EFFORT LINEIQUE (F GAMMA 1) DONC LV VAUT 1
+    45	C
+    46	C    NOMBRE DE POINTS D'INTEGRATION
+    47	      IPLS = LTAR/(NDIM*2)
+    48	C
+    49	C    DESCRIPTION DE F GAMMA 1
+    50	C       SA COMPOSANTE EN X VAUT 0
+    51	C       SA COMPOSANTE EN Y VAUT 100
+    52	      DO 20 I2=1,IPLS
+    53	         TAR (1,I2) = 0.
+    54	         TAR (2,I2) = 100
+    55	 20   CONTINUE
+    56	C
+    57	C
+    58	      END
+    59	
+    60
+</PRE>
+ }
+Sous-programme utilisateur SPUVEL
+{ 
+<PRE>     1	      SUBROUTINE SPUVEL(CHAINE,NUMERO,X,Y,Z,LVAL1,NCOMP,LV,VAL,NPI)
+     2	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     3	C  BUT :   DESCRIPTION DES DONNEES NECESSAIRES AU CALCUL DES MATRICES
+     4	C  ---     ELEMENTAIRES  POUR UN PROBLEME D'ELASTICITE
+     5	C       
+     6	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     7	C  PARAMETRES D'ENTREE
+     8	C  ------------------
+     9	C    CHAINE    : MNEMONIQUE INDIQUANT LES DONNEES A FOURNIE
+    10	C    NUMERO    : NUMERO DE SOUS-DOMAINE DE L'ELEMENT, OU REFERENCE DE
+    11	C                LA FRONTIERE EN COURS DE TRAITEMENT
+    12	C    X,Y,Z     : COORDONNEES DES LV ELEMENTS COURANTS AUX NPI POINTS
+    13	C                D'INTERRATION  
+    14	C    LVAL1     : NOMBRE DE VALEURS A CALCULER
+    15	C    NCOMP     ; NOMBRE DE COMPOSANTES PERMETTANT DE DECRIRE LA DONNEES
+    16	C    LV        : A POUR VALEUR LVECT (NOMBRE D'ELEMENTS DANS UNE 
+    17	C                COULEUR) LORSQUE LES DONNEES PEUVENT ETRE DECRITES PAR 
+    18	C                GROUPE D'ELEMENTS (RHO - E - NU) SINON VAUT 1 (F GAMMA)
+    19	C   NPI        : NOMBRE DE POINTS D'INTEGRATION
+    20	C
+    21	C  PARAMETRES DE SORTIE
+    22	C  --------------------  
+    23	C    VAL       : TABLEAU (LVAL, LVECT) CONTENANT POUR LES LVECT POINTS
+    24	C                D'ENTREE LES  LVAL VALEURS DES DONNEES.
+    25	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    26	      INTEGER NUMERO, LVAL1, NCOMP, LV, NPI
+    27	      DOUBLE PRECISION VAL(LVAL1,NCOMP,NPI,LV)
+    28	      DIMENSION X(LV,NPI),Y(LV,NPI),Z(LV,NPI)
+    29	      CHARACTER*4 CHAINE 
+    30	C
+    31	  100 FORMAT(' ** ERREUR SPUVEL: SUBROUTINE A PROGRAMMER PAR L'         #F
+    32	     +  ,'''UTILISATEUR')                                               #F
+    33	C
+    34	      IMPRIM = IINFO('I')
+    35	C  MASSE
+    36	C  -----
+    37	      IF ( CHAINE .EQ. 'ROTC' ) THEN
+    38	         WRITE(IMPRIM,100)
+    39	         CALL ARRET(100)
+    40	C
+    41	C  RIGIDITE
+    42	C  --------
+    43	      ELSEIF ( CHAINE .EQ. 'ELAS' ) THEN
+    44	        WRITE(IMPRIM,100)
+    45	        CALL ARRET(100)
+    46	C
+    47	C  SECOND MEMBRE
+    48	C  -------------
+    49	C   F OMEGA 2 
+    50	C   F = | 0
+    51	C       | -230
+    52	      ELSE IF ( CHAINE .EQ. 'EFOO' ) THEN
+    53	         DO 20 LVV=1,LV
+    54	           DO 20 NPP=1,NPI
+    55	            VAL(LVAL1,1,NPP,LVV) = 0.
+    56	            VAL(LVAL1,2,NPP,LVV) = -230
+    57	 20         CONTINUE
+    58	C
+    59	C   F GAMMA 2  
+    60	C   F = | 100Y
+    61	C       | 0
+    62	      ELSE IF ( CHAINE .EQ. 'EFOF' ) THEN
+    63	         VAL(LVAL1,1,NPI,LV) = 100 * Y(LV,1)
+    64	         VAL(LVAL1,2,NPI,LV) = 0.
+    65	C
+    66	C  COEFFICIENT DE DILATATION (THERMO-ELASTICITE)
+    67	C  ---------------------------------------------
+    68	      ELSE IF ( CHAINE .EQ. 'DILA' ) THEN
+    69	         WRITE(IMPRIM,100)
+    70	         CALL ARRET(100)
+    71	C
+    72	C  CONTRAINTES INITIALES
+    73	C  ---------------------
+    74	      ELSE IF ( CHAINE .EQ. 'SIGM' ) THEN
+    75	         WRITE(IMPRIM,100)
+    76	         CALL ARRET(100)
+    77	C
+    78	      ENDIF
+    79	      END
+</PRE>
+ }
+Listing d'exécution                      
+{ 
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F      VERSION 92
+
+ DATE   : 19/02/93
+ AUTEUR : pate                    
+ -- NOM DU FICHIER CONTENANT LES DONNEES (A) ? 
+test2d.dat
+ ++ OPEN(10,FILE='test2d.dat',SPEC='OLD',RECL=0)
+ -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. FORC ?
+1
+ -- NOM DU FICHIER CONTENANT LA S.D. FORC ?
+sd.forc
+ ++ OPEN(11,FILE='sd.forc',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COFORC :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ S.D.S. FORC      ( NFFORC ET NIFORC ) :     11     1
+ NOMBRE DE TABLEAUX ASSOCIES ( NTFORC) :      1
+
+ NOM  ALU2 VALEURS   0.000000000000E+00 -0.124000000000E+03  0.000000000000E+00
+                    -0.124000000000E+03  0.000000000000E+00 -0.124000000000E+03
+
+ LE TABLEAU     1 CONTIENT :  F OMEGA ALU                                                            
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE COFORC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. FORC DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 19/02/93  pate                    
+ TYPE DE LA STRUCTURE DE DONNEES : FORC
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      1
+
+ LE  TABLEAU  1 : ALU2 DE TYPE REEL2MOT    A     12 MOTS
+ CONTENU DE CE TABLEAU  :    F OMEGA ALU                                                            
+ NOM  :   ALU2 TYPE :  5 VALEURS : 
+    0.00000000000000000E+00 -0.12400000000000000E+03  0.00000000000000000E+00
+   -0.12400000000000000E+03  0.00000000000000000E+00 -0.12400000000000000E+03
+
+ TABLEAU  F O R 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSE IGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          2      |          0      |
+               |  LIGNES    |          2      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  F O R 4
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES SURFACES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  TABLEAU            
+ NOM DU TABLEAU : ALU2
+ ADRESSE DANS CELUI-CI :      1
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :     21
+ TRAITEMENT PAR  SP. UTILISATEUR    
+
+ TABLEAU  F O R 5
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES LIGNES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  SUBROUTINE FORCE   
+ OPTION DU SOUS-PROGRAMME :      1
+ ADRESSE DANS LE TABLEAU DE RETOUR DU SP :      1
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :     21
+ TRAITEMENT PAR  SP. UTILISATEUR
+</PRE>
+}
+<P>
+<b> Remarques :</b>
+<UL><LI> Lorsque les données sont décrites à l'aide de sous-programmes
+utilisateur il est nécessaire que la valeur absolue du paramètre
+NOPT soit supérieure ou égale à 21. 
+<LI> L'instruction <tt> CALL ARRET(100)</tt> utilisé dans le sous-programme <tt> SPUVEL</tt>
+a pour but d'interrompre l'exécution du programme en imprimant un code d'erreur égal à 100.
+<LI> Dans le sous-programme FORCEV, le tableau TAR est   dimensionné 
+ en fonction de ce que l'on a  noté dans la
+fiche technique (TAR (NDIM, LTAR/(NDIM*2), LV))                              
+(voir page <A HREF="node19.html#pageex_coforc"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+</UL>
+<LI> <b> Test 3</b><BR> 
+<BR>
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img160.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif">
+sont  décrits dans le sous-programme FORCEV (respectivement avec
+les options 1, 2, 3 et 4). <BR>
+<P>
+Fichier de données
+{ 
+<PRE> $  DONNEES RELATIVES A LA S.D. FORC  $
+     1                                  $ NDSM 
+     0     2     2     0     0     0     0     0
+     1     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     1     1                            $ LOPT IADR 
+     2     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     2     1                            $ LOPT IADR 
+     1     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     3     1                            $ LOPT IADR 
+     2     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     4     1                            $ LOPT IADR
+</PRE>
+ }
+Sous-programme FORCEV
+{ 
+<PRE>     1	      SUBROUTINE FORCEV(M,LOPT,X,NDIM,NPO,TAR,LTAR,LV,IADR,I1,NARE,IA)
+     2	C ...................................................................
+     3	C BUT : DONNER LES EFFORTS, QUANTITES DE CHALEUR, OU CARACTERISTIQUES
+     4	C ---   NECESSAIRES AU CALCUL DES SECONDS MEMBRES ELEMENTAIRES POUR
+     5	C       UN PROBLEME D'ELASTICITE OU DE THERMIQUE.
+     6	C ...................................................................
+     7	C   PARAMETRES D'ENTREE
+     8	C   -------------------
+     9	C
+    10	C    M     : SUPER TABLEAU DE TRAVAIL
+    11	C    LOPT  : NUMERO D'OPTION  DEMANDEE DANS COFORC
+    12	C    X     : TABLEAUX REEL X(LVECT,NPO,NDIM )CONTENANT LES COORDONNEES
+    13	C             DES ELEMENTS EN COURS DE TRAITEMENT
+    14	C    NDIM  : DIMENSION DE L'ESPACE 
+    15	C    NPO   : NOMBRE DE POINTS DECRIVANT L'ELEMENT
+    16	C    LTAR  : NOMBRE DE MOTS RESULTATS A FOURNIR POUR UN SEUL ELELMENT
+    17	C    LVECT : NOMBRE D'ELEMENTS DANS UNE MEME COULEUR
+    18	C    IADR  : ADRESSE DANS LE TABLEAU TAR DES VARIABLES CONCERNEES 
+    19	C            (DEMANDE DANS COFORC)
+    20	C    I1    : EN STANDARD I1 VAUT 0 
+    21	C    NARE  : NUMERO DANS LA NUMEROTATION LOCALE DE L'ELEMENT DE LA 
+    22	C            FACE (EN 3D), DE L'ARETE (EN 2D) OU DU POINT
+    23	C    IA    : ADRESSE -1  DU PREMIER MOT CONTENANT LES INFORMATIONS 
+    24	C            SUR L'ELEMENT COURANT DANS LE TABLEAU MAIL DE LA S.D. 
+    25	C            MAIL
+    26	C    
+    27	C   PARAMETRES DE SORTIE
+    28	C   --------------------
+    29	C    TAR   : TABLEAU DE DIMENSION (LTAR,LVECT) CONTENANT LES DONNEES 
+    30	C            NECESSAIRES AU CALCUL DES SECONDS MEMBRES ELEMENTAIRES
+    31	C
+    32	C ...................................................................
+    33	C ...................................................................
+    34	C
+    35	C      PROGRAMMEUR             P. PATE     INRIA - SIMULOG  JUIN 92
+    36	C ...................................................................
+    37	C
+    38	      INTEGER M(*), NDIM,NPO,LTAR,LVECT,IADR,I1,NARE,IA,LOPT
+    39	      REAL X(LV,NPO,NDIM) 
+    40	      DOUBLE PRECISION TAR(NDIM,LTAR/(2*NDIM),LV)
+    41	C   ON TRAVAILLE  SUR UNE MACHINE 32 BYTES DONC UN REEL DOUBLE
+    42	C   PRECISION EST STOCKE SUR DEUX MOTS
+    43	      INTEGER IP(3)
+    44	      DATA IP/2,3,1/
+    45	C 
+    46	C  INITIALISATION A 0 DE TAR
+    47	      DO 10 LL=1,LV
+    48	       DO 10 K =1,3
+    49	        DO 10 J=1,2
+    50	           TAR (J,K,LL) = 0.
+    51	 10      CONTINUE
+    52	C
+    53	      IF (LOPT .EQ. 1) THEN
+    54	C      DESCRITION DE F OMEGA 1 
+    55	C          COMPOSANTE EN X : 0
+    56	C          COMPOSANTE EN Y : -124
+    57	         DO 15 LL =1, LV
+    58	          DO 15 J=1,3
+    59	            TAR (2,J,LL) = -124
+    60	 15         CONTINUE
+    61	C
+    62	      ELSE IF (LOPT .EQ. 2) THEN
+    63	C      DESCRITION DE F OMEGA 2
+    64	C          COMPOSANTE EN X : 0
+    65	C          COMPOSANTE EN Y : -230
+    66	         DO 16 LL =1, LV
+    67	          DO 16 J=1,3
+    68	            TAR (2,J,LL) = -230
+    69	 16      CONTINUE
+    70	C
+    71	      ELSE IF (LOPT .EQ. 3) THEN
+    72	C      DESCRITION DE F GAMMA 1      (LV = 1) 
+    73	C      ON NE FAIT PAS DE BOUCLE SUR LVECT, CELUI CI VAUT 1
+    74	C      CAR ON DECRIT UN FRONTIERE - ON APPELLE FORCEV
+    75	C      ELEMENT PAR ELEMENT
+    76	C          COMPOSANTE EN X : 0
+    77	C          COMPOSANTE EN Y : -100
+    78	          DO 17 J=1,3
+    79	            TAR (2,J,LV) = 100
+    80	 17      CONTINUE
+    81	C
+    82	      ELSE IF (LOPT .EQ. 4) THEN
+    83	C      DESCRITION DE F GAMMA 2     (LV = 1)
+    84	C          COMPOSANTE EN X : 0
+    85	C          COMPOSANTE EN Y : -100*Y   
+    86	C      ON NE FAIT PAS DE BOUCLE SUR LVECT, CELUI CI VAUT 1
+    87	C      CAR ON DECRIT UN FRONTIERE - ON APPELLE FORCEV
+    88	C      ELEMENT PAR ELEMENT
+    89	C       LES POINTS D'INTEGRATION SONT LES EXTREMITES DE L'ARETE
+    90	C       ET SON MILIEU ON RECALCULE DONC L'ORDONNEE DU MILIEU
+    91	           TAR (1,1,LV) = 100 * X(LV,NARE,2)
+    92	           TAR (1,2,LV) = 100 * X(LV,IP(NARE),2)
+    93	           TAR (1,3,LV) = 50 * (X(LV,NARE,2) + X(LV,IP(NARE),2))
+    94	C
+    95	      ENDIF
+    96	      END
+</PRE>
+ }
+Listing d'exécution
+{ 
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F      VERSION 92
+
+ DATE   : 19/02/93
+ AUTEUR : pate                    
+ -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?
+test3d.dat 
+++ OPEN(10,FILE='test3d.dat',SPEC='OLD',RECL=0)
+ -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. FORC ?
+0
+ -- NOM DU FICHIER CONTENANT LA S.D. FORC ?
+sd.forc
+ ++ OPEN(11,FILE='sd.forc',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COFORC :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ S.D.S. FORC      ( NFFORC ET NIFORC ) :     11     1
+ NOMBRE DE TABLEAUX ASSOCIES ( NTFORC) :      0
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE COFORC  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. FORC DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 19/02/93  pate                    
+ TYPE DE LA STRUCTURE DE DONNEES : FORC
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  F O R 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSE IGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          2      |          0      |
+               |  LIGNES    |          2      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  F O R 4
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES SURFACES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  SUBROUTINE FORCE   
+ OPTION DU SOUS-PROGRAMME :      1
+ ADRESSE DANS LE TABLEAU DE RETOUR DU SP :      1
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  SUBROUTINE FORCE   
+ OPTION DU SOUS-PROGRAMME :      2
+ ADRESSE DANS LE TABLEAU DE RETOUR DU SP :      1
+
+
+ TABLEAU  F O R 5
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES LIGNES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  SUBROUTINE FORCE   
+ OPTION DU SOUS-PROGRAMME :      3
+ ADRESSE DANS LE TABLEAU DE RETOUR DU SP :      1
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  SUBROUTINE FORCE   
+ OPTION DU SOUS-PROGRAMME :      4
+ ADRESSE DANS LE TABLEAU DE RETOUR DU SP :      1
+</PRE>
+}
+<b> Remarques :</b>
+<P> Dans ce test toutes les données sont  fournies à l'aide
+du sous-programme FORCEV, il faut donc faire un test sur le paramètre
+LOPT - défini dans le fichier de données - lorsque l'on fournit les
+données dans le sous-programme.
+</OL>
+
+<P>
+ <H2><A NAME=SECTION04336000000000000000>3.3.6 Description du module COMILI</A></H2>
+ <A NAME=>&#160;</A> COMILI <A NAME=parcomili>&#160;</A>
+<P>
+   <H3><A NAME=SECTION04336100000000000000> But et limite d'utilisation</A></H3>
+<P>
+<P> Le module COMILI construit, à partir de <i> cartes données </i> fournies par
+ l'utilisateur, la structure de données MILI. Cette S.D. permet de <b> localiser</b> les 
+<b> caractéristiques nécessaires au calcul des matrices élémentaires</b>
+(masse - rigidité - contraintes).
+<P> L'ordre dans lequel l'utilisateur fournit les données est imposé
+(cf fiches techniques des Eléments Finis).<BR> 
+
+<P>
+<P> Les éléments qui ont des caractéristiques spéciales interviennent
+dans l'ordre croissant.
+<P>
+
+<P>
+   <H3><A NAME=SECTION04336200000000000000> Mise en oeuvre du module COMILI</A></H3>
+<P>
+    <H4><A NAME=SECTION04336210000000000000> Le programme d'appel : </A></H4>
+  <BR>
+<P>
+il doit contenir les instructions suivantes :
+<UL><LI> <b> COMMON M(LM)</b>   déclaration du super-tableau  M de longueur  LM mots
+  <LI> <b> DOUBLE PRECISION DM</b> ou bien  <b> DOUBLE COMPLEX CM</b>
+   <LI> <b> CHARACTER*72 NOMFIC</b>  déclaration de la chaîne de caractères
+NOMFIC
+  <LI> <b> EQUIVALENCE (DM, M(1))</b> ou bien <b> EQUIVALENCE (CM,
+M(1))</b> <BR> alignement entre les entiers et les double
+précision ou les complexes
+  <LI> <b> CALL INITIS(M, LM, IMPRE, NNN)</b> <BR> 
+initialisation des COMMONS de  TRAVAIL
+avec
+          <DL COMPACT><DT>IMPRE :
+<DD> taux d'impression lors de l'exécution des modules
+            <DT>NNN :
+<DD> taux d'impression des adressages  dans le
+super-tableau
+<P>
+ </DL>
+  <LI> Si l'on désire sauvegarder sur fichier la S.D. MILI 
+          <UL><LI> <b> CALL TRUNIT(NFMILI)</b> <BR> 
+recherche d'un numéro d'unité logique
+libre (pour sauvegarder la S.D. MILI)
+<LI> <b> CALL LIBCAR(NOMFIC) </b>  <BR> 
+nom du fichier de sauvegarde de la S.D. MILI
+   <LI> <b> CALL OUVRIS(NFMILI,NOMFIC,'UNFORMATTED',0)</b> <BR> 
+ouverture du fichier non formaté NOMFIC sur l'unité logique NFMILI
+</UL>
+sinon
+          <UL><LI> <b> NFMILI = 0</b>  la S.D. MILI est en mémoire centrale
+</UL>
+  <LI> <b> CALL COMILI(M, NFMILI, NIMILI, NTMILI)</b> 
+          <DL COMPACT><DT>M :
+<DD> super-tableau de travail,
+             <DT>NFMILI :
+<DD> numéro de support de la structure de
+données de sortie MILI,<BR> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img161.gif">
+             <DT>NIMILI :
+<DD> numéro de niveau de la S.D. MILI
+             <DT>NTMILI :
+<DD> nombre de tableaux associés par l'utilisateur à la S.D. MILI  (à lire
+sur cartes)
+<P>
+ </DL>
+   <LI> <b> IF (NFMILI .GT. 0) CALL CLOSE(NFMILI)</b> <BR> 
+fermeture du fichier de numéro d'unité logique  NFMILI.
+ <LI>  appel d'autres modules ou fin du programme 
+</UL><H4><A NAME=SECTION04336220000000000000> Sous-programmes et fonctions supplémentaires : </A></H4>
+  <BR> 
+<P> Le module COMILI n'appelle aucun module supplémentaire (le
+sous-programme MILIEV et les sous-programmes utilisateurs sont
+uniquement utilisés par <BR>[4] THENEW).
+<P>
+     <H4><A NAME=SECTION04336230000000000000> Les fichiers et bibliothèques nécessaires : </A></H4>
+ <BR> 
+<P> Le fichier contenant la S.D. MILI (de support NFMILI), mais il n'est pas toujours
+nécessaire car cette S.D.  peut rester en mémoire centrale.
+<P>
+<P> Les bibliothèques Modulef utilisées par le module
+COMILI sont :<BR> 
+           <b> COSD</b>, <b> UTSD</b>,  <b> UTII</b>, <b> U_</b><i> xxx</i><FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> utilitaire spécifique à la machine
+utilisée)</I></FONT>  <BR>
+<P>
+    <H4><A NAME=SECTION04336240000000000000> Les cartes de données des sous-programmes :</A></H4>
+  <BR> 
+<P> La notion de carte perd son sens lorsque le format libre est
+utilisé, par carte on désigne ici un ensemble logique.
+<H5><A NAME=SECTION04336241000000000000> Les cartes décrivant les tableaux associés :</A></H5>
+  <BR> 
+<P> Si NTMILI, le nombre de tableaux associés à la S.D. MILI, est non
+nul on  lira NTMILI tableaux sur des cartes de
+données.<BR> 
+<b> Pour</b> I de 1 à  NTMILI,
+<UL><LI> <b> NOM :</b> nom du tableau ;
+  <LI> <b> TYPE :</b> type du tableau (1 : entier, 2 : réel, 3 : logique, 4 : caractère, 5 : réel
+     double précision, 6 : complexe, 7 : complexe double précision );
+  <LI>  <b> NBREMO :</b> nombre de <b> mots</b> du tableau (et non pas nombre de variables) ;
+  <LI>  lecture des L mots du tableaux, si L1 est le nombre de variables, 
+    <b> L = </b><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> * L1 </b> où
+    <DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 1</b>
+<DD>  si le type du tableau est  1, 2, 3 ou 4
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 2</b>
+<DD>  si le type du tableau est  5 ou 6
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 4</b>
+<DD>  si le type du tableau est  7
+<P>
+ </DL>
+  <LI> <b> CONTENU: </b> Commentaire de 18 mots de 4 caractères sur le contenu du I-ème
+        tableau
+</UL>
+<b> Fin Pour</b> <BR>
+<P>
+<P>
+<H5><A NAME=SECTION04336242000000000000> Les cartes décrivant la S.D. MILI :</A></H5>
+  <BR> 
+<OL><LI> <b> MIL2(I), I=1,8</b><BR> 
+8 tableaux  permettent de décrire les données : MIL3,
+MIL4,  ..., MIL9, MILA.<BR> 
+MIL2(I) indique l'existence (ou l'absence)  de ces tableaux :<BR>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img162.gif"></DIV>          
+où n représente le nombre de sous-domaines, de numéros de
+références ou d'éléments qui seront décrits dans le tableau.
+<P>
+Avant de poursuivre la description des cartes de données, nous
+allons rappeler quel type de données sont décrites dans  chacun
+des tableaux MIL3, MIL4,  ..., MIL9, MILA <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> ces tableaux
+correspondent aux
+tableaux du même nom contenus dans la S.D. MILI)</I></FONT> (vous pouvez aussi
+consulter la figure  <A HREF="node19.html#figoptfomi">3.1</A> page <A HREF="node19.html#pageoptfomi"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).<BR>
+<P>
+<TABLE COLS=5 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+MIL3 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données volumiques par sous-domaine</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MIL4 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> données surfaciques </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  par numéro de référence (NDIM = 2) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>              </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  par sous-domaine (NDIM =3) </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MIL5 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données linéiques par numéro de référence</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MIL6 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données ponctuelles par numéro de référence</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MIL7 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données volumiques par élément</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MIL8 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données surfaciques par élément</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MIL9 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données les linéiques par élément</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+MILA </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> données ponctuelles par élément</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif"> </TD></TR>
+</TABLE>
+<P>
+<LI> <b> description des sous-domaines volumiques (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">)</b> <BR> 
+si MIL2(1) = 0, aller à la séquence suivante (cette carte n'existe
+pas lorsque NDIM = 2)<BR> 
+<tt> Boucle de 1 à MIL2(1)</tt><BR> 
+Chaque sous-domaine est décrit par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de sous-domaine,
+<DT>NFRO 
+<DD> = 0 (par homogénéité),
+<DT>NOPT : 
+<DD>  option de calcul <BR> 
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img163.gif"></DIV>
+En élasticité bidimensionnelle ce paramètre peut aussi permettre de spécifier
+la nature du problème :
+<UL><LI> contraintes planes (NOPT = 1)
+<LI> déformations  planes (NOPT = 2)
+</UL> 
+Pour plus de détails consultez les fiches techniques des
+éléments finis.
+<P>
+<DT>ITRAIT : 
+<DD>  code de traitement. Les informations sont fournies
+dans 
+<DL COMPACT><DT>1 :
+<DD> un tableau,
+  <DT>2 :
+<DD> le sous-programme MILIEV,
+  <DT>3 :
+<DD> le sous-programme utilisateur SPUVEL,
+<P>
+ </DL> 
+ </DL> 
+<i> Le format du deuxième ensemble de données dépend de la
+valeur de ITRAIT</i>
+<LI> NTABL, IADR  <b> si ITRAIT =1</b> <BR> 
+où
+<DL COMPACT><DT>NTABL :
+<DD> nom du tableau qui contient les informations,
+<DT>IADR :
+<DD> adresse (en nombre de mots), dans le tableau NTABL, de
+la première variable concernée.
+<P>
+ </DL> 
+<LI> LOPT, IADR  <b> si ITRAIT =2</b> <BR> 
+où
+<DL COMPACT><DT>LOPT :
+<DD> numéro d'option dans le sous-programme MILIEV,
+<DT>IADR :
+<DD> adresse (en nombre de mots), dans le tableau de retour
+du sous-programme de
+la première variable concernée.
+<P>
+ </DL> 
+<LI> I1,I2      <b> si ITRAIT =3</b> <BR> 
+où
+<DL COMPACT><DT>I1 
+<DD> = 0 par homogénéité
+<DT>I2 
+<DD> = 0 par homogénéité
+<P>
+ </DL></UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des numéros de référence des surfaces si NDIM
+= 3, des sous-domaines surfaciques si NDIM = 2 (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">)</b> <BR> 
+si MIL2(2) = 0, aller à la séquence suivante<BR> 
+<tt> Boucle de 1 à MIL2(2)</tt><BR> 
+Chaque surface est décrite par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD :
+<DD>  <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img164.gif"></DIV>
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des numéros de référence des lignes (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">)</b> <BR> 
+si MIL2(3) = 0, aller à la séquence suivante <BR> 
+<tt> Boucle de 1 à MIL2(3)</tt><BR> 
+Chaque ligne  est décrite par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de référence de l'arête 
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des numéros de référence des points (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">)</b> <BR> 
+si MIL2(4) = 0, aller à la séquence suivante <BR> 
+<tt> Boucle de 1 à MIL2(4)</tt><BR> 
+Chaque point est décrit par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de référence du point (NDIM = 2, 3)
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des éléments volumiques (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">)</b> <BR> 
+si MIL2(5) = 0, aller à la séquence suivante (cette carte n'existe
+pas lorsque NDIM = 3) <BR> 
+<tt> Boucle de 1 à MIL2(5)</tt><BR> 
+Chaque élément est décrit par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD : 
+<DD>  numéro de l'élément à décrire
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des surfaces (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">) par élément</b> <BR> 
+si MIL2(6) = 0, aller à la séquence suivante <BR> 
+<tt> Boucle de 1 à MIL2(6)</tt><BR> 
+ Chaque surface est décrite par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD :
+<DD>  numéro de l'élément dont on décrit la surface 
+<DT>NFRO :
+<DD> <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img165.gif"></DIV>
+<P>
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL> 
+<tt> Fin de la boucle</tt>
+<P>
+<LI> <b> description des lignes  (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">) par élément</b> <BR> 
+si MIL2(7) = 0, aller à la séquence suivante <BR> 
+<tt> Boucle de 1 à MIL2(7)</tt><BR> 
+ Chaque ligne est décrite par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD :
+<DD>  numéro de l'élément dont on décrit l'arête,
+<DT>NFRO :
+<DD>  numéro de l'arête dans l'élément (consultez la
+S.D. MAIL),
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment. 
+</UL> 
+ <tt> Fin de la boucle</tt>
+<P>
+  <LI> <b> description des points  (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">) par élément</b> <BR> 
+si MIL2(8) = 0, aller à la séquence suivante <BR> 
+<tt> Boucle de 1 à MIL2(8)</tt><BR> 
+Chaque point est décrit par deux ensembles de
+données : 
+<UL><LI> NOSD, NFRO, NOPT, ITRAIT <BR> 
+où
+<DL COMPACT><DT>NOSD :
+<DD>  numéro de l'élément à décrire
+<DT>NFRO :
+<DD>  numéro du noeud dans l'élément (consultez la
+S.D. MAIL),
+<DT><DD> les autres valeurs sont identiques
+<P>
+ </DL> 
+<LI> le deuxième ensemble de données est identique à celui vu
+précédemment.
+</UL></OL> 
+<tt> Fin de la boucle</tt>
+<P>
+
+<P>
+
+<P>
+   <H3><A NAME=SECTION04336300000000000000> Exemples d'utilisation du module COMILI</A></H3>
+<P>
+L'exemple développé ci-dessous correspond au
+problème <A HREF="node19.html#eqpbelas1">3.3</A> qui a été décrit
+page <A HREF="node19.html#eqpbelas1"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A> et en annexe <A HREF="node47.html#annela2d">C</A>.<BR> 
+  Au regard de la fiche technique de l'élément fini ELAS TRIA
+2P2D, et étant donné que 
+<UL><LI> nous calculons uniquement les matrices
+élémentaires  de rigidité,
+<LI> les deux matériaux considérés sont isotropes,
+</UL> 
+ les données
+à fournir pour créer la structure de données MILI sont E (le
+module d'Young) et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif"> (le coefficient de Poisson).
+<P>
+Ces données seront décrites sous-domaine par sous-domaine
+et, comme elles sont constantes sur chaque sous-domaine, on pourra
+indifféremment 
+fournir ces données à l'aide d'un tableau, du sous-programme MILIEV
+ou du sous-programme utilisateur SPUVEL.<BR> 
+Nous allons décrire les données  de trois manières différentes :
+<OL><LI> Test 1 <BR> 
+les données sont fournies à l'aide d'un tableau.
+  <LI> Test 2 <BR> 
+les données sont fournies à l'aide du sous-programme MILIEV
+  <LI> Test 3 <BR> 
+les données sont fournies à l'aide du sous-programme utilisateur SPUVEL
+</OL> 
+<b> Avertissement :</b><BR> 
+Lors de la réalisation de ces trois tests, on suppose que l'on travaille sur une machine 
+32 bits, c'est à dire qu'un réel double précision occupe deux mots mémoire. Par contre,
+sur une machine 64 bits, on assimile généralement  un réel double précision  à un
+réel simple précision donc celui-ci occupe un seul mot mémoire.
+<P>
+<b> Remarque :</b> Dans la pratique les données sont décrites 
+en utilisant la première
+méthode (les tableaux) car, dans ce cas il est inutile de refaire
+une édition de lien lors de l'exécution du programme appelant le
+module THENEW.<BR>
+<P>
+<P> Pour chacun de ces cas test, le programme appelant le module COMILI
+est le programme D7MILI défini comme suit :
+{ 
+<PRE>     1	      PROGRAM D7MILI
+     2	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     3	C  BUT : APPEL  DE COMILI : CREATION D'UNE S.D. MILI
+     4	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     5	C   PROGRAMMEUR : P. PATE     INRIA - SIMULOG  92
+     6	C  ....................................................................
+     7	      CHARACTER*72 NOMFIC
+     8	      PARAMETER (LM = 30000)
+     9	      COMMON M(LM)
+    10	      DOUBLE PRECISION DM
+    11	      EQUIVALENCE (M(1),DM)
+    12	C
+    13	  140 FORMAT(' -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?')          #F     
+    14	  150 FORMAT(' -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. MILI ?')       #F     
+    15	  160 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. MILI ?')             #F     
+    16	C 140 FORMAT(' -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?')          #GB     
+    17	C 150 FORMAT(' -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. MILI ?')       #GB     
+    18	C 160 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. MILI ?')             #GB     
+    19	C
+    20	C    INITIALISATION
+    21	C    -------------
+    22	      NNN = 0
+    23	      IMPRE = 5
+    24	      CALL INITIS (M, LM, IMPRE, NNN)
+    25	      IMPRIM = IINFO('I')
+    26	C
+    27	C    OUVERTURE DU FICHIER DE DONNEES
+    28	C    -------------------------------
+    29	    2 WRITE (IMPRIM,140)
+    30	      CALL LIBCAR(NOMFIC)
+    31	      CALL TRUNIT (NFDATA)
+    32	      CALL OUVRIR(NFDATA,NOMFIC,'OLD',0,IOSTAT)
+    33	      IF (IOSTAT.NE.0) GOTO 2 
+    34	C
+    35	C    NOMBRE DE TABLEAUX A ASSOCIER A LA S.D. MILI
+    36	C    --------------------------------------------
+    37	      WRITE (IMPRIM, 150)
+    38	      CALL LIBENT(NTMILI)
+    39	C
+    40	C    STOCKAGE DE LA S.D. MILI SUR FICHIER
+    41	C    ------------------------------------
+    42	      NIMILI = 1
+    43	      WRITE(IMPRIM,160)
+    44	      CALL LIBCAR(NOMFIC)
+    45	      CALL TRUNIT (NFMILI)
+    46	      CALL OUVRIS(NFMILI,NOMFIC,'UNFORMATTED',0)
+    47	C
+    48	      REWIND NFDATA
+    49	      CALL LECTEU(NFDATA)
+    50	C
+    51	C    CREATION DE LA S.D. MILI
+    52	C    ------------------------
+    53	      CALL COMILI(M,NFMILI,NIMILI,NTMILI)
+    54	C
+    55	C    IMPRESSION DE LA S.D. MILI
+    56	C    --------------------------
+    57	      CALL IMMILI(M,NFMILI,NIMILI,IMPRE)
+    58	C
+    59	      CLOSE(NFMILI)
+    60	      CLOSE(NFDATA)
+    61	C
+    62	      END
+</PRE>
+}
+<P>
+<OL><LI> <b> Test 1</b>
+<P> Les données seront fournies à l'aide d'un tableau.<BR> 
+Fichier de données
+{ 
+<PRE>$  DONNEES RELATIVES A LA S.D. MILI  $
+EMU         5       24                 $ NOM TYPE NBREMOT
+      0.320000000D+05                  $ EMU (  1)
+      0.300000000D+00                  $ EMU (  2)
+      0.000000000D+00                  $ EMU (  3)
+      0.000000000D+00                  $ EMU (  4)
+      0.000000000D+00                  $ EMU (  5)
+      0.000000000D+00                  $ EMU (  6)
+      0.260000000D+05                  $ EMU (  7)
+      0.250000000D+00                  $ EMU (  8)
+      0.000000000D+00                  $ EMU (  9)
+      0.000000000D+00                  $ EMU ( 10)
+      0.000000000D+00                  $ EMU ( 11)
+      0.000000000D+00                  $ EMU ( 12)
+ ' VALEUR DE E ET NU POUR L ALUMINIUM ET LE CUIVRE               '  $ CONTENU
+     0     2     0     0     0     0     0     0
+     1     0     1     1                $ NOSD NFRO NOPT ITRAIT 
+EMU      1                              $ NTABL IADR 
+     2     0     1     1                $ NOSD NFRO NOPT ITRAIT 
+EMU     13                              $ NTABL IADR
+</PRE>
+ }
+Listing d'exécution
+{ 
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F      VERSION 92
+
+ DATE   : 19/02/93
+ AUTEUR : pate                    
+ -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?
+test1dm.dat
+ ++ OPEN(10,FILE='test1dm.dat',SPEC='OLD',RECL=0)
+ -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. MILI ?
+1
+ -- NOM DU FICHIER CONTENANT LA S.D. MILI ?
+sd.mili
+ ++ OPEN(11,FILE='sd.mili',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COMILI :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ S.D.S. MILI      ( NFMILI ET NIMILI ) :     11     1
+ NOMBRE DE TABLEAUX ASSOCIES ( NTMILI) :      1
+
+ NOM  EMU  VALEURS   0.320000000000E+05  0.300000000000E+00  0.000000000000E+00
+                     0.000000000000E+00  0.000000000000E+00  0.000000000000E+00
+                     0.260000000000E+05  0.250000000000E+00  0.000000000000E+00
+                     0.000000000000E+00  0.000000000000E+00  0.000000000000E+00
+
+ LE TABLEAU     1 CONTIENT :  VALEUR DE E ET NU POUR L ALUMINIUM ET LE CUIVRE                        
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE COMILI  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. MILI DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 19/02/93  pate                    
+ TYPE DE LA STRUCTURE DE DONNEES : MILI
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      1
+
+ LE  TABLEAU  1 : EMU  DE TYPE REEL2MOT    A     24 MOTS
+ CONTENU DE CE TABLEAU  :    VALEUR DE E ET NU POUR L ALUMINIUM ET LE CUIVRE                        
+ NOM  :   EMU  TYPE :  5 VALEURS : 
+    0.32000000000000000E+05  0.30000000000000000E+00  0.00000000000000000E+00
+    0.00000000000000000E+00  0.00000000000000000E+00  0.00000000000000000E+00
+    0.26000000000000000E+05  0.25000000000000000E+00  0.00000000000000000E+00
+    0.00000000000000000E+00
+
+ TABLEAU  M I L 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSEIGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          2      |          0      |
+               |  LIGNES    |          0      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  M I L 4
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES SURFACES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  TABLEAU            
+ NOM DU TABLEAU : EMU 
+ ADRESSE DANS CELUI-CI :      1
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  TABLEAU            
+ NOM DU TABLEAU : EMU 
+ ADRESSE DANS CELUI-CI :     13
+</PRE>
+}
+<b> Remarques :</b><BR> 
+<UL><LI> Pour les deux sous-domaines, les données E et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img32.gif">  ont
+été fournies à l'aide du même tableau EMU.
+Lorsque l'on décrit les caractéristiques du sous-domaine 2, on doit indiquer
+où se trouvent dans le tableau EMU ses caractéristiques.
+Le décalage par rapport au début du tableau doit être donné en <b> mots</b> (et non pas en variables).
+Ce décalage est donc :<BR> 
+(Nombre de variables décrivant le sous-domaine 1 : 6) *  NBREMO + 1 <BR> 
+où NBREMO est le  nombre  de mots qu'occupe un
+réel double précision (en général  2 sur un ordinateur 32 bits, 1 sur un
+ordinateur 64 bits).
+<LI> Dans le fichier de données, le paramètre NOPT est initialisé à un,
+ ceci indique que l'on résout un problème d'élasticité en contraintes planes
+(cf fiche technique de l'élément ELAS TRIA 2P2D).
+
+<P>
+
+<P>
+</UL> 
+<LI> <b> Test 2</b>
+<P> Les données seront fournies à l'aide du sous-programme  MILIEV <BR> 
+Fichier de données
+
+{ 
+<PRE>$  DONNEES RELATIVES A LA S.D. MILI  $
+     0     2     0     0     0     0     0     0
+     1     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     1     1                            $ LOPT IADR 
+     2     0     1     2                $ NOSD NFRO NOPT ITRAIT 
+     2     1                            $ LOPT IADR
+</PRE>
+ }
+Sous-programme MILIEV
+
+{ 
+<PRE>     1	      SUBROUTINE MILIEV(M,LOPT,X,NDIM,NPO,TAR,LTAR,LV,IADR,I1,NARE,IA)
+     2	C ...................................................................
+     3	C BUT : DONNER LES EFFORTS, QUANTITES DE CHALEUR, OU 
+     4	C ---   CARACTERISTIQUES NECESSAIRES AU CALCUL DES MATRICES DE 
+     5	C       MASSES ET RIGIDITE ELEMENTAIRES POUR UN PROBLEME
+     6	C       D'ELASTICITE OU DE THERMIQUE.
+     7	C   PARAMETRES D'ENTREE
+     8	C   -------------------
+     9	C
+    10	C    M     : SUPER TABLEAU DE TRAVAIL
+    11	C    LOPT  : NUMERO D'OPTION  DEMANDEE DANS COMILI
+    12	C    X     : TABLEAUX REEL X(LVECT,NPO,NDIM )CONTENANT LES COORDONNEES
+    13	C             DES ELEMENTS EN COURS DE TRAITEMENT
+    14	C    NDIM  : DIMENSION DE L'ESPACE 
+    15	C    NPO   : NOMBRE DE POINTS DECRIVANT L'ELEMENT
+    16	C    LTAR  : NOMBRE DE MOTS RESULTATS A FOURNIR POUR UN SEUL ELELMENT
+    17	C    LVECT : NOMBRE D'ELEMENTS DANS UNE MEME COULEUR
+    18	C    IADR  : ADRESSE DANS LE TABLEAU TAR DES VARIABLES CONCERNEES 
+    19	C            (DEMANDE DANS COMILI)
+    20	C    I1    : EN STANDARD I1 VAUT 0 
+    21	C    NARE  : NUMERO DANS LA NUMEROTATION LOCALE DE L'ELEMENT DE LA 
+    22	C            FACE (EN 3D), DE L'ARETE (EN 2D) OU DU POINT
+    23	C    IA    : ADRESSE -1  DU PREMIER MOT CONTENANT LES INFORMATIONS 
+    24	C            SUR L'ELEMENT COURANT DANS LE TABLEAU MAIL DE LA S.D. 
+    25	C            MAIL
+    26	C    
+    27	C   PARAMETRES DE SORTIE
+    28	C   --------------------
+    29	C    TAR   : TABLEAU DE DIMENSION (LTAR,LVECT) CONTENANT LES DONNEES 
+    30	C            NECESSAIRES AU CALCUL DES SECONDS MEMBRES ELEMENTAIRES
+    31	C
+    32	C ...................................................................
+    33	C
+    34	C      PROGRAMMEUR             P. PATE     INRIA - SIMULOG   JUIN 92
+    35	C ...................................................................
+    36	C
+    37	      INTEGER M(*)
+    38	      REAL X(LV,NPO,NDIM) 
+    39	      DOUBLE PRECISION TAR(LTAR/2,LV)
+    40	C
+    41	      IF (LOPT .EQ. 1) THEN
+    42	C  E ET NU POUR LE S.D. NUMERO 1
+    43	C
+    44	          DO 10 LVV=1, LV
+    45	            TAR (1,LVV) = 32000
+    46	            TAR (2,LVV) = .3
+    47	 10   CONTINUE
+    48	C
+    49	      ELSEIF (LOPT .EQ. 2) THEN
+    50	C  E ET NU POUR LE S.D. NUMERO 2
+    51	C
+    52	          DO 15 LVV=1, LV
+    53	            TAR (1,LVV) = 26000
+    54	            TAR (2,LVV) = .25
+    55	 15      CONTINUE
+    56	C
+    57	      ENDIF
+    58	C
+    59	      END
+</PRE>
+ }
+Listing d'exécution
+
+{ 
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F      VERSION 92
+
+ DATE   : 19/02/93
+ AUTEUR : pate                    
+ -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?
+test2dm.dat
+ ++ OPEN(10,FILE='test2dm.dat',SPEC='OLD',RECL=0)
+ -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. MILI ?
+0
+ -- NOM DU FICHIER CONTENANT LA S.D. MILI ?
+sd.mili
+ ++ OPEN(11,FILE='sd.mili',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COMILI :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ S.D.S. MILI      ( NFMILI ET NIMILI ) :     11     1
+ NOMBRE DE TABLEAUX ASSOCIES ( NTMILI) :      0
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE COMILI  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. MILI DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 19/02/93  pate                    
+ TYPE DE LA STRUCTURE DE DONNEES : MILI
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  M I L 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSEIGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          2      |          0      |
+               |  LIGNES    |          0      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  M I L 4
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES SURFACES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  SUBROUTINE MILIEU  
+ OPTION DU SOUS-PROGRAMME :      1
+ ADRESSE DANS LE TABLEAU DE RETOUR DU SP :      1
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      1
+ TRAITEMENT PAR  SUBROUTINE MILIEU  
+ OPTION DU SOUS-PROGRAMME :      2
+ ADRESSE DANS LE TABLEAU DE RETOUR DU SP :      1
+</PRE>
+}
+<b> Remarque :</b>
+<P> Dans ce test toutes les données sont  fournies à l'aide
+du sous-programme<BR>[4] MILIEV, il faut donc faire un test sur le paramètre
+LOPT - défini dans la S.D. MILI - lorsque l'on fournit les
+données dans le sous-programme.
+<P>
+<LI> <b> Test 3</b><BR> 
+Les données seront fournies à l'aide du sous-programme utilisateur
+SPUVEL <BR> 
+Fichier de données
+{ 
+<PRE>$  DONNEES RELATIVES A LA S.D. MILI  $
+     0     2     0     0     0     0     0     0
+     1     0    21     3                $ NOSD NFRO NOPT ITRAIT 
+     0     0                            $ LOPT IADR 
+     2     0    21     3                $ NOSD NFRO NOPT ITRAIT 
+     0     0                            $ LOPT IADR
+</PRE>
+ }
+Sous-programme  utilisateur SPUVEL
+{ 
+<PRE>     1	      SUBROUTINE SPUVEL(CHAINE,NUMERO,X,Y,Z,LVAL1,NCOMP,LV,VAL,NPI)
+     2	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     3	C  BUT :   DESCRIPTION DES DONNEES NECESSAIRES AU CALCUL DES MATRICES
+     4	C  ---     ELEMENTAIRES POUR  UN PROBLEME D'ELASTICITE
+     5	C       
+     6	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     7	C  PARAMETRES D'ENTREE
+     8	C  ------------------
+     9	C    CHAINE    : MNEMONIQUE INDIQUANT LES DONNEES A FOURNIE
+    10	C    NUMERO    : NUMERO DE SOUS-DOMAINE DE L'ELEMENT, OU REFERENCE DE
+    11	C                LA FRONTIERE EN COURS DE TRAITEMENT
+    12	C    X,Y,Z     : COORDONNEES DES LV ELEMENTS COURANTS AUX NPI POINTS
+    13	C                D'INTERRATION  
+    14	C    LVAL1     : NOMBRE DE VALEURS A CALCULER 
+    15	C    NCOMP     ; NOMBRE DE COMPOSANTES PERMETTANT DE DECRIRE LA DONNEES
+    16	C    LV        : A POUR VALEUR LVECT (NOMBRE D'ELEMENTS DANS UNE 
+    17	C                COULEUR) LORSQUE LES DONNEES PEUVENT ETRE DECRITES PAR 
+    18	C                GROUPE D'ELEMENTS (RHO - E - NU) SINON VAUT 1 (F GAMMA)
+    19	C   NPI        : NOMBRE DE POINTS D'INTEGRATION
+    20	C
+    21	C  PARAMETRES DE SORTIE
+    22	C  --------------------  
+    23	C    VAL       : TABLEAU (LVAL, LVECT) CONTENANT POUR LES LVECT POINTS
+    24	C                D'ENTREE LES  LVAL VALEURS DES DONNEES.
+    25	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    26	      INTEGER NUMERO, LVAL1, NCOMP, LV, NPI
+    27	      DOUBLE PRECISION VAL(LVAL1,NCOMP,NPI,LV)
+    28	      DIMENSION X(LV,NPI),Y(LV,NPI),Z(LV,NPI)
+    29	      CHARACTER*4 CHAINE  
+    30	C
+    31	  100 FORMAT(' ** ERREUR SPUVEL: SUBROUTINE A PROGRAMMER PAR L'         #F
+    32	     +  ,'''UTILISATEUR')                                               #F
+    33	C
+    34	      IMPRIM = IINFO('I')
+    35	C MASSE
+    36	      IF ( CHAINE .EQ. 'ROTC' ) THEN
+    37	         WRITE(IMPRIM,100)
+    38	         CALL ARRET(100)
+    39	C
+    40	C RIGIDITE 
+    41	      ELSEIF ( CHAINE .EQ. 'ELAS' ) THEN
+    42	         IF (NUMERO .EQ. 1) THEN
+    43	C  SOUS-DOMAINE 1 - MAERIAU ISOTROPE
+    44	C       E = 32000
+    45	C      NU = 0.3
+    46	             DO 10 LVV = 1, LV
+    47	                VAL(LVAL1,1,1,LVV) = 32000
+    48	                VAL(LVAL1,2,1,LVV) = 0.3
+    49	 10             CONTINUE
+    50	         ELSEIF (NUMERO .EQ. 2) THEN
+    51	C  SOUS-DOMAINE 1 - MAERIAU ISOTROPE
+    52	C       E =  26000
+    53	C      NU =  0.25
+    54	             DO 15 LVV = 1, LV
+    55	                VAL(LVAL1,1,1,LVV) = 26000
+    56	                VAL(LVAL1,2,1,LVV) = 0.25
+    57	 15             CONTINUE
+    58	         ENDIF
+    59	C  
+    60	C SECOND MEMBRE F OMEGA
+    61	      ELSE IF ( CHAINE .EQ. 'EFOO' ) THEN
+    62	         WRITE(IMPRIM,100)
+    63	         CALL ARRET(100)
+    64	C
+    65	C SECOND MEMBRE F GAMMA
+    66	      ELSE IF ( CHAINE .EQ. 'EFOF' ) THEN
+    67	         WRITE(IMPRIM,100)
+    68	         CALL ARRET(100)
+    69	C
+    70	C  COEFFICIENT DE DILATATION (THERMO-ELASTICITE)
+    71	      ELSE IF ( CHAINE .EQ. 'DILA' ) THEN
+    72	         WRITE(IMPRIM,100)
+    73	         CALL ARRET(100)
+    74	C
+    75	C  CONTRAINTES INITIALES
+    76	      ELSE IF ( CHAINE .EQ. 'SIGM' ) THEN
+    77	         WRITE(IMPRIM,100)
+    78	         CALL ARRET(100)
+    79	C
+    80	      ENDIF
+    81	      END
+    82	
+    83	
+    84
+</PRE>
+ }
+Listing d'exécution
+{ 
+<PRE> M   M    OOO    DDDD    U   U   L       EEEEE   FFFFF
+ MM MM   O   O   D   D   U   U   L       E       F
+ M M M   O   O   D   D   U   U   L       EEEE    FFFF
+ M   M   O   O   D   D   U   U   L       E       F
+ M   M    OOO    DDDD     UUU    LLLLL   EEEEE   F      VERSION 92
+
+ DATE   : 19/02/93
+ AUTEUR : pate                    
+ -- NOM DU FICHIER CONTENANT LES DONNEES (A) ?
+test3dm.dat
+ ++ OPEN(10,FILE='test3dm.dat',SPEC='OLD',RECL=0)
+ -- NOMBRE DE TABLEAUX ASSOCIEES A LA S.D. MILI ?
+0
+ -- NOM DU FICHIER CONTENANT LA S.D. MILI ?
+sd.mili
+ ++ OPEN(11,FILE='sd.mili',SPEC='UNFORMATTED',RECL=0)
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE COMILI :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ S.D.S. MILI      ( NFMILI ET NIMILI ) :     11     1
+ NOMBRE DE TABLEAUX ASSOCIES ( NTMILI) :      0
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ FIN DU MODULE COMILI  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. MILI DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 19/02/93  pate                    
+ TYPE DE LA STRUCTURE DE DONNEES : MILI
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  M I L 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSEIGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          2      |          0      |
+               |  LIGNES    |          0      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  M I L 4
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES SURFACES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :     21
+ TRAITEMENT PAR  SP. UTILISATEUR    
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      2
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :     21
+ TRAITEMENT PAR  SP. UTILISATEUR
+</PRE>
+}
+<b> Remarque :</b>
+ <P> L'instruction <tt> CALL ARRET(100)</tt> utilisé dans le sous-programme <tt> SPUVEL</tt>
+a pour but d'interrompre l'exécution du programme  en imprimant un  code d'erreur égal à 100.
+</OL>
+<P>
+
+<H2><A NAME=SECTION04337000000000000000>3.3.7 Description du module THENEW</A></H2>
+  <A NAME=3556>&#160;</A> <A NAME=parthenew>&#160;</A>
+   <H3><A NAME=SECTION04337100000000000000> But et limite d'utilisation</A></H3>
+<P>
+<P> Le module THENEW permet de créer la S.D. TAE à partir des
+sous-programmes de calcul des matrices et des seconds membres
+élémentaires. 
+Ces sous-programmes peuvent être contenus dans la bibliothèque
+d'éléments finis pour un problème d'élasticité ou de thermique ou
+bien, ils peuvent être des nouveaux programmes de calculs fournis par
+l'utilisateur.
+<P> Ce module crée la S.D. TAE à patir de S.D. d'entrée MAIL,
+COOR, MILI et FORC et sauvegarde la S.D. TAE sur mémoire
+secondaire (le support NFTAE de la S.D. TAE doit être strictement
+positif).
+<P> Tous les tableaux cités lors de la création des S.D. MILI et
+FORC doivent être présent lors de l'exécution de THENEW, ils
+doivent donc :
+<UL><LI> soit être associés à l'une des S.D. du module THENEW,
+<LI> soit être en mémoire centrale.
+</UL> 
+<P> Les sous-programmes utilisateurs (SPUVEL - SPUVTH), FORCEV et MILIEV doivent
+être présents lors de l'édition de lien du programme exécutable  qui appelle le module THENEW dès que
+MILI et/ou FORC les mentionnent.
+<P>
+<P> Sur des calculateurs vectoriels, cette étape de calcul est  
+vectorisable, cela suppose cependant d'avoir utilisé le mot clé
+COUL  lors de la réalisation du
+maillage.
+
+<P>
+   <H3><A NAME=SECTION04337200000000000000> Mise en oeuvre du module THENEW</A></H3>
+<P>
+    <H4><A NAME=SECTION04337210000000000000> Le programme d'appel : </A></H4>
+  <BR> 
+<UL><LI> <b> COMMON M(LM)</b>   déclaration du super-tableau  M de longueur  LM mots
+  <LI> <b> DOUBLE PRECISION DM</b> ou bien  <b> DOUBLE COMPLEX CM</b>
+   <LI> <b> CHARACTER*72 NOMFIC</b>  déclaration de la chaîne de caractères
+NOMFIC
+  <LI> <b> EQUIVALENCE (DM, M(1))</b> ou bien <b> EQUIVALENCE (CM,
+M(1))</b> <BR> alignement  entre les entiers et les double précision ou complexes
+  <LI> <b> CALL INITIS(M, LM, IMPRE, NNN)</b> <BR> 
+initialisation des COMMONS de  TRAVAIL <BR> 
+avec
+          <DL COMPACT><DT>IMPRE :
+<DD> (I) taux d'impression lors de l'exécution des modules
+            <DT>NNN :
+<DD> (I) taux d'impression des adressages  dans le
+super-tableau
+<P>
+ </DL>
+  <LI> <b> EXTERNAL ONMASS, ONRAID, ONSECM, ONCNTR,
+FORCEV,<BR>[4] MILIEV</b> <BR> 
+déclaration des paramètres procédures
+
+            <LI> <b> CALL TRUNIT(NFTAE)</b> <BR> 
+recherche d'un numéro d'unité logique
+libre (pour sauvegarder la S.D. TAE)
+            <LI> <b> CALL LIBCAR(NOMFIC)</b>  <BR> 
+nom du fichier de sauvegarde de la S.D. TAE
+   <LI> <b> CALL OUVRIS(NFFORC,NOMFIC,'UNFORMATTED',0)</b> <BR> 
+ouverture du fichier non formaté NOMFIC sur l'unité logique NFTAE
+<P>
+<LI> <b> CALL THENEW(M, XM, DM, NFMAIL, NIMAIL, <BR>[4] NFCOOR,  NICOOR,
+IEMILI,
+NFMILI, NIMILI, IEFORC, <BR>[4] NFFORC,  NIFORC, NFTAE,  NITAE,
+NTTAE, IOPT, NL, L1, L2, <BR>[4] NNTAE,  NPROV, NFPOBA,  
+NTHELA,  NFB0, NIB0, NFNDL1, <BR>[4] NINDL1,   LVECT, NOMCOU, 
+ONMASS, ONRAID, ONSECM, <BR>[4] ONCNTR,  FORCEV, MILIEV)</b>
+<DL COMPACT><DT>M, XM, DM :
+<DD> (I, R, D)  super-tableau de travail,
+   <DT>NFxxx, NIxxx :
+<DD> (I, I ) le support et le niveau de la S.D. xxx <BR> 
+(NFTAE <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img82.gif"><b> 1</b>   obligatoirement - sauvegarde sur fichier)
+<DT>IEMILI :
+<DD> (I) 1 si la S.D. MILI existe, 0 sinon 
+<DT>IEFORC :
+<DD> (I) 1 si la S.D. FORC existe, 0 sinon 
+<DT>NTTAE :
+<DD> (I) nombre de tableaux associés à la S.D. TAE
+<DT>IOPT :
+<DD> (I) option de calcul 
+<UL><LI> IOPT(1) =  0 si la matrice de masse n'est pas calculée, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img166.gif"><b> 0</b> sinon
+<LI> IOPT(2) = 0 si la matrice de rigidité n'est pas calculée, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img166.gif"><b> 0</b> sinon
+<LI> IOPT(3) = correspond au nombre de seconds membres calculés
+<LI> IOPT(4) =  0 si la matrice des contraintes n'est pas calculée, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img166.gif"><b> 0</b> sinon
+</UL>  
+<b> Remarque :</b>   la valeur de IOPT(I), si celle-ci est non nulle, peut donner des informations supplémentaires
+sur le calcul effectué. <BR> 
+Par exemple, lorsque l'on résout un problème de thermique à l'aide de l'élément TRIA 2P1D  <BR> 
+si IOPT(1) = 1 la matrice de masse est pleine sinon,<BR> 
+si IOPT(1) = 2 la matrice de masse est  diagonale.
+<DT>NL :
+<DD> (I) nombre de combinaisons linéaires masse raideur
+<DT>L1,L2 :
+<DD> (D) tableaux, de dimension NL, donnant les
+valeurs                  successives de L1 et L2 lorsqu'il existe
+des combinaisons linéaires masse raideur,
+<DT>NNTAE :
+<DD> (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif">) nom du tableau associé par programme à la S.D.
+TAE, il est utilisé lorsque NL est non nul (il contient L1 et L2),
+<DT>NPROV :
+<DD> (I) 1 si le problème traité et de type thermique, 2 si
+il est de type élastique,
+<DT>NFPOBA :
+<DD> (I) numéro d'unité logique du fichier, en accès direct, contenant 
+ les valeurs des fonctions de base aux points d'intégration ; 
+NFPOBA doit être initialisé à zéro
+si l'élément n'utilise pas le fichier POBA. 
+(pour plus de détails consultez le
+paragraphe <A HREF="node19.html#parcons_thenew">3.3.7</A> page <A HREF="node19.html#parcons_thenew"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+<DT>NTHELA :
+<DD> (I) indicateur pour la thermoélasticité<A NAME=3604>&#160;</A> (
+pour plus de détails consultez le paragraphe <A HREF="node19.html#parcons_thenew">3.3.7</A> 
+page <A HREF="node19.html#pagethermolasticit"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+<UL><LI> 0 : problème classique, pas de traitement thermoélastique<BR> 
+(NPROV = 1 ou 2)
+<LI> 1 : thermique et déformations initiales (NPROV = 1)
+<LI> 2 : élasticité et contribution thermique (NPROV = 2)
+<LI> 3 : élasticité, thermique et contraintes initiales (NPROV = 2)
+<LI> 4 : élasticité et contraintes initiales (NPROV = 2)
+</UL> 
+<DT>NF(NI)B0 :
+<DD> (I) numéro de support et niveau de la S.D. de type B
+contenant les déformations initiales ou la température,
+<DT>NF(NI)NDL1 :
+<DD> (I) numéro de support et niveau de la S.D. NDL1,
+cette S.D. décrit les degrés de liberté associé à chaque noeuds de la S.D. B0,
+<DT>LVECT :
+<DD>  (I) nombre maximum d'éléments
+traités simultanément (nombre d'éléments contenus dans une couleur),
+<DT>NOMCOU :
+<DD> (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif">) nom du tableau des couleurs. Le nombre d'éléments par couleur n'est 
+pas constant, il est donc nécessaire de disposer d'un tableau de couleurs. Celui-ci a été créé lorsque 
+le mot clé COUL a été utilisé (lors du maillage), et associé à la S.D. NOPO.
+<DT>ONMASS,ONRAID,ONSECM,ONCNTR :
+<DD> (S) passage en paramètre des  <BR>[4]
+programmes  de calcul
+des matrices de masse, rigidité, seconds membres et contraintes.
+Ceci permet de cibler le type de problème que l'on va   
+résoudre : élasticité 2D,
+3D ou autres. Cette façon de procéder évite d'obtenir des exécutables de taille 
+trop importante, (pour plus de détails consultez le
+paragraphe <A HREF="node19.html#parcons_thenew">3.3.7</A>   page <A HREF="node19.html#parcons_thenew"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>). 
+<DT>FORCEV,MILIEV : 
+<DD> (S) passage en paramètre des sous-programmes 
+<BR>[4] FORCEV
+et MILIEV (pour plus de détails consultez le
+paragraphe <A HREF="node19.html#parcons_thenew">3.3.7</A> page <A HREF="node19.html#parcons_thenew"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+<P>
+ </DL> 
+<LI> <b> CLOSE (NFTAE)</b>       fermeture du fichier de sauvegarde de la S.D. TAE 
+<LI> <b> IF (NFPOBA .NE. 0) CLOSE (ABS(NFPOBA))</b>     <BR> 
+fermeture du fichier POBA 
+  <LI>  appel d'autres modules ou fin du programme 
+</UL><H4><A NAME=SECTION04337220000000000000> Sous-programmes et fonctions supplémentaires : </A></H4>
+  <BR> 
+La présence (ou l'absence)  de sous-programmes supplémentaires est
+indiquée dans les S.D. MILI et FORC ; en fonction de la valeur du paramètre
+ITRAIT les sous-programmes suivants seront demandés :
+<DL COMPACT><DT>ITRAIT = 2 :
+<DD>   <BR> 
+la S.D. MILI indique que des données sont
+décrites à l'aide du sous-programme MILIEV,
+la S.D. FORC indique que des données sont
+décrites à l'aide du sous-programme FORCEV.
+<DT>ITRAIT = 3:
+<DD>   <BR> les sous-programmes utilisateurs SPUVEL ou SPUVTH
+sont utilisés pour décrire des données.
+<P>
+ </DL> 
+Tous ces sous-programmes doivent être programmés par l'utilisateur et édités
+avec le programme d'appel THENEW.
+<P>
+<H4><A NAME=SECTION04337230000000000000> Les fichiers et bibliothèques  nécessaires</A></H4>
+ : <A NAME=parficnes_thenew>&#160;</A> <BR> 
+<P> Les fichiers contenant les structures de données (ils ne sont pas
+tous nécessaires car ils peuvent résider en mémoire centrale) :
+NFMAIL,  NFCOOR,  NFMILI,  NFFORC,  NFNDL1,  NFB0
+<P> Le fichier contenant la S.D. de sortie NFTAE (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img82.gif">1)
+<P> Le fichier POBA<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> nommé pobn.direct sous UNIX)</I></FONT> si il est
+utilisé par les éléments finis avec lesquels on travaille 
+(pour plus de détails consultez le
+paragraphe <A HREF="node19.html#parcons_thenew">3.3.7</A> page <A HREF="node19.html#parcons_thenew"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+<P>
+<P> Les bibliothèques Modulef utilisées par ce module sont :
+<UL><LI> <b> cosd, utsd, utii, u</b>_<i> nom de la machine</i>,
+<LI> <b> zzzz_mod</b> (les sous-programmes FORCEV, MILIEV et les
+sous-programmes utilisateurs),
+<LI> <b> elas, ela2, ela3, elcp</b>, les bibliothèques dédiés aux
+problèmes d'élasticité,
+<LI> <b> ther</b>, bibliothèque dédiée aux problèmes thermiques,
+<LI> et/ou toutes les autres bibliothèques personnelles dédiées
+à un autre type de problèmes.
+</UL>
+<P>
+Pour effectuer une édition de lien avec le module THENEW,
+il est nécessaire, sur certaines machines, d'ordonner les
+bibliothèques de la façon suivante : <BR> 
+<b> cosd</b>  - <b> elas</b> - <b> elcp</b> - <b> ther</b> - <b> ela2</b> - <b> ela3</b> - 
+<b> utsd</b> - <b> zzzz_mod</b> - <BR>[4]<b> utii</b>
+- <b> u</b>_<i> nom de la machine</i>, <BR> 
+(ceci afin de respecter les
+appels des modules entre les différentes bibliothèques)
+<P>
+    <H4><A NAME=SECTION04337240000000000000> Les tableaux associés : </A></H4>
+ <BR>
+<P>
+Si NNTAE est non nul on lira NNTAE tableaux sur des cartes de
+données.<BR> 
+<b> Pour</b> I de 1 à  NTTAE,
+<UL><LI> <b> NOM :</b> nom du tableau ;
+  <LI> <b> TYPE :</b> type du tableau (1 : entier, 2 : réel, 3 : logique, 4 : caractère, 5 : réel
+     double précision, 6 : complexe, 7 : complexe double précision );
+  <LI>  <b> NBREMO :</b> nombre de <b> mots</b> du tableau (et non pas nombre de variables) ;
+  <LI>  lecture des L mots du tableaux, si L1 est le nombre de variables, 
+    <b> L = </b><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> * L1 </b> où
+    <DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 1</b>
+<DD>  si le type du tableau est  1, 2, 3 ou 4
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 2</b>
+<DD>  si le type du tableau est  5 ou 6
+       <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif"><b> = 4</b>
+<DD>  si le type du tableau est  7
+<P>
+ </DL>
+  <LI> <b> CONTENU: </b> Commentaire de 18 mots de 4 caractères sur le contenu du I-ème tableau
+</UL>
+<b> Fin Pour</b> <BR> 
+<P>
+<P>
+    <H3><A NAME=SECTION04337300000000000000> Conseils d'utilisation</A></H3>
+ <A NAME=parcons_thenew>&#160;</A>
+<UL><LI> Les paramètres ONMASS, ONRAID, ONSECM, ONCNTR :
+suivant la nature 
+des problèmes que vous résolvez vous pouvez sélectionner
+les procédures de calcul des matrices et seconds membres
+élémentaires suivantes :
+    <UL><LI> thermique : TNCNTR, TNMASS, TNRAID, TNSECM 
+         <LI> élasticité 2D ou axisymétrique : E2CNTR, E2MASS,
+E2RAID,  E2SECM 
+         <LI> élasticité 3D : E3CNTR, E3MASS, E3RAID, E3SECM 
+         <LI> élasticité (éléments de plaques, coques,
+poutres, barres, raccords) :  <BR>[4]
+ EACNTR, EAMASS, EARAID, EASECM 
+    </UL> 
+Cette sélection permet lors de l'édition de lien
+de produire des programmes exécutables de taille réduite ; en
+effet, les bibliothèques nécessaires sont alors uniquement celles qui
+correspondent au type de problème concerné.
+<P>
+       <LI> Le fichier POBA<A NAME=3668>&#160;</A> : il contient la valeur des polynômes de
+bases aux points d'intégration, ce fichier est utilisé uniquement
+par  certains
+éléments finis. Pour savoir si il est nécessaire ou non, il suffit
+de consulter les fiches techniques des éléments finis avec
+lesquels on travaille.<BR> 
+Ce fichier est <b> en accès direct</b> donc, d'après les normes de programmation 
+<BR>[4] Modulef,
+après son ouverture (CALL OUVRIS), son numéro d'unité logique (NFPOBA) 
+ doit être négatif ;
+la séquence d'ouverture, d'utilisation de fermeture de ce fichier est la suivante ;
+<PRE>   ......                    
+   INTEGER LPAGE,IINFO,NFPOBA
+   CHARACTER*80 NOMFIC,KINFO
+   ......
+   NOMFIC = KINFO('POBN') 
+   LPAGE = 256 
+   CALL TRUNIT(NFPOBA)
+   CALL OUVRIS(NFPOBA, NOMFIC, 'DIRECT,OLD', LPAGE*IINFO('RECL'))
+   NFPOBA = - NFPOBA
+   ......
+   CALL THENEW(......, NFPOBA, ......)
+   ......
+   CALL CLOSE(ABS(NFPOBA))
+   ......
+</PRE>
+<P>
+Ce fichier  est  créé lors de l'installation
+de la bibliothèque en exécutant la cible POBN du Makefile
+d'installation (cf [<A HREF="node49.html#bibguide1"><A NAME=tex2html126 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>]).
+<P>
+     <LI> NOMCOU : le tableau des couleurs<A NAME=3671>&#160;</A>, surtout utilisé sur
+des  machines 
+vectorielles,  permet de traiter plusieurs éléments 
+simultanément. Pour cela il est nécessaire que
+tous les éléments  d'une même couleur soient disjoints.
+Cette condition est
+réalisé par le mot clé COUL lors  de
+la  création du
+maillage, en effet
+celui-ci renumérote les
+éléments dans ce sens. <BR> 
+ LVECT correspond au nombre maximum d'élément dans une 
+couleur. La valeur de LVECT  dépend du calculateur sur
+lequel on travaille, pour une vectorisation efficace sur CRAY, 
+LVECT doit être un multiple de 64.
+<P>
+<P> Si la machine est non vectorielle LVECT peut être différent 
+de 1 sans qu'il soit  nécessaire  d'utiliser lors de 
+la création du maillage
+le mot clé COUL. Dans ce cas de figure,
+cela  permet, lors de la sauvegarde de la S.D. TAE, d'effectuer moins
+d'accès  fichier et donc, d'obtenir un gain de temps assez appréciable.
+<P>
+<LI> La thermoélasticité<A NAME=3672>&#160;</A><A NAME=pagethermolasticit>&#160;</A>, 
+le paramètre NTHELA précise la nature du problème, en particulier la
+ thermoélasticité.
+Cette option n'est pas disponible pour tous les éléments finis, les fiches techniques des éléments finis
+ précisent ce point. La thermoélasticité apparaît dans les problèmes de type thermique ou élastique :
+<UL><LI> <i> rien</i> (NTHELA = 0) problème classique,
+<LI> <b> en thermique</b> (NTHELA = 1), les données supplémentaires à fournir sont :
+<UL><LI>  les déformations initiales en tous les  noeuds  du maillage, elle seront lues
+dans une S.D. de type B (les paramètres NFB0 et NIB0 du module THENEW correspondent au numéro de support et
+au niveau de cette S.D), cette S.D. doit être en simple précision,
+<LI> le coefficient de couplage élastique <b> c</b>, cette donnée est transmise à l'aide de la S.D. MILI,
+</UL>
+<LI> <b> en  élasticité</b> (NTHELA = 2, 3 ou 4) le paramètre NTHELA  permet d'indiquer
+si il existe une contribution thermique (NTHELA = 2), 
+des contraintes initiales (NTHELA = 4) ou les deux (NTHELA = 3) ;
+les données supplémentaires à fournir sont :
+<UL><LI> (NTHELA = 2, 3) la température initiale en chaque noeuds du maillage, elle sera lue  
+dans une S.D. de type B (les paramètres NFB0 et NIB0 du module THENEW correspondent au numéro de support et
+au niveau de cette S.D), cette S.D. doit être en double précision,
+<LI> (NTHELA = 2, 3) le coefficient de dilatation <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img124.gif">,  cette donnée est transmise à l'aide de la S.D. MILI
+<LI> (NTHELA = 3, 4) le tenseur des contraintes initiales<A NAME=3684>&#160;</A> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img167.gif">, cette donnée est transmise 
+à l'aide de la S.D. FORC.
+
+ </UL></UL>  
+Lorsque l'on utilise es déformations ou la température initiale contenus dans la S.D. B 
+et que le nombre de degré de liberté par noeud n'est pas constant alors  la S.D. NDL1
+permet de décrire les degrés de liberté associés à chaque noeuds (les paramètres NFNDL1 et NINDL1
+ du module THENEW correspondent au numéro de support et
+au niveau de cette S.D.)
+<P>
+</UL><H3><A NAME=SECTION04337400000000000000> Exemple d'utilisation de THENEW</A></H3>
+<P>
+<P> Nous  reprenons l'exemple d'élasticité 2D  <A HREF="node19.html#eqpbelas1">3.3</A>
+décrit page <A HREF="node19.html#eqpbelas1"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>.
+<P> On considère deux cas de figures :
+<UL><LI> LVECT = 1,
+<LI> LVECT = 32,
+</UL> 
+et on compare les résultats (temps de calcul).   <BR> 
+<P> Le programme d'appel est le suivant :
+{ 
+<PRE>     1	      PROGRAM TEENE
+     2	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     3	C   BUT : CREATION D'UNE S.D. TAE
+     4	C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     5	C   PROGRAMMEUR : P. PATE     INRIA - SIMULOG  92
+     6	C  ....................................................................
+     7	      CHARACTER*72 NOMFIC,NOMCOU*4
+     8	      INTEGER IOPT(4),NZNOPO(19)
+     9	      DOUBLE PRECISION DM,L1(1),L2(1)
+    10	      PARAMETER (LM = 200000)
+    11	      COMMON M(LM)
+    12	      EQUIVALENCE (M(1),DM)
+    13	      EXTERNAL ENMASS,ENRAID,ENSECM,ENCNTR,FORCEV,MILIEV
+    14	C
+    15	  140 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. COOR ?')             #F     
+    16	  150 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. MAIL ?')             #F     
+    17	  160 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. MILI ?')             #F     
+    18	  170 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. FORC ?')             #F     
+    19	  180 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. TAE  ?')             #F     
+    20	  190 FORMAT(' -- NOM DU TABLEAU DES COULEURS (NOMCOU) OU VIDE ',/      #F
+    21	     +       '     ET LONG MAX DES VECTEURS (LVECT)')                   #F
+    22	C
+    23	C 140 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. COOR ?')             #GB     
+    24	C 150 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. MAIL ?')             #GB     
+    25	C 160 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. MILI ?')             #GB     
+    26	C 170 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. FORC ?')             #GB     
+    27	C 180 FORMAT(' -- NOM DU FICHIER CONTENANT LA S.D. TAE  ?')             #GB     
+    28	C 190 FORMAT(' -- NOM DU TABLEAU DES COULEURS (NOMCOU) OU VIDE ',/      #GB
+    29	C    +       '     ET LONG MAX DES VECTEURS (LVECT)')                   #GB
+    30	C
+    31	C    INITIALISATION
+    32	C    --------------
+    33	      NNN = 0
+    34	      IMPRE = 3
+    35	      CALL INITIS(M,LM,IMPRE,NNN)
+    36	      IMPRIM = IINFO('I')
+    37	C
+    38	C    OUVERTURE DES FICHIERS CONTENANT LES S.D.E COOR MAIL MILI FORC
+    39	C    --------------------------------------------------------------
+    40	 2    WRITE (IMPRIM,140)
+    41	      CALL LIBCAR(NOMFIC)
+    42	      CALL TRUNIT (NFCOOR)
+    43	      CALL OUVRIR(NFCOOR,NOMFIC,'OLD,UNFORMATTED',0,IOSTAT)
+    44	      IF (IOSTAT.NE.0) GOTO 2 
+    45	      NICOOR = 1
+    46	C
+    47	 3    WRITE (IMPRIM,150)
+    48	      CALL LIBCAR(NOMFIC)
+    49	      CALL TRUNIT (NFMAIL)
+    50	      CALL OUVRIR(NFMAIL,NOMFIC,'OLD,UNFORMATTED',0,IOSTAT)
+    51	      IF (IOSTAT.NE.0) GOTO 3
+    52	      NIMAIL = 1
+    53	C
+    54	 4    WRITE (IMPRIM,160)
+    55	      CALL LIBCAR(NOMFIC)
+    56	      CALL TRUNIT (NFMILI)
+    57	      CALL OUVRIR(NFMILI,NOMFIC,'OLD,UNFORMATTED',0,IOSTAT)
+    58	      IF (IOSTAT.NE.0) GOTO 4
+    59	      NIMILI = 1
+    60	      IEMILI = 1
+    61	C
+    62	 5    WRITE (IMPRIM,170)
+    63	      CALL LIBCAR(NOMFIC)
+    64	      CALL TRUNIT (NFFORC)
+    65	      CALL OUVRIR(NFFORC,NOMFIC,'OLD,UNFORMATTED',0,IOSTAT)
+    66	      IF (IOSTAT.NE.0) GOTO 5
+    67	      NIFORC = 1
+    68	      IEFORC = 1
+    69	C     
+    70	C    OUVERTURE DU FICHIER CONTENANT LA S.D.S. TAE 
+    71	C    --------------------------------------------
+    72	 6    WRITE (IMPRIM,180)
+    73	      CALL LIBCAR(NOMFIC)
+    74	      CALL TRUNIT (NFTAE)
+    75	      CALL OUVRIR(NFTAE,NOMFIC,'UNFORMATTED',0,IOSTAT)
+    76	      IF (IOSTAT.NE.0) GOTO 6
+    77	      NITAE = 1
+    78	      NTTAE = 0
+    79	C
+    80	      WRITE (IMPRIM,190)
+    81	      CALL LIBCAR(NOMCOU)
+    82	      CALL LIBENT(LVECT)
+    83	C
+    84	C
+    85	C    ON CALCULE LA MATRICE DE RIGIDITE  ELEMENTAIRE
+    86	C    ET LE SECOND MEMBRE  - PAS DE 2 COMBINAISON LINEAIRE
+    87	C    MASSE RAIDEUR
+    88	      IOPT(1) = 0
+    89	      IOPT(2) = 1
+    90	      IOPT(3) = 1
+    91	      IOPT(4) = 0
+    92	      NL = 0
+    93	C
+    94	C    PROBLEME D'ELASTICITE CLASSIQUE
+    95	      NTHELA = 0
+    96	      NPROV = 2
+    97	C
+    98	      NFPOBA = 0
+    99	      NFB0   = 0
+   100	      NIB0   = 0
+   101	      NFNDL1 = 0
+   102	      NINDL1 = 0
+   103	C      
+   104	      CALL THENEW(M,M,M,NFMAIL,NIMAIL,NFCOOR,NICOOR,IEMILI,
+   105	     +            NFMILI,NIMILI,IEFORC,NFFORC,NIFORC,NFTAE,
+   106	     +            NITAE,NTTAE,IOPT,NL,L1,L2,NNTAE,NPROV,NFPOBA,
+   107	     +            NTHELA,NFB0,NIB0,NFNDL1,NINDL1,LVECT,NOMCOU,
+   108	     +            ENMASS,ENRAID,ENSECM,ENCNTR,FORCEV,MILIEV)
+   109	C
+   110	C    IMPRESSION DE LA S.D. TAE
+   111	C    -------------------------
+   112	      CALL IMTAE(M,NFTAE,NITAE,3)
+   113	C
+   114	C    FERMETURE DE FICHIERS
+   115	C    ---------------------
+   116	      CLOSE(NFMAIL)
+   117	      CLOSE(NFCOOR)
+   118	      IF ( IEMILI .NE. 0 ) CLOSE(NFMILI)
+   119	      IF ( IEFORC .NE. 0 ) CLOSE(NFFORC)
+   120	      CLOSE(NFTAE)
+   121	      IF ( NFB0 .NE. 0 ) CLOSE(NFB0)
+   122	      IF ( NFPOBA .NE. 0 ) CLOSE(ABS(NFPOBA))
+   123	      IF ( NFNDL1 .NE. 0 ) CLOSE(NFNDL1)
+   124	      END
+</PRE>
+}
+Quelques remarques sur ce programme :
+<UL><LI> ligne 12 : mise en équivalence du super-tableau M avec le
+super-tableau en double précision pour aligner avec les entiers les réels
+double précision ;
+<LI> ligne 13 : déclaration en EXTERNAL des procédures de calcul des
+matrices élémentaires et des sous-programmes FORCEV et MILIEV,
+ces procédures sont passées en paramètre lors de l'appel de THENEW ; 
+<LI> lignes 40 à 68 : ouverture des fichiers contenant les S.D.
+d'entrée (COOR, MAIL, MILI et FORC) ; ces fichiers ne sont pas
+formatés ;
+<LI> lignes 72 à 78 : ouverture du fichier contenant  la S.D. de
+sortie TAE, on indique qu'elle ne contient aucun tableau associé
+(NTTAE = 0) ;
+<LI> lignes 88 à 92  : initialisation du tableau IOPT, on calculera
+uniquement la matrice élémentaire de rigidité (IOPT(2) = 1) et
+un seul  second membre (IOPT(3) = 1), il n'y a aucune combinaison
+linéaire masse raideur (NL = 0) ;
+<LI> lignes 95 à 96 : initialisation des variables indiquant le type
+de problème résolu, problème de type élastique (NPROV = 2)
+classique (NTHELA = 0) ;
+<LI> lignes 98 à 102 : informations sur l'utilisation d'autres
+fichiers : le fichier POBA n'est pas utilisé (NFPOBA = 0), ni les S.D.
+NDL1 (NFNDL1 = 0) et B0 (NFB0 = 0) ;
+<LI> ligne 104 : appel de THENEW ;
+<LI> ligne 112 : impression de la S.D. TAE ;
+<LI> lignes 116 à 123 : fermeture des fichiers qui ont été ouverts
+en  début de programme. 
+</UL> 
+Sur Sun4, pour un maillage assez
+fin (456 éléments),
+on remarque que, lorsque
+l'on travaille avec LVECT différent de 1, le temps de calcul est environ 
+3 à 4  fois  moins
+important. <BR> 
+Sur Cray 2, on peut obtenir un temps
+de calcul 15 à 20 fois plus petit.
+ 
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html601 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html605 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html607 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html609 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html610 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html608 HREF="node20.html"> Conditions aux limites Forcées</A>
+<B>Sup.: </B> <A NAME=tex2html606 HREF="node16.html"> Calcul des tableaux élémentaires</A>
+<B> Préc.: </B> <A NAME=tex2html602 HREF="node18.html">3.2 Les modules THERCT et ELASCT</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

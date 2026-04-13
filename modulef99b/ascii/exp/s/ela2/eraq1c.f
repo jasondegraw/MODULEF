@@ -1,0 +1,45 @@
+      SUBROUTINE ERAQ1C(M,NOCAL,NOTELM,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  NDSDE,R,Z,SURFAM,LSURFM,NFPOBA,LCPT,AE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DE LA MATRICE DE RAIDEUR DE L ELEMENT QUAD AQ1C
+C ----  QUADRANGLE Q1 AXISYMETRIQUE ISOPARAMETRIQUE THERMO-ELASTIQUE
+C
+C PARAMETRES : VOIR BROCHURE 95
+C ----------
+C ......................................................................
+      DOUBLE PRECISION SURFAM,AE
+      DIMENSION M(*),R(*),Z(*),SURFAM(*),AE( *),NOTELM(*)
+      DATA IA2Q13/0/
+C
+      N2Q13 = ICHAR4('2Q13')
+      NTYTA = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+      NMMAST = 36 * NBREMO
+      NSTOC  = 1
+C
+      IF(NOCAL.LE.1) THEN
+        NINDI  = 1
+        LSURFM = 10 * NBREMO
+        RETURN
+      ENDIF
+C
+      IF(LCPT-1) 3 , 3 , 4
+C
+    3 CALL FINDEL(M,NTYTA,N2Q13,IA2Q13,NFPOBA)
+      GOTO 5
+C
+C     RECHERCHE DE L ADRESSE DES TABLEAUX 2Q13 ET DQ13 DANS M
+C
+    4 CALL FINDIA(N2Q13,IA2Q13)
+      IF(IA2Q13 .LE. 0) GOTO 3
+C
+    5 NBPOLY = M(IA2Q13 + 1)
+      NPI    = M(IA2Q13 + 2)
+      IAPOID = IA2Q13 +6
+      IAQ13  = IAPOID + NBREMO * NPI
+      IADQ13 = IAQ13  + NBREMO * NPI * NBPOLY
+C
+      CALL ERAQ1X(NBPOLY,NPI,M(IAPOID),M(IAQ13),M(IADQ13),
+     +           SURFAM,NDSDE,R,Z,NOTELM,AE)
+C
+      END

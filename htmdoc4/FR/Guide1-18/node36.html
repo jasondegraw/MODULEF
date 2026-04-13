@@ -1,0 +1,335 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>9.2 Les subroutines non-portables</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="9.2 Les subroutines non-portables">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html625 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html631 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html633 HREF="node37.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html635 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node36.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node36.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node36.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html634 HREF="node37.html"> Sélection des périphériques graphiques</A>
+<B>Sup.: </B> <A NAME=tex2html632 HREF="node34.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html626 HREF="node35.html"> Liste des bibliothèques MODULEF - </A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05520000000000000000>9.2 Les subroutines non-portables</A></H1>
+  <A NAME=secnonport>&#160;</A>
+<P>
+<P>
+<P>
+La partie non portable de Modulef est aussi réduite que possible (quelques
+sous-programmes). Si une version a déjà été programmée pour votre machine,
+c'est cette version qui vous utiliserez (ex: Sun). Sinon, une
+bibliothèque de nom <tt> u_mod</tt> est fournie à titre d'exemple, mais il est
+nécessaire de l'adapter à votre site.<BR>
+<P>
+Cette partie non portable comprend les sous-programmes BIP, EXEC, MAJUSC, <BR> MINUSC,
+NOMFSD, OUVRIR, RETPAG, TILT, TRUNIT, et les &quot;fonctions INFO&quot;:
+<P>
+<UL><LI> Subroutine <b> EXEC</b>:
+<P>
+<PRE>      SUBROUTINE EXEC(COM)
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : EXECUTER UNE COMMANDE DU SYSTEME HOTE
+C
+C EXEMPLE : CALL EXEC('ls') IMPRIME LA LISTE DES FICHIERS
+C           SOUS SYSTEME MULTICS
+C
+C PARAMETRE D'ENTREE
+C     COM : CHAINE CONTENANT LA COMMANDE
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*(*) COM
+</PRE>
+<P>
+  <LI> Function <b> MAJUSC</b>:
+<P>
+Si l'ordinateur, de manière interne, code les caractères en ASCII, il suffit
+de conserver la version fournie:
+<P>
+<PRE>      CHARACTER*1 FUNCTION MAJUSC(C)
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : TRANSFORMER UNE LETTRE MINUSCULE EN MAJUSCULE
+C VERSION ASCII
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*1 C
+      I = ICHAR(C)
+      IF (97.LE.I .AND. I.LE.122) THEN
+         MAJUSC = CHAR(I-32)
+      ELSE
+         MAJUSC = C
+      ENDIF
+      END
+</PRE>
+<P>
+  <LI> Function <b> MINUSC</b>:
+<P>
+ L'inverse de la fonction <b> MAJUSC</b>.
+<P>
+  <LI> Function <b> NOMFSD</b> :
+<P>
+Cette fonction crée un nom de fichier pour une 
+Structure de Données (S.D.) Modulef,
+à partir d'un nom générique (éventuellement 
+blanc) et du type de la S.D. :
+<P>
+<PRE>      CHARACTER*80 FUNCTION NOMFSD(NOMGER,NOMSD)
+C *********************************************************************
+C BUT : CREER UN NOM GENERIQUE
+C ----
+C       NOMGER : NOM GENERIQUE
+C       NOMSD  : NOM DE LA S.D
+C *********************************************************************
+      CHARACTER*(*) NOMSD,NOMGER,NOM*256
+</PRE>
+<P>
+Cette fonction est portable si le nom du fichier a la forme: <b> NOMGER.NOMSD</b>
+<P>
+  <LI> Subroutine <b> OUVRIR</b>:
+<P>
+L'expérience montre que l'ordre OPEN de Fortran 77 n'est pas totalement
+portable. Nous avons donc défini le sous-programme OUVRIR, qui peut demander
+quelques modifications sur un nouveau site :
+<P>
+<PRE>      SUBROUTINE OUVRIR(UNIT,FILE,SPEC,RECL,IOSTAT)
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     OUVRIR UN FICHIER   (OPEN)
+C     APRES UN APPEL A OUVRIR, TESTER IOSTAT (SINON APPELER OUVRIS)
+C
+C     LES CONVENTIONS SONT CELLES DE LA NORME FORTRAN 77, A PART
+C     L'EXTENSION SUIVANTE : SI SPEC CONTIENT 'OLD' ET 'DIRECT',
+C     ET SI RECL=0, ALORS LE FICHIER EST OUVERT AVEC LA LONGUEUR
+C     D'ENREGISTREMENT DONNEE LORS DE SA CREATION
+C
+C PARAMETRES D'ENTREE :
+C     UNIT   : NUMERO D'UNITE DU FICHIER
+C     FILE   : NOM DU FICHIER
+C              SI FILE=' ', OPEN SANS SPECIFIEUR FILE=...
+C     SPEC   : LISTE DE SPECIFIEURS   (EX: 'OLD,DIRECT,UNFORMATTED')
+C     RECL   : LONGUEUR D'UN ENREGISTREMENT
+C              SI RECL=0, OPEN SANS SPECIFIEUR RECL=...
+C
+C PARAMETRES DE SORTIE :
+C     IOSTAT : CODE D'ETAT DU SYSTEME D'ENTREES/SORTIES
+C              IOSTAT = 0 SI AUCUNE ERREUR N'EST SURVENUE
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+<LI> Function <b> RETPAG</b>:
+<P>
+<PRE>      SUBROUTINE RETPAG(IUNIT,NUMENR,BUF,LPAGE,NBPAGE)
+C**********************************************************************
+C     BUT : SOUS PROGRAMME NON PORTABLE PERMETTANT DE BALAYER UN  
+C    ------ FICHIER EN ACCES DIRECT JUSQU'A LA FIN DU FICHIER
+C           ATTENTION IL N'Y A AUCUNE VERIFICATION DU TYPE D'ERREUR
+C**********************************************************************
+C     MOTIVATION : SOUS UNIX LA FIN DE FICHIER EST REPERE PAR L'OPTION 
+C     ------------ END = , ALORS QUE SOUS MULTICS LES OPTIONS  
+C                  REC = , ET END = SONT INCOMPATIBLES . 
+C**********************************************************************
+C      EN ENTREE : 
+C      -----------
+C         IUNIT  : NUMERO D'ETIQUETTE LOGIQUE
+C         NUMENR : NUMERO DE L'ENREGISTREMENT A LIRE
+C             SI NUMENR EST &lt; 0 ON BALAYE LE FICHIER POUR RETOURNER LE
+C              NOMBRE DE PAGE DE CELUI CI SINON ON LIT L'ENREGISTREMENT
+C              NUMRENG DANS LE BUFFER BUF      
+C         LPAGE  : LONGUEUR DU TABLEAU BUF    
+C      EN SORTIE :
+C      -----------
+C         BUF    : CONTENU DE L'ENREGISTREMENT SI NUMREN &gt;0
+C                VIDE SINON
+C         NBPAGE : NOMBRE DE PAGE SI NUMREG &lt;=0
+C               VIDE SINON
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     VERSION UNIX
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      DIMENSION BUF(LPAGE)
+C
+      IF (NUMENR .GT. 0) THEN
+        READ (IUNIT,REC=NUMENR,ERR=150,END=150) BUF
+  150   CONTINUE     
+      ELSE
+        NBPAGE = 1
+  200   READ (IUNIT,REC=NUMERR,ERR=150,END=250) BUF
+        NBPAGE = NBPAGE + 1
+        GOTO 200
+  250   CONTINUE     
+        NBPAGE = NBPAGE - 1
+      ENDIF
+      RETURN
+      END
+</PRE>
+<P>
+<LI> Subroutine <b> TILT</b>:
+<P>
+Ce sous-programme est appelé par ARRET ou d'autres sous-programmes, afin
+d'avorter une exécution Modulef.
+Plusieurs implémentations sont possibles :
+<UL><LI> Ne pas programmer TILT : lorsque le système voudra exécuter le
+sous-programme TILT qui
+n'existe pas, il provoquera une interruption.
+<LI> Programmer TILT de manière à ce qu'il provoque à l'exécution une
+erreur-système quelconque (division par zéro ou erreur plus adéquate) et, si
+possible, qu'il imprime la pile des appels (en batch) ou active un debogueur
+symbolique (en interactif).
+</UL>
+<P>
+<LI> Subroutine <b> TRUNIT</b>:
+<P>
+Ce sous-programme, lui aussi, n'est pas tout à fait portable :
+<P>
+<PRE>      SUBROUTINE TRUNIT(UNIT)
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     TROUVER UN NUMERO D'UNITE LIBRE, C'EST-A-DIRE CONNECTE A AUCUN
+C     FICHIER. CE SOUS-PROGRAMME PRECEDE SOUVENT LE S.P. OUVRIR
+C
+	C PARAMETRES DE SORTIE :
+C     UNIT   : NUMERO D'UNITE DU FICHIER
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+<LI> Functions <b> INFO</b>:
+<P>
+Il s'agit des 4 fonctions IINFO (de type INTEGER), RINFO (REAL), DINFO (DOUBLE
+PRECISION), et KINFO (CHARACTER*80). Ces fonctions permettent aux programmes
+d'accéder à des informations générales (numéro d'unité
+de l'imprimante, plus petit
+nombre flottant positif, nom de l'utilisateur, ...) sans avoir recours à des
+COMMON.
+<P>
+L'adaptation de ces fonctions consiste à lire la version fournie  (u_mod)
+avec un éditeur de textes, et à la modifier légèrement d'après les
+commentaires insérés dans chaque fonction. Par exemple, la fonction IINFO
+a l'aspect suivant :
+<P>
+<PRE>      INTEGER FUNCTION IINFO(MOTCLE)
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     RETOURNER UNE INFORMATION DE TYPE INTEGER
+C
+C PARAMETRE D'ENTREE :
+C     MOTCLE  : NATURE DE L'INFORMATION A RETOURNER, EN CLAIR
+C++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*(*) MOTCLE
+C
+      COMMON /TRAVA1/ PADTR1(29),IMPRE,PADTR2(3)
+      COMMON /UNITES/ LECTEU,IMPRIM,INTERA,NFNEWS,NFSAUV,PADUNI(27)
+      REAL PADTR1,PADTR2,PADUNI
+      INTEGER LECTEU,INTERA,IMPRIM,NFNEWS,NFSAUV,IMPRE
+C------------------------------------------------
+C--  MODIF 13/10/93 
+C-- F.HECHT ET E.SALTEL POUR QUE LES COMMONS 
+C--    SOIENT TOUJOURS INITIALISES
+C------------------------------------------------
+      INTEGER COUNTK
+      SAVE COUNTK 
+      DATA COUNTK /0/
+      IF(COUNTK.EQ.0) THEN
+C---     INIT DE INFO 
+        LECTEU = 5
+        IMPRIM = 6
+        INTERA = 0
+        NFNEWS = 99
+        NFSAUV =0
+        IMPRE = 1
+        COUNTK = 1
+      ENDIF
+C
+C 1. PARTIE PORTABLE
+C ------------------
+C
+      IF (MOTCLE .EQ. ...) THEN
+         ...
+      ELSE IF (MOTCLE .EQ. ...) THEN
+         ...
+C
+C 2. PARTIE NON PORTABLE
+C ----------------------
+C
+C NUMERO D'UNITE INITIAL DU LECTEUR
+      ELSE IF (MOTCLE .EQ. 'LECTEUR INITIAL') THEN
+         IINFO = 5
+         ...
+C
+C ERREUR
+      ELSE
+         WRITE (IMPRIM,*) 'IINFO : MOT-CLE INCONNU : ', MOTCLE
+         IINFO = 0
+      END IF
+      END
+</PRE>
+<P>
+Ici, la partie 1 ne doit évidemment pas être modifiée,
+mais il faut examiner la partie 2. Dans notre exemple, changer
+éventuellement le numéro initial du lecteur <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> 
+Rappelons que l'utilisateur a la possibilité,
+en cours d'exécution, de modifier le numéro du lecteur : utiliser pour cela la
+commande !LECTEUR (cf. [<A HREF="node65.html#mod_1"><A NAME=tex2html36 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>]).)</I></FONT>
+remplacer le 5, valable sur Multics et de nombreuses autres machines,
+par la valeur adéquate (par exemple 105
+sous SIRIS 8). Les valeurs retournées par les fonctions INFO peuvent être
+obtenues par une simple affectation de constante, mais aussi par un appel
+au système (obtention du temps CPU, ...).
+Si une telle valeur est difficile à obtenir sur la machine hôte,
+donner une valeur quelconque, par exemple 'DUPONT' pour le nom de
+l'utilisateur. <BR>
+<P>
+Les mots-clés définis à ce jour sont :
+<P>
+<PRE>DOUBLE PRECISION FUNCTION DINFO(MOTCLE)
+   'PETIT'   'GRAND'   'PRECISION'   'HORLOGE'   'DELTA HORLOGE'
+   'CPU'   'DELTA CPU'
+INTEGER FUNCTION IINFO(MOTCLE)
+   'I'   'IMPRIMANTE'   'L'   'LECTEUR'   'INTERACTIVITE'
+   'NOUVELLES'   'SAUVEGARDE'   'BAVARD'   'LANGUE'
+   'LECTEUR INITIAL'   'IMPRIMANTE INITIALE'   'REEL2'   'RECL'
+   'UNITE RECL'   'INTERACTIVITE INITIALE'   'GRAND'
+CHARACTER*80 FUNCTION KINFO(MOTCLE)
+   'TITRE'   'MACHINE'   'DATE'   'HEURE'   'UTILISATEUR'
+   'POBA'   'PRE_HELP'   'SYMD'   'TESD'   'HELP '   'SYMD '   'PROC'
+REAL FUNCTION RINFO(MOTCLE)
+   'PETIT'   'GRAND'   'PRECISION'
+</PRE>
+<P>
+</UL>
+<P>
+<P>
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html625 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html631 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html633 HREF="node37.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html635 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node36.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node36.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node36.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html634 HREF="node37.html"> Sélection des périphériques graphiques</A>
+<B>Sup.: </B> <A NAME=tex2html632 HREF="node34.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html626 HREF="node35.html"> Liste des bibliothèques MODULEF - </A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

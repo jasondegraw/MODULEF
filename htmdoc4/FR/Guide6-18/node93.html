@@ -1,0 +1,157 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>7.4 Manipulations de base</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="7.4 Manipulations de base">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1663 HREF="node92.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1669 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1671 HREF="node94.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1673 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1674 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node93.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node93.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node93.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1672 HREF="node94.html">7.5 Conversions</A>
+<B>Sup.: </B> <A NAME=tex2html1670 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1664 HREF="node92.html">7.3 Affichages particuliers</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05740000000000000000>7.4 Manipulations de base</A></H1>
+<P>
+<PRE>     SUBROUTINE GENPLY(R, A, N, T)
+     INTEGER N
+     REAL R, A, T(2, N+1)
+</PRE>
+<P>
+ Produit, dans T, N+1 couples (X, Y) définissant un<A NAME=3115>&#160;</A> polygone de N côtés centré à l'origine,
+de rayon R et d'angle A.      <P>
+<P>
+<PRE>      SUBROUTINE ARC3P(P1, P2, P3, RES)
+      REAL P1(2), P2(2), P3(2), RES(5)
+</PRE>
+<P>
+Calcul d'un arc de<A NAME=3116>&#160;</A> cercle passant par 3 points P1, P2, P3 en les joignant dans cet ordre.     <P>
+<P>
+ out: RES(1:5) définit l'arc de la façon suivante:      <P>
+<P>
+<P>
+      RES(1), RES(2) premier point de l'arc     <P>
+<P>
+<P>
+      RES(3), RES(4) centre de l'arc        <P>
+<P>
+<P>
+      RES(5) angle de l'arc           <P>
+<P>
+<P>
+<PRE>      REAL FUNCTION DIST2P(P1, P2)
+      REAL P1(3), P2(3)
+</PRE>
+<P>
+ Renvoie la<A NAME=3117>&#160;</A> distance de 2 points : <b>  DIST2P=distance(P1, P2)</b>         <P>
+<P>
+<PRE>      SUBROUTINE DP1DR(D, P1, DR)
+      REAL D(3), P1(2), DR(2)
+</PRE>
+<P>
+Renvoie  D la<A NAME=3118>&#160;</A> droite passant par un point (P1) et perpendiculaire à une direction (DR).
+         La droite a pour equation: <b>D(1)*x + D(2)*y + D(3) =0   </b>    <P>
+<P>
+<PRE>      SUBROUTINE DPP(D, P1, P2, IRES)
+      SUBROUTINE DP1P2(D,P1,P2,IRES)
+      REAL D(3), P1(2), P2(2)
+      INTEGER IRES
+</PRE>
+<P>
+Renvoie  D  la droite passant par<A NAME=3119>&#160;</A> deux points P1 et<A NAME=3120>&#160;</A> P2.
+        IRES=0 si ok.      <P>
+<P>
+         La droite a pour equation: <b> D(1)*x + D(2)*y + D(3) =0 </b>         <P>
+<P>
+<PRE>      REAL FUNCTION DTP1D1(P, D)
+      REAL P(2), D(3), X
+</PRE>
+<P>
+Renvoie DTP1D1 la<A NAME=3121>&#160;</A> distance du point P à la droite D.      <P>
+<P>
+         La droite a pour equation: <b> D(1)*x + D(2)*y + D(3) =0  </b>      <P>
+<P>
+<PRE>      REAL  FUNCTION DTP1P2(P1, P2)
+      REAL P1(2), P2(2), DX, DY
+</PRE>
+<P>
+Renvoie DTP1P2 la distance entre le point P1 et<A NAME=3122>&#160;</A> le point P2.       <P>
+<P>
+<PRE>      REAL FUNCTION DTP1SG(P, P1, P2)
+      REAL P1(2), P2(2), P(2)
+</PRE>
+<P>
+Renvoie DTP1SG la distance du<A NAME=3123>&#160;</A> point P au segment défini par les 2 points P1 et P2.
+<P>
+<PRE>      SUBROUTINE ITDD(P, D1, D2, IRES)
+      SUBROUTINE ITD1D2(P, D1, D2, IRES)
+      REAL P(2), D1(3), D2(3)
+</PRE>
+<P>
+Renvoie P le<A NAME=3124>&#160;</A>  point intersection des<A NAME=3125>&#160;</A> deux droites D1 et D2 définies
+par D1(1:3) et D2(1:3).
+             IRES = 0 si OK.       <P>
+<P>
+<PRE>      SUBROUTINE MDP1P2(D, P1, P2, IRES)
+      REAL D(3), P1(2), P2(2)
+</PRE>
+<P>
+Renvoie D la droite médiatrice du<A NAME=3126>&#160;</A> segment passant par les points P1, P2.
+         La droite a pour equation: <b> D(1)*x + D(2)*y + D(3) =0  </b>     <P>
+<P>
+<PRE>      SUBROUTINE PJPD(P, P1, D1)
+      SUBROUTINE PJP1D1(P, P1, D1)
+      REAL P(2), D1(3), P1(2)
+</PRE>
+<P>
+Renvoie P le point projection de<A NAME=3127>&#160;</A> P1 sur la<A NAME=3128>&#160;</A> droite D1.
+         La droite a pour equation: <b>D1(1)*x + D1(2)*y + D1(3) =0  </b>     <P>
+<P>
+<PRE>      SUBROUTINE SLOPE(PE, PT, C, R, IRES)
+      REAL PT(2), C(2), R, PE(3)
+</PRE>
+<P>
+Renvoie PE la<A NAME=3129>&#160;</A> pente d'une droite passant par PT, tangente à un cercle (C, R).      <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1663 HREF="node92.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1669 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1671 HREF="node94.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1673 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1674 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node93.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node93.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node93.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1672 HREF="node94.html">7.5 Conversions</A>
+<B>Sup.: </B> <A NAME=tex2html1670 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1664 HREF="node92.html">7.3 Affichages particuliers</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,119 @@
+      SUBROUTINE TRANSW(M,XM)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  APPEL DE TRANSI
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      COMMON/EVOLIN/IFON
+      CHARACTER*72 NOMFIC,NOMPRO*20
+      DIMENSION M(*)
+      REAL XM(*)
+      LOGICAL FONINT
+      EXTERNAL TEMPS
+C
+  100 FORMAT(1X,60('*')/' APPEL DE LA RESOLUTION',
+     + ' TRANSITOIRE PAR DECOMPOSITION SPECTRALE '/1X,60('*')/)
+  110 FORMAT(' %% REPONSE INCORRECTE')
+  130 FORMAT(/' -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA ',
+     +       'EXISTANT)  =-=  FIN  =-=  ?'/4X,'-',22X,'-',38X,'-',/)
+  140 FORMAT(' -- NOM DU FICHIER CONTENANT LES DONNEES ? ')
+  300 FORMAT(' -- PARAMETRE D''IMPRESSION POUR L''EXECUTION ? ')
+C
+      IMPRIM = IINFO('IMPRIMANTE')
+      WRITE (IMPRIM,100)
+      FONINT = .FALSE.
+C
+    1 CONTINUE
+      WRITE (IMPRIM,130)
+      CALL LIBMAJ(NOMPRO)
+C     ------  CREER LE FICHIER DES DONNEES  ------
+      IF ( NOMPRO(1:1) .EQ. 'C' ) THEN
+         CALL CNVTRA(M,XM,NOMFIC)
+C     ------  CE FICHIER EXISTE DEJA  ------
+      ELSE IF ( NOMPRO(1:1) .EQ. 'E' ) THEN
+    2    WRITE (IMPRIM,140)
+         CALL LIBCAR(NOMFIC)
+         NFDATA = 37
+         CALL TRUNIT (NFDATA)
+         CALL OUVRIR(NFDATA,NOMFIC,'OLD',0,IOSTAT)
+         IF (IOSTAT.NE.0) GOTO 2
+         WRITE (IMPRIM,300)
+         CALL LIBENT(IMPRE)
+         CALL BAVARD(IMPRE)
+         CALL LECTEU(NFDATA)
+C
+C        LECTURE SUR 37 DES DONNEES
+C        --------------------------
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NIMUAM)
+         CALL TRUNIT (NFMUAM)
+         CALL OUVRIS(NFMUAM,NOMFIC,'OLD,UNFORMATTED',0)
+C
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NIVVPR)
+         CALL TRUNIT(NFVVPR)
+         CALL OUVRIS(NFVVPR,NOMFIC,'OLD,UNFORMATTED',0)
+C
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NIB0)
+         CALL TRUNIT (NFB0)
+         CALL OUVRIS(NFB0,NOMFIC,'OLD,UNFORMATTED',0)
+C
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NIBF)
+         CALL TRUNIT (NFBF)
+         CALL OUVRIS(NFBF,NOMFIC,'OLD,UNFORMATTED',0)
+C
+         CALL LIBENT(INDF)
+         IF(INDF .EQ. 0) THEN
+           CALL LIBENT(IETEMP)
+C          ---  LA FUNCTION TEMPS :
+           IF ( IETEMP .EQ. 1 ) THEN
+              CALL FONINI(M,100,ICODE)
+              CALL FONDES(M,IFON,ICODE)
+              FONINT = .TRUE.
+           END IF
+         END IF
+C
+         CALL LIBCAR(NOMFIC)
+         CALL LIBENT(NIBS)
+         CALL TRUNIT (NFBS)
+         CALL OUVRIS(NFBS,NOMFIC,'UNFORMATTED',0)
+C
+         CALL LIBENT(MOPT)
+         IF(MOPT .EQ. 2) THEN
+           CALL LIBENT(LXI)
+           CALL READRE(2,'::XI',IAXI,LXI,M,IRET)
+           DO 3 I = 1 , LXI
+             CALL LIBRSP(XM(IAXI + I -1))
+ 3         CONTINUE
+         END IF                        
+C  MINT     : 0 FORMULE DES TRAPEZES
+C             1 FORMULE DE SIMPSON
+C             2,3,4,5 FORMULE DE GAUSS A 2,3,4,5 POINTS
+C  IOPT     : 0 SOLUTION AU DERNIER PAS DE TEMPS
+C             1 SOLUTION A CHAQUE PAS DE TEMPS
+C  NPAS     : NOMBRE DE PAS DE TEMPS
+C  NDSM     : NOMBRE DE CAS DE CHARGE
+C  DELTAT       : VALEUR DU PAS DE TEMPS
+         CALL LIBENT(MINT)
+         CALL LIBENT(NPAS)
+         CALL LIBENT(NDSM)
+         CALL LIBRSP(DELTAT)
+         IOPT = 1
+         CALL TRANSI(M,M,NFMUAM,NIMUAM,NFB0,NIB0,NFBF,NIBF,
+     +           NFVVPR,NIVVPR,INDF,MOPT,MINT,IOPT,NPAS,NDSM,DELTAT,
+     +           XM(IAXI),NFBS,NIBS,FONINT,TEMPS)
+         CLOSE(NFDATA)
+         CLOSE(NFBS)
+         CLOSE(NFMUAM)
+         CLOSE(NFVVPR)
+         CLOSE(NFB0)
+         CLOSE(NFBF)
+         CALL LIBCOM('RETOUR')
+      ELSE IF ( NOMPRO(1:1) .EQ. 'F' ) THEN
+         RETURN
+      ELSE
+         WRITE (IMPRIM,110)
+      END IF
+      GO TO 1
+      END
+

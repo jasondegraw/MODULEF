@@ -1,0 +1,27 @@
+      INTEGER FUNCTION COULRF(RF)
+C   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : AFFECTATION DES COULEURS
+C   ---
+C   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      INTEGER MXCOU
+C        MXCOU INTERVIENT DANS: INICOL INIISO COULRF
+      PARAMETER(MXCOU=20)
+C      COULLS(1)       FOND
+C      COULLS(2)       PAS_FOND
+C      COULLS(3:MXCOU) AUTRE COULEUR
+      COMMON/CTABCO/COULLS(MXCOU)
+      INTEGER COULLS
+      INTEGER RF
+C
+      IF ( RF .EQ. -1 ) THEN
+C        COULEUR PARTICULIERE (PAS COULEUR DU FOND)
+         COULRF = COULLS(2)
+      ELSEIF(RF.EQ.-2)THEN
+C        COULEUR DES TEXTES   (PAS COULEUR DU FOND)
+         COULRF=COULLS(2)
+      ELSE
+C        COULEURS DES REFERENCES VONT DE 3 A MXCOU POUR LES REF -= 0
+         COULRF = COULLS(MOD(ABS(RF),MXCOU-2)+3)
+      END IF
+C      PRINT*,'COULRF: REFERENCE=',RF,' COULRF=',COULRF
+      END

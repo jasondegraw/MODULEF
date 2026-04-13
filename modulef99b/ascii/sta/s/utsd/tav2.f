@@ -1,0 +1,82 @@
+      SUBROUTINE TAV2(NE,NP,NCOPNP,LNEC,NOP5,NEVE,NECN,NVOI)
+C -------------------------------------------------------------------
+C  BUT : DETERMINER LES TABLEAUX NECN, NVOI AINSI DEFINIS:
+C  ---
+C        SI K=NEVE(I) => NECN(K+L) DONNE L ADRESSE DE NNO (OU NPO)
+C        DANS NOP5 DU L IEME ELEMENT CONTENANT LE SOMMET I
+C        LE TABLEAU NVOI DONNE ENSUITE LA LISTE DES SOMMETS VOISINS
+C  PARAMETRES D'ENTREE:
+C  --------------------
+C  NE     : NOMBRE D'ELEMENTS
+C  NCOPNP : =1 NOEUDS ET POINTS COINCIDENT PARTOUT, =0 SINON
+C  NEVE   : CF. S.P. TAV1
+C  NOP5   : TABLEAU NOP5 DE LA  S.D NOPO
+C  LNEC   : LONGUEUR DU TABLEAU NECN
+C
+C PARAMETRES DE SORTIE:
+C -----------------------
+C  LES TABLEAUX NECN, NVOI
+C  LE TABLEAU NEVE EST AUSSI MODIFIE:
+C  NEVE(I+1)-NEVE(I)=NOMBRE DE SOMMETS VOISINS DU SOMMET I
+C -------------------------------------------------------------------
+C  PROGRAMMEURS: D.MARINI - P.PIETRA
+C                IAN-CNR, PAVIA  DECEMBRE 1983
+C
+      DIMENSION NEVE(*),NOP5(*),NECN(*),NVOI(*)
+      DO 1 I=1,LNEC
+      NECN(I)=0
+    1 CONTINUE
+      IA=0
+      DO 2 I=1,NE
+      NNO=NOP5(IA+4)
+      NMAE=NOP5(IA+2)
+      IF(NCOPNP.NE.1) GO TO 6
+      DO 3 J=1,3
+      L=1
+      NONO=NOP5(IA+4+J)
+      NV=NEVE(NONO)
+    4 IF(NECN(NV+L).EQ.0) GO TO 5
+      L=L+1
+      GO TO 4
+    5 NECN(NV+L)=IA+4
+    3 CONTINUE
+      IA=IA+4+NNO+NMAE
+      GO TO 2
+    6 IA=IA+NNO+4
+      NPO=NOP5(IA+1)
+      DO 7 J=1,3
+      L=1
+      NONO=NOP5(IA+1+J)
+      NV=NEVE(NONO)
+    8 IF(NECN(NV+L).EQ.0) GO TO 9
+      L=L+1
+      GO TO 8
+    9 NECN(NV+L)=IA+1
+    7 CONTINUE
+      IA=IA+1+NPO+NMAE
+    2 CONTINUE
+      IVOIS=1
+      NVOI(1)=0
+      K0=0
+      DO 10 I=1,NP
+      K1=NEVE(I+1)
+      NEVE(I)=IVOIS
+      N1=IVOIS
+      L=K1-K0
+      DO 12 J=1,L
+      IANNO=NECN(K0+J)
+      DO 13 K=1,3
+      NONO=NOP5(IANNO+K)
+      IF(NONO.EQ.I) GO TO 13
+      DO 14 II=N1,IVOIS
+      IF(NONO.EQ.NVOI(II)) GO TO 13
+   14 CONTINUE
+      NVOI(IVOIS)=NONO
+      IVOIS=IVOIS+1
+   13 CONTINUE
+   12 CONTINUE
+      K0=K1
+      NVOI(IVOIS)=0
+   10 CONTINUE
+      NEVE(NP+1)=IVOIS
+      END

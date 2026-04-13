@@ -1,0 +1,230 @@
+                          { |  }  /*  GRAMMAIRE APPLI2  */
+/*
+    DEFINITION DES DOMAINES ET DES REFERENCES AUX SOMMETS ET SUR LES ELEMENTS 
+    GENERATION POUR APNOXX DE MODULEF ET POUR MSHPTG DE HECHT 
+*/
+
+#<APPLICATION2>= *(<SENTENCE> | [PAS_COMPRIS;UMARK1]#);
+<SENTENCE>     = ( 
+                    SET_NBNODE [INIT;MARK1] *NU[NBNODE]
+                                      *( LIGNE [MARK2] *( (NU[NBNODE]<LIGNE>      | <LIGNE>     ) [NBNODE_LIGNE;INIT]# )[UMARK2]
+                                       | COMPOSANTE [MARK2] *( (NU[NBNODE]<COMPOSANTE> | <COMPOSANTE>) [NBNODE_COMPO;INIT]# )[UMARK2]
+                                       | TOUT [MARK2;NBNODE_TOUT;UMARK2]
+                                       |               (NU[NBNODE]<ELM_LIGNE>  | <ELM_LIGNE> ) [NBNODE_ELM  ;INIT]# 
+                                       )
+                 |  SET_RAISON [INIT;MARK1] *NU[RAISON]
+                                      *( LIGNE [MARK2] *( (NU[RAISON]<LIGNE>      | <LIGNE>     ) [RAISON_LIGNE;INIT]# )[UMARK2]
+                                       | COMPOSANTE [MARK2] *( (NU[RAISON]<COMPOSANTE> | <COMPOSANTE>) [RAISON_COMPO;INIT]# )[UMARK2]
+                                       | TOUT [MARK2;RAISON_TOUT;UMARK2]
+                                       |                    (NU[RAISON]<ELM_LIGNE>  | <ELM_LIGNE> ) [RAISON_ELM  ;INIT]# 
+                                       )
+                 | REF_NOEUDS [INIT;MARK1]  *NU[NUREF]
+                                      *(  LIGNE [MARK3] *( (NU[NUREF]<LIGNE>      | <LIGNE>     ) [REF_NOEUDS_LIGNE;INIT]# )[UMARK3]
+                                       |  COMPOSANTE [MARK3] *( (NU[NUREF]<COMPOSANTE> | <COMPOSANTE>) [REF_NOEUDS_COMPO;INIT]# )[UMARK3]
+                                       |  DOMAINE [MARK3]    *( (NU[NUREF]<DOMAINE>    | <DOMAINE>   ) [REF_NOEUDS_DOMN ;INIT]# )[UMARK3]
+                                       |  TOUT [MARK2;REF_NOEUDS_TOUT;UMARK2]
+                                       |  <POINT>[REF_NOEUDS_POINT;INIT]#     
+                                               *((NU[NUREF]<POINT>     | <POINT>     ) [REF_NOEUDS_POINT;INIT]#)
+                                       |  <ELM_LIGNE>[REF_NOEUDS_ELM  ;INIT]# 
+                                               *((NU[NUREF]<ELM_LIGNE> | <ELM_LIGNE> ) [REF_NOEUDS_ELM  ;INIT]#)
+                                       )
+                 | REF_LIGNE [INIT;MARK1]   *NU[NUREF]
+                                      *(  LIGNE [MARK3] *( (NU[NUREF]<LIGNE>      | <LIGNE>     ) [REF_LIGNE      ;INIT]# )[UMARK3]
+                                       |  COMPOSANTE [MARK3]  *( (NU[NUREF]<COMPOSANTE> | <COMPOSANTE>) [REF_LIGNE_COMPO;INIT]# )[UMARK3]
+                                       |  DOMAINE [MARK3] *( (NU[NUREF]<DOMAINE>    | <DOMAINE>   ) [REF_LIGNE_DOMN ;INIT]# )[UMARK3]
+                                       |  TOUT [MARK2;REF_LIGNE_TOUT;UMARK2]
+                                       |  (NU[NUREF]<ELM_LIGNE>  | <ELM_LIGNE> ) [REF_LIGNE_ELM;INIT]# 
+                                       ) 
+                 | FISSURE [INIT;MARK1]   
+                                      *(  LIGNE [MARK2] *(  <LIGNE> [FISSURE_LIGNE ;INIT]# )[UMARK2]
+                                       |  COMPOSANTE [MARK2]  *( <COMPOSANTE> [FISSURE_COMPO;INIT]# )[UMARK2]
+                                       |  TOUT [MARK2;FISSURE_TOUT;UMARK2]
+                                       |  <ELM_LIGNE>[FISSURE_ELM;INIT]# 
+                                       ) 
+                 | DEFISSURE [INIT;MARK1]   
+                                      *(  LIGNE [MARK2] *(  <LIGNE> [DE_FISSURE_LIGNE ;INIT]# )[UMARK2]
+                                       |  COMPOSANTE [MARK2]  *( <COMPOSANTE> [DE_FISSURE_COMPO;INIT]# )[UMARK2]
+                                       |  TOUT [MARK2;DE_FISSURE_TOUT;UMARK2]
+                                       |  <ELM_LIGNE>[DE_FISSURE_ELM;INIT]# 
+                                       ) 
+                 | Lg_INTERVAL [INIT;MARK1]   *NU[LG_INTERVAL]
+                                      *(  LIGNE [MARK2] *( (NU[LG_INTERVAL]<LIGNE>      | <LIGNE>     ) [LG_LIGNE;INIT]# )[UMARK2]
+                                       |  COMPOSANTE [MARK2]  *( (NU[LG_INTERVAL]<COMPOSANTE> | <COMPOSANTE>) [LG_COMPO;INIT]# )[UMARK2]
+                                       |  TOUT [MARK2;LG_INTERVAL_TOUT;UMARK2]
+                                       |  (NU[LG_INTERVAL]<ELM_LIGNE>  | <ELM_LIGNE> ) [LG_ELM;INIT]# 
+                                       ) 
+
+                 | REF_DOMAINE [INIT;MARK1]  *(  NU[NUREF]
+                                               | <DOMAINE>[NUMERO_DOMAINE;INIT]#
+                                               | TOUT[MARK2;NUMERO_TOUS_DOMAINES;INIT;UMARK2] ) 
+
+                 | DEF_DOMAINE [INIT;MARK1]   (<DOMAINE>[COMPOSANTE_EXTERIEUR;VOIR_COMPOSANTE;INIT]# |")
+                                                  *( <COMPOSANTE>[ADD_COMPOSANTE;VOIR_COMPOSANTE;INIT]#
+                                                   | INTERIEUR [MARK2] *( <POINT>        [ELEMENT_INTERIEUR;INIT]#
+                                                                | <ELM_LIGNE>    [ELEMENT_INTERIEUR;INIT]#
+                                                                | LIGNE [MARK3] <LIGNE>  [LIGNE_INTERIEUR;INIT]#
+                                                                )[UMARK2]
+                                                   )
+                   /* ON TRIANGULARISE LE DOMAINE */
+                 | TRIANGLE [INIT;MARK1]    *(<DOMAINE>[VOIR_DOMAINE;TRIANGLE;VERIF_DOMAINE;INIT]#) 
+                   /* ON QUADRANGULARISE LE DOMAINE */
+                 | QUADRANGLE [INIT;MARK1] 
+                       *(<DOMAINE>[INIT]# 
+                          (  LIGNE[MARK2] <LIGNE> [LIGNE_PREMIER_COTE;VERIF_DOMAINE;VOIR_DOMAINE;INIT;UMARK2]# 
+                           | <ELM_LIGNE>   [ELM_PREMIER_COTE  ;VERIF_DOMAINE;VOIR_DOMAINE;INIT]#
+                           | $COORD [PUSH_COORD]# $COORD [PUSH_COORD]#
+                             $COORD [PUSH_COORD]# $COORD [PUSH_COORD;QUATRE_COTES;VERIF_DOMAINE;VOIR_DOMAINE;INIT]# 
+                           | [VERIF_DOMAINE;VOIR_DOMAINE;INIT] 
+                           )
+                        )                  
+                   /* */
+                 | BANDE [INIT;MARK1]  *(<DOMAINE>[INIT]# 
+                                           (                                             
+                                             $COORD [PUSH_COORD]# $COORD [PUSH_COORD]#
+                                             $COORD [PUSH_COORD]# $COORD [PUSH_COORD;QUATRE_COTES_BANDE;VERIF_DOMAINE;VOIR_DOMAINE;INIT]# 
+                                            | [VERIF_DOMAINE;VOIR_DOMAINE;INIT] 
+                                           )
+                                      )                  
+                   /* ON DECOUPE LES QUADRANGLES EN TRIANGLES DE FACON REGULIERE OU PAS SELON NU ( Y / N )*/
+                 | REGULIER [INIT;MARK1]    *(<DOMAINE># NU[REGULIER;VERIF_DOMAINE;VOIR_DOMAINE;INIT])
+                   /* ON DECOUPE LES QUADRANGLES EN TRIANGLES, EN TRAITANT OU EN NE TRAITANT PAS LES COINS SELON NU ( Y / N) */
+                 | COINS [INIT;MARK1]       *(<DOMAINE># NU[COINS;VERIF_DOMAINE;VOIR_DOMAINE;INIT])
+                 | INTERIEUR [INIT;MARK1] *( <DOMAINE>[VOIR_DOMAINE;INIT]#
+                                                 *( <POINT>        [ELEMENT_INTERIEUR;VERIF_DOMAINE;VOIR_DOMAINE;INIT]#
+                                                  | <ELM_LIGNE>    [ELEMENT_INTERIEUR;VERIF_DOMAINE;VOIR_DOMAINE;INIT]#
+                                                  | LIGNE[MARK2]  <LIGNE>  [LIGNE_INTERIEUR;VERIF_DOMAINE;VOIR_DOMAINE;INIT]#
+                                                  )  
+                                    )
+                 | VOIR [INIT;MARK1] *(  TOUT[MARK2;VOIR_TOUT;UMARK2]
+                                      |  DOMAINE[MARK2] *( <DOMAINE>[VOIR_DOMAINE;VERIF_DOMAINE;INIT]# ) [UMARK2]
+                                      |  COMPOSANTE[MARK2] *( <COMPOSANTE>[VOIR_COMPOSANTE;INIT]# )
+                                      |  <COMPOSANTE>[VOIR_COMPOSANTE;INIT]#  /* PAR DEFAUT ON VOIT UNE COMPOSANTE */
+                                      )
+                 | VERIFIER [INIT;MARK1] *(  TOUT [MARK2;VERIF_TOUS_DOMAINES;INIT;UMARK2]
+                                           | <DOMAINE>[VERIF_DOMAINE;INIT]# )
+                 | RETIRER [INIT;MARK1]*( INTERIEUR [MARK2] *( <INTERIEUR>[PICK_COMPOSANTE;PICK_DOMAINE;RETIRER_ELEMENT_INTERIEUR;INIT]#)[UMARK2]
+                                  | DOMAINE[MARK2] *(  <DOMAINE>[VOIR_DOMAINE;RETIRER_DOMAINE;INIT]# )[UMARK2]
+                                  | TOUT [MARK2;RAZ_DOMNS;INIT;UMARK2] /* DETRUIT TOUTS LES DOMAINES  */
+                                  | <DOMAINE>[VOIR_DOMAINE;RETIRER_COMP;VERIF_DOMAINE;INIT]#  /* RETIRE LA COMPOSANTE DESIGNEE AU DOMAINE */
+                                  )
+                 | GENERER [INIT;MARK1;GENERER;UMARK1]  /*  GENERATION POUR APNOXX DE MODULEF */
+                         /*  GENERATION D'UNE BASE POUR VISION */  
+                 | GEN_BASE [INIT;MARK1]  (<POINT># <POINT>[AXE]# | ") (<COMPOSANTE>[VOIR_COMPOSANTE;GEN_BASE;UMARK1]# |")
+                 | [PAS_COMPRIS;UMARK1]# /* ON SCAN CAR ON N'A RIEN COMPRIS  */
+                 );
+<DOMAINE>   = <ELM_LIGNE>[PICK_COMPOSANTE;PICK_DOMAINE];
+<COMPOSANTE>= <ELM_LIGNE>[PICK_COMPOSANTE];
+<LIGNE>     = <ELM_LIGNE>[PICK_COMPOSANTE]# (<POINT> | <ELM_LIGNE>[EXTREMITEE2]);
+
+<ELM_LIGNE> =  $A [PUSH] | $S [PUSH] | $SPL[PUSH];
+<POINT>     =  $P [PUSH] | $COORD [PUSH_COORD]   ;
+<INTERIEUR> =  $P[PUSH]  | <ELM_LIGNE>           ;
+
+LIGNE              = 701;                           
+SET_NBNODE         = 702;
+TRIANGLE           = 703;
+QUADRANGLE         = 704;
+REF_NOEUDS         = 705;
+REF_LIGNE          = 706;
+REGULIER           = 707;
+GENERER            = 708;
+COINS              = 709;
+COMPOSANTE         = 710;
+DOMAINE            = 711;
+INTERIEUR          = 712;
+VOIR               = 713;
+DEF_DOMAINE        = 714;
+VERIFIER           = 715;
+SET_RAISON         = 716;
+REF_DOMAINE        = 717;
+TOUT               = 718;
+RETIRER            = 719;
+GEN_BASE           = 720;
+Lg_INTERVAL        = 721;
+FISSURE            = 722;
+DEFISSURE          = 723;
+BANDE              = 744;
+COORD = 300;
+P     = 301;
+D     = 302;
+C     = 303;
+A     = 304;
+S     = 305;
+NU    = 306;
+SPL   = 312;
+                                    
+[PAS_COMPRIS]           = 1;  
+[INIT]                  = 2;
+[PUSH]                  = 3;
+[PUSH_COORD]            = 4;
+[NUREF]                 = 5;
+[GENERER]               = 6;
+[RAISON]                = 7;
+[NBNODE]                = 8;
+[REF_LIGNE]             = 9;
+[REF_NOEUDS_LIGNE]      = 10;
+[REF_NOEUDS_POINT]      = 11;
+[NBNODE_LIGNE]          = 12;
+[EXTREMITEE2]           = 13; /* CALCUL LA DEUXIEME EXTREMITEE DE L'ELEMENT AU NIVEAU 2 DE PILE */
+[LIGNE_INTERIEUR]       = 14;
+[VOIR_TOUT]             = 15;
+[COMPOSANTE_EXTERIEUR]  = 16;
+[ADD_COMPOSANTE]        = 17;
+[VOIR_COMPOSANTE]       = 18;
+[PICK_COMPOSANTE]       = 19;
+[MARK1]                 = 20;
+[RAISON_LIGNE]          = 21;
+[RAISON_COMPO]          = 22;
+[RAISON_ELM]            = 23;
+[VOIR_DOMAINE]          = 24;
+[PICK_DOMAINE]          = 25;
+[RETIRER_DOMAINE]       = 26;
+[VERIF_DOMAINE]         = 27;
+[RAZ_DOMNS]             = 28;
+[MARK2]                 = 29;
+[RETIRER_ELEMENT_INTERIEUR]= 30;
+[ELEMENT_INTERIEUR]     = 31;
+[NUMERO_DOMAINE]        = 32;
+[AXE]                   = 33;
+[NBNODE_ELM]            = 34;
+[NBNODE_COMPO]          = 35;
+[REF_NOEUDS_COMPO]      = 36;
+[REF_NOEUDS_DOMN]       = 37;
+[REF_LIGNE_COMPO]       = 38;
+[REF_LIGNE_DOMN]        = 39;
+[REF_NOEUDS_ELM]        = 40;
+[REF_LIGNE_ELM]         = 41;
+[GEN_BASE]              = 42;
+[RETIRER_COMP]          = 43;
+[TRIANGLE]              = 44;
+[LIGNE_PREMIER_COTE]    = 45;
+[REGULIER]              = 46;
+[COINS]                 = 47;
+[ELM_PREMIER_COTE]      = 48;
+[QUATRE_COTES]          = 49;
+[UMARK1]                = 50;
+[UMARK2]                = 51;
+[LG_INTERVAL]           = 52;
+[LG_LIGNE]              = 53;
+[LG_COMPO]              = 54;
+[LG_ELM]                = 55;
+[MARK3]                 = 56;
+[UMARK3]                = 57;
+[DE_FISSURE_TOUT]       = 58;
+[DE_FISSURE_LIGNE]      = 59;
+[DE_FISSURE_COMPO]      = 60;
+[DE_FISSURE_ELM]        = 61;
+[FISSURE_LIGNE]         = 62;
+[FISSURE_COMPO]         = 63;
+[FISSURE_ELM]           = 64;
+[FISSURE_TOUT]          = 65;
+[NBNODE_TOUT]           = 66;
+[RAISON_TOUT]           = 67;
+[REF_NOEUDS_TOUT]       = 68;
+[REF_LIGNE_TOUT]        = 69;
+[LG_INTERVAL_TOUT]      = 70;
+[VERIF_TOUS_DOMAINES]   = 71;
+[NUMERO_TOUS_DOMAINES]  = 72;
+[QUATRE_COTES_BANDE]    = 73;
+
+.

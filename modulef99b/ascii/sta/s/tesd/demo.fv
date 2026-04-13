@@ -1,0 +1,134 @@
+c       genere
+c       listing
+c      include du fichier filtre.f qui contient la subroutine filtre
+       include  'filtre.fv'  
+       integer i,j,k,etiq,dim,nbs,nbe,nbcolo
+       integer siz
+       parameter(siz=512)
+       character*64 noms(siz)
+       integer lnoms(siz)
+       integer lname
+       logical autoo
+       real z,stepp,xmin,xmax,ymin,ymax,zmin,zmax
+       real infini
+       parameter(infini=1.e+30)
+       character*13 num
+       character*8 cchoix
+       dynamique sol(*),coor(*,*) ! declaration de 2 tableaux "dynamiques"
+       
+       print*,'PI=',pi
+       autoo= .false.
+       nb_colors nbcolo
+       print*,'NOMBRE DE COULEURS=',nbcolo
+       print*,'BW=0  COULEUR !=0   Defaut=couleur'
+       read(*,*)cchoix
+       if(cchoix.ne.'BW'.and.cchoix.ne.'bw')then
+         cchoix='couleur'
+       else
+         cchoix='bw'
+       endif
+       print*,' CHOIX= "',cchoix,'"'
+       print*,' mode automatique? 0=oui;  Defaut=non'
+       read(*,*)num
+       if(num.eq.'0')then
+         autoo= .true.
+       endif
+       print*,'auto= ',autoo
+c       call filtre(noms,lnoms,siz,'../msh3/*','.noboite','405')
+       call filtre(noms,lnoms,siz,'../msh3/*','.points','405')
+       do i=1,siz
+         if(lnoms(i).gt.0)then
+           print*,'lecture de "',noms(i)(1:lnoms(i)),'"'
+    c      lecture d'un objet de type "msh2"
+           readg msh2 noms(i)(1:lnoms(i))   
+           sizeof  noms(i)(1:lnoms(i))  dim,nbs,nbe  ! demande dim,nbs,nbe
+           print*,'     dim=',dim,' nbs=',nbs,' nbe=',nbe
+           if(dim.gt.0 .and.nbs.gt.0 .and.nbe.gt.0)then
+      c      alloue dynamiquement le tableau sol d'une taille nbs
+             new sol(nbs)   
+          c  alloue dynamiquement le tableau coor d'une taille 3,nbs
+             new coor(3,nbs)
+c            recupere dans coor les coordonnees de l'objet noms(i)
+             get  noms(i)(1:lnoms(i))  coor    
+             xmin=infini
+             ymin=infini
+             zmin=infini
+             xmax=-infini
+             ymax=-infini
+             zmax=-infini
+             do j=1,nbs
+               sol(j)=sqrt( coor(1,j)**2 + coor(2,j)**2 + coor(3,j)**2 )
+               xmin=min(xmin,coor(1,j))
+               ymin=min(ymin,coor(2,j))
+               zmin=min(zmin,coor(3,j))
+               xmax=max(xmax,coor(1,j))
+               ymax=max(ymax,coor(2,j))
+               zmax=max(zmax,coor(3,j))
+             enddo
+             print*,'xmin=',xmin
+             print*,'ymin=',ymin
+             print*,'zmin=',zmin
+             print*,'xmax=',xmax
+             print*,'ymax=',ymax
+             print*,'zmax=',zmax
+c            sauve le tableau sol de taille nbs comme etant une solution 3D scalaire 
+             set ssom D3 scal noms(i)(1:lnoms(i))//'_sol'  sol  nbs 
+                       
+
+             nb_bases 'full' j
+             print*,' NB BASES=',j  
+             voir :1 noms(i)(1:lnoms(i))  ! voir dans le groupe 1 la topologie noms(i)
+c            voir  dans le groupe 1 la solution scalaire 3D
+             voir :1 ssom D3 scal noms(i)(1:lnoms(i))//'_sol' 
+             if(cchoix .eq. 'couleur' )then
+               print*,'CHOIX  DE FULL INVERSE'
+               WITH isovalue full hsl number 64    ! 64 isovaleurs "full" en hsl 
+c                                  entre -100 et 100
+                 from   -100.                   to                 100. 
+c                               positions des valeurs de bases
+                 at           -80.  ,   -60.  ,  0.  , 60.  , 80. 
+c                               valeurs des progressions
+                 ratio   0.7 ,  0.8 ,  0.9 ,  1.  ,  1.1 ,  1.2   
+c                               densitee d'echantillonage
+                 density 0.1 ,  0.2 ,  0.25,  0.2 ,  0.1 ,  0.2   
+             else
+               print*,'CHOIX  DE BW'
+c              12 isovaleurs noir_blanc
+               WITH isovalue bw  number 12     
+c                                          entre -100 et 100 
+                 from   -100.                   to                 100.  
+c                                      positions des valeurs de bases
+                 at           -80. ,    -60.  ,  0.  , 60. ,  80.
+             endif
+c            definition de l'observateur en longitude et latitude
+             WITH visu3d   longitude 30 latitude 30       
+             decorations 4  nothing      !   decoration 4 vide 
+c            decoration 3: degrade isovaleurs
+             decorations 3  iso  from 10.,80. to  70.,90.    
+             decorations 1 text noms(i)(1:lnoms(i))   at 40,15  ! decoration 1: texte
+                size 0.7                     ! taille texte 0.7 c.m.
+                centring 0.5,0.5             ! position du milieu du texte
+c            decoration 2: boite epaisse
+             decorations 2  box  from 10.,10. to 70.,20.    
+                thick 0.8
+             how2look faces_vues             ! on veut voir les faces vues
+             refresh                         ! rafraichir l'ecran
+c             pause                          ! pause
+c             wait 1                         ! wait 1 seconde
+c             soft_copy ' nlogo v x15 y15 '  ! soft_copy 
+             free sol,coor     ! liberation des tableaux dynamiques sol et coor
+           else
+             print*,'PROBLEME DANS LA LECTURE DE "'//noms(i)(1:lnoms(i))//'"'
+             pause
+           endif
+           if(.not. autoo)then
+             pause 'PAUSE AVANT LE SUIVANT'
+           endif
+           destroy  all          ! detruit tout les objets existants
+         endif
+       enddo
+       if(.not. autoo)then
+         pause 'PAUSE AVANT LA FIN'
+       endif
+       end 
+     

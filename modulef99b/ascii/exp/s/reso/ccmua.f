@@ -1,0 +1,76 @@
+      SUBROUTINE CCMUA(M,RAPORT,NFMUAE,NIMUAE,NFMUAS,NIMUAS)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : COMPRIMER LA S.D.E. MUA EN GARDANT LES SEULS COEFFICIENTS
+C ---   A(I,J) DE CHAQUE LIGNE I  AU DELA DU 1-ER SUPERIEUR OU EGAL A
+C       ABS(A(I,I)) * RAPORT POUR I=1,...,NTDL
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D ENTREE :
+C ---------------------
+C M      : SUPER-TABLEAU
+C RAPORT : RAPPORT DETERMINANT L ELIMINATION OU NON DES  COEFFICIENTS
+C NF(NI)MUAE(S) : FICHIER ET NIVEAU DES S.D.E. ET S.D.S. MUA (NF>=0)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET INRIA   MAI 1980
+C ...................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),NZMUA(19)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NX(29),IMPRE,IFILL(3)
+      COMMON/ALMUA/NEMUA,NMUA0,IMUA0,LMUA0,NMUA1,IMUA1,LMUA1,
+     +                   NMUA2,IMUA2,LMUA2,NMUA3,IMUA3,LMUA3,
+     +                   NMUA4,IMUA4,LMUA4,NMUA5,IMUA5,LMUA5
+      EQUIVALENCE (NEMUA,NZMUA(1))
+  100 FORMAT(1X,78('&')/' MODULE CCMUA : ',20A4/1X,78('&'))
+  200 FORMAT(1X,78('&')/' FIN DU MODULE CCMUA '/1X,78('&'))
+  101 FORMAT(/' RAPPORT DE COMPRESSION (RAPORT) : ',G13.6/
+     +        ' S.D.E. MUA   (NFMUAE ET NIMUAE) : ',2I6/
+     +        ' S.D.S. MUA   (NFMUAS ET NIMUAS) : ',2I6)
+  110 FORMAT(/' NOMBRE DE COEFFICIENTS ELIMINES : ',I10/)
+C
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,100) (NX(I),I=1,20)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,101) RAPORT,NFMUAE,
+     +                    NIMUAE,NFMUAS,NIMUAS
+C
+C     RESTAURATION DE LA S.D.E. MUA
+C     ------------------------------
+      CALL SDREST(M,'MUA ',NFMUAE,NIMUAE,NZMUA,19,
+     +            NCMUAE,ICMUAE)
+      IF(NFMUAE.GT.0) READ(NFMUAE) LE,(M(IMUA5-1+I),I=1,LE)
+C
+C     GENERATION DE LA S.D.S. MUA
+C     ----------------------------
+      IF(NIMUAE .EQ. NIMUAS) GOTO 5
+      CALL COPISD(M,'MUA ',6,NIMUAE,NCMUAE,ICMUAE,NIMUAS,NCMUAS,ICMUAS)
+      CALL INICSD(M,'MUA ',NIMUAS,NZMUA,19,NCMUAS,ICMUAS)
+      GOTO 2
+C
+    5 NCMUAS = NCMUAE
+      ICMUAS = ICMUAE
+C
+    2 NTDL   = M(IMUA2 + 10)
+      NTY    = M(IMUA2)
+      NCODSA = M(IMUA2+5)
+      LMUA5  = NTDL * (1 + NTY / 5)
+      IF(NCODSA .EQ. 0) GOTO 7
+C
+      IF(NTY .GE. 5) GOTO 3
+      CALL CCMUAR(RAPORT,NTDL,NCODSA,M(IMUA4),M(IMUA5),LE)
+      GOTO 4
+    3 CALL CCMUAD(RAPORT,NTDL,NCODSA,M(IMUA4),M(IMUA5),LE)
+C
+C     MISE A JOUR DE MUA2
+C     --------------------
+    4 IF(IMPRE.NE.0) WRITE (IMPRIM,110) LE
+      LE           = M(IMUA4 + NTDL)
+      I            = NTY / 5 + 1
+      LMUA5        = LE * I
+      M(IMUA2 + 3) = LMUA5
+      CALL ADRESS(NTY,CHAR4(NMUA5),IMUA5,LMUA5,M)
+C
+C     SAUVEGARDE DE LA S.D.S. MUA
+C     ----------------------------
+    7 CALL SDSAUV(M,'MUA ',NFMUAS,NIMUAS,NZMUA,19,NCMUAS,ICMUAS,
+     +                    I)
+      IF(NFMUAS.GT.0) WRITE(NFMUAS) LMUA5,(M(IMUA5-1+I),I=1,LMUA5)
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,200)
+      END

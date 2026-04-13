@@ -1,0 +1,56 @@
+      SUBROUTINE SIGEL5(NDIM,NFAC,OMEGA,OPTICO,NSOCO,VECN,SURF,UM,PM)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : MISE A JOUR DES MULTIPLICATEURS DANS L'ALGORITHME
+C ---   DE BERMUDEZ-VIANO POUR LE PROBLEME DE CONTACT
+C       UNILATERAL SANS FROTTEMENT EN ELASTICITE.
+C       SOUS-PROGRAMME APPELLE PAR SIGELA.
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D'ENTREE:
+C -------------------
+C    NDIM     : DIMENSION D'ESPACE
+C    NFAC     : NOMBRE DE FACES (ARETES) DE LA SURFACE DE
+C               CONTACT.
+C    OMEGA    : PARAMETRE POUR L'ALGORITHME
+C    OPTICO   : OPTION DE CONTACT
+C        = 0  : CONTACT AVEC SOLIDE RIGIDE (SIGNORINI)
+C        > 0  : CONTACT AVEC SOLIDE ELASTIQUE
+C             : OPTICO = INVERSE CONSTANT  DE REACTION DU MATERIAU
+C    NSOCO    : TABLEAU(NDIM,NFAC) DES NUMEROS DES SOMMETS
+C               SUR LA SURFACE DE CONTACT
+C    VECN     : TABLEAU(NDIM,NFAC) DES VECTEURS NORMALES A
+C               LES FACES (ARETES) DE LA SURFACE DE CONTACT
+C    SURF     : TABLEAU(NDIM,NFAC) DES VALEAURS DE LA DIS-
+C               TANCE NORMALISEE DU SOLIDE A L'OBSTACLE
+C    UM       : TABLEAU CONTENANT LES DESPLACEMENTS ACTUELS
+C    PM       : TABLEAU(NDIM,NFAC) DES ANCIENS MULTIPLICATEURS
+C PARAMETRE DE SORTIE:
+C -------------------
+C    PM       : MULTIPLICATEURS MISES A JOUR.
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR: J.M. VIANO REY.SANTIAGO DE COMPOSTELA.1984
+C .........................................................
+      DOUBLE PRECISION OMEGA,VECN,SURF,UM,PM,Q,OPTICO,VINT
+      DIMENSION NSOCO(*),VECN(*),SURF(*),UM(*),PM(*)
+C
+C
+      VINT   = (2.D+00*OMEGA)/(OPTICO*OMEGA+1)
+      DO 5 I = 1,NFAC
+         II = NDIM*(I-1)
+         DO 4 J = 1,NDIM
+            NS  = II + J
+            MIJ = NSOCO( NS )
+            L   = NDIM*(MIJ - 1)
+            Q   = PM(NS)
+            PM(NS) = PM(NS)/OMEGA
+            DO 3 K = 1,NDIM
+               PM(NS) = PM(NS) + 2.D+00*VECN(II+K)*UM(L+K)
+    3       CONTINUE
+            IF((PM(NS) - SURF(NS)).LE.0.D+00) THEN
+            PM(NS) = -(OMEGA*PM(NS))
+            ELSE
+            PM(NS) = ( VINT - OMEGA ) * PM(NS) - VINT * SURF(NS)
+            END IF
+            PM(NS) = 0.8D+00*PM(NS)+0.2D+00*Q
+    4    CONTINUE
+    5 CONTINUE
+      END

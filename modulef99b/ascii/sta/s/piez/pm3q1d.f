@@ -1,0 +1,67 @@
+      SUBROUTINE PM3Q1D(M,NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,NDSDE,
+     +                  X,Y,Z,VOL,LVOL,NFPOBA,LCPT,AE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C S.P. PM3Q1D : CALCUL DE LA MASSE DE L ELEMENT HEXA PQ1D PIEZO 
+C -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D ENTREE :
+C ---------------------
+C M      : SUPER-TABLEAU
+C NOCAL  : 1 POUR LE PREMIER PASSAGE, 2 ENSUITE
+C NOTEL  : OPTION DE TRAITEMENT DE LA MASSE
+C           NOTEL > 0  ISOTROPE
+C           NOTEL < 0  ANISOTROPE OU ORTHOTROPE
+C NMMAST : NOMBRE DE MOTS DE LA MATRICE
+C NTYTA  : TYPE DE LA MATRICE (5:REELLE DOUBLE PRECISION)
+C NINDI  : NOMBRE D INDICES 
+C NSTOC  : CODE DE STOCKAGE (1 SYMETRIQUE, 0 DIAGONALE)
+C X,Y,Z  : COORDONNEES DES POINTS DE L ELEMENT
+C VOL    : VOL(1) = DENSITE VOLUMIQUE
+C LVOL   : NOMBRE DE MOTS DU TABLEAU VOL
+C LCPT   : POUR NOCAL=2 NOMBRE D APPELS DE CE SOUS PROGRAMME
+C PARAMETRES RESULTATS :
+C ----------------------
+C AE     : MATRICE DE MASSE DE L ELEMENT
+C          SEULE LA PARTIE SUPERIEURE DE HAUT EN BAS ET DE LA GAUCHE
+C          VERS LA DROITE EST STOCKEE
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PROGRAMMEUR  :  TECHSONIC 1994   TEL : 93 74 94 71 
+C  ..................................................................
+      DOUBLE PRECISION AE,VOL
+      DIMENSION M(*),X(8),Y(8),Z(8),NOTEL(1),AE(*),VOL(*)
+      DATA IATAB /0/
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NTAB   = ICHAR4('3Q1G')
+      NSTOC = 1
+      NMMAST = 528*NBREMO
+      IF(NOCAL-1) 1,1,2
+    1 CONTINUE
+      NINDI  = 1
+      LVOL   = NBREMO
+      RETURN
+C
+C    CALCUL DE LA MASSE ELEMENTAIRE
+C    ------------------------------
+    2 IF ( LCPT-1 ) 3,3,4
+C
+C    RESTAURATION A PARTIR DU FICHIER NFPOBA DES TABLEAUX
+C    NECESSAIRES AU CALCUL DE LA MATRICE DE MASSE
+C    ----------------------------------------------------
+    3 CALL FINDEL(M,NTYTA,NTAB,IATAB,NFPOBA)
+      GO TO 5
+    4 CALL FINDIA(NTAB,IATAB)
+      IF ( IATAB .LE. 0 ) GOTO 3
+    5 NBPOLY = 8
+      NPI    = 8
+      NBPOLS = 4
+      NPIS   = 4
+      IAPOID = IATAB
+      IAPOL  = IAPOID + NBREMO * ( NPI + NPIS )
+      IADPOL = IAPOL  + NBREMO * ( NPI * NBPOLY + NPIS * NBPOLS )
+      CALL PM3Q1X(NBPOLY,NPI,M(IAPOID),M(IAPOL),M(IADPOL),VOL,NDSDE,
+     +            X,Y,Z,NOTEL,AE)
+      RETURN
+      END

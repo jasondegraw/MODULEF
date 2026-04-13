@@ -1,0 +1,110 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2 Declaration of the super-array</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2 Declaration of the super-array">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html687 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html693 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html695 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html697 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html698 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node22.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node22.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node22.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html696 HREF="node23.html">3.3 Dynamic arrays management utilities</A>
+<B>Up: </B> <A NAME=tex2html694 HREF="node20.html">3 Dynamic arrays</A>
+<B> Prev: </B> <A NAME=tex2html688 HREF="node21.html">3.1 Example</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04320000000000000000>3.2 Declaration of the super-array</A></H1>
+<P>
+<A NAME=1545>&#160;</A>
+<P>
+<P>
+<P>
+Recall that it is up to the user to estimate the size, LM, of the
+super-array
+(section <A HREF="node10.html#part1dyn">1.5</A>).
+Virtual memory systems usually allow arrays of several million words,
+and it is current to declare:
+<P>
+<blockquote> PARAMETER (LM = 2 000 000)
+</blockquote>
+<P>
+It is possible that the super-array only contains <em> integer</em> or <em> single precision real</em> type arrays.
+These variables all occupy  elements in memory of  identical size,
+equal to one <em> word</em>. 
+In principle, it will therefore suffice to write
+(by choosing  type  <em> integer</em>):
+<P>
+<blockquote> INTEGER M(LM)
+</blockquote>
+<P>
+The super-array can nevertheless also contain dynamic arrays in double precision.
+Each element in the array therefore occupies <em> two</em> words in memory,
+always aligned  by an address of the same parity.
+In order that this alignment  is ensured by the compiler, the following solution is described:
+<P>
+<blockquote> DOUBLE PRECISION M(LM/2)
+</blockquote>
+<P>
+But, in practice, some sub-programs  do not have the super-array as
+a parameter and consider therefore  that it is in the blank COMMON.
+The alignment  of the COMMON in the case of double precision  variables is normally
+ensured by the compiler.
+The following is in this case recommended:
+<P>
+<blockquote> COMMON M(LM)      
+</blockquote>
+<P>
+or else, to be certain of the alignment in double precision:
+<P>
+<blockquote> DOUBLE PRECISION M
+<P>
+COMMON M(LM/2)
+</blockquote>
+<P>
+It must nevertheless    be noted that the largest majority of sub-programs include
+the super-array as a parameter. 
+Certain particular applications can thus use
+<em> several</em> super-arrays, however, this must be done with caution.
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html687 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html693 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html695 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html697 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html698 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node22.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node22.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node22.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html696 HREF="node23.html">3.3 Dynamic arrays management utilities</A>
+<B>Up: </B> <A NAME=tex2html694 HREF="node20.html">3 Dynamic arrays</A>
+<B> Prev: </B> <A NAME=tex2html688 HREF="node21.html">3.1 Example</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

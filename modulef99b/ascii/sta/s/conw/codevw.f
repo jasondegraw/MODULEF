@@ -1,0 +1,47 @@
+      SUBROUTINE CODEVW(M,DM)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   APPEL DE CODEVA
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*72 NOMFIC,OUINON*4
+      LOGICAL ITEST,ISORT
+      DIMENSION M(*),NN(32)
+      DOUBLE PRECISION DM(*)
+      COMMON/UNITES/LECTEU,IMPRIM,FILU(30)
+  200 FORMAT(1X,15('*')/' APPEL DE CODEVA : ( VALEURS PROPRES POUR ',
+     +       'UN DESSIN ) '/1X,15('*')/)
+  100 FORMAT(' -- NOM DU FICHIER DE LA S.D.E VVPR  ? ')
+  110 FORMAT(' -- NOM DU FICHIER DE DESSIN ? ')
+  120 FORMAT(' -- NOMBRE DE VALEURS PROPRES A DESSINER ? '/
+     +       '    0 ==> TOUTES ')
+  140 FORMAT(' -- PARAMETRE D''IMPRESSION ? ')
+C
+      WRITE (IMPRIM,200)
+C
+    2 WRITE (IMPRIM,100)
+      CALL LIBCAR(NOMFIC)
+      NFVVPR = 30
+      CALL TRUNIT (NFVVPR)
+      CALL OUVRIR(NFVVPR,NOMFIC,'OLD,UNFORMATTED',0,IOSTAT)
+      IF (IOSTAT.NE.0) GOTO 2
+      READ (NFVVPR)
+      READ (NFVVPR) LE,(NN(I),I=1,32)
+      NIVVPR = NN(30)
+      REWIND NFVVPR
+C
+    3 WRITE (IMPRIM,110)
+      CALL LIBCAR(NOMFIC)
+      NFIC = 50
+      CALL TRUNIT (NFIC)
+      CALL OUVRIR(NFIC,NOMFIC,' ',0,IOSTAT)
+      IF (IOSTAT .NE. 0 ) GOTO 3
+C
+      WRITE (IMPRIM,120)
+      CALL LIBENT(LVAL)
+      WRITE (IMPRIM,140)
+      CALL LIBENT(IMPRE)
+      CALL BAVARD(IMPRE)
+C
+      CALL CODEVA(M,M,M,NFVVPR,NIVVPR,LVAL,NFIC)
+      CLOSE (NFVVPR)
+      CLOSE (NFIC)
+      END

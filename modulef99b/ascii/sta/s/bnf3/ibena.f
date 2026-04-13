@@ -1,0 +1,26 @@
+      SUBROUTINE IBENA(IBUF,LBUF,ND)
+      INTEGER  IPARO(10),IPARI(10)
+      CHARACTER*80 STRING
+      COMMON/F3DSIM/NUMER,XCM,YCM,XXF,YYF
+      COMMON/KARSFT/POSIT(3),DIRECR(3),DIRBAS(3),ANGSHR,ESP
+      COMMON/TYPOLI/KPOL
+C
+      NUMER=0
+      CALL DEFDEV(NUMER,IPARO,IPARI,STRING)
+      XCM=0.
+      YCM=0.
+      XXF=0.
+      YYF=0.
+      POSIT(1)=0.
+      POSIT(2)=0.
+      POSIT(3)=0.
+      DIRECR(1)=1.
+      DIRECR(2)=0.
+      DIRECR(3)=0.
+      DIRBAS(1)=1.
+      DIRBAS(2)=0.
+      DIRBAS(3)=0.
+      ANGSHR=0.
+      ESP=1.
+      KPOL=3
+      END

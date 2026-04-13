@@ -1,0 +1,153 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Notions de masques et de fenêtres</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Notions de masques et de fenêtres">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1487 HREF="node78.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1493 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1495 HREF="node80.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1497 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1498 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node79.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node79.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node79.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1496 HREF="node80.html">4.3 Transformations 3D</A>
+<B>Sup.: </B> <A NAME=tex2html1494 HREF="node77.html"> Création d'une image 3D</A>
+<B> Préc.: </B> <A NAME=tex2html1488 HREF="node78.html"> Structure générale d'un programme de </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05420000000000000000> Notions de masques et de fenêtres</A></H1>
+<P>
+La surface de visualisation sur laquelle l'image 3D sera affichée est définie comme en 2D par FENTR2 ou RFENTR.
+La gestion des indicateurs de clipping est comme en 2D définie par CLIP et CLIPHD. <P>
+<P>
+<P>
+<P>
+  Comme dans le cas 2D, il s'agit ici de définir une zone où on décrira l'objet. Comme
+cela se comprend facilement, on ne peut se contenter d'un MASQUE plan pour définir un
+objet dans l'espace.  <P>
+<P>
+  On détaillera ici le<A NAME=2906>&#160;</A> cas le plus usuel de la<A NAME=2907>&#160;</A> vue en perspective, et on verra les 
+autres cas dans un autre paragraphe.  <P>
+<P>
+<P>
+<P>
+<P><A NAME=3237>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img111.gif">
+<BR><STRONG>Figure 4.1:</STRONG> <i> Pyramide de vision et limitation en profondeur</i><A NAME=3233iPyramidedevisionetlimitationenprofondeuri3233>&#160;</A><BR>
+<P>
+<P>
+  Dans le cas de la vue perspective<A NAME=2911>&#160;</A>, le MASQUE sera en fait une pyramide de vision (figure <A HREF="#figpyr">4.1</A>), 
+telle que sa base soit un rectangle et telle que l'oeil de l'observateur se trouve à 
+son sommet.<P>
+En principe cette pyramide est de longueur infinie, mais elle peut être limitée en 
+profondeur par deux plans perpendiculaires à l'axe de vision.
+  Comme dans le cas 2D, seule la partie se trouvant dans cet espace sera visible.
+<P>
+<PRE>      SUBROUTINE PRSPCT(ALPHA, BETA)
+      REAL ALPHA, BETA
+</PRE>
+<P>
+  L'observateur étant placé en<A NAME=2914>&#160;</A> (0., 0., 0.) dans son propre repère 
+et regardant dans la direction
+des Z négatifs, cette procédure définit une perspective de demi-angle de vision ALPHA
+ en X et BETA en Y. Elle définit donc en fait la pyramide dont on vient de parler.
+<P>
+  En plus elle déduit un masque 2D qui aurait pu être par ailleurs défini par :
+<P>
+<PRE>     CALL MASQU2(-TAN(ALPHA), TAN(ALPHA), -TAN(BETA), TAN(BETA))
+</PRE>
+<P>
+  Il s'agit donc d'un rectangle obtenu par l'intersection de la pyramide de vision avec
+le plan  (Z = -1). Dans ce masque on pourrait, si on le désirait, dessiner des 
+objets en 2D (projections de l'objet dans ce plan par exemple). En réalité, FORTRAN 3D
+calcule la position de l'objet dans l'espace et dessine sa projection sur ce masque.
+<P>
+<P><A NAME=3247>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img112.gif">
+<BR><STRONG>Figure:</STRONG> <i> Masque 2D déduit par l'appel de PRSPCT</i><A NAME=3243iMasque2DdduitparlappeldePRSPCTi3243>&#160;</A><BR>
+<P>
+<P>
+  Précisons tout de suite que nous associerons toujours à l'observateur un repère tel 
+que l'oeil de celui-ci se trouve en (0., 0., 0.) et qu'il regarde dans la direction des Z 
+négatifs. Ce repère est indépendant de celui de l'objet. On verra dans le paragraphe
+suivant comment se trouver dans cette position normalisée.   <P>
+<P>
+<PRE>      SUBROUTINE MASQU3(ZMIN, ZMAX)
+      REAL ZMIN, ZMAX
+</PRE>
+<P>
+  Dans le cas où on<A NAME=2919>&#160;</A> utilise PRSPCT, ZMIN et ZMAX sont les distances par rapport à 
+l'observateur de deux plans paralleles au plan 'XOY' du repère observateur. L'observateur se
+trouve toujours dans la position normalisée décrite ci-dessus. Seule la partie d'image comprise entre ces 
+deux plans sera affichée. On effectue donc le découpage en profondeur dont on a parlé plus haut. <P>
+<P>
+  Comme dans le cas 2D, il est possible pendant l'exécution d'un programme de supprimer 
+les découpages définis par les deux sous-programmes ci-dessus. Cette suppression peut 
+etre momentanée ou définitive.  <P>
+<P>
+<PRE>     SUBROUTINE CLIP3(FCONE, FMASQU)
+     LOGICAL FCONE, FMASQU
+</PRE>
+<P>
+  Permet d'effectuer ou<A NAME=2920>&#160;</A> non les découpages<A NAME=2921>&#160;</A> précédents suivant les valeurs de FCONE et 
+FMASQU.
+<UL><LI> Si FCONE  =.FALSE. le découpage conique défini par PRSPCT est supprimé.
+ <LI> Si FMASQU =.FALSE. le découpage en profondeur défini par MASQU3 n'est pas effectué.
+</UL>
+<P>
+   Le sous-programme PRSPCT<A NAME=2924>&#160;</A>, comme il a été dit plus haut, définit une perspective 
+(entre autre !). Il peut être souhaitable dans certaines applications de supprimer 
+cet effet de perspective, du moins momentanément:   <P>
+<P>
+<PRE>      SUBROUTINE NOPERS(FLAG)
+      LOGICAL FLAG
+</PRE>
+<P>
+  Permet de<A NAME=2925>&#160;</A> supprimer la prise en compte de la perspective définie par PRSPCT. Si 
+FLAG = .TRUE., cette perspective et les découpages qu'elle implique ne sont pas effectués.
+FLAG vaut .FALSE. après un PRSPCT.  <P>
+<P>
+<P>
+<P>
+ La définition de la fenêtre en 3D se fait de la même manière qu'en 2D. Les mêmes 
+sous-programmes sont valables ici. La fenêtre contiendra l'image interne au masque 2D calculé par
+le sous-programme PRSPCT<A NAME=2926>&#160;</A>.
+<P>
+<P><A NAME=3257>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img113.gif">
+<BR><STRONG>Figure:</STRONG> <i> Correspondance masque et fenêtre pour un objet 3D</i><A NAME=3253iCorrespondancemasqueetfentrepourunobjet3Di3253>&#160;</A><BR>
+<P><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1487 HREF="node78.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1493 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1495 HREF="node80.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1497 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1498 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node79.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node79.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node79.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1496 HREF="node80.html">4.3 Transformations 3D</A>
+<B>Sup.: </B> <A NAME=tex2html1494 HREF="node77.html"> Création d'une image 3D</A>
+<B> Préc.: </B> <A NAME=tex2html1488 HREF="node78.html"> Structure générale d'un programme de </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

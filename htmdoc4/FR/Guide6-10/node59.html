@@ -1,0 +1,428 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>7.1 Arbres</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="7.1 Arbres">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1229 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1235 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1237 HREF="node60.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1239 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1240 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node59.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node59.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node59.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1238 HREF="node60.html">7.2 Commons</A>
+<B>Sup.: </B> <A NAME=tex2html1236 HREF="node58.html"> Notes d'implémentation</A>
+<B> Préc.: </B> <A NAME=tex2html1230 HREF="node58.html"> Notes d'implémentation</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04810000000000000000>7.1 Arbres</A></H1>
+<P>
+L'arbre de <b> TRNOXX</b>, en 2D, est schématiquement le suivant:
+<P>
+<PRE>  
+    TRNOXX    preprocesseur
+    TRNOPW    questionneur
+    TRNOPO    le module general
+       TRNOMM      extrema de l'objet
+       TRNOFE      fenetres
+       TRNOMA      masques
+       CONSAR      construction des aretes
+       TRNOGE      trace general de maillage NOPO 2D  
+       TRNOLE      menu graphique 
+         ZOOMPL    ZOOMNO              zooms  
+         TRNODE                        deplacement point 
+         SOFOPE    TRNOGE   SOFFIN     soft-copy 
+         HARDCP                        hard-copy
+</PRE>
+<P>
+<PRE>  
+    TRNOGE      trace general de maillage NOPO 2D  
+       TRNOTR   TRNOSH     triangulation ou shrink
+       TRNOLE              legendes
+</PRE>
+<P>
+ <P>
+<P>
+L'arbre de <b> TRNOXX</b>, en 3D, est schématiquement le suivant:
+<P>
+<PRE>    TRNOXX    preprocesseur
+    TRNOPW    questionneur
+    TRGEOM    le module general
+       TRGEMM      extrema de l'objet
+       TRNOFE      fenetres
+       TRNOM3      masques
+       TRGEGE      trace general de maillage GEOM 3D  
+       TRNOL3      menu graphique 
+         TRSAUV    TRGEGE   TRREST     soft-copy 
+         HARDCP                        hard-copy
+</PRE>
+<P>
+<PRE>  
+    TRGEGE      trace general de maillage GEOM 3D
+       CONARF   construction des aretes 
+       DEFARV   aretes vues 
+       TRARET  TRARSH   triangulation ou shrink
+       TRNOL3   legendes
+</PRE>
+<P>
+<P>
+<P>
+L'arbre de <b> REFEXX</b> est schématiquement le suivant:
+<P>
+<PRE> 
+    REFEXX   preprocesseur 
+       REFERW   module de preparation
+          DEFMFG  fenetres 
+          REFEGE  module  general 
+             DEFMFG   fenetres 
+             TRGEMM   extrema 
+             MESAG0  REFETR  REFTRA REFSHR affichage
+                     CUTCAR  coupe 
+                     MAICUT  isovaleur
+             GETABS   menu  
+                HARDCP   hardcopy 
+                REFSOF   softcopy
+</PRE>
+<P>
+<P>
+<P>
+L'arbre de <b> TRMCXX</b> est schématiquement le suivant:
+<P>
+<PRE>  
+    TRMCXX    preprocesseur
+    TRMACW    questionneur 
+    VALISO
+    TRMACO    le module general
+       TRMCMM      extrema de l'objet
+       TRNOFE      fenetres
+       TRNOMA      masques
+       CONSAR      construction des aretes
+       TRMCGE      trace general de maillage NOPO 2D  
+       TRMCLE      menu graphique 
+         ZOOMPL    ZOOMNO              zooms  
+         TRMCVA                        valeur d'une isovaleur
+         SOFOPE    TRMCGE   SOFFIN     soft-copy 
+         HARDCP                        hard-copy
+</PRE>
+<P>
+<PRE>  
+    TRMCGE      trace general de maillage MAIL COOR 2D 
+       TRMCIS              trace isovaleurs 
+       TRMCTR   TRMCSH     triangulation ou shrink 
+       TRMCVI              trace vitesses  
+       TRAFLE              trace fleches
+       TRMCFL              trace flux  
+       TRMCOU              coupes 
+       TRCOLE              legendes coupes
+       TRMCLE              legendes
+</PRE>
+<P>
+ <P>
+<P>
+L'arbre de <b> TRC3XX</b> est schématiquement le suivant:
+<P>
+<PRE>    TRC3XX    preprocesseur
+    TRMC3W    questionneur
+    TRMC3G    le module general
+       TRMCMM      extrema de l'objet
+       TRNOFE      fenetres
+       TRNOM3      masques
+       TRMC3T      trace general de maillage GEOM 3D  
+       LEGMC3      menu graphique 
+         PLNCUT   TRC3VA  interrogation valeurs
+         TRSAUV   TRMC3T   TRREST     soft-copy 
+         HARDCP                       hard-copy
+</PRE>
+<P>
+<PRE>  
+    TRMC3T      trace general de maillage GEOM 3D
+       CONARF   construction des aretes 
+       DEFARV   aretes vues 
+       TRARET  TRARSH   triangulation ou shrink  
+       CUTCAR  MAICUT   coupes 
+       CALISO  INIISO   isovaleurs
+       TRMC3I  VITCUT  TRMC3V    isovaleurs   vitesses
+       TRNOL3  LEGMC3   legendes
+</PRE>
+<P>
+<P>
+<P>
+L'arbre de <b> TRSTXX</b> est schématiquement le suivant:
+<P>
+<PRE> 
+    TRSTXX   preprocesseur 
+       TRSTRW   questionneur
+          IMPISO  temperature
+          TRSTRE  module general contraintes
+             TRNOFE   fenetres 
+             TRNOMA   masques
+             TRSTMM   extrema 
+             TRSTGE   affichage
+             TRSTLE   menu 
+                ZOOMPL   ZOOMNO  zooms
+                HARDCP                   hardcopy 
+                SOFOPE  TRSTGE  SOFFIN   softcopy
+          TRFLUX  module general temperature et flux 
+             TRNOFE   fenetres 
+             TRNOMA   masques
+             TRFLMM   TRTEMM   TRSTMM    extrema 
+             TRSTGE   affichage
+             TRSTLE   menu 
+                ZOOMPL   ZOOMNO  zooms
+                HARDCP                   hardcopy 
+                SOFOPE  TRSTGE  SOFFIN   softcopy
+</PRE>
+<P>
+<P>
+<P>
+L'arbre de <b> TRACXX</b> est schématiquement le suivant:
+<P>
+<PRE>  
+    TRACXX    preprocesseur
+    TRACOW    questionneur
+       DEFGRA  DEFGRX  DEFGRY  axes et graduations
+    TRAKOU    le module general
+       TRNOFE      fenetres
+       TRACMA      masques
+       TRACGE      trace general de courbe
+       TRACLE      menu graphique 
+         ZOMTRN                        zoom  
+         SOFOPE    TRACGE   SOFFIN     soft-copy 
+         HARDCP                        hard-copy
+</PRE>
+<P>
+<PRE> 
+    TRACGE   trace general
+      POLY2 ou SYMB2   trace aux traits ou aux symboles
+      TRAAXE           trace des axes et des graduations
+      TRACLE           legendes
+</PRE>
+<P>
+Suit le graphe de fabrication des axes de <b> VIS3XX</b> précisant, pour un niveau de commandes donné, les
+effet ou déplacements dans l'arbre de tel ou tel choix ou réponse. <P>
+<P>
+<P>
+<P>
+<PRE>                         ------------------------
+                         GRAPHE_MENU   de   AXES
+                         ------------------------
+
+ [COMMANDES_NIVEAU 0 ]
+ ---------------------
+
+   1    ( ou aspect )        ===&gt; [A]
+   2    ( ou mod_const)      ===&gt; [B]
+   3    ( ou leg_axes )      ===&gt; [C]
+   4    ( ou nb_axes )       ===&gt; [D]
+   5    ( ou edit_contr)     ===&gt; [E]
+   6    ( ou (return) )      ===============&gt; SORTIE_DIALOGUE
+
+ [A] : Aspect_graduation   (niveau 1)
+ ------------------------------------
+      Modifs_boite_repere ?
+      non    ===============&gt; [A1]
+      oui    
+             &lt;-- nouvelle valeur
+
+      [A1] : Modifs_couleurs_axes ?
+      non    ===========================&gt; [ COMMANDES_NIVEAU 0 ]
+      oui
+             &lt;-- nouveau R,V,B   (3 valeurs)
+             ===========================&gt; [ COMMANDES_NIVEAU 0 ]
+
+ [B] : Mode_construction_des_axes   (niveau 1)
+ ---------------------------------------------
+      Modifs_du_mode_actuel ?
+      non    =======&gt; [COMMANDES_NIVEAU 0 ]  ou [X1] selon valeur du mode
+      oui
+             -1      ====================&gt;  [ COMMANDES_NIVEAU 0 ]     
+              1      ====================&gt;  [ COMMANDES_NIVEAU 0 ]     
+              2      =============&gt;  [X1]
+
+      [X1] : Construction_manuelle  (niveau 2)
+      ----------------------------------------
+            Changement_du_nombre_d_axes_actuels ?
+            non  ==============================&gt; [X11]
+            oui
+                 &lt;-- nouvelle valeur ( 1 a 10)
+            [X11] : paramètres definissant les axes
+                    --&gt; Boucle sur le nombre d axes 
+                    |      REP  numero point de depart
+                    |      REP  numero point final
+                    |      REP  valeur point de depart
+                    |      REP  valeur point final
+                    |      REP  code echelle de graduation
+                    |      REP  code ecriture des valeurs
+                    |      REP  mode construction des graduations
+                    |      REP  format ecriture des nombres
+                    |      REP  epaisseur de trace
+                    |      REP  facteur d agrandissement x des caracteres
+                    |      REP  facteur d agrandissement y des caracteres
+                    |      REP  facteur d agrandissement des tirets
+                    |      REP  nombre d intervalles references
+                    |      REP  nombre de sous-intervalles
+                    |      REP  longueur intervalle elementaire
+                    |   Legende_sur_axe ?
+                    |      REP non   ==================&gt; [X12]
+                    |          oui
+                    |              REP  legende
+                    |              Encadrer legende ?
+                    |                   REP oui
+                    |                       non
+                    |                   Emplacement legende ?
+                    |                   REP valeur ( 1 a 8)
+                    |  [X12] : Vecteur (+axe)  determinant plan ecriture
+                    |          REP  U1,U2,U3
+                    |-----------------------------------------&lt;
+       ====================  SORTIE !!!  =====================&gt;
+
+ [C] : Legende_axe   (niveau 1)
+ ------------------------------
+       Definition ou Modification de legende sur axes ?
+       non          =======================&gt; [ COMMANDES_NIVEAU 0 ]
+       oui
+         --&gt;   Boucle sur 3 axes principaux
+         |     Modif legende axe i ?
+         |           non   ==========&gt; fin de boucle
+         |           oui
+         |               &lt;--  nouvelle legende
+         |-----------------------------------&lt;
+      ===============================&gt; [ COMMANDES_NIVEAU 0 ]
+
+ [D] :Nombre_d_axes  (niveau 1)
+ ------------------------------
+      Modif du nombre actuel d axes?
+      non     ========================&gt; [ COMMANDES_NIVEAU 0 ]
+      oui
+          &lt;-- nouvelle valeur 
+              ================================&gt; [ COMMANDES_NIVEAU 0 ]
+
+ [E] : Edition des parametres des axes    (niveau 1)
+ ---------------------------------------------------
+      Controle parametres des axes ?
+      non          =======================&gt; [ COMMANDES_NIVEAU 0 ]
+      oui
+         -- &gt; [E1] : Numero de l axe a controler ?
+         |           0   ===============&gt; [ COMMANDES_NIVEAU 0 ]
+         |           i   ( i&gt;0 et i&lt;10  ======&gt; [E2]
+         |
+         |          --&gt; [E2] :  Numero label ?
+         |          |           0        ==================&gt; [E1]
+         |          |
+         |          |           1  (numero des points definissant axe)
+         |          |              I1(i),I2(i) ================&gt; [E2]
+         |          |
+         |          |           2  (valeurs aux extremites )
+         |          |              V1(i),V2(i) ================&gt; [E2]
+         |          |
+         |          |           3  (Indicateur references)
+         |          |              IREF(i)     ================&gt; [E2]
+         |          |
+         |          |           4  (Mode graduation et parametres)
+         |          |               MODG(i),NGRAD(i),NSUB(i),XINT(i)
+         |          |                  ========================&gt; [E2]
+         |          |
+         |          |           5  (Format des nombres)
+         |          |              NF(i)   ====================&gt; [E2]
+         |          |
+         |          |           6  (Frequence references sur axe)
+         |          |              NFG(i)  ====================&gt; [E2]
+         |          |
+         |          |           7  (Facteurs amplification des caracteres)
+         |          |              XHX(i),XHY(i)  =============&gt; [E2]
+         |          |
+         |          |           8  (Facteur amplification des tirets)
+         |          |              XTIR(i)   ==================&gt; [E2]
+         |          |
+         |          |           9  (Epaisseur ecriture )
+         |          |              EP(i)     ==================&gt; [E2]
+         |          |
+         |          |           10 (Emplacement legende )
+         |          |              IPLA(i)  ===================&gt; [E2]
+         |          |
+         |          |           11 (Legende )
+         |          |              nouvelle legende ===========&gt; [E2]
+         |          |
+         |          |           12 (Vecteur (+axe) definissant plan ecrit)
+         |          |              D1(i),D2(i),D3(i) ==========&gt; [E2]
+         |          |
+         |          |-----------------------------------------&lt;
+         |----------------------------------------------------------&lt;
+</PRE>
+<P>
+Suit l'arbre simplifié de <b> VIS3XX</b>:
+<P>
+<PRE>    VIS3XX    preprocesseur 
+    VIS3DW    programme general
+    V3DIN     initialisations
+    V3DFXY    definitions de la fonction
+    V3DAFF    definitions conditions d'affichage
+    WILLIT  WRIGTT   trace
+    ECREF   ECREF1   legendes
+</PRE>
+<P>
+L'arbre de <b> TRPRXX</b> est schématiquement le suivant:
+<P>
+<PRE>  
+    TRPRXX    preprocesseur
+    TRPROW    questionneur
+       PRMUAM  lecture matrice
+       DEFGRA  axes et graduations
+    TRAKOU    le module general  (cf. TRACXX)
+</PRE>
+<P>
+L'arbre de <b> TRPOXX</b> est schématiquement le suivant:
+<P>
+<PRE>  
+    TRPOXX    preprocesseur
+    TRPOIW    questionneur
+       TRPOIN   le module general 
+         LIRLIG COLIGN  les lignes 
+         TRNOFE fenetres
+         TRNOMA masques 
+         TRAPGE  trace general
+         TRPOLE      menu graphique 
+            ZOOMPL    ZOOMNO              zooms  
+            TRPOPO                        position point 
+            SOFOPE    TRAPGE   SOFFIN     soft-copy 
+            HARDCP                        hard-copy
+</PRE>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1229 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1235 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1237 HREF="node60.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1239 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1240 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node59.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node59.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node59.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1238 HREF="node60.html">7.2 Commons</A>
+<B>Sup.: </B> <A NAME=tex2html1236 HREF="node58.html"> Notes d'implémentation</A>
+<B> Préc.: </B> <A NAME=tex2html1230 HREF="node58.html"> Notes d'implémentation</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

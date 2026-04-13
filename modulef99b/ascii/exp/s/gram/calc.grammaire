@@ -1,0 +1,336 @@
+                              {'| * '}
+
+#<tete> =   [putins] *( <instructions> (-'end') [err_instruction]# );
+
+
+<end_block> = $'endif'
+             |$'enddo'
+             |$'endwhile'
+             |$'until'
+             |$'else'
+             |$'elseif'
+             |$'then'
+             |$'}'
+             |$'end'
+             |$';'
+             ;
+<debut_block> =   $'{'
+                 | $'do'            
+                 | $'repeat'            
+                 | $'while';
+ 
+<instructions>= (<instruction1> | ") *(';' (<instruction1> | ") 
+                                        | -<end_block> [err_pointvirgule] (<instruction1>
+                                                                          | <e> )
+                                      );
+
+<instruction1> =    <label>    <une_instruction>
+                 |  <include> (    <label> <une_instruction>
+                                 | '@' ('@' [dump_cod2] | [dump_cod1]) <une_instruction>
+                                 |  <une_instruction> )
+                 | '@' ('@' [dump_cod2] | [dump_cod1]) <une_instruction>
+                 | <une_instruction>  ;
+
+<une_instruction> =   <instruction>
+                    | <if> 
+                    | <goto>
+                    | <while> 
+                    | <repeat>
+                    | <do>
+                    | <exit>
+                    | <next>
+                    | <print>
+                    | 'continue'
+                    | <stop>
+                    | <include> 
+                    | 'debug' [debug]
+                    | 'debug_scan' [debug_scan]
+                    | 'debug_all' [debug_all]
+                    | 'echo'   [echo]
+;
+
+
+<bloc_instructions> = '{'[putins] <instructions> ('}'[putfin]|<err_ins_af>)  ;
+
+<if>   = 'if' (<exp>  ('then' [if]  (<instructions> | ")   (<elseif>
+                                                            | <err_endif> )
+                       | <err_then> )
+              | <err_exp> ) 
+  ;
+
+<elseif> =  'elseif' [else]  (<exp>  ('then'[if]  (<instructions> | ") (<elseif>  [endif]
+                                                                       | <err_endif> )
+                                      | <err_then> )
+                             | <err_exp> ) 
+           | 'else' [else]  (<instructions> | ")  ('endif' [endif]|<err_endif>)
+           | 'endif' [endif];
+
+<label> = ':' (id [label]| entier [label]) ;
+<goto>  = 'goto' (id [goto]| entier [goto]);
+
+<while> =  
+  'while'[puttoplabel] 
+         ( (<exp> ('do'| [err_do]) | 'do' [putun]) [if;setbotlabel]
+                   <instructions> 
+                  ( ('endwhile' [gototop0;endif] |'until' (<exp> [if;gototop0;endif]
+                                                          | <err_exp> ) )
+           | <err_exp>   )
+                  | <err_endwhile> )
+         [resettoplabel];
+
+<repeat> = 'repeat'  [puttoplabel]  
+               (<instructions> | ") 
+                ('until' (<exp> [if;gototop0;endif]
+                          | <err_exp> ) 
+                 | <err_until> )
+            [resettoplabel];
+                 
+<do> = 'do' (id [initdo] 
+             ('='  ( <exp> [setvar;gettp]
+                       (',' (<exp> [setvar;gettp] 
+                                (',' <exp> |[putun] )  
+                                   [setvar;gettp;puttoplabel;doif;if;setbotlabel]  
+                                   (<instructions> | ") 
+                                ('enddo' [donext;gototop0;endif;resettoplabel]
+                                 | <err_enddo> ) 
+                            | <err_exp> ) 
+                       | <err_virgule> )
+                   | <err_exp>)
+             |<err_egal_do>)
+            |<err_ident_do>) ;
+
+<include> = 'include' ( string [include] | id  [include] | <err_include>);
+
+
+
+<stop> = 'stop' <une> *(',' *',' <une> ) [printnl;stop] ;
+
+<exit> = 'exit' ( entier [gotoend]|[gotoend0]) ;
+<next> = 'next' ( entier [gototop]|[gototop0]) ; 
+
+<print> = 'print' *('*'|',') <une> *(',' *',' <une> ) [printnl] ;
+
+<une> = (<exp> [printexp]
+         | string [putstring;printstring] ) ;
+          
+/*--------------------------------------------------------------*/
+/*  grammaire des expressions fortran */
+
+
+<exp> = <exp_and> *( 'or' [fbool] (<exp_and> [fbool;add;fbool]  | <err_or> )) ;
+
+<exp_and> = <exp_not> *( 'and' [fbool] (<exp_not> [fbool;mul]  | <err_and> )) ;
+
+<exp_not> = 'not' (<exp_comp> [fnot] | <err_not>)  | <exp_comp> ;
+
+<exp_comp> = <exp_reel> *(
+             'eq' (<exp_reel> [sous;fnot]   | <err_eq> )
+           | 'ne' (<exp_reel> [sous;fbool]  | <err_ne> )
+           | 'lt' (<exp_reel> [flt]         | <err_lt> )
+           | 'gt' (<exp_reel> [fgt]         | <err_gt> )
+           | 'ge' (<exp_reel> [flt;fnot]    | <err_ge> )
+           | 'le' (<exp_reel> [fgt;fnot]    | <err_le> )
+                         );
+<exp_reel> = <term>
+        *(  '+' (<term> [add]  | <err_exp_add> )
+          | '-' (<term> [sous] | <err_exp_sous>)  ) ;
+
+<term> =  <factor>
+       *(     '*' ( <factor>   [mul] | <err_exp_mul> )
+            | '/' ( <factor>   [div] | <err_exp_div> ) ) ;
+<factor>  =  <premier> 
+           | '+' (<premier> | <err_exp>)
+           | '-' (<premier> [moins] | <err_exp>) ;
+
+<premier> =  <pprem>  
+              *('^'  ( <pprem> [puis] | <err_exp_expo>  ) ) ;
+
+<pprem> =   entier [putnombre] 
+           | real   [putnombre]
+           | <id>
+           | <constantes> 
+           | <fonction> 
+           | '(' ( <exp> | <err_exp> ) (')'|<err_exp_pf>)  
+           | <bloc_instructions>  ;
+
+<id>       = id [putvar] ('=' (<exp> [setvar] | <err_exp_egal> )|") [getval];
+
+<fonction>=    'sin'       <arg1>  [fsin]
+              |'cos'       <arg1>  [fcos]
+              |'tan'       <arg1>  [ftan]
+              |'atan'      <arg1>  [fatan]
+              |'exp'       <arg1>  [fexp]
+              |'log'       <arg1>  [flog]
+              |'log10'     <arg1>  [flog10]
+              |'sqrt'      <arg1>  [fsqrt]
+              |'abs'       <arg1>  [fabs]
+              |'int'       <arg1>  [fint]
+              |'nint'      <arg1>  [fnint]
+              |'asin'      <arg1>  [fasin]
+              |'acos'      <arg1>  [facos] 
+              |'atan2'     <arg_2> [fatan2]
+              |'sign'      <arg_2> [fsign]
+              |'mod'       <arg_2> [fmod]
+              |'max'  <arg_n> [fmax]
+              |'min'  <arg_n> [fmin]
+              ;
+
+<constantes> =    'pi'       [pi]      
+              ;
+               
+
+<arg1 > = '(' (<exp> (')'  
+                       | -<err_exp_pf_arg1> )
+              |  -<err_exp_arg1> )
+           | -<err_exp_po_arg1> ;
+
+<arg_2 > = '(' (<exp> (',' (<exp> (')'  
+                                    | -<err_exp_pf_args> )
+                              | -<err_exp_n_args> )
+                        | -<err_exp_virg_args> )
+                  |  -<err_exp_1_args> )
+           | -<err_exp_po_agrs>  ;
+
+<arg_n > = '(' [putmrk] (<exp> *(',' (<exp>| <err_exp_n_args>)) 
+                | " )
+          (')' | <err_exp_pf> )
+            | <err_exp_po_agrs>  ;
+
+/*---------- les action des expression (de 100 a 199)-----------------*/
+[getexp]      = 100  ;
+[moins]       = 101  ; /*1 parametre*/
+[fsin]        = 102  ;
+[fcos]        = 103  ;
+[ftan]        = 104  ;
+[fatan]       = 105  ;
+[fexp]        = 106  ;
+[flog]        = 107  ;
+[flog10]      = 108  ;
+[fsqrt]       = 109  ;
+[fabs]        = 110  ;
+[fint]        = 111  ;
+[fnint]       = 112  ;
+[fasin]       = 113  ;
+[facos]       = 114  ;
+[fmax]        = 115  ;
+[fmin]        = 116  ;
+[fbool]       = 117  ;
+[fnot]        = 118  ;
+[readtp]      = 119  ;
+
+[add]         = 120  ;/*2 parametres*/
+[sous]        = 121  ;
+[mul]         = 122  ;
+[div]         = 123  ;
+[puis]        = 124  ;
+[fatan2]      = 125  ;
+[fsign]       = 126  ;
+[fmod]        = 127  ;
+[flt]         = 128  ;
+[fgt]         = 129  ;
+[gettp]       = 130  ;
+
+
+
+[pi]          = 140  ; /*0 parametre*/     
+[setexp]      = 141  ;
+[putmrk]      = 142  ;
+[putins]      = 143  ;
+[putun]       = 144  ;
+[putzero]     = 145  ;
+[dup]         = 146  ;
+[putfin]      = 149  ;
+
+/*------------------ les action plus grande de 1000 -------------------- */
+[goto]        = 1000;
+[printexp]    = 1001;
+[printstring] = 1002;
+[printnl]     = 1003;
+[puttype]     = 1004;
+[putnombre]   = 1005;
+[putvar]      = 1006;
+[putstring]   = 1007;
+[setvar]      = 1008;
+[getval]      = 1009;
+[if]          = 1010;
+[else]        = 1011;
+[endif]       = 1012;
+[puttoplabel] = 1013;
+[resettoplabel]=1014;
+[setbotlabel] = 1015;
+[gototop0]    = 1016;
+[gototop]     = 1017;
+[gotoend0]    = 1018;
+[gotoend]     = 1019;
+[label]       = 1020;
+[initdo]      = 1021;
+[doif]        = 1022;
+[donext]      = 1023;
+[include]     = 1024;
+[stop]        = 1999;
+/*------------------- les action plus grande que 2000 ------------------- */ 
+<e> = *( -(<end_block>|<debut_block>)#);
+<err_then>          = [err_then] <e> ;         [err_then]     = 2001;
+<err_endif>         =[err_endif] <e> ;         [err_endif]    = 2002;
+<err_endwhile>      =[err_endwhile] <e> ;      [err_endwhile] = 2003;
+<err_until>         =[err_until] <e> ;         [err_until]    = 2004;
+<err_do>            =[err_do] <e> ;            [err_do]       = 2005;
+<err_egal_do>       =[err_egal_do] <e> ;       [err_egal_do]  = 2006;
+<err_ident_do>      =[err_ident_do] <e> ;      [err_ident_do] = 2007;
+<err_virgule>       =[err_virgule] <e> ;       [err_virgule]  = 2008;
+<err_enddo>         =[err_enddo] <e> ;         [err_enddo]    = 2009;
+<err_pointvirgule>  =[err_pointvirgule] <e> ;  [err_pointvirgule]  = 2010;
+<err_instruction>   =[err_instruction] <e> ;   [err_instruction]   = 2011;
+<err_end>           =[err_end] <e> ;           [err_end]   = 2012;
+<err_include>       =[err_include] <e> ;       [err_include]   = 2013;
+
+/*------------------ erreur expression -------------------------------*/
+<err_exp>           =[err_exp] <e> ;           [err_exp]           = 150;
+<err_exp_add>       =[err_exp_add] <e> ;       [err_exp_add]       = 151;
+<err_exp_sous>      =[err_exp_sous] <e> ;      [err_exp_sous]      = 152;
+<err_exp_mul>       =[err_exp_mul] <e> ;       [err_exp_mul]       = 153;
+<err_exp_div>       =[err_exp_div] <e> ;       [err_exp_div]       = 154;
+<err_exp_expo>      =[err_exp_expo] <e> ;      [err_exp_expo]      = 155;
+<err_exp_pf>        =[err_exp_pf] <e> ;        [err_exp_pf]        = 156;
+<err_exp_pf_arg1>   =[err_exp_pf_arg1] <e> ;   [err_exp_pf_arg1]   = 157;
+<err_exp_arg1>      =[err_exp_arg1] <e> ;      [err_exp_arg1]      = 158;
+<err_exp_po_arg1>   =[err_exp_po_arg1] <e> ;   [err_exp_po_arg1]   = 159;
+<err_exp_pf_args>   =[err_exp_pf_args] <e> ;   [err_exp_pf_args]   = 160;
+<err_exp_1_args>    =[err_exp_1_argS] <e> ;    [err_exp_1_argS]    = 161;
+<err_exp_virg_args> =[err_exp_virg_args] <e> ; [err_exp_virg_args] = 162;
+<err_exp_n_args>    =[err_exp_n_args] <e> ;    [err_exp_n_args]    = 163;
+<err_exp_po_agrs>   =[err_exp_po_agrs] <e> ;   [err_exp_po_agrs]   = 164;
+<err_exp_egal>      =[err_exp_egal] <e> ;      [err_exp_egal]      = 165;
+<err_ins_af>        =[err_ins_af] <e> ;        [err_ins_af]        = 166;
+
+<err_or >   =[err_or ] <e> ;  [err_or ] = 170 ; 
+<err_and>   =[err_and] <e> ;  [err_and] = 171 ; 
+<err_not>   =[err_not] <e> ;  [err_not] = 172 ; 
+<err_eq >   =[err_eq ] <e> ;  [err_eq ] = 174 ; 
+<err_ne >   =[err_ne ] <e> ;  [err_ne ] = 175 ; 
+<err_lt >   =[err_lt ] <e> ;  [err_lt ] = 176 ; 
+<err_gt >   =[err_gt ] <e> ;  [err_gt ] = 177 ; 
+<err_le >   =[err_le ] <e> ;  [err_le ] = 178 ; 
+<err_ge >   =[err_ge ] <e> ;  [err_ge ] = 179 ; 
+
+/*----------- fin de la grammaire des expressions   ------------------*/
+id            = 400 ;
+string        = 500 ;
+entier        = 300 ;
+real          = 301 ;
+/*--------------------------------------------------------------------*/
+/*----------- definition des instructions ---------------------------*/
+<instruction> =       <exp> [printetoile] 
+                    |  'impression' [imp]
+                    |  'noimpression' [noimp];
+[printetoile]  = 1;
+[noimp]        = 2;
+[imp]          = 3;
+[debug_all] = 8999;
+[dump_cod1] = 8998;
+[dump_cod2] = 8997;
+[debug_scan]= 8996;
+[debug]     = 8995;
+[echo]      = 8994;
+.
+

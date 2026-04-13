@@ -1,0 +1,45 @@
+      SUBROUTINE CALAH1(AH1)
+C               S.P. CALAH1
+C               -----------
+C BUT DU S.P. :
+C -------------
+C CALCULER LES CONTRIBUTIONS D'UN TRIANGLE AUX PRODUITS SCALAIRES
+C H10 ET L2 DES FONCTIONS DE BASE
+C PARAMETRES D'ENTREE :
+C ---------------------
+C TABLEAUX AUXILLIAIRES DU COMMON/COMMAT/ CALCULES DANS CALAUX
+C PARAMETRES DE SORTIE :
+C ----------------------
+C AH1=SOUS-MATRICE DES PRODUITS SCALAIRES H10
+C NUT : NUT(K)=NU(K,JT),K=1,...,6
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : FRANCOIS THOMASSET . LABORIA .SEPTEMBRE 1979 .
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      DOUBLE PRECISION AH1,SCANN,SQANN,SCATN,SQATN,USCOT2,
+     +ATX,ATY,ANX,ANY,AIRE,USA,TX,TY,Z,US3,EPS,EPSK
+      DIMENSION AH1(6,*),EPS(3),
+     +IP(3),X(3),Y(3),SCANN(3,3),SQANN(3,3),SCATN(3,3),SQATN(3,3),
+     +IP1(3),USCOT2(3),ATX(3),ATY(3),ANX(3),ANY(3)
+      COMMON/COMMAT/SCANN,SQANN,SCATN,SQATN,AIRE,USA,USCOT2,
+     +ANX,ANY,ATX,ATY,EPS,X,Y
+      DATA IP/2,3,1/
+      DATA IP1/3,1,2/
+      DO 9 K = 1 , 3
+      KP=IP(K)
+      KPP=IP(KP)
+      EPSK=EPS(K)
+      DO 8 L = 1 , 3
+      LPP=IP1(L)
+      AH1(K,L)=USA*(SQANN(K,L)+SQANN(KPP,LPP)-SQANN(KPP,L)-SQANN(K,LPP))
+    8 AH1(K+3,L+3)=USA*EPSK*EPS(L)*SQANN(K,L)
+      Z=USA*
+     +(-SCANN(KP,K)*SCATN(KP,K)+SCANN(KP,KPP)*SCATN(KP,KPP))
+      AH1(K,KP+3)=Z
+      AH1(KP+3,K)=Z
+      Z=-USA*SCANN(KPP,K)*SCATN(KPP,K)
+      AH1(K,KPP+3)=Z
+      AH1(KPP+3,K)=Z
+      Z=+USA*SCANN(K,KPP)*SCATN(K,KPP)
+      AH1(K,K+3)=Z
+    9 AH1(K+3,K)=Z
+      END

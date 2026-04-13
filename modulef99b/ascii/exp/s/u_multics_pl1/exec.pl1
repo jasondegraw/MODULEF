@@ -1,0 +1,7 @@
+/* Programmeur : Patrick Laug ; INRIA (3) 954 90 20 poste 3508 */
+exec : proc(commande) ;
+   dcl commande char(*) ;
+   dcl code fixed(35),
+       cu_$cp entry (ptr, fixed(21), fixed(35)) ;
+   call cu_$cp (addr(commande), length(commande), code) ;
+end exec ;

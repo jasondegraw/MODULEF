@@ -1,0 +1,167 @@
+                  { |  }  /*  grammaire appli3  */
+/*    edition de maillage  */
+
+#<application3>= [init] *(<sentence> | [init;pas_compris]);
+<sentence> = (
+       bouger [mark1] *(    bouge_pt_fr [mark2;bouge_pt_fr;un_mark2]
+                          | sommet [save_sommet;list_triangle_sommet] 
+                                   (   sommet [bouger;afficher_list_triangle] 
+                                     | coord  [bouger;afficher_list_triangle] ))
+
+     | Delaunay [mark1]    *(   sous_dom [Delaunay]
+                              | triangle [Delaunay]) (   tout       [mark2;tout;Delaunay;init]
+                                                       | originaux  [mark2;tout;Delaunay;init]
+                                                       | " )
+
+     | regulariser [mark1] *(   tout      [mark2;tout;regulariser]
+                              | originaux [mark2;tout;regulariser]
+                              | sous_dom [regulariser]                  
+                              | sommet   [regulariser]
+                              | triangle [regulariser] 
+                              | bouge_pt_fr [mark2;bouge_pt_fr;un_mark2] )
+
+     | ajouter [mark1] *(   triangle [ajouter_point_a_triangle]
+                          | sommet   [ajouter_point_a_triangle]
+                          | coord    [proximitee;ajouter_point_a_triangle] )
+
+     | supprimer [mark1] *(   sommet  [list_triangle_sommet;supprimer_sommets]
+                            | sous_dom [supprimer_sous_dom] ) 
+
+     | evaluer [mark1;evaluer;afficher;init]
+
+
+     | modif_ref [mark1]      *(   nu 
+                                 | sommet[modif_ref_sommet] 
+                                 | arete [modif_ref_arete]
+                                 | a [modif_ref] 
+                                 | s [modif_ref] 
+                                 | spline [modif_ref] 
+                                 | sous_dom [modif_ref_ssd] )
+
+
+     | fissure [mark1] *(   a     [fissure] 
+                          | s     [fissure] 
+                          |spline [fissure] ) 
+
+     | renumeroter [mark1;renumeroter]
+
+     | trianguler[mark1]  *(       tout [mark2;tout;trianguler;un_mark2]
+                                 | originaux [mark2;originaux;trianguler;un_mark2] 
+                                 |  angle_min [mark2]  *(nu [set_angle_min_t]) [un_mark2]
+                                 |  angle_max [mark2]  *(nu [set_angle_max_t]) [un_mark2]
+                                 |  sous_dom [trianguler]
+                                 |  triangle [trianguler]  ) 
+     | quadranguler[mark1]  *(    tout [mark2;tout;quadranguler;un_mark2]
+                               |  originaux [mark2;originaux;quadranguler;un_mark2] 
+                               |  angle_min [mark2]  *(nu [set_angle_min_q]) [un_mark2]
+                               |  angle_max [mark2]  *(nu [set_angle_max_q]) [un_mark2]
+                               |  sous_dom   [quadranguler]
+                               |  arete      [quadranguler] 
+                               |  triangle   [quadranguler])  
+
+     | mark_element [mark1;mark_element]
+
+     | retourner[mark1]  *( arete[retourner])
+
+     | <transformation>
+
+     | bouge_pt_fr [mark1;bouge_pt_fr]
+
+     | [init;pas_compris]# /* on scan car on n'a rien compris  */
+                ); 
+     
+
+<transformation> = <un_transformation> (   tout       [mark2;tout     ;transformer;init]
+                                           | originaux  [mark2;originaux;transformer;init]
+                                           | *(sous_dom [transformer]) [init]
+                                         )
+                     ;
+
+<un_transformation>=   rotation    [mark1]    ((<point> nu|nu <point>)              [rotation]     |")
+                     | translation [mark1]    (  <point> <point>                    [translation]  |")
+                     | symetrie    [mark1]    (( <point> <point> 
+                                               | s [push_coord] 
+                                               | arete [push_coord] )               [symetrie]     |")
+                     | homothetie  [mark1]    ((<point> nu | nu <point>)            [homothetie]   |");
+
+<point> = (   coord  [push_coord] 
+            | p      [push_coord]
+            | sommet [push_coord] 
+          );
+regulariser = 802;
+Delaunay    = 803;
+ajouter     = 804;
+bouger      = 805;
+supprimer   = 806;
+rotation    = 807;
+translation = 808;
+symetrie    = 809;
+homothetie  = 810;
+evaluer     = 811;
+modif_ref   = 812;
+tout        = 813;
+fissure     = 814;
+originaux   = 815;
+renumeroter = 816;
+retourner   = 817;
+trianguler  = 818;
+quadranguler= 819;
+angle_min   = 820;
+angle_max   = 821;
+mark_element= 822;
+bouge_pt_fr      = 823;
+
+coord = 300;
+p     = 301;
+d     = 302;
+c     = 303;
+a     = 304;
+s     = 305;
+nu    = 306;
+sommet         =308;
+triangle       =309;
+arete          =310;
+sous_dom       =311;
+spline         =312;
+                                    
+[pas_compris]              = 1;  
+[init]                     = 2;
+[tout]                     = 3;
+[regulariser]              = 4;
+[Delaunay]                 = 5;
+[ajouter_point_a_triangle] = 6;
+[bouger]                   = 7;
+[save_sommet]              = 8;
+[supprimer_sommets]        = 9;
+[list_triangle_sommet]     = 10;
+[afficher_list_triangle]   = 11;
+[renumeroter]              = 12;
+[supprimer_sous_dom]       = 13;
+[afficher]                 = 14;
+[transformer]              = 15;
+[originaux]                = 16;
+[rotation]                 = 17;
+[translation]              = 18;
+[symetrie]                 = 19;
+[homothetie]               = 20;
+[push_coord]               = 21;
+[evaluer]                  = 22;
+[modif_ref]                = 23;
+[modif_ref_ssd]            = 24;
+[modif_ref_sommet]         = 25;
+[fissure]                  = 26;
+[mark1]                    = 27;
+[mark2]                    = 28;
+[retourner]                = 29;
+[modif_ref_arete]          = 30;
+[un_mark2]                 = 31;
+[trianguler]               = 32;
+[quadranguler]             = 33;
+[set_angle_min_t]          = 34;
+[set_angle_max_t]          = 35;
+[set_angle_min_q]          = 36;
+[set_angle_max_q]          = 37;
+[mark_element]             = 38;
+[bouge_pt_fr]              = 39;
+[proximitee]               = 40;
+.

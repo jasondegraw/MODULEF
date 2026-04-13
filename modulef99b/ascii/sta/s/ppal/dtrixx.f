@@ -1,0 +1,7 @@
+      PROGRAM DTRIXX
+      PARAMETER (LM = 20000000)
+      COMMON M(LM)
+      CALL ESPION('DTRIXX')
+      CALL INITIS(M,LM,0,0)
+      CALL DTRI3W(M)
+      END

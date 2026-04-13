@@ -1,0 +1,63 @@
+      SUBROUTINE PLALEG(X1,Y1,X2,HX,HY,IL,IPL,LEG,STI,IREF)
+C ************************************************************
+C PROGRAMMEUR : A. MARROCCO - INRIA - AVRIL 85
+      CHARACTER*(*) LEG
+      COMMON/ZAXEZZ/FAC1,FAC2
+      COMMON/ZIMPRE/IMPRE,NUOUT
+C
+      XI=(ABS(IL)+6)*HX
+C      XT=2.*HY      OPTIM
+      IPLAC=MAX0(1,IPL)
+      IPLAC=MOD(IPLAC-1,8)+1
+C
+C SI IL<0 ON NE TRACE PAS LE CADRE AUTOUR DE LA LEGENDE
+C -----------------------------------------------------
+      GOTO (1,2,3,4,5,6,7,8),IPLAC
+    1 CONTINUE
+      X=X2-XI
+  497 H2Y=0.
+      IF(STI.LT.0.) H2Y=H2Y-STI
+      IF(IREF.EQ.1) H2Y=H2Y+(1.+FAC2)*HY
+      IF(IREF.NE.-1) GOTO 500
+  498 CONTINUE
+      WRITE (NUOUT,1000)
+ 1000 FORMAT(1X,10(1H*),'EMPLACEMENT REFERENCES ET GRAD. INCOMPT.')
+      RETURN
+  500 CONTINUE
+      H2Y=H2Y+3.25*HY
+      Y=Y1-H2Y
+  499 CALL XECLEG(X,Y,0,HX,HY,LEG,IL)
+      RETURN
+    2 CONTINUE
+      X=X1
+      GOTO 497
+    3 CONTINUE
+      X=X2-XI
+  597 H2Y=0.
+      IF(STI.GT.0.) H2Y=H2Y+STI
+      IF(IREF.GT.1) H2Y=H2Y+(1.+FAC2)*HY
+      IF(IREF.LT.-1) GOTO 498
+      H2Y=H2Y+1.25*HY
+      Y=Y1+H2Y
+      GOTO 499
+    4 CONTINUE
+      X=X1
+      GOTO 597
+    5 CONTINUE
+      X=X2+0.5*HY
+  598 Y=Y1+XI
+      IF(IREF.GT.1) GOTO 498
+  599 CALL XECLEG(X,Y,1,HX,HY,LEG,IL)
+      RETURN
+    6 CONTINUE
+      X=X1-2.5*HY
+      GOTO 598
+    7 CONTINUE
+      X=X2+0.5*HY
+  596 Y=Y1
+      IF(IREF.EQ.1) GOTO 498
+      GOTO 599
+    8 CONTINUE
+      X=X1-2.5*HY
+      GOTO 596
+      END

@@ -1,0 +1,45 @@
+      SUBROUTINE INIABR(MAXT,FILSG,VCLES,RACINE,MAXL,SUIV,VIDES)
+
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : INITIALISE UN ARBRE BINAIRE DE RECHERCHE.
+C ---
+C
+C IN :
+C --
+C MAXT   : TAILLE MAXIMALE DE L'ARBRE.
+C MAXL   : TAILLE MAXIMALE DU TABLEAU SUIV.
+C
+C IN / OUT :
+C --------
+C FILSG  : TABLEAU DU CHAINAGE DES FILS GAUCHES / DES PLACES VIDES.
+C VCLES  : TETE DE CHAINAGE DES PLACES VIDES DANS LE TABLEAU CLES.
+C RACINE : POINTEUR SUR LA RACINE DE L'ARBRE.
+C SUIV   : TABLEAU DU CHAINAGE DES LISTES / DES PLACES VIDES.
+C VIDES  : TETE DE CHAINAGE DES PLACES VIDES DANS LE TABLEAU SUIV.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : E. SEVENO - INRIA 1992
+C ......................................................................
+
+      INTEGER MAXT,FILSG(MAXT),VCLES,RACINE
+      INTEGER MAXL,SUIV(MAXL),VIDES
+      INTEGER I
+
+C---- INITIALISATION DE LA STRUCTURE DE L'ARBRE ------------------------
+
+      RACINE = 0
+      VCLES = 1
+      DO 10 I = 1,MAXT-1
+        FILSG(I) = I + 1
+10    CONTINUE
+      FILSG(MAXT) = 0
+
+C---- INITIALISATION DU CHAINAGE DES LISTES ----------------------------
+
+      VIDES = 1
+      DO 20 I = 1,MAXL-1
+        SUIV(I) = I + 1
+20    CONTINUE
+      SUIV(MAXL) = 0
+
+      END
+

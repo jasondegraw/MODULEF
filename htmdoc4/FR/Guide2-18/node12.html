@@ -1,0 +1,201 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.7 Modules - Algorithmes - Utilitaires</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.7 Modules - Algorithmes - Utilitaires">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html563 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html567 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html569 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html571 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html572 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node12.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node12.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node12.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html570 HREF="node13.html">Partie II: Normes d'utilisation et de </A>
+<B>Sup.: </B> <A NAME=tex2html568 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html564 HREF="node11.html"> Structures de Données</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03170000000000000000>1.7 Modules - Algorithmes - Utilitaires</A></H1>
+
+<A NAME=679>&#160;</A>
+<A NAME=680>&#160;</A>
+<A NAME=681>&#160;</A>
+<A NAME=part1mod>&#160;</A>
+<P>
+Il convient de dissocier l'aspect externe (ou fonctionnel)
+et l'aspect interne d'un module.
+<P>
+<H2><A NAME=SECTION03171000000000000000>1.7.1 Aspect externe d'un module</A></H2>
+<P>
+Les équations d'un problème mettent en jeu des opérateurs
+mathématiques.
+Un <em> module</em> est la réalisation informatique d'un tel
+opérateur. Il est matérialisé par un sous-programme,
+qui lit une ou
+plusieurs Structures de Données d'Entrée (SDE)  et crée
+une ou plusieurs Structures de Données de Sortie (SDS)
+(figure <A HREF="node12.html#part1modext">1.4</A>).
+<P>
+<P><A NAME=845>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img8.gif">
+<BR><STRONG>Figure 1.4:</STRONG> Aspect externe d'un module<A NAME=part1modext>&#160;</A><BR>
+<P><H2><A NAME=SECTION03172000000000000000>1.7.2 Aspect interne d'un module</A></H2>
+<P>
+<A NAME=part1interne>&#160;</A>
+<P>
+Lors du développement
+d'un module, quelques principes doivent être respectés
+(figure <A HREF="node12.html#part1modint">1.5</A>) :
+<P>
+<P><A NAME=847>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img9.gif">
+<BR><STRONG>Figure 1.5:</STRONG> Aspect interne d'un module<A NAME=part1modint>&#160;</A><BR>
+<P><H3><A NAME=SECTION03172100000000000000> Séparation des algorithmes et des utilitaires</A></H3>
+<P>
+En règle générale, un <em> module</em> appelle
+des <em> utilitaires</em> de gestion des SD et des tableaux dynamiques,
+ainsi que
+des <em> algorithmes</em> (indépendants de ces utilitaires).
+En aucun cas, un algorithme ne doit appeler un utilitaire.
+L'appel des utilitaires est réservé aux modules.
+<P>
+Le respect de ce principe
+a l'avantage de rendre les modules plus fiables et plus lisibles.
+En outre, le sous-programme qui matérialise un algorithme
+manipule des tableaux Fortran classiques, ce qui
+facilite la programmation et permet de
+l'utiliser comme un sous-programme traditionnel.
+<P>
+<H3><A NAME=SECTION03172200000000000000> Combinaison d'opérateurs</A></H3>
+<P>
+        Il arrive qu'un opérateur mathématique s'exprime
+        comme la combinaison d'opérateurs
+        plus élémentaires. Il convient alors
+        de programmer autant de modules.
+<P>
+Par exemple,
+l'opérateur ``résolution par la méthode de Cholesky
+d'un système linéaire dont la matrice est stockée sous forme
+profil'' se décompose en une série d'opérateurs :
+<P>
+1. Construction des pointeurs de la matrice profil.
+<P>
+2. Assemblage de la matrice profil.
+<P>
+3. Prise en compte des conditions aux limites.
+<P>
+4. Factorisation.
+<P>
+5. Descente-remontée.
+<P>
+Lors de la programmation, une décomposition en autant de modules
+est respectée (1. <tt> PREPAC</tt>,
+2. <tt> ASSMUA</tt>, 3. <tt> CLIMPC</tt>, 4. <tt> CHOLPC</tt>, 5. <tt> DRCHPC</tt>).
+Ceci répond à un souci de
+modularité et permet une grande souplesse d'utilisation : par
+exemple, dans le cas de la résolution d'un système itératif
+avec une matrice constante, les opérateurs 1 à 4 sont utilisés
+une seule fois et l'opérateur 5 autant de fois qu'il y a
+d'itérations.
+<P>
+<H3><A NAME=SECTION03172300000000000000> Absence de données</A></H3>
+<P>
+Un module ne doit pas demander de données à l'utilisateur.
+En effet, il doit pouvoir être utilisé dans différents contextes,
+et en particulier dans une boucle
+d'itérations. Il serait alors particulièrement pénible
+de fournir autant de données qu'il y a d'appels.
+La solution préconisée est l'emploi de processeurs de niveau
+supérieurs aux modules (section <A HREF="node7.html#part1niv">1.2</A>).
+Le processeur lit
+une fois pour toutes les données de l'utilisateur dans des tableaux,
+qui sont ensuite passés en paramètre aux modules.
+<P>
+<H3><A NAME=SECTION03172400000000000000> Lisibilité des programmes</A></H3>
+<P>
+Les quelques règles
+qui suivent ont pour but de rendre aisée la lecture des programmes,
+et non de contraindre l'utilisateur !
+Cet objectif demande un minimum de standardisation.
+<P>
+<UL><LI> <b> Les en-têtes des sous-programmes</b>
+<P>
+Tout sous-programme débute par une instruction <tt> SUBROUTINE</tt> (ou
+<tt> FUNCTION</tt>), suivie de commentaires qui contiennent le <em> but</em> du
+sous-programme et la signification des <em> paramètres</em>
+(figure <A HREF="node12.html#part1modint">1.5</A>).
+Il convient de
+bien séparer les paramètres d'entrée, de sortie, et ceux dont le
+contenu est modifié. Enfin, il est utile de disposer d'informations
+concernant le <em> programmeur</em> (nom, organisme, date, ...).
+<P>
+<LI> <b> Les commentaires</b>
+<P>
+La lecture d'un programme est facilitée par la présence de
+commentaires. Ceux-ci doivent être clairs et significatifs. Il est
+souhaitable que leur seule lecture donne les grandes lignes
+de l'algorithme.
+<P>
+<LI> <b> Les mnémoniques</b>
+<P>
+Les noms des sous-programmes doivent être le plus simple et le plus
+parlant possible (malgré la limite Fortran de 6 caractères !).
+Avant de donner un nom à un programme, il convient de s'assurer que
+ce nom n'existe pas déjà (par consultation d'un listing ou de la
+base de procédures <tt> PROIMP</tt>, cf. [<A HREF="node57.html#guide1"><A NAME=tex2html162 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>] ``Installation'').
+<P>
+Les noms des variables doivent
+être les mêmes que ceux utilisés dans la documentation du module
+et, dans la mesure du possible, respecter les ``habitudes'' Modulef.
+Par exemple, le nombre d'éléments est désigné par <tt> NE</tt>
+plutôt que <tt> NELEM</tt>, <tt> NEL</tt>, etc...
+<P>
+<LI> <b> Les messages d'erreurs</b>
+<P>
+Lorsqu'une erreur est détectée,
+elle doit être signalée par un message.
+Celui-ci doit être clair,
+contenir le nom du sous-programme qui a détecté l'erreur,
+et si possible indiquer le remède.
+<P>
+<LI> <b> Les astuces de programmation</b>
+<P>
+Eviter au maximum les astuces de programmation.
+Sinon, les expliquer <b> clairement</b>, au moyen
+de commentaires <b> visibles</b> !
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html563 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html567 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html569 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html571 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html572 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node12.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node12.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node12.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html570 HREF="node13.html">Partie II: Normes d'utilisation et de </A>
+<B>Sup.: </B> <A NAME=tex2html568 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html564 HREF="node11.html"> Structures de Données</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

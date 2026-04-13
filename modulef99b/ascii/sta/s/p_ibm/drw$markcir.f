@@ -1,0 +1,27 @@
+      SUBROUTINE DRW$MARKCIR(X0,Y0,RLENGTH,MODE)
+      FF= 1.0
+      T = FF*RLENGTH/10.
+      IF(T.LT.0.028) T = .028
+      R = FF*RLENGTH/2.
+      CALL GSPAT(16)
+      IF(MODE.EQ.1) THEN
+         CALL GSMOVE(X0,Y0-R/3.)
+         CALL GSAREA(0)
+         CALL GSARC(X0,Y0,360.)
+         CALL GSENDA
+      ELSEIF(MODE.EQ.2) THEN
+         CALL GSMOVE(X0,Y0-R)
+         CALL GSAREA(0)
+         CALL GSARC(X0,Y0,360.)
+         CALL GSMOVE(X0,Y0-R+T)
+         CALL GSARC(X0,Y0,360.)
+         CALL GSENDA
+      ELSEIF(MODE.EQ.3) THEN
+         CALL GSMOVE(X0,Y0-R)
+         CALL GSAREA(0)
+         CALL GSARC(X0,Y0,360.)
+         CALL GSMOVE(X0,Y0-R/2.5)
+         CALL GSARC(X0,Y0,360.)
+         CALL GSENDA
+      ENDIF
+      END

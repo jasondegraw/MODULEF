@@ -1,0 +1,463 @@
+      SUBROUTINE DAMIAN(M,XM,NFNOPO,NINOPO,NUMIT,EPS,IOPT,IPIGR,
+     +                  PERM,OMEGA,IUNIC,NFB,NIB) 
+C   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT:  RESOLUTION D'UN PROBLEME D'ECOULEMENT D'UN FLUIDE
+C   ---   INCOMPRESSIBLE A TRAVERS UN MILIEU POREUX.  
+C         CF.  L.D.MARINI-P.PIETRA  FIXED-POINT ALGORITHMS FOR
+C              STATIONARY FLOW IN POROUS MEDIA.
+C         PET CF.  PROGRAMS DAMIAN, ISOPXX:
+C         SOLUTION OF FILTRATION PROBLEMS THROUGH POROUS
+C         MEDIA. USER MANUAL. (IAN-CNR, PAVIA 1984)
+C   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PARAMETRES D'ENTREE :
+C   --------------------
+C   M,XM   : SUPER TABLEAU DE TRAVAIL
+C   NFNOPO, NINOPO  :  FICHIER DE LA S.D.E. NOPO ET SON NIVEAU
+C   NUMIT  : NOMBRE MAXIMUM D'ITERATIONS DE POINT-FIXE
+C   EPS    : PARAMETRE D'ARRET DE L ALGORITHME DE
+C            POINT-FIXE (EPS=1.E-3, 1.E-4)
+C   IOPT   : PARAMETRE DE CHOIX PARMI LES DIFFERENTS ALGORITHMES
+C            PROPOSES (IOPT=1,2,3,4,5)
+C   IPIGR  : 1 => LE MODULE AIGUNO A ETE UTILISE AUPARAVANT
+C            0 SINON
+C   PERM   : TABLEAU QUI DONNE LA PERMEABILITE DU MILIEU
+C   OMEGA  : PARAMETRE DE RELAXATION
+C   IUNIC  : 1 => SOLUTION UNIQUE
+C            0 SINON
+C   NFB,NIB    :  FICHIER DE LA S.D.S. B  ET SON NIVEAU
+C   EN SORTIE :
+C   -----------
+C   LA S.D.S. B CONTIENT LA SOLUTION
+C   LA S.D.E. NOPO EST MODIFIEE PAR ADJONCTION
+C             DU TABLEAU ASSOCIE ITNO 
+C   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEURS:   L.D.MARINI - P.PIETRA
+C                   IAN-CNR,  PAVIA  DECEMBRE 1983
+C   .............................................................
+      CHARACTER*4 CHAR4
+      COMMON/ALNOPO/NENOPO,NOP0,IANOP0,LENOP0,NOP1,IANOP1,LENOP1,
+     +                     NOP2,IANOP2,LENOP2,NOP3,IANOP3,LENOP3,
+     +                     NOP4,IANOP4,LENOP4,NOP5,IANOP5,LENOP5
+      COMMON/ALB/NEB,NB0,IAB0,LB0,NB1,IAB1,LB1,NB2,IAB2,LB2,
+     +               NB3,IAB3,LB3,NB4,IAB4,LB4
+      DIMENSION M(*),XM(*),NZNOPO(19),NZB(16),PERM(*)
+      EQUIVALENCE(NENOPO,NZNOPO(1)),(NEB,NZB(1))
+  100 FORMAT(//2X,'CONVERGENCE DE L ALGORITHME DE POINT-FIXE APRES',I5,
+     +2X,'ITERATIONS'//)
+  102 FORMAT(2X,'NOEUD:',I5,2X,'X = ',G13.6,2X,'Y = ',G13.6,2X,
+     +'U = ',G13.6,2X,'GAMMA = ',G13.6/)
+  103 FORMAT(2X,'IMPRESSION DE LA SUPER-SOLUTION FINALE'//)
+  104 FORMAT(2X,'IMPRESSION DE LA SOUS-SOLUTION FINALE'//)
+  105 FORMAT(' %% ERREUR DAMIAN : NCOPNP = 0 ' )
+  106 FORMAT(2X,'ATTENTION. LE MODULE AIGUNO N A PAS ETE UTILISE',
+     +' AUPARAVANT.'/'  UNE DEFAILLANCE PEUT SE PRODUIRE S IL Y A DES',
+     +' ANGLES OBTUS DANS LA TRIANGULATION.'//)
+  107 FORMAT(' %% ERREUR DAMIAN : TABLEAU IFRO PAS TROUVE. VERIFIER LA',
+     +' S.D.E. NOPO'//)
+  109 FORMAT(1X,78('&')/' MODULE DAMIAN : '/1X,78('&')/)
+  209 FORMAT(1X,78('&')/' FIN DU MODULE COSDB '/1X,78('&')/)
+  113 FORMAT(2X,'IMPRESSION DE LA SOLUTION FINALE'//)
+  114 FORMAT(2X,'U=PRESSION,  GAMMA=FONCTION ''CARACTERISTIQUE'' DE',
+     +' L ENSEMBLE U>0'//)
+  150 FORMAT(2X,'CONVERGENCE DES SOUS-SOLUTIONS EN ',I5,' ITERATIONS'/)
+  151 FORMAT(2X,'CONVERGENCE DES SUPER-SOLUTIONS EN ',I5,
+     +' ITERATIONS'/)
+  200 FORMAT(/2X,'---   ALGORITHME DE JACOBI   ---'/)
+  201 FORMAT(/2X,'---   ALGORITHME DE GAUSS-SEIDEL   ---'/)
+  202 FORMAT(/2X,'---   ALGORITHME DE GAUSS-SEIDEL AVEC','
+     +                                        RELAXATION   ---'/)
+  203 FORMAT(/2X,'---   ALGORITHME DE GAUSS-SEIDEL AVEC',
+     +                            ' RELAXATION INCORPOREE   ---'/)
+  300 FORMAT(/2X,'RESULTATS SUR LES FICHIERS NFNOPO',I4,' ET NFB',I4) 
+C
+      IMPRIM = IINFO('I')  
+      IMPRE = IINFO('BAVARD')
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,109)
+C
+C     MISE EN M.C. DE LA S.D.E. NOPO
+C     ------------------------------
+      CALL SDREST(M,'NOPO',NFNOPO,NINOPO,NZNOPO,19,NCNOPO,ICNOPO)
+      NE     = M(IANOP2+4)
+      NOE    = M(IANOP2+14)
+      NCOPNP = M(IANOP2+3)
+      IF ( NCOPNP.EQ.0 ) THEN
+         WRITE(IMPRIM,105)
+         STOP  
+      END IF
+      IF( IPIGR .NE. 0 ) GO TO 61
+      WRITE(IMPRIM, 106 )
+C
+C      ADRESSAGE ET CONSTRUCTION DES TABLEAUX NEVE ET IFRO
+C      ---------------------------------------------------
+C
+      LNEVE = NOE + 1
+      CALL READRE(1,':NEV',IANEVE,LNEVE,M,IRET)
+      CALL TAV1(NE,NOE,NCOPNP,M(IANOP5),LNEC,M(IANEVE))
+      LNF   = NOE + 1
+      CALL READRE(1,':IFR',IANF,LNF,M,IRET)
+      CALL APFRO(NOE,NE,M(IANOP5),NCOPNP,M(IANF),NNN,M(IANEVE),NNN)
+      GO TO 57  
+C
+   61 CONTINUE
+C
+C      RECHERCHE DU TABLEAU IFRO DANS LA S.D.E. NOPO
+C
+      LNF = NOE + 1
+      CALL TROUVE(NTT,'IFRO',IANF,LNF,NUMC,M)
+      IF ( IANF.EQ.0 ) THEN
+         WRITE(IMPRIM, 107)
+         STOP 
+      END IF
+   57 NBAND = M(IANF) + 1
+      DO 58 I = 1,NOE
+   58    M(IANF+I-1) = M(IANF+I)
+   62 LA = NBAND * NOE
+      CALL TROUVE(NTY,'ITNO',IATNO,LIATNO,NUMC,M)
+      IF ( IATNO .NE. 0 ) GO TO 33
+C               
+C      ADRESSAGE ET CONSTRUCTION DU TABLEAU ITNO,ASSOCIE A LA S.D.S NOPO
+C      -----------------------------------------------------------------
+C
+      NT = M(IANOP0+31)
+      LE = LENOP1
+      LENOP1 = LENOP1 + 22
+      NT = NT+1
+      IAA = IANOP1
+      CALL READRE(1,CHAR4(NOP1),IANOP1,LENOP1,M,NN)
+      CALL TRTATA(M(IAA),M(IANOP1),LE)
+      LIATNO = 3*NE
+      NTNO = ICHAR4('ITNO')
+      CALL READRE(NTY,CHAR4(NTNO),IATNO,LIATNO,M,NN)
+      CALL APNOEL(NE,M(IANOP5),M(IATNO))
+      L1 = IANOP1 +LE - 1
+      M(L1+1) = NTNO
+      M(L1+2) = IATNO
+      M(L1+3) = LIATNO
+      M(L1+4) = NTY
+      CALL TRCHTA(
+     +   'POUR CHAQUE ELEMENT DU MAILLAGE , LA LISTE DE SES SOMMETS.',
+     +   M(L1+5), 18)
+      M(IANOP0+30) = M(IANOP0+30)+1
+      M(IANOP0+31) = NT
+   33 CONTINUE  
+C
+C      ADRESSAGE DES TABLEAUX DE TRAVAIL
+C      ---------------------------------
+      CALL READRE(1,':DEP',IADEP,NOE,M,NN)
+      CALL READRE(1,':KIM',IAKIM,LA,M,NN)
+      CALL READRE(1,':IUW',IAIUW,NOE,M,NN)
+      CALL READRE(1,':IEE',IAINDE,LA,M,NN)
+      CALL READRE(2,': U0',IAU0,NOE,M,NN)
+      CALL READRE(2,': WL',IAWL,NOE,M,NN)
+      CALL READRE(2,': UL',IAUL,NOE,M,NN)
+      CALL READRE(2,': GL',IAGL,NOE,M,NN)
+      CALL READRE(2,': UU',IAUU,NOE,M,NN)
+      CALL READRE(2,': GU',IAGU,NOE,M,NN)
+      LLA = 2*LA
+      CALL READRE(5,':   A',IAA,LLA,M,NN)
+      LSUP = 2*NOE
+      CALL READRE(5,':SUP',IASUP,LSUP,M,NN)
+      CALL READRE(5,':  E',IAE,LLA,M,NN)
+      CALL READRE(5,':EFF',IAEFFE,LSUP,M,NN)
+C
+      CALL ALM(NE,M(IANOP5),M(IANOP4),M(IAA),M(IAKIM),NBAND,NOE,
+     +         M(IAIUW),M(IASUP),M(IAINDE),M(IAE),M(IAEFFE),H,PERM,
+     +         M(IANF))
+      CALL TUER(':SUP',M)
+      CALL READRE(5,': R1',IAR1,LSUP,M,NN)
+      CALL INIZIO(M(IANOP4),M(IAU0),M(IAUL),M(IAGL),
+     +            M(IAUU),M(IAGU),NOE,M(IANF),EPS)
+      DO 64 I = 1,NOE
+   64    M(IADEP+I-1) = I
+      IF ( IUNIC.EQ.1 ) GO TO 70
+C
+C      LA SOLUTION N EST PAS UNIQUE. CHOIX DE L ALGORITHME
+C      ---------------------------------------------------
+      GO TO(65,66,67,67,68),IOPT 
+C
+   65 CONTINUE
+         WRITE(IMPRIM,200) 
+C
+C        METHODE DE 'JACOBI'
+C        -----------------
+         DO 71 ITER = 1,NUMIT
+            CALL PUNFIJ(NOE,M(IANF),M(IAWL),M(IAU0),M(IAUL),M(IAGL),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NOE,M(IADEP))
+            CALL ERRORE(M(IAUL),M(IAGL),M(IAWL),NOE,ERR)
+            CALL SPACCA(M(IAWL),M(IAUL),M(IAGL),NOE)
+   71    IF(ERR.LE.EPS) GO TO 72
+   72    WRITE(IMPRIM,150) ITER
+         DO 73 ITER = 1,NUMIT
+            CALL PUNFIJ(NOE,M(IANF),M(IAWL),M(IAU0),M(IAUU),M(IAGU),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NOE,M(IADEP))
+            CALL ERRORE(M(IAUU),M(IAGU),M(IAWL),NOE,ERR)
+           CALL SPACCA(M(IAWL),M(IAUU),M(IAGU),NOE)
+   73    IF(ERR.LE.EPS) GO TO 74
+   74    WRITE(IMPRIM,151) ITER
+         GO TO 2 
+C
+   66 CONTINUE
+         WRITE(IMPRIM, 201)
+C
+C      METHODE DE 'GAUSS-SEIDEL'
+C      -----------------------
+         DO 75 ITER = 1,NUMIT
+            CALL SOB(M(IAWL),M(IAUL),M(IAGL),NOE)
+            CALL PUNFIG(NOE,M(IANF),M(IAU0),M(IAUL),M(IAGL),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NOE,M(IADEP))
+            CALL ERRORE(M(IAUL),M(IAGL),M(IAWL),NOE,ERR)
+   75    IF(ERR.LE.EPS) GO TO 76
+   76    WRITE(IMPRIM, 150) ITER
+         DO 77 ITER = 1,NUMIT
+            CALL SOB(M(IAWL),M(IAUU),M(IAGU),NOE)
+            CALL PUNFIG(NOE,M(IANF),M(IAU0),M(IAUU),M(IAGU),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NOE,M(IADEP))
+            CALL ERRORE(M(IAUU),M(IAGU),M(IAWL),NOE,ERR)
+   77    IF(ERR.LE.EPS) GO TO 78
+   78    WRITE(IMPRIM, 151) ITER
+         GO TO 2  
+C
+   67 CONTINUE
+         WRITE(IMPRIM, 202)
+C
+C      METHODE DE 'GAUSS-SEIDEL' AVEC RELAXATION
+C      -----------------------------------------
+C       RELAXATION COMPLETE SI IOPT = 3;
+C       1 SEULE ITERATION   SI IOPT = 4
+C      -----------------------------------------
+         ITMAX = 50
+         IF(IOPT.EQ.4) ITMAX = 1
+         DO 79 ITER = 1,NUMIT
+            CALL SOB(M(IAWL),M(IAUL),M(IAGL),NOE)
+            CALL PUNFIG(NOE,M(IANF),M(IAU0),M(IAUL),M(IAGL),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NOE,M(IADEP))
+            CALL PRERIL(M(IAGL),M(IAIUW),M(IANF),NOE,NOE1,M(IAR1),
+     +           M(IAEFFE),NBAND,M(IAINDE))
+            IF(NOE1.EQ.0) GO TO 91
+            CALL RELPRJ(M(IAIUW),M(IAUL),NOE1,M(IAA),M(IAKIM),
+     +           M(IAR1),NBAND,ITMAX,NOE,H,OMEGA)
+   91       CONTINUE
+            CALL ERRORE(M(IAUL),M(IAGL),M(IAWL),NOE,ERR)
+   79    IF(ERR.LE.EPS) GO TO 80
+   80    WRITE(IMPRIM, 150) ITER
+         DO 81 ITER = 1,NUMIT
+            CALL SOB(M(IAWL),M(IAUU),M(IAGU),NOE)
+            CALL PUNFIG(NOE,M(IANF),M(IAU0),M(IAUU),M(IAGU),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NOE,M(IADEP))
+            CALL PRERIL(M(IAGU),M(IAIUW),M(IANF),NOE,NOE1,M(IAR1),
+     +           M(IAEFFE),NBAND,M(IAINDE))
+            IF(NOE1.EQ.0) GO TO 92
+            CALL RELPRJ(M(IAIUW),M(IAUU),NOE1,M(IAA),M(IAKIM),
+     +           M(IAR1),NBAND,ITMAX,NOE,H,OMEGA)
+   92       CONTINUE
+            CALL ERRORE(M(IAUU),M(IAGU),M(IAWL),NOE,ERR)
+   81    IF(ERR.LE.EPS) GO TO 82
+   82    WRITE(IMPRIM, 151) ITER
+         GO TO 2 
+C
+   68 CONTINUE
+         WRITE(IMPRIM, 203)
+C
+C      METHODE DE 'GAUSS-SEIDEL' AVEC RELAXATION INCORPOREE
+C      ----------------------------------------------------
+         DO 11 ITER = 1,NUMIT
+            CALL SOB(M(IAWL),M(IAUL),M(IAGL),NOE)
+            CALL PUNFIR(NOE,M(IANF),M(IAU0),M(IAUL),M(IAGL),M(IAKIM),
+     +            M(IAA),M(IAE),M(IAINDE),NBAND,H,NOE,M(IADEP),OMEGA)
+            CALL ERRORE(M(IAUL),M(IAGL),M(IAWL),NOE,ERR)
+   11    IF(ERR.LE.EPS) GO TO 13
+   13    WRITE(IMPRIM, 150) ITER
+         DO 14 ITER = 1,NUMIT
+            CALL SOB(M(IAWL),M(IAUU),M(IAGU),NOE)
+            CALL PUNFIR(NOE,M(IANF),M(IAU0),M(IAUU),M(IAGU),M(IAKIM),
+     +           M(IAA),M(IAE),M(IAINDE),NBAND,H,NOE,M(IADEP),OMEGA)
+            CALL ERRORE(M(IAUU),M(IAGU),M(IAWL),NOE,ERR)
+   14    IF(ERR.LE.EPS) GO TO 16
+   16    WRITE(IMPRIM, 151) ITER
+         GO TO 2  
+C
+   70 GO TO(10,20,30,30,40),IOPT
+C
+C      SOLUTION UNIQUE. CHOIX DE L ALGORITHME
+C      --------------------------------------
+C
+   10 CONTINUE
+         WRITE(IMPRIM, 200)
+C
+C       METHODE DE 'JACOBI'
+C       -----------------
+         DO 1 ITER = 1,NUMIT
+            CALL ZEROW(M(IAUU),M(IAGU),NOE,NP1,M(IADEP))
+            CALL PUNFIJ(NOE,M(IANF),M(IAWL),M(IAU0),M(IAUL),M(IAGL),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NP1,M(IADEP))
+            CALL SPACCA(M(IAWL),M(IAUL),M(IAGL),NOE)
+            CALL PUNFIJ(NOE,M(IANF),M(IAWL),M(IAU0),M(IAUU),M(IAGU),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NP1,M(IADEP))
+            CALL ERRORE(M(IAUL),M(IAGL),M(IAWL),NOE,ERR)
+            CALL SPACCA(M(IAWL),M(IAUU),M(IAGU),NOE)
+            IF(ERR.LE.EPS) GO TO 21
+    1    CONTINUE
+   21    WRITE(IMPRIM, 100) ITER
+         GO TO 2
+C
+   20 CONTINUE
+         WRITE(IMPRIM, 201)
+C
+C      METHODE DE 'GAUSS-SEIDEL'
+C      -----------------------
+         DO 3 ITER = 1,NUMIT
+            CALL ZEROW(M(IAUU),M(IAGU),NOE,NP1,M(IADEP))
+            CALL PUNFIG(NOE,M(IANF),M(IAU0),M(IAUL),M(IAGL),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NP1,M(IADEP))
+            CALL PUNFIG(NOE,M(IANF),M(IAU0),M(IAUU),M(IAGU),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NP1,M(IADEP))
+            CALL SOB(M(IAWL),M(IAUU),M(IAGU),NOE)
+            CALL ERRORE(M(IAUL),M(IAGL),M(IAWL),NOE,ERR)
+            IF(ERR.LE.EPS) GO TO 22
+    3    CONTINUE
+   22    WRITE(IMPRIM, 100) ITER
+         GO TO 2 
+C
+   30 CONTINUE
+         WRITE(IMPRIM, 202)
+C
+C      METHODE DE 'GAUSS-SEIDEL' AVEC RELAXATION
+C      -----------------------------------------
+C       RELAXATION COMPLETE SI IOPT = 3;
+C       1 SEULE ITERATION SI IOPT = 4
+C      -----------------------------------------
+         ITMAX = 50
+         IF(IOPT.EQ.4) ITMAX = 1
+         DO 4 ITER = 1,NUMIT
+            CALL ZEROW(M(IAUU),M(IAGU),NOE,NP1,M(IADEP))
+            CALL PUNFIG(NOE,M(IANF),M(IAU0),M(IAUL),M(IAGL),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NP1,M(IADEP))
+            CALL PRERIL(M(IAGL),M(IAIUW),M(IANF),NOE,NOE1,M(IAR1),
+     +           M(IAEFFE),NBAND,M(IAINDE))
+            IF(NOE1.EQ.0) GO TO 93
+            CALL RELPRJ(M(IAIUW),M(IAUL),NOE1,M(IAA),M(IAKIM),
+     +           M(IAR1),NBAND,ITMAX,NOE,H,OMEGA)
+   93       CALL PUNFIG(NOE,M(IANF),M(IAU0),M(IAUU),M(IAGU),
+     +           M(IAKIM),M(IAA),M(IAE),M(IAINDE),NBAND,NP1,M(IADEP))
+            CALL PRERIL(M(IAGU),M(IAIUW),M(IANF),NOE,NOE1,M(IAR1),
+     +           M(IAEFFE),NBAND,M(IAINDE))
+            IF(NOE1.EQ.0) GO TO 94
+            CALL RELPRJ(M(IAIUW),M(IAUU),NOE1,M(IAA),M(IAKIM),
+     +           M(IAR1),NBAND,ITMAX,NOE,H,OMEGA)
+   94       CALL SOB(M(IAWL),M(IAUU),M(IAGU),NOE)
+            CALL ERRORE(M(IAUL),M(IAGL),M(IAWL),NOE,ERR)
+            IF(ERR.LE.EPS) GO TO 23
+    4    CONTINUE
+   23    WRITE(IMPRIM, 100) ITER
+         GO TO 2
+C
+   40 CONTINUE
+         WRITE(IMPRIM, 203)
+C
+C      METHODE DE 'GAUSS-SEIDEL' AVEC RELAXATION INCORPOREE
+C      ----------------------------------------------------
+         DO 5 ITER = 1,NUMIT
+            CALL ZEROW(M(IAUU),M(IAGU),NOE,NP1,M(IADEP))
+            CALL PUNFIR(NOE,M(IANF),M(IAU0),M(IAUL),M(IAGL),M(IAKIM),
+     +           M(IAA),M(IAE),M(IAINDE),NBAND,H,NP1,M(IADEP),OMEGA)
+            CALL PUNFIR(NOE,M(IANF),M(IAU0),M(IAUU),M(IAGU),M(IAKIM),
+     +           M(IAA),M(IAE),M(IAINDE),NBAND,H,NP1,M(IADEP),OMEGA)
+            CALL SOB(M(IAWL),M(IAUU),M(IAGU),NOE)
+            CALL ERRORE(M(IAUL),M(IAGL),M(IAWL),NOE,ERR)
+            IF(ERR.LE.EPS) GO TO 24
+    5    CONTINUE
+   24    WRITE(IMPRIM, 100) ITER
+C
+    2 CONTINUE
+C
+C            RELAXATION FINALE SUR  U>0
+C
+      ITMAX = 30
+      HH = 0.
+      DO 63 I = 1,NOE
+   63 M(IAEFFE+I-1) = 0.D0
+      CALL PRERIL(M(IAGL),M(IAIUW),M(IANF),NOE,NOE1,M(IAR1),
+     +            M(IAEFFE),NBAND,M(IAINDE))
+      IF(NOE1.EQ.0) GO TO 95
+      CALL RELPRJ(M(IAIUW),M(IAUL),NOE1,M(IAA),M(IAKIM),
+     +            M(IAR1),NBAND,ITMAX,NOE,HH,OMEGA)
+   95 CALL PRERIL(M(IAGU),M(IAIUW),M(IANF),NOE,NOE1,M(IAR1),
+     +            M(IAEFFE),NBAND,M(IAINDE))
+      IF(NOE1.EQ.0) GO TO 96
+      CALL RELPRJ(M(IAIUW),M(IAUU),NOE1,M(IAA),M(IAKIM),
+     +            M(IAR1),NBAND,ITMAX,NOE,HH,OMEGA)
+   96 CONTINUE
+      IF(IUNIC.EQ.0) GO TO 37
+      IF(IMPRE.EQ.0) GO TO 35
+      WRITE(IMPRIM, 113)
+      WRITE(IMPRIM, 114)
+      DO 36 I = 1,NOE
+          XX = XM(IANOP4 + 2*I - 2 )
+          YY = XM(IANOP4 + 2*I - 1 ) 
+          XU = XM(IAUL + I - 1 )
+          XG = XM(IAGL + I - 1 )
+   36 WRITE(IMPRIM, 102) I,XX,YY,XU,XG
+      GO TO 35
+   37 IF(IMPRE.EQ.0) GO TO 35
+      WRITE(IMPRIM, 104)
+      WRITE(IMPRIM, 114)
+      DO 6 I = 1,NOE 
+          XX = XM(IANOP4 + 2*I - 2 )
+          YY = XM(IANOP4 + 2*I - 1 ) 
+          XU = XM(IAUL + I - 1 )
+          XG = XM(IAGL + I - 1 )
+    6 WRITE(IMPRIM, 102) I,XX,YY,XU,XG
+      WRITE(IMPRIM, 103 )
+      WRITE(IMPRIM, 114 )
+      DO 7 I = 1,NOE
+          XX = XM(IANOP4 + 2*I - 2 )
+          YY = XM(IANOP4 + 2*I - 1 ) 
+          XU = XM(IAUL + I - 1 )
+          XG = XM(IAGL + I - 1 )
+    7 WRITE(IMPRIM, 102) I,XX,YY,XU,XG
+   35 CONTINUE
+      NOMSD = ICHAR4('B   ')
+      CALL INICSD(M,CHAR4(NOMSD),NIB,NZB,16,NCB,ICB)
+      LB0 = 32
+      CALL READRE(1,CHAR4(NB0),IAB0,LB0,M,NN)
+      NTASD = 0
+      CALL INTAB0(CHAR4(NOMSD),NIB,NTASD,M(IAB0))
+      LB2 = 11
+      CALL READRE(1,CHAR4(NB2),IAB2,LB2,M,NN)
+      LB3 = 2
+      CALL READRE(1,CHAR4(NB3),IAB3,LB3,M,NN)
+      LB4 = 2*NOE
+      IF(IUNIC.EQ.0) LB4 = LB4+LB4
+      CALL READRE(2,CHAR4(NB4),IAB4,LB4,M,NN)
+      M(IAB2) = 2
+      M(IAB2+1) = 2
+      M(IAB2+2) = 1
+      M(IAB2+3) = LB4
+      M(IAB2+4) = 1
+      M(IAB2+5) = 1
+      M(IAB2+6) = NOE
+      M(IAB2+7) = 1
+      M(IAB2+8) = 1
+      M(IAB2+9) = LB4
+      M(IAB2+10) = -2
+      M(IAB3) = 0
+      M(IAB3+1) = LB4
+      DO 90 I = 1,NOE
+      M(IAB4+I-1) = M(IAUL+I-1)
+   90 M(IAB4+NOE+I-1) = M(IAGL+I-1)
+      IF(IUNIC.EQ.1) GO TO 97
+      DO 98 I = 1,NOE
+         M(IAB4+NOE*2+I-1) = M(IAUU+I-1)
+   98    M(IAB4+NOE*3+I-1) = M(IAGU+I-1)
+   97 CONTINUE
+      NOPT = 0
+      CALL SDSAUV(M,CHAR4(NOMSD),NFB,NIB,NZB,16,NCB,NOPT,NMOT)
+      WRITE(NFB)LB4,(M(IAB4+I-1),I = 1,LB4)
+      DO 34 I = 1,NOE
+   34 M(IANF+NOE+1-I) = M(IANF+NOE-I)
+      M(IANF) = NBAND-1
+      CALL SDSAUV(M,'NOPO',NFNOPO,NINOPO,NZNOPO,19,NCNOPO,ICNOPO,
+     +                        NMOT)
+      WRITE(IMPRIM, 300) NFNOPO,NFB
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,209)
+      END

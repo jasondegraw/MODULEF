@@ -1,0 +1,514 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.5.6 Exemple</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.5.6 Exemple">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1144 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1150 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1152 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1154 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1155 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node24.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node24.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node24.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1153 HREF="node25.html">1.5.7 Limitations et Bogues</A>
+<B>Sup.: </B> <A NAME=tex2html1151 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1145 HREF="node23.html"> L'application EDIT_MESH</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00356000000000000000>1.5.6 Exemple</A></H2>
+<P>
+
+<H3><A NAME=SECTION00356100000000000000> Le carré unité troué</A></H3>
+<P>
+
+Dans cette section nous montrons comment mailler un carré unité troué.
+Il faut commencer par exécuter le programme emc2 et entrer
+ le numéro du &quot;device&quot; graphique de F3D et de plus répondre à quelques questions supplémentaires
+<i> (dépend de l'implémentation de F3D)</i>.
+<H4><A NAME=SECTION00356110000000000000> Construction du carré unité troué</A></H4>
+<P>
+<OL><LI> Cliquer dans l'item <tt> POINT</tt> du menu construction
+<P>
+<LI> Cliquer dans l'item <tt> PT_XY</tt> du menu désignation
+<P>
+<LI> Taper au clavier <tt> 0=0=1=0=0=1=1=1=.5=.5=</tt>,
+ <i> 5 points s'affichent au milieu de l'écran car l'échelle est égale à 1</i>
+<P>
+<LI> Cliquer dans l'item <tt> VOIR_TOUT</tt>
+ pour bien voir les 5 points. Le 5ème point
+sera le centre du trou.
+<LI> Cliquer dans l'item <tt> SEGMENT</tt> du menu construction
+ (en haut, celui du bas
+ est l'item <tt> SEGMENT</tt> du menu de désignation)
+<LI> Cliquer dans l'item <tt> POINT</tt> du menu désignation
+ (en bas)
+<LI>  Cliquer dans la fenêtre graphique sur les points extremités des 4 segments
+à créer après chaque couple de cliques, un segment est construit;
+donc il faut cliquer 8 fois par exemple près des 8 points suivant
+ (0,0), (1,0), (1,0), (1,1), (1,1), (0,1), (0,1), (0,0) dans cet ordre.
+<LI> Cliquer dans l'item <tt> CERCLE</tt> du menu construction
+ (en haut) puis cliquer dans l'item  CENTRE
+<LI> Cliquer dans la fenêtre graphique près un point (.5,.5)
+       (on est toujours en désignation de point)
+<LI> Cliquer dans l'item <tt> RAYON</tt>
+<P>
+<LI> Taper au clavier <code> 1/4=</code> (un cercle de centre (.5,.5) et de rayon 1/4 s'affiche),
+  <i> attention le cercle comme la droite n'est qu'un support de construction donc il faut le transformer en arc</i>
+<LI> Cliquer dans l'item <tt> ARC</tt>
+ du menu  pour construire des arcs
+<LI> Cliquer dans l'item <tt> IDEM</tt>
+<P>
+<LI> Cliquer dans l'item <tt> CERCLE</tt> du menu désignation
+ (pour désigner le cercle)
+<LI> Cliquer dans la fenêtre graphique (comme il n'y a qu'un cercle on ne peut que désigner celui-ci).
+      Le cercle ne servant plus, on le détruit.
+<LI> Cliquer dans l'item <tt> DETRUIRE</tt> du menu général
+ (à gauche)
+<LI> Cliquer dans la fenêtre graphique (le cercle et l'arc disparaissent car il sont superposés).
+<i> Attention on est toujours en mode de destruction</i>.
+<LI> Cliquer dans l'item <tt> RAFRAICHIR</tt>
+ pour réafficher <i> (l'arc est toujours la) </i>
+</OL>
+<P>
+On a fini la construction de la géométrie (figure <A HREF="node24.html#figctcons">1.5.6</A>).
+<P>
+On peut passer à l'application PREP_MESH.
+<P><A NAME=3072>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img68.gif">
+<BR><STRONG>Figure 1.29:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=figctcons>&#160;</A>  La géométrie du domaine carré troué
+
+<H4><A NAME=SECTION00356120000000000000> Définition de la discrétisation sur la frontière</A></H4>
+<P>
+
+<OL><LI> Cliquer dans l'item <tt> PREP_MESH</tt> du menu général
+<P>
+<LI> Cliquer dans l'item <tt> NB_INTERVAL</tt> du menu de l'application
+ (en haut)
+<LI> Taper au clavier <code> 4=</code>
+<LI> TOUT du menu de l'application (en haut) (tous les éléments sont découpés en 4 intervalles)
+<LI> Taper au clavier <code> 12=</code>
+<LI> Puis cliquer dans la fenêtre graphique près de l'arc qui se découpe en 12 intervalles).
+On n'a pas besoin de changer de mode de désignation.
+<LI> Cliquer dans l'item <tt> SAUVER</tt>
+ du menu général
+<LI> Taper le nom de fichier <tt> carre_troue<tt>(CR)</tt>
+ </tt>,
+ on a créé le fichier <i> carre_troue.emc2_bd</i>
+</OL>
+<P><A NAME=3083>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+<BR><STRONG>Figure 1.30:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=figctprep>&#160;</A>  La discrétisation des lignes du domaine carré troué
+<P>
+le fichier <code> carre_troue.emc2_bd </code>:
+<PRE>'-- TYPE N BD(1) BD(2) BD(3) BD(4) BD(5) NBNODE RAISON NUREFG NUREFD NUREF1G NUREF1D NUREF2G NUREF2D FIS'
+'DROITE'      1 -1.000000 0.0000000 1.000000 0.0000000 0.0000000 0.0000000 0 0.0000000 0 0 0 0 0 0 F
+'DROITE'      2 -1.000000 1.000000 0.0000000 0.0000000 0.0000000 0.0000000 0 0.0000000 0 0 0 0 0 0 F
+'POINT'       3 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'POINT'       4 0.0000000 1.000000 0.0000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'POINT'       5 0.0000000 0.0000000 1.000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'POINT'       6 0.0000000 1.000000 1.000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'POINT'       7 0.0000000 0.5000000 0.5000000 0.0000000 0.0000000 0.0000000 0 1.000000 0 0 0 0 0 0 F
+'SEGMENT'     8 -3.000000 0.0000000 0.0000000 1.000000 0.0000000 0.0000000 5 1.000000 0 0 0 0 0 0 F
+'SEGMENT'     9 -3.000000 1.000000 0.0000000 1.000000 1.000000 0.0000000 5 1.000000 0 0 0 0 0 0 F
+'SEGMENT'     10 -3.000000 1.000000 1.000000 0.0000000 1.000000 0.0000000 5 1.000000 0 0 0 0 0 0 F
+'SEGMENT'     11 -3.000000 0.0000000 1.000000 0.0000000 0.0000000 0.0000000 5 1.000000 0 0 0 0 0 0 F
+'CERCLE'      12 0.2500000 0.5000000 0.5000000 0.0000000 0.0000000 0.0000000 2 1.000000 0 0 0 0 0 0 F
+'ARC'         13 -2.000000 0.5000000 0.5000000 0.7500000 0.5000000 6.283185 13 1.000000 0 0 0 0 0 0 F
+'MASQUE' 0 -0.4632312 1.465731 -5.0000010E-02 1.052500 0.0000000 0.0000000 0 0. 0 0 0  0 0 0  F
+'RAYON' 0 0.2500000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'ANGLE' 0 0.0000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'DISTANCE' 0 1.000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'RAPPORT' 0 1.000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'NOMBRE' 0 0.0000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'ECHELLE' 0 14.32432 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'NUREF' 0 0.0000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'NB_INTERVALS' 0 12.00000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'RAISON' 0 1.000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+'NUDSD' 0 1.000000 0. 0. 0. 0. 0. 0 0. 0 0 0  0 0 0  F
+</PRE>
+<P>
+On a fini la préparation un maillage (figure <A HREF="node24.html#figctprep">1.5.6</A>)
+
+<H4><A NAME=SECTION00356130000000000000> Réalisation et écriture du maillage</A></H4>
+<P>
+
+<OL><LI> Cliquer dans l'item <tt> EDIT_MESH</tt>
+ du menu général pour activer l'application
+      <BR>[4] EDIT_MESH
+ puis taper 4 <tt> <tt>(CR)</tt>
+ </tt> au clavier pour prendre les options par défaut du mailleur. Le maillage
+s'affiche et le trou est maillé. On va supprimer le maillage du trou:
+<LI> Cliquer dans l'item <tt> S_DOM</tt>
+ du menu désignation.
+<LI> Cliquer dans l'item <tt> SUPPRIMER</tt>
+ du menu edit_mesh (en haut).
+<LI> Cliquer dans le cercle maillé, le maillage du trou disparait.
+<LI> Cliquer dans l'item <tt> SAUVER</tt>
+ puis taper le type de sauvegarde par exemple
+      <BR>[4] <tt> am_fmt<tt>(CR)</tt>
+ </tt>
+puis le nom du fichier <tt> carre_troue<tt>(CR)</tt>
+ </tt>, un fichier carre_troue.am_fmt est créé.
+<LI> Cliquer dans l'item <tt> FINIR</tt>
+ pour sortir d'EMC²
+<P>
+</OL>
+<P><A NAME=3098>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img70.gif">
+<BR><STRONG>Figure 1.31:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=figctmesh>&#160;</A>  Le maillage final du domaine carré troué
+<P>
+le fichier <code> carre_troue.am_fmt</code> :
+<PRE> 44 60  -- nbs,nbt
+      1      2     29        25     24     29
+     24     31     29         3     43     30
+     15     16     31        22     34     23
+     26     25     30        23     34     31
+     32     27     43        28     27     32
+     22     33     34        21     40     38
+      4     32     43        34     15     31
+     33     14     34        21     33     22
+      5      6     39        20     42     40
+     28     32     39        41     42     19
+      7      8     36        18     36     37
+     28     39     35        34     14     15
+     12     13     38         6     35     39
+     28     35     17        43     27     26
+     38     13     14        23     31     24
+      7     36     17        31     16     29
+     11     12     40         3     30      2
+     37      8     44        30     25     29
+     41     10     42        30     29      2
+     44     10     41        29     16      1
+     35      6      7        17     35      7
+     36      8     37        17     36     18
+     41     37     44        18     37     19
+     38     14     33        21     38     33
+     39     32      4         5     39      4
+     40     12     38        20     40     21
+     42     10     11        37     41     19
+     42     11     40        19     42     20
+     43     26     30         4     43      3
+     44      8      9        10     44      9
+   0.000000E+00   0.000000E+00      2.500000E-01   0.000000E+00
+   5.000000E-01   0.000000E+00      7.500000E-01   0.000000E+00
+   1.000000E+00   0.000000E+00      1.000000E+00   2.500000E-01
+   1.000000E+00   5.000000E-01      1.000000E+00   7.500000E-01
+   1.000000E+00   1.000000E+00      7.500000E-01   1.000000E+00
+   5.000000E-01   1.000000E+00      2.500000E-01   1.000000E+00
+   0.000000E+00   1.000000E+00      0.000000E+00   7.500000E-01
+   0.000000E+00   5.000000E-01      0.000000E+00   2.500000E-01
+   7.500000E-01   5.000000E-01      7.165064E-01   6.250000E-01
+   6.250000E-01   7.165064E-01      5.000000E-01   7.500000E-01
+   3.750000E-01   7.165064E-01      2.834937E-01   6.250000E-01
+   2.500000E-01   5.000001E-01      2.834936E-01   3.750001E-01
+   3.749999E-01   2.834937E-01      4.999999E-01   2.500000E-01
+   6.249999E-01   2.834936E-01      7.165062E-01   3.749999E-01
+   2.077567E-01   2.075703E-01      4.017089E-01   1.482612E-01
+   1.483122E-01   4.021604E-01      7.024530E-01   2.009149E-01
+   2.021900E-01   7.009841E-01      1.471843E-01   5.790281E-01
+   8.609530E-01   3.646002E-01      8.519265E-01   6.222693E-01
+   7.943417E-01   7.355210E-01      2.050139E-01   8.383228E-01
+   8.379703E-01   1.980158E-01      4.015485E-01   8.609668E-01
+   7.210978E-01   8.353896E-01      5.831956E-01   8.603261E-01
+   5.796704E-01   1.470356E-01      8.526899E-01   8.640727E-01
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0       0       0       0       0       0       0
+       0       0       0       0
+</PRE>
+
+<H3><A NAME=SECTION00356200000000000000> Une aile NACA0012</A></H3>
+<P>
+
+<H4><A NAME=SECTION00356210000000000000> Introduction</A></H4>
+<P>
+La paramétrisation du naca0012 est pour <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img71.gif">
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img72.gif"></DIV>
+<P>
+Pour normaliser le naca0012, on utilise le changement de variables:
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img73.gif"></DIV>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img74.gif"></DIV>
+ Avec le petit programme fortran suivant:
+<PRE>      PROGRAM NACA12
+      DOUBLE PRECISION X,Y,C,XX,YY
+      PARAMETER (C=1.008930411365D0)
+      INTEGER NB,I
+C --------  ENTRER LE NOMBRE D'INTERVALLES -----------
+      READ *,NB
+      DO I=0,NB
+C ------------------------------------------------
+C      POUR QUE LA PROGRESSION DES POINTS GENERE  |
+C        SOIT PLUS DENSE AU VOISINAGE DE 0        |
+C                4                                |
+C      ON PREND X  PLUTOT QUE X                   |
+C -------------------------------------------------
+       XX= (DBLE(I)/DBLE(NB))**4
+       X = C*XX
+       Y = 5*.12*( 0.2969*SQRT(X) -0.126*X
+     +            -0.3516*X**2    +0.2843*X**3 -0.1015*X**4)
+       YY = Y / C
+       PRINT*, XX,YY
+      ENDDO
+      END
+</PRE>
+on crée le fichier &quot;naca12.21pts&quot; en l'utilisant avec 20 intervalles.
+<P>
+le fichier &quot;naca12.21pts&quot; :
+<PRE> 0.0000000000000000 0.0000000000000000
+ 6.2500000000000000E-06 4.4290213310617220E-04
+ 1.0000000000000000E-04 1.7659364374154260E-03
+ 5.0625000000000000E-04 3.9520447457293480E-03
+ 1.6000000000000000E-03 6.9724900930098020E-03
+ 3.9062500000000000E-03 1.0785816129632120E-02
+ 8.1000000000000000E-03 1.5335254409279880E-02
+ 1.5006250000000000E-02 2.0543538719326360E-02
+ 2.5600000000000000E-02 2.6304013971036800E-02
+ 4.1006250000000000E-02 3.2467169756843240E-02
+ 6.2500000000000000E-02 3.8822480697810590E-02
+ 9.1506250000000000E-02 4.5076893778196040E-02
+ 0.1296000000000000 5.0833559338836810E-02
+ 0.1785062500000000 5.5577241169031020E-02
+ 0.2401000000000000 5.8675384962268570E-02
+ 0.3164062500000000 5.9403968668221290E-02
+ 0.4096000000000000 5.7000809116986590E-02
+ 0.5220062500000000 5.0728415111155510E-02
+ 0.6561000000000000 3.9881091560527040E-02
+ 0.8145062500000000 2.3576580331835940E-02
+ 1.000000000000000 2.0060198232592660E-14
+</PRE>
+<P>
+<H4><A NAME=SECTION00356220000000000000> La construction de la géométrie</A></H4>
+<P>
+<OL><LI> Cliquer dans l'item <tt> SPLINE</tt> du menu construction
+<P>
+<LI> Taper <tt> &lt;</tt> au clavier ou cliquer dans l'item <tt> Fi_XY</tt> du menu désignation puis entrer le
+    nom du fichier contenant les points du NACA0012 en tapant <tt> naca12.21pts<tt>(CR)</tt>
+ </tt>, <i> la spline du naca
+    s'affiche à l'écran </i>
+<LI> Cliquer dans l'item <tt> VOIR_TOUT</tt>
+ pour mieux voir la spline
+<LI> On veut mailler l'extérieur du naca0012 pour cela il faut définir la frontière correspondant à
+      l'infini que l'on placera à -5 en amont, +11 en aval et 8 orthogonalement. On  construit les
+      3 points (-5,0), (0,8), (11,0)
+   <UL><LI> Cliquer dans l'item <tt> POINT</tt> du menu construction
+ (en haut)
+     <LI> Entrer au clavier <tt> x-5=0=0=8=11=0=</tt>
+     <LI> Cliquer dans l'item <tt> VOIR_TOUT</tt>
+ (à droite)
+   </UL>
+   On voit les 3 points. On va construire l'arc passant par ces 3 points:
+   <UL><LI> Cliquer dans l'item <tt> ARC</tt> du menu construction
+ (en haut)
+     <LI> Cliquer dans l'item <tt> POINT</tt> du menu désignation
+ (en bas)
+     <LI> Cliquer  successivement  près des points (11,0), (0,8),  (-5,0)
+   </UL>
+<LI> Pour finir le domaine il suffit de construire les 2 segments allant de &quot;l'infini&quot; au naca.
+   <UL><LI> Cliquer dans l'item <tt> SEGMENT</tt> du menu construction
+ (en haut)
+
+     <LI> Cliquer près du point (-5,0)
+     <LI> Cliquer dans l'item <tt> PRECEDENTE</tt> du menu gestion de l'écran
+ (à droite). On utilise le
+           contexte d'affichage précédant qui met le naca plein écran.
+     <LI> Cliquer près du point (0,0) (en dessous à gauche pour être sûr de désigner le premier point).
+     <LI> Cliquer dans l'item <tt> SUIVANTE</tt> du menu gestion de l'écran
+ (à droite), <i> on voit tous les objets</i>.
+     <LI> Cliquer près du point (11,0) 
+    </UL>
+<P><A NAME=3115>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">
+<BR><STRONG>Figure 1.32:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=fignacacons>&#160;</A>  Toute la  géométrie du naca0012 et de l'infini
+<P><A NAME=3122>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img76.gif">
+<BR><STRONG>Figure 1.33:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=fignacaconsz>&#160;</A>  Zoom autour du  naca0012
+</OL>
+    On a fini théoriquement la construction du domaine géométrique
+       (figures <A HREF="node24.html#fignacacons">5</A> et  <A HREF="node24.html#fignacaconsz">5</A>).
+<H4><A NAME=SECTION00356230000000000000> Discrétisation des contours</A></H4>
+<P>
+  On  passe dans l'application PREP_MESH pour définir la discrétisation des contours.
+<OL><LI> Cliquer dans l'item <tt> PREP_MESH</tt>
+<P>
+    <LI> La discrétisation des lignes se fait comme suit :
+       <UL><LI> Cliquer dans l'item <tt> NB_INTERVAL</tt>
+ <i> En vue de définir le nombre d'intervalles</i>
+         <LI> Taper <tt> 26=</tt>
+         <LI> Cliquer près de l'arc (attention, on est en mode de désignation QLCONQ donc il ne faut pas cliquer près du
+           point (8,0)). L'arc est discrétisé en 26 intervalles.
+         <LI> Taper 39=
+         <LI> Cliquer près du segment de gauche.
+         <LI> Taper <tt> 30=</tt>.
+         <LI> Cliquer près du segment de droite.
+         <LI> Taper <tt> 50=</tt>.
+         <LI> Cliquer dans l'item <tt> SPLINE</tt> du menu désignation
+.
+         <LI> Cliquer dans la fenêtre graphique (il n'y a qu'une spline donc on la désignera).
+         <LI> Cliquer dans l'item <tt> RAISON</tt>
+ <i> pour changer la répartion de point sur les lignes</i>
+         <LI> Taper <tt> 1.1=</tt>
+         <LI> Cliquer près de la spline.
+         <LI> Cliquer dans l'item <tt> SEGMENT</tt> du menu désignation
+.
+         <LI> Cliquer près du segment de droite
+         <LI> Taper <tt> 1/1.2=</tt>
+         <LI> Cliquer près du segment de gauche
+     <P><A NAME=3134>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img77.gif">
+<BR><STRONG>Figure 1.34:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=fignacaprep>&#160;</A>Vu de la discrétisation de tous les contours
+     <P><A NAME=3141>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img78.gif">
+<BR><STRONG>Figure 1.35:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=fignacaprepz>&#160;</A>Zoom  de la discrétisation des contours autour du naca
+    </UL></OL>
+    On a fini la définition de la dicrétisation des lignes
+        (figures  <A HREF="node24.html#fignacaprep">2</A> et  <A HREF="node24.html#fignacaprepz">2</A>).
+<H4><A NAME=SECTION00356240000000000000> Réalisation et édition du maillage</A></H4>
+<P>
+        On  crée le maillage en passant dans l'application EDIT_MESH.
+     <OL><LI> Cliquer dans l'item <tt> EDIT_MESH</tt>
+ puis taper quatre fois  <tt><tt>(CR)</tt>
+ </tt> pour répondre par défaut aux 4 questions.
+        Un  maillage s'affiche (figure <A HREF="node24.html#fignacamesh">1</A>).
+     <P><A NAME=3150>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img79.gif">
+<BR><STRONG>Figure 1.36:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=fignacamesh>&#160;</A> Maillage du demi naca0012
+     <P><P>
+     On  définit des références en vue de la prise en compte des conditions aux limites :
+       1 sur l'infini <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img80.gif">, 2 sur le NACA, 3 au bord de fuite.
+     <LI> Cliquer dans l'item <tt> MODIF_REF</tt> du menu l'application
+<P>
+     <UL><LI> Taper  <tt> 1=</tt>  <i> la référence courante est 1</i>
+       <LI> Cliquer dans l'item <tt> SOMMET</tt>
+ du menu désignation pour passer en mode de désignation de sommet
+       <LI> Cliquer dans la maillage près d'un sommet du maillage qui est sur l'arc et non une extrémité
+            puis cliquer près des 2 extremités toujours dans le maillage.
+            <i> Tous les sommets de l'arc ont pour référence 1.</i>
+       <LI> Taper  <tt> 2=</tt>  <i> la référence courante est 2</i>
+       <LI> On  fait un zoom autour du naca
+       <UL><LI> Cliquer dans l'item <tt> ZOOM +</tt> du menu gestion de l'écran
+<P>
+         <LI> Cliquer dans l'item <tt> P_TABL</tt> du menu désignation
+ pour passer en désignation de point curseur
+         <LI> Cliquer 2 fois en désignant  les 2 coins opposés dans un rectangle fictif contenant le naca.
+         Si le zoom n'est pas assez fort recliquer dans l'item <tt> ZOOM +</tt> puis entre 2 autres coins opposés
+         Pour avoir un zoom autour de début du naca (coordonnées (0,0)):
+        <UL><LI> Cliquer dans l'item <tt> C_MASQUE</tt>
+ puis taper <tt> x0=0=</tt> pour centrer la fenêtre graphique autour du point (0,0)
+                (Le x est le raccourci de POINT_XY)
+           <LI> Cliquer dans l'item <tt> ECHELLE</tt>
+ puis taper <tt> 1000=</tt> pour avoir une échelle de 1000
+       </UL>
+         (figure <A HREF="node24.html#fignacamesh1000z">2</A>)
+<P><A NAME=3163>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img81.gif">
+<BR><STRONG>Figure 1.37:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=fignacamesh1000z>&#160;</A>Zoom de 1000 du Maillage du demi naca0012 
+       </UL>
+       <LI> Cliquer dans l'item <tt> SOMMET</tt> du menu désignation
+ pour repasser mode de désignation de sommet
+       <LI> En cas d'erreur (l'item MODIF_REF n'est plus marqué) pour continuer, il suffit de recliquer dans celui-ci et de taper <tt> 2=</tt>
+            pour redéfinir la référence courante.
+       <LI> Cliquer dans le maillage près d'un sommet du maillage qui est sur le naca et non une extremité,
+            puis cliquer dans le maillage près de l'extrémité aval (de coordonnées (0,0)).
+       <LI> Cliquer dans l'item <tt> C_MASQUE</tt>
+ puis taper <tt> x0=1=</tt> pour centrer la fenêtre graphique autour du point (0,1) qui est le bord de fuite.
+       <LI> Taper  <tt> 3=</tt>  <i> la référence courante est 3</i>
+       <LI> Cliquer dans le maillage près du bord de fuite.
+    </UL>
+    On a fini l'entrée des références. On  sauve le maillage du demi naca.
+    <LI> Cliquer dans l'item <tt> SAUVER</tt>
+,  taper <tt> mesh<tt>(CR)</tt>
+ </tt> puis <tt> naca12_5<tt>(CR)</tt>
+ </tt>. Le  fichier
+      <BR>[4] <i> naca12_5.mesh</i> est créé. <P><P>
+    on  symétrise le maillage pour obtenir un maillage complet,
+    on commence par changer le point de vue pour voir tout le naca.
+         <LI> Cliquer dans l'item <tt> C_MASQUE</tt>
+ puis taper <tt> x1/2=0=</tt>
+                <i> pour centrer la fenêtre graphique autour du point (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img82.gif">,0)</i>
+         <LI> Cliquer dans l'item <tt> ECHELLE</tt>
+ puis taper <tt> 10=</tt> pour avoir une échelle de 10
+    <LI> Cliquer dans l'item <tt> SYMETRIE</tt>
+<P>
+       <UL><LI> Cliquer dans l'item <tt> SEGMENT</tt> du menu désignation
+<P>
+          <LI> Cliquer près d'un des 2 segments
+          <LI> Cliquer dans l'item <tt> TOUT</tt>
+, <i> tout le maillage est symétrisé, la partie symétrisée est affichée
+          en traits pointillés (figure <A HREF="node24.html#fignacamesh10z">6</A>)</i>.
+      <P><A NAME=3180>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img83.gif">
+<BR><STRONG>Figure 1.38:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=fignacamesh10z>&#160;</A>Zoom de 10 du maillage du naca0012 symétrisé
+          <LI> Cliquer dans l'item <tt> EVALUER</tt>
+ pour réaliser effectivement le maillage total (figure <A HREF="node24.html#fignacameshtout">6</A>).
+          <P><A NAME=3188>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif">
+<BR><STRONG>Figure 1.39:</STRONG> 8.125<A NAME=8125>&#160;</A><BR>
+<P>
+<A NAME=fignacameshtout>&#160;</A>Zoom de 10 du maillage du naca0012 complet
+       </UL>
+    On  sauve le maillage du naca.
+    <LI> Cliquer dans l'item <tt> SAUVER</tt>
+, taper <tt> mesh<tt>(CR)</tt>
+ </tt>, taper <tt> naca12<tt>(CR)</tt>
+ </tt> le fichier
+      <BR>[4] <i> naca12.mesh</i> est créé
+</OL>
+<P>
+
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1144 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1150 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1152 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1154 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1155 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node24.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node24.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node24.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1153 HREF="node25.html">1.5.7 Limitations et Bogues</A>
+<B>Sup.: </B> <A NAME=tex2html1151 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1145 HREF="node23.html"> L'application EDIT_MESH</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

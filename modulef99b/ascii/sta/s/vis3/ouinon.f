@@ -1,0 +1,28 @@
+      SUBROUTINE OUINON(IIN,IOUT,ISAUV,K)
+C ----------------------------------------------------------------------
+C PROGRAMMEUR : A. MARROCCO - INRIA - AVRIL 85
+      COMMON/ZLANG/ILANG
+      CHARACTER*80 FORM1,STRING
+      CHARACTER*2 REPO
+      K=1
+      IF(ILANG.EQ.1) THEN
+      FORM1='(1X,''  VOULEZ-VOUS CHANGER ? '')'
+      ELSEIF(ILANG.EQ.2) THEN
+      FORM1='(1X,''  DO YOU WANT TO CHANGE ?'')'
+      END IF
+  100 WRITE (IOUT,FORM1)
+C  100 WRITE (IOUT,9999)
+C 9999 FORMAT(1X'VOULEZ-VOUS CHANGER ??')
+C      READ (IIN,'(A2)',ERR=100) REPO
+C      IF(ISAUV.NE.0) WRITE (ISAUV,'(A2)') REPO
+      CALL LCARAS(IIN,ISAUV,STRING,80,NCAR)
+      CALL DLBLKS(STRING,NCAR)
+      REPO=STRING
+      IF(REPO.EQ.'  ') K=0
+      IF(REPO.EQ.'N ') K=0
+      IF(REPO.EQ.'NO') K=0
+      IF(REPO.EQ.'0 ') K=0
+      IF(REPO.EQ.'00') K=0
+      IF(REPO.EQ.'N ') K=0
+      IF(REPO.EQ.'NO') K=0
+      END

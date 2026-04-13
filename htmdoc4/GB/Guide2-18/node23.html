@@ -1,0 +1,284 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.3 Dynamic arrays management utilities</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.3 Dynamic arrays management utilities">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html699 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html705 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html707 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html709 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html710 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node23.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node23.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node23.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html708 HREF="node24.html">3.4 Programming with dynamic arrays</A>
+<B>Up: </B> <A NAME=tex2html706 HREF="node20.html">3 Dynamic arrays</A>
+<B> Prev: </B> <A NAME=tex2html700 HREF="node22.html">3.2 Declaration of the super-array</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04330000000000000000>3.3 Dynamic arrays management utilities</A></H1>
+
+<A NAME=1566>&#160;</A>
+<A NAME=1567>&#160;</A>
+<P>
+<P>
+The utilities are described alphabetically in this section.
+<P>
+Essentially, the programmer initializes the super-array with
+the aid of utility <b> INITIS</b>
+ (p. <A HREF="node30.html#UTINITIS"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>), allocates dynamic arrays
+with <b> READRE</b>, and frees them with <b>
+TUER</b>. The uniqueness of each array name (parameter TAB)
+is the programmer's responsibility.
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+The <b> notation</b> used for the utilities below</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+is the usual notation (see  Appendix <A HREF="node54.html#notations">A</A>).</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<H3><A NAME=SECTION04330100000000000000> Utility IMATAB</A></H3>
+<A NAME=1719>&#160;</A><A NAME=UTIMATAB>&#160;</A>
+<P>
+<blockquote> SUBROUTINE IMATAB(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif">
+)
+<P>
+INTEGER M(*)
+</blockquote>
+<P>
+This utility prints the list of all the dynamic arrays allocated in M.
+<P>
+<H3><A NAME=SECTION04330200000000000000> Utility MAXTAM</A></H3>
+<A NAME=1726>&#160;</A><A NAME=UTMAXTAM>&#160;</A>
+<P>
+<blockquote> SUBROUTINE MAXTAM(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img34.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img35.gif">
+)
+<P>
+INTEGER M(*), IATAB, LTAB
+</blockquote>
+<P>
+This utility determines the maximum size that can be allocated.
+<P>
+ Warning: <b> MAXTAM</b> does not reserve the memory space found. The habitual 
+use takes the following form:
+<P>
+<PRE>      ...
+C --- DETERMINE THE MAXIMUM SIZE THAT CAN BE ALLOCATED
+      CALL MAXTAM(M, IATAB, LMAX)
+C --- ALLOCATE AN ARRAY WITH THE MAXIMUM LENGTH
+      NTYTAB = ...
+      TAB = ...
+      CALL READRE(NTYTAB, TAB, IATAB, LMAX, M, ICODE)
+C --- USE THIS ARRAY
+      ...
+C --- DETERMINE THE SIZE ACTUALLY USED
+      LTAB = ...
+C --- ADJUST THE SIZE OF THE ARRAY
+      CALL READRE(NTYTAB, TAB, IATAB, LTAB, M, ICODE)
+      ...
+</PRE>
+<P>
+ Remark: when several large arrays must be allocated, it is necessary to call
+<b> MAXTAM</b> several times:
+<P>
+<PRE>      ...
+C ALLOCATE TWO LARGE ARRAYS WITH SIMILAR LENGTHS
+      CALL MAXTAM(M, IAT1, LMAX)
+      CALL READRE(1, 'T1', IAT1, LMAX/2, M, ICODE)
+      CALL MAXTAM(M, IAT2, LMAX)
+      CALL READRE(2, 'T2', IAT2, LMAX, M, ICODE)
+      ...
+</PRE><H3><A NAME=SECTION04330300000000000000> Utility READRE</A></H3>
+<A NAME=1739>&#160;</A><A NAME=UTREADRE>&#160;</A>
+<P>
+<blockquote> SUBROUTINE READRE(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img37.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img34.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img16.gif">
+)
+<P>
+INTEGER NTYTAB, IATAB, LTAB, M(*), ICODE
+<P>
+CHARACTER*(*) TAB
+</blockquote>
+<P>
+This utility allocates an array (the elements of this array are not initialized).
+<P>
+On exit, ICODE equals 1 if the array existed with the same length and type, 0 if not.
+<P>
+If  LTAB = 0, no array is allocated, but on exit IATAB = 1. In fact,
+if IATAB was not initialized, passing 
+M(IATAB) as a parameter may result in an execution error.
+<P>
+If the super-array does not contain an array with the same name, the allocation
+should not  pose any difficulty. On the other hand, if an array with the
+same name exists already, it is &quot;re-allocated&quot; in the following manner:
+<P>
+Let
+NTYTAB be the type requested,
+ NTYTAB<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"> be the type of the old array,
+ LTAB be the length requested,  and
+LTAB<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"> be  the length of the old array.
+<P>
+<UL><LI> If  NTYTAB <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img1.gif"> NTYTAB<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">,
+      then the old array is deleted and the new array is allocated.
+<P>
+<LI> If NTYTAB = NTYTAB<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">,
+      then LTAB is compared to  LTAB<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">:
+      <UL><LI> If  LTAB <b>&lt;</b> LTAB<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">,
+            then the length is adjusted.
+      <LI> If   LTAB <b>&gt;</b>  LTAB<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">,
+            then the old array is deleted and the new one allocated.
+            (Warning: the contents is not copied into the new array.)
+      <LI> If LTAB = LTAB<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif">,
+            then no array is allocated as the old one is correct.
+      </UL></UL><H3><A NAME=SECTION04330400000000000000> Utility RENOMM</A></H3>
+<A NAME=1761>&#160;</A><A NAME=UTRENOMM>&#160;</A>
+<P>
+<blockquote> SUBROUTINE RENOMM(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img40.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img41.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img34.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img35.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+)
+<P>
+CHARACTER*(*) OLDTAB, NEWTAB
+<P>
+INTEGER IATAB, LTAB, M(*)
+</blockquote>
+<P>
+This utility renames an array, where
+<DL COMPACT><DT>OLDTAB
+<DD> is the old name of the array, and
+<DT>NEWTAB
+<DD> is the new name.
+<P>
+ </DL>
+<P>
+<b> Warning:</b> Errors are possible if OLDTAB and
+ NEWTAB do not have the same number of characters.
+<P>
+<H3><A NAME=SECTION04330500000000000000> Utility TROUVE</A></H3>
+<A NAME=1780>&#160;</A><A NAME=UTTROUVE>&#160;</A>
+<P>
+<blockquote> SUBROUTINE TROUVE(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img42.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img37.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img34.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img35.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img16.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif">
+)
+<P>
+INTEGER NTYTAB, IATAB, LTAB, ICODE, M(*)
+<P>
+CHARACTER*(*) TAB
+</blockquote>
+<P>
+This utility performs an array search by name. If  the array is found, the exit parameters are updated.
+If not,  IATAB = 0 on exit.
+<P>
+Parameter ICODE is only conserved for the sake of compatibility.
+<P>
+<b> Remark:</b> In principle, the programmer must conserve the address,
+ IATAB, returned by <b> READRE</b> and avoid to call <b> TROUVE</b>
+(but it is not always possible!).
+<P>
+<H3><A NAME=SECTION04330600000000000000> Utility TUER</A></H3>
+<A NAME=1802>&#160;</A><A NAME=UTTUER>&#160;</A>
+<P>
+<blockquote> SUBROUTINE TUER(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img37.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+)
+<P>
+CHARACTER*(*) TAB
+<P>
+INTEGER M(*)
+</blockquote>
+<P>
+This utility frees an array
+(the space freed becomes available for a new allocation).
+For example, at the end of a module all work arrays must be deleted in this manner.
+<P>
+<H3><A NAME=SECTION04330700000000000000> Utility TYPCLA</A></H3>
+<A NAME=1812>&#160;</A><A NAME=UTTYPCLA>&#160;</A>
+<P>
+<blockquote> SUBROUTINE TYPCLA(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img43.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img44.gif">
+)
+<P>
+INTEGER NTYTAB, NM1, NM2
+</blockquote>
+<P>
+This utility returns the type,  NTYTAB, of an array using two integers, NM1 and NM2 (print using the Fortran
+format:  2A4):
+<blockquote> ENTIER, REEL1MOT, LOGIQUE, CARACTER, REEL2MOT, <BR> COMPLEXE, COMPLEX2.
+</blockquote><H3><A NAME=SECTION04330800000000000000> Utility TYPMOT</A></H3>
+<A NAME=1825>&#160;</A><A NAME=UTTYPMOT>&#160;</A>
+<P>
+<blockquote> SUBROUTINE TYPMOT(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img45.gif">
+)
+<P>
+INTEGER NTYTAB, NBREMO
+</blockquote>
+<P>
+This utility returns the number of words occupied by an element of an array of type
+ NTYTAB. For example:
+ NTYTAB  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> returns  NBREMO  = 1,
+ NTYTAB  = 5    returns  NBREMO = 2, ...
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html699 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html705 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html707 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html709 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html710 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node23.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node23.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node23.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html708 HREF="node24.html">3.4 Programming with dynamic arrays</A>
+<B>Up: </B> <A NAME=tex2html706 HREF="node20.html">3 Dynamic arrays</A>
+<B> Prev: </B> <A NAME=tex2html700 HREF="node22.html">3.2 Declaration of the super-array</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

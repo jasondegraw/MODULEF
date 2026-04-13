@@ -1,0 +1,1049 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.4.3 Implementation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.4.3 Implementation">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1028 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1034 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1036 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1038 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1039 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1037 HREF="node16.html">1.4.4 A complete example</A>
+<B>Up: </B> <A NAME=tex2html1035 HREF="node12.html">1.4 The module APNOPO</A>
+<B> Prev: </B> <A NAME=tex2html1029 HREF="node14.html">1.4.2  APNOPO flowchart</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00343000000000000000>1.4.3 Implementation</A></H2>
+<P>
+<P>
+<P>
+This program is based on keywords and requires a data file containing the  corresponding list of keywords and
+associated values. There is an option to create the data file (or commands file), and another
+to read this file and activate the requests which are stored in it.
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION00343100000000000000> Calling, libraries and files</A></H3>
+<P>
+The MODULEF library [<A HREF="node76.html#bibmod">Bernadou et al. 1988</A>] is organized into several sets of programs or (sub-)libraries.
+Each of these contain the programs corresponding to one predetermined  type of application. 
+In this way, the general  utility programs are in found library <b> UTIL</b>, those dedicated to the
+manipulation of data structures are found in <b> UTSD</b>, the mesh generators and modules treating two-dimensional 
+meshes are found in <b> NOP2</b>, those treating three-dimensional meshes are in <b> NOP3</b>, the non-
+dedicated mesh application programs  are found in <b> NOPO</b>, etc., the main programs are in <b> PPAL</b>, the 
+utilities employed in the conversational (interactive) system are in <b> CONV</b> and <b> CONW</b>, etc.
+<P>
+There are two ways of calling module <b> APNOPO</b>:
+<OL><LI> via  preprocessor <b> APNOXX</b>, or
+<LI> directly.
+</OL>
+<P>
+In the first case, we must perform a link between libraries <b> CONV</b>, <b> CONW</b>, <b> NOP2</b>, <b> NOPO</b>,
+<b> UTSD</b>, <b> UTIL</b> and <b> UTIF</b> (general non-portable  utilities) and program <b> APNOXX</b><A NAME=549>&#160;</A>.
+<P>
+In the second case, the libraries required  are the same as above, except for 
+<b> CONV</b> and <b> CONW</b>, which are now inutile.
+<P>
+<P>
+<P>
+A calling program, in FORTRAN 77, must be written in the following manner:
+<P>
+<UL><LI> COMMON M(LM)   <BR> 
+Declaration of the super-array M, of  LM words
+<LI> EXTERNAL FFRONT  <BR> 
+Declaration of the &quot;function&quot;
+<LI> CALL INITI(M,LM,IMPRE,NNN) <BR> 
+Initialization for all MODULEF jobs
+<LI> CALL APNOPO(M,M,FFRONT)  <BR> 
+Call the module
+<LI> STOP
+<LI> END
+</UL>
+<P>
+<P>
+<P>
+The only arguments of this module are the super-array, <b> M</b>, and the formal name of a possible
+projection function. The data is contained in a command file in the form of keywords and
+associated values.
+<P>
+The list of keywords, classed according  to the level mentioned previously, is  given below. For each value, the 
+corresponding type expected is stipulated ((I): Integer, (R): Real, (A): Character, etc.).
+<P>
+<H3><A NAME=SECTION00343200000000000000> Keywords</A></H3>
+<P>
+<P>
+<P>
+<b> COUR </b> : Definition of the curves present in the domain via a function parser.
+<P>
+This data is used when the lines are constructed or  the mesh is repartitioned.
+<P>
+<UL><LI> COUR<A NAME=558>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution 
+  <LI> Loop from J=1 to the number of descriptions:
+  <UL><LI>  'COURB<b>NN</b>(X,Y)  =   X*X + (Y-2)*(Y-2) -0.125;'  <BR> 
+     The equation of the curve is referenced by number NN. <BR> 
+     The equation  must be enclosed by ' and terminated by a ; character.
+  </UL> 
+  <LI> FIN (A) : indicates the end of data for this keyword.
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> If we utilize  function <b> FFRONT</b>, this keyword is inutile.
+<P>
+<LI> The curves may have an arbitrary number NN (from 1 to 99). Curve number NN is used 
+once the lines (or edges)  with reference  NN are encountered (see keywords 
+<b> LIGN</b> et <b> RETR</b>).                                         
+</UL>
+<P>
+<b> POIN </b> : Definition  of the characteristic points<A NAME=569>&#160;</A>.
+<P>
+<UL><LI> POIN<A NAME=571>&#160;</A>  (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution 
+  <LI> NPOINT (I) : number of points to describe
+  <LI> Loop from J=1 to NPOINT, the number of characteristic points
+  <UL><LI>  NOP (I) : the point number
+    <LI>  NOREF (I) : its reference
+    <LI>  X (R) : its abscissa
+    <LI>  Y (R) : its ordinate
+  </UL>
+  <LI> end  of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> The points may be entered in any order (due to NOP).
+<LI> If the points do not lend itself to a manual capturing (due to their number or position), but
+are easier to capture via a subroutine, we can use subroutine <b> SPDPTS</b> called by module
+<b> APNOPO</b>. This is done by:
+<P>
+<UL><LI> fixing  the value of NPOINT to -NPOINT and omitting the loop,
+<LI> supplying subroutine <b> SPDPTS</b> as follows:
+<P>
+<DIV ALIGN=center>SUBROUTINE SPDPTS(NPOINT,MPPOI,MNRPC,XY)
+</DIV>
+<P>
+where
+<DL COMPACT><DT>NPOINT
+<DD> is the number of points (input),
+<DT>MPPOI(*)
+<DD> is the integer array linking local point I to global point J=MPPOI(I),
+<DT>MNRPC(*)
+<DD> is the array of point references (indexed by I), and
+<DT>XY(2,*)
+<DD> is the real array of point coordinates (indexed by I), i.e.,   <BR> 
+ X = XY(1,.), Y = XY(2,.).
+<P>
+ </DL></UL></UL>
+<P>
+<b> LIGN</b> : Definition of the characteristic lines<A NAME=588>&#160;</A> from the characteristic 
+points (input beforehand via keyword  <b> POIN</b>).
+<P>
+Each line is constructed from characteristic points and is partitioned into segments
+in accordance with the prescriptions contained in its description.
+<P>
+<UL><LI> LIGN<A NAME=591>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for  execution 
+  <LI> NDLM (I) : the number of lines to be described
+  <LI>  Loop from  J=1 to NDLM, the number of characteristic lines
+  <UL><LI>  NOLIG (I) : the line number
+    <LI>  NOELIG (I) : the number of points on the line (extremities included)
+    <LI>  NEXTR1 (I) : the number of the point at endpoint 1 of the line
+    <LI>  NEXTR2 (I) : the number of the point at endpoint 2 of the line
+    <LI>  NOREF (I) : the line reference 
+    <LI>  NFFRON (I) : the description option relating to the line geometry (see below)
+    <LI>  RAISON (R) : the geometric progression ratio between the points to be generated on the line
+    <LI>  if NFFRON = -1, loop from K=1 to  NOELIG -2
+    <DL COMPACT><DT> 
+<DD> NOEL(K) (I) : the point numbers (extremities excluded) on the line
+<P>
+ </DL>
+    <LI> if NFFRON = -3:
+    <DL COMPACT><DT> 
+<DD> NOCE (I) : the number of the circle center (in the list of characteristic points)
+<P>
+ </DL></UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> The lines can be input in any order (due to NOLIG).
+<LI> NFFRON specifies the geometry of the line (i.e. the manner in which the intermediate points are
+created). There are 5 options:
+<P>
+<OL><LI>  NFFRON = 0 : The line is a straight line connecting points NEXTR1 and NEXTR2;
+<LI>  NFFRON <b>&gt;</b> 0 : the line is described by function <b> FFRONT</b> for index NOREF or by
+the curve, COURBE<b>JJ</b> with JJ = NOREFL. <BR> 
+In this case, the line must be described in the trigonometrical direction.
+<LI>  NFFRON = -1 : the line is defined as the set of segments formed by the points
+NEXTR1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  NOEL(1),  NOEL(1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  NOEL(2), ... <BR> 
+...,  NOEL(NOELIG-2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">  NEXTR2.
+<LI>  NFFRON = -2 : the line is a circle centered at the origin and passing through points NEXTR1 and NEXTR2 
+(note the direction).
+<LI>  NFFRON = -3 : the line is the circle centered at one of the characteristic points (where we give
+ the number  NOCE) passing through points  NEXTR1 and NEXTR2 (note the direction).
+</OL>
+<P>
+<LI> For NFFRON = -2 or -3, we define a circle.<BR>
+<P>
+ Warning: This information is only used
+to construct the mesh of the lines and is discarded thereafter. Consequently, this does not prevent giving a non-zero
+reference to the line and entering the associated  equation of the circle (keyword <b> COUR</b>) which,
+having done this could be used, for example, when repartitioning the mesh or adding nodes (keywords <b> RETR</b>
+or <b> ADPO</b>).
+</UL>
+<P>
+Module <b> COLIGN</b>, called by <b> APNOPO</b>, use the definition of the lines to construct their discretized form,
+i.e., the set of NOELIG - 1   segments of the corresponding straight lines.
+<P>
+The lines enable us to define the contours (discretized) of the domains to mesh. A contour has the
+form of an assembly of lines, and thus the assembly of their items.
+<P>
+<b> QUAC </b> : Call the mesh generator <b> QUACOO</b> which corresponds to an algebraic method for the case
+of a generalized quadrangle. The input data consists of the contour of the domain in terms of lines (keyword
+ <b> LIGN</b>).
+<P>
+<UL><LI> QUAC<A NAME=617>&#160;</A>  (A) : the keyword to activate
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL (I) : the level of the resulting D.S. 
+  <LI> NUDSD (I) : the sub-domain number to assign to the elements created
+  <LI> NBRELI (I) : the number of lines constituting the contour of the domain
+  <LI> NS1L (I) : the direction of the first line of the contour: if NS1L = 1 , the line
+        runs from  NEXTR1 towards NEXTR2, if  NS1L = -1, the line runs in the opposite  direction 
+        (i.e. from NEXTR2 to NEXTR1)
+  <LI> Loop from  J=1 to  NBRELI, the number of lines constituting the contour
+  <UL><LI>  NOLIG(J) (I) : the number of line J
+  </UL>
+  <LI> end of loop J 
+  <LI> IMAX (I) : the number of points on the first side of the quadrangle to be meshed (endpoints included)
+  <LI> NQUAD (I): element splitting option:
+  <UL><LI> 1 : mesh consisting of quadrangles,
+    <LI> 0 : mesh consisting  of  triangles (choice of the best angle to cut the quadrangles),
+    <LI> -1 : same, with special treatment of the topological corners of the initial  quadrangle,
+    <LI> -2 (-3) : regular mesh (choice of the same diagonal  for each splitting of quadrangles) with
+         special treatment  at the corners,
+    <LI> -4 (-5) : regular mesh without  special treatment at the corners.
+  </UL></UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> Two consecutive lines must have a common endpoint.
+<LI> The number of points on the contour must be even. In fact, the domain is considered as a quadrilateral
+and the number of points on two opposite sides must be the same. Consequently, the knowledge of IMAX is
+sufficient to determine the splitting completely.
+<P>
+<LI> IMAX <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> 2, same for JMAX (the equivalent of  IMAX for the 2 other sides, calculated implicitly).
+</UL>
+<P>
+Figures <A HREF="#figquac1">1.2</A> to <A HREF="#figquac21">1.5</A> shows the effect of parameter NQUAD.
+<P>
+ fig5bd.psfig:quac1Regular splittingfig5be.psfig:quac11Other choice
+<P>
+ fig5bf.psfig:quac2Other splittingfig5bh.psfig:quac21Other choice
+<P>
+<b> TRIC </b> : Calls the mesh generator <b> TRICOO</b> which corresponds to an algebraic method<A NAME=642>&#160;</A>
+for the case of a generalized triangle. The input data consists of the contour of the domain in terms of the lines
+ (keyword <b> LIGN</b>).
+<P>
+<UL><LI> TRIC<A NAME=645>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL (I) : the level of the resulting D.S.
+  <LI> NUDSD (I) : the sub-domain number to assign to the elements created
+  <LI> NBRELI (I) : the number of lines constituting the contour of the domain
+  <LI> NS1L (I) : the direction of the first contour line: if NS1L = 1 , the line runs from endpoint
+    NEXTR1 towards endpoint NEXTR2, if NS1L = -1, the line
+   runs in the opposite direction (i.e. from  NEXTR2 to NEXTR1)
+  <LI> Loop from J=1 to NBRELI, the number of contour lines
+  <UL><LI>  NOLIG(J) (I) : the number of line  J
+  </UL>
+  <LI> end of loop J 
+  <LI> IMAX (I) : the number of points on the first side of the triangle to mesh (endpoints included)
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> Two consecutive lines must have a common endpoint.
+<P>
+<LI> The number of points on the contour must be a multiple  of 3. In fact, the domain corresponds to a 
+triangle and the number of points on its topological sides must be equal. Consequently, the knowledge
+of  IMAX  suffices to determine the splitting completely.
+<LI> IMAX <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> 2.
+</UL>
+<P>
+<b> TRIA  </b> : Calls the mesh generator <b> TRIFRO</b> which corresponds to a 
+advancing-front  method<A NAME=654>&#160;</A>.
+The input data consists of the contour of the domain in terms of lines 
+(keyword <b> LIGN</b>).  Internal points
+can also be specified. <BR> Furthermore, this mesh generator accepts contours
+ with several components ; it allows to generate triangles or quadrangles 
+meshes and/or adaptive meshes.
+<P>
+<UL><LI> TRIA<A NAME=657>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE, NIVEAU, NUDSD, NBRELI, NPROPA as for keyword TRIH
+  <LI> Loop from J=1 to NBRELI the number of contour lines
+  <UL><LI>  NOLIG(J) (I) : the number of the line J of the contour.
+  </UL>
+  <LI> end of loop  J 
+  <LI> NCOMP, NBRINT like the keyword  TRIH
+  <LI> IOPT (I) : front management option (i.e.  selection of the
+        departure segment)
+  <UL><LI> 0 : mesh consisting of  triangles - slow option 
+    <LI> 1 : mesh consisting of   triangles  - fast option  (this option is advised)
+    <LI> 10 :  mesh consisting of  triangles - slow option - adaptive version
+    <LI> 11 :  mesh consisting of  triangles - fast option - adaptive version
+    <LI> 20 : mesh consisting of  quadrangles - slow option 
+    <LI> 21 :  mesh consisting of  quadrangles - fast option
+    <LI> 30 : mesh consisting of  quadrangles - slow option - adaptive version
+    <LI> 31 : mesh consisting of  quadrangles - fast option - adaptive version
+  </UL>
+  <LI> if IOPT = 10, 11, 30 or 31
+        <UL><LI> NOMFIC (C) : name of the file that contains the initial mesh
+        <LI> NIVEAU (I) : level of this mesh
+        <LI> NOMFIC (C) : name of the file that contains the
+data structure B, this data structure B contains for each point of the initial
+ mesh  the size of the cells in its neighborhood
+        <LI> NIVEAU (I) : level of this data structure
+        </UL>
+<P>
+  <LI> Loop from  K=1 to  NCOMP the number of contour components
+  <UL><LI>  NTACO(K) (I) : the number of lines of component  K of the contour  (see TRIH).
+  </UL>
+  <LI> end of loop K 
+  <LI> Loop from L=1 to NBRINT the number of fixed internal points 
+ (if <b>&gt;</b> 0)
+  <UL><LI>  NUMPIN(L) (I) : the internal point number L (see TRIH) ;
+    <LI>  DIAM(L) (R) : the desired diameter for the triangles created around point L.
+  </UL>
+  <LI> end of loop L 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+ <P>
+<P>
+This keyword requires the same data than the following  keyword  (TRIH), except
+ the IOPT parameter describe above. 
+<P>
+<P>
+<b> TRIH </b> : Calls the mesh generator <b> TRIHER</b> which corresponds
+to a Voronoi method<A NAME=672>&#160;</A>.
+The input data consists of the contour of the domain in terms of lines (keyword <b> LIGN</b>). Internal points
+can also be specified. <BR> 
+Furthermore, this mesh generator accepts contours with several components. It allows to generate adaptive meshes. In its standard version (non adaptive) internal edges can also be specified.
+<P>
+<UL><LI> TRIH<A NAME=675>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL (I) : the level of the resulting D.S.
+  <LI> NUDSD (I) : the sub-domain number to assign to the elements created
+  <LI> NBRELI (I) : the number of contour lines of the domain
+  <LI> NPROPA (I) : propagation type and coefficient  (e.g. 1, see remark)
+  <LI> Loop from  J=1 to NBRELI, the number of contour lines
+  <UL><LI>  NOLIG(J) (I) : the number of line  J of the contour described in the positive direction for
+   the external part and in the inverse direction for the eventual internal parts.
+  </UL>
+  <LI> end of loop J 
+  <LI> NCOMP (I) : the number of components connected to the boundary<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> i.e. the number of internal components
+       +1, in the preprocessor we also ask the number of internal components (holes and internal edges).)</I></FONT>
+  <LI> NBRINT (I) : the number of fixed internal points
+  <LI> IOPT (I) : internal point creation option:
+  <UL><LI> 0 : the mesh generator does not generate any internal points
+    <LI> 1 : the  mesh generator generates all the internal points
+    <LI> -1 : the mesh generator generates internal points in addition to those points already given (NBRINT)
+    <LI> 11 :  mesh consisting of  triangles - adaptive version
+  </UL>
+<P>
+<P>
+  <LI> if IOPT =  11
+        <UL><LI> NOMFIC (C) : name of the file that contains the initial mesh
+        <LI> NIVEAU (I) : level of this mesh
+        <LI> NOMFIC (C) :  name of the file that contains the
+data structure B, this data structure B contains for each point of the initial
+ mesh  the size of the cells in its neighborhood
+        <LI> NIVEAU (I) : level of this data structure
+        </UL>
+  <LI> Loop from K=1 to NCOMP, the number of contour components
+  <UL><LI>  NTACO(K) (I) : the number of lines of component K of the contour. The first line of this
+ component runs in the direction NEXTR1 to NEXTR2 if NTACO(K) <b>&gt;</b> 0, and in the opposite direction if not.
+  </UL>
+  <LI> end of loop K 
+  <LI> Loop from  L=1 to NBRINT, the number of fixed internal points  (if <b>&gt;</b> 0)
+  <UL><LI>  NUMPIN(L) (I) : the internal point number L (taken from the list of points defined with keyword
+     <b> POIN</b>);
+    <LI>  DIAM(L) (R) : the desired diameter for the triangles created around point L.
+  </UL>
+  <LI> end of loop L 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> Two consecutive lines (on the same contour component) must have a common endpoint.
+<LI> A line cannot appear twice in the contour.
+<LI> The fixed internal  points allow, on the one hand, to force the mesh to approach these points and, on
+the other hand, to specify the density of the mesh in their neighborhood (according to the value of DIAM).
+<LI> The parameter NPROPA is used when the internal points are created. They are distributed 
+ in a geometric manner if  NPROPA is positive and in a arithmetic manner if it is negative.
+<P>
+<LI> The position of the internal points is a function of the point positions on the given boundary. 
+A fine mesh at the level of the boundary introduces a fine mesh of the interior. To dilute the influence 
+of the data on the interior of the domain, the value NPROPA can be changed (in fact, its absolute value <b>a</b>). 
+From <b>a</b>, the propagation coefficient is calculated: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif">.
+<P>
+Therefore,  <b>a=1</b> has a neutral effect; for <b>a=2,3,4,5,</b> etc., we obtain successively <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> etc.
+<P>
+<LI> In its standard version (non adaptative) internal edges can be specified,
+these edges can intersect the components.
+<P>
+<LI> During the use of the  adaptative version the user has to give the following supplementary data
+  <UL><LI> the description of the domain : points and lines that describe the components  (reference of the points must be negative)
+  <LI> an initial mesh of the domain
+  <LI> a data structure B  that contains for each point of the initial
+ mesh  the size of the cells in its neighborhood
+  </UL></UL>
+<P>
+<b> MANU </b> : Calls the mesh generator <b> CONOPO</b> which corresponds to a manual description<A NAME=705>&#160;</A>,
+ i.e., from points (keyword <b> POIN</b>).
+<P>
+<UL><LI> MANU<A NAME=708>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL (I) : the level of the resulting D.S.
+  <LI> NE (I) : the number of elements to create
+  <LI> Loop from J=1 to NE, the number of elements
+  <UL><LI> NCGE (I) : type of element: 1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> point, 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> segment,
+     3 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> triangle, <BR> 4 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> quadrangle
+    <LI> NUDSD (I) : the sub-domain number of the element
+    <LI> Loop from  K=1 to the number of element vertices
+    <DL COMPACT><DT>.
+<DD> NUMSOM(K) (I) : the number of element vertices
+<P>
+ </DL>
+    <LI> end of loop K <BR> 
+    <LI> Loop from L=1 to the number of element edges   (if NTYP <b>&gt;</b> 2)
+    <DL COMPACT><DT>.
+<DD> NREFA(L) (I) : the reference number of the element edges
+<P>
+ </DL>
+    <LI> end of loop L 
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> NUMSOM(*) is one of the points created with keyword <b> POIN</b>.
+<LI> The order of the vertices and edges is the standard order of the D.S. <b> NOPO</b>.
+<LI> The edge reference numbers allows an eventual re-triangulation (keyword <b> RETR</b>) with
+projections on a curve  (FFRONT or function parser).
+</UL>
+<P>
+<b> OBJE </b>: Calls the mesh generator <b> CONOPO</b> for the case of a single element.
+<P>
+<UL><LI> OBJE<A NAME=725>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL (I) : the level of the resulting D.S.
+  <LI> NCGE (I) : the type of element: 1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> point, 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> segment,
+     3 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> triangle, <BR> 4 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> quadrangle
+  <LI> IREF (I) : reference  option 
+  <UL><LI>  0 : all references are set to  0
+    <LI>  1 : the references are different:  for example, for a triangle:
+    <OL><LI> for the vertices:  1, 2, 3
+      <LI> for the edges: 4, 5, 6.
+    </OL>
+    whereas for a quadrangle, we have:
+    <OL><LI>  for the vertices:  1, 2, 3, 4
+      <LI>  for the edges: 5, 6, 7, 8.
+    </OL></UL></UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> The sub-domain number is set to 1.
+<LI> The keyword  <b> NUME</b> can be used to modify the numbers.
+<LI> This module is used when doing simple tests quickly.
+</UL>
+<P>
+<b> BARR </b> : Calls the mesh generator <b> CONOPO</b> to create segments<A NAME=739>&#160;</A> from the contour data
+defined in terms of lines.
+<P>
+<UL><LI> BARR<A NAME=741>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL (I) : level of the resulting D.S.
+  <LI> NUDSD (I) : the sub-domain number to assign to the elements created
+  <LI> NBRELI (I) : the number of contour lines of the domain
+  <LI> NS1L (I) : the direction of the first contour line: if NS1L = 1, the line runs
+    from endpoint NEXTR1 towards endpoint NEXTR2, if NS1L = -1, the line runs in the opposite direction
+   (i.e. from NEXTR2 to NEXTR1)
+  <LI> Loop from J=1 to NBRELI, the number of contour lines
+  <UL><LI>  NOLIG(J) (I) : the number of line J
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> The contour may be closed, or not. 
+<LI> The lines are consecutive.
+</UL>
+<P>
+<b> TRAN </b> : Calls module  <b> MODNOP</b> to generate a mesh resulting from a translation<A NAME=750>&#160;</A> of a
+given mesh.
+<P>
+<UL><LI> TRAN<A NAME=752>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)  
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced by NOLD(J)  
+  </UL>
+  <LI> end of loop J 
+  <LI> TRANX (R) : the <b>x</b> component of the translation
+  <LI> TRANY (R) : the <b>y</b> component of the translation
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> If a reference number indicates the presence of a curve, the coherence between the initial curve 
+and the transformed curve is checked.
+</UL>
+<P>
+<b> ROTA </b> : Calls module <b> MODNOP</b> to generate a mesh resulting from a rotation<A NAME=763>&#160;</A> of
+a given mesh.
+<P>
+<UL><LI> ROTA<A NAME=765>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> (R) : the rotation angle in <b> degrees</b> 
+  <LI> XC (R) : the abscissa of the center of rotation
+  <LI> YC (R) : the ordinate
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> If a reference number indicates the presence of a curve, the coherence between the initial curve and 
+transformed curve is checked.
+</UL>
+<P>
+<b> SYMD </b> : Calls module <b> MODNOP</b> to generate the mesh resulting from  symmetry<A NAME=777>&#160;</A> with
+respect to a line in a given mesh.
+<P>
+<UL><LI> SYMD<A NAME=779>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> <b>A</b> (R) : the parameters defining the line of symmetry given in the form <BR> 
+   <b> AX + BY + C = 0</b>.
+  <LI> <b>B</b> (R) : the second coefficient of the line equation
+  <LI> <b>C</b> (R) : the third coefficient
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> If a reference number indicates the presence of a curve, the coherence between the initial curve and 
+transformed curve is checked. 
+</UL>
+<P>
+<b> DILA </b> : Calls module <b> MODNOP</b> to generate the mesh resulting from a dilation<A NAME=790>&#160;</A> of
+given mesh.
+<P>
+<UL><LI> DILA<A NAME=792>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> DILX (R) : the dilation coefficient in the <b>x</b> direction
+  <LI> DILY (R) : the dilation coefficient in the <b>y</b> direction
+  <LI> XINV (R) : the abscissa of a point which is invariant by this transformation
+  <LI> YINV (R) : the ordinate
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> If a reference number indicates the presence of a curve, the coherence between the initial curve and 
+transformed curve is checked. 
+</UL>
+<P>
+<b> Q4T<A NAME=801>&#160;</A></b> : Calls module <b> QUATRI</b> to split<A NAME=803>&#160;</A> each  quadrangle of a given mesh
+into four triangles.
+<P>
+<UL><LI> Q4T (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> RETR </b> : Calls module  <b> RETRIN</b> to split<A NAME=808>&#160;</A> each element of a given mesh
+into sub-elements of the same type.
+<P>
+<UL><LI> RETR<A NAME=810>&#160;</A> (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> N (I) : the splitting parameter
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> Each element is split into  N² elements of the same type  (or N in the case of a segment).
+<LI> This module is capable of projecting the points, which it generates 
+when encountering a reference  (or edge) number associated with a curve, onto the curved boundary.
+<LI> For N=-1 and a mesh consisting of triangles only, we create the barycentre and each triangle is split 
+into three sub-triangles using this point.
+</UL>
+<P>
+<b> REGU </b> : Calls  module <b> REGMA2</b> to regularize<A NAME=817>&#160;</A> a given mesh (by barycentering).
+<P>
+<UL><LI> REGU<A NAME=819>&#160;</A> (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+</UL>
+<P>
+For IMPRE <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> 5, a histogram of the triangular element qualities are given, before and after regularization
+(the quality of a triangle is defined by the value  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img11.gif">  where <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> is a 
+normalization coefficient such that <b>Q=1</b> for an equilateral triangle, <b>h</b> is the diameter of the
+measured element, and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img13.gif"> is the radius of its inscribed circle. We note that  <b>Q</b> increases as the
+triangle flattens.
+<P>
+<P>
+<P>
+<P>
+<b> AIGU </b> : Calls module <b> AIGUNO</b> to remove the obtuse<A NAME=825>&#160;</A> angles in a mesh
+composed of triangles.
+<P>
+<UL><LI> AIGU<A NAME=827>&#160;</A> (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+</UL>
+<P>
+<b> AFFL</b> : Calls  module <b> AFFNOP</b> to refine<A NAME=831>&#160;</A> a given mesh locally, around certain vertices.
+<P>
+<UL><LI> AFFL<A NAME=833>&#160;</A> (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NQUAD (I) :    <BR> 
+      1 : generate triangles when splitting the  quadrangles    <BR> 
+      0 : if not
+  <LI> LSAT (I) : the number of vertices to process
+  <LI> Loop from J=1 to LSAT
+  <UL><LI> NUMSOM(J) (I) : the number of vertex J around which to refine
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> Each vertex is counted and specified as many times as we desire to refine its neighborhood.
+</UL>
+<P>
+<b> NUME </b> : Calls  module <b> MODNOP</b> to modify attributes (reference or sub-domain numbers)
+ in a given mesh.
+<P>
+<UL><LI> NUME<A NAME=843>&#160;</A>  (A) :  the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1 to  NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced  by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> If a reference number indicates the presence of a curve, the coherence between the initial curve and 
+transformed curve is checked 
+(at the reference number level). 
+</UL>
+<P>
+<b> RECO </b> : Calls module <b> RECOLC</b> to &quot;glue together&quot;<A NAME=854>&#160;</A> two meshes to form a new mesh.
+<P>
+<UL><LI> RECO<A NAME=856>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  first initial D.S.
+  <LI> LEVEL2 (I) : level of the second initial D.S.
+  <LI> LEVEL3 (I) : level of the resulting D.S.
+  <LI> EPS (R) :  the precision of the union (for example 0.01)
+  <LI> IOPT (I) : the gluing option: 0 geometrical, 1 physical.
+  <LI> NBNNF (I) : the number of reference numbers to change
+  <LI> NBNNSD (I) : the number of sub-domain numbers to change
+  <LI> Loop from J=1  to NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the reference numbers to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+  <LI> Loop from J=1 to NBNNSD (if NBNNSD <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOLD(J) (I) : the sub-domain number to change
+    <LI> NNEW(J) (I) : the number to assign to items referenced by NOLD(J)
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> A geometrical &quot;gluing together&quot; consists of identifying the points by taking only  their 
+positions into account.
+<LI> On the contrary, a physical &quot;gluing together&quot; consists of identifying the points by taking their
+positions and reference numbers
+ into account  (two points are said identical if their positions and references are the same).
+</UL>
+<P>
+&quot;Cracks&quot; can be generated by selecting an appropriate gluing option.
+<P>
+<b> ADPO </b> : Calls  module <b> ADPNOP</b>  to define the nodes<A NAME=867>&#160;</A> 
+of a given mesh (as opposed to a mesh for which the nodes are identical to the vertices).
+<P>
+<UL><LI> ADPO<A NAME=869>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> N1 (I) :  the number of nodes on the sides (endpoints included)
+  <LI> ISET (I) : the number of internal nodes in each triangle
+  <LI> ISEQ (I) : the number of internal nodes in each quadrangle
+  <LI> NOESOM (I) : <BR> 
+     1 : the vertices are the nodes <BR> 
+     0 : if not
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> It is no longer possible to activate the preceding keywords, consequently this keyword is called
+once the entire geometry has been processed.
+<LI> Renumbering is desired after this operation.
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> EXTR </b> : Calls module  <b> TRCOAC</b> to construct a D.S. <b> NOPO</b> containing  edges with a  given
+reference number.
+<P>
+<UL><LI> EXTR<A NAME=878>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> NBNNF (I) : the number of edge reference numbers to consider
+  <LI> Loop from J=1 to NBNNF (if NBNNF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NREF(J) (I) : the edge reference numbers to  retain
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<b> RENC </b> : Calls  module <b> GIBBS</b> to renumber<A NAME=884>&#160;</A> the nodes of a mesh.
+<P>
+<UL><LI> RENC<A NAME=886>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword usually comes just before saving the final mesh on file.
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> RENE </b> : Calls  module <b> GIBBS</b> to renumber<A NAME=893>&#160;</A> the elements and the nodes of a mesh.
+<P>
+<UL><LI> RENE<A NAME=895>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword usually comes just before saving the final mesh on file.
+</UL>
+<P>
+<b> COUL </b> : Calls module <b> COULE1</b> to renumber<A NAME=902>&#160;</A> the elements by coloring.
+<P>
+<UL><LI> COUL<A NAME=904>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> LEVEL1 (I) : level of the  initial D.S.
+  <LI> LEVEL2 (I) : level of the resulting D.S.
+  <LI> LVECT (I) : the maximum number of elements per color
+  <LI> NLC (I) : the number of curved  boundaries described
+  <LI> NOMTAB (A) : the name of the array to be associated with the D.S.
+  <LI> Loop from J=1 to NLC, the number of curved lines
+    <UL><LI> NREF(J) (I) the reference number of line J
+    </UL> 
+  <LI> end of loop J
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword is used to regroup the elements of a mesh into disjoint sets. Consequently, it
+enables us to perform a calculation, for example of element matrices, on super-calculators.   
+</UL>
+<P>
+<b> SAUV </b> : Calls  module <b> SAUVER</b> to store<A NAME=913>&#160;</A> a mesh, residing in main memory, on file.
+<P>
+<UL><LI> SAUV<A NAME=915>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> NINOPO (I) : level of the  D.S. to be saved on file
+  <LI> NTNOPO (I) : the number of arrays to associate to the D.S. (usually  0)
+  <LI> NOM    (A) : the file name  
+  <LI> Loop from J=1 to NTNOPO  (if  NTNOPO <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> 0)
+  <UL><LI> NOMTAB (A) : the name of array J (4 characters)
+   <LI> NTYP (I) : its type
+    <LI> LONG (I) : the number of  <b> words</b> 
+    <LI> Loop from K=1 to the number of variables
+    <UL><LI>  VAL(K) (NTYP) : the variables of the array
+    </UL>  
+    <LI> end of loop K  
+    <LI> COMMENT (A) : comment regarding the contents of array J
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> This keyword may be activated at any time to save a partial or final mesh.
+<LI> The possible curves defined by the function parser are stored automatically in the D.S. by means of 
+associated arrays.  
+</UL>
+<P>
+<b> INTR </b> : Calls  module <b> SDREST</b> to introduce<A NAME=927>&#160;</A> a mesh residing on file into main
+memory.
+<P>
+<UL><LI> INTR<A NAME=929>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> NINOPO (I) : the level of the D.S. to introduce into m.m.
+  <LI> NOM    (A) : the name of the file containing the D.S.
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> In order to be usable by the geometrical transformation modules, a mesh introduced in this way
+must be of type P1, i.e., its nodes and vertices must coincide.
+<LI> The possible curves defined by the function parser are restored automatically and added to those already 
+present.
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> TUER </b> : Calls  module <b> TUERSD</b> to remove one or several mesh data structures (D.S.) from memory.
+<P>
+<UL><LI> TUER<A NAME=937>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> NBRE (I) : the number of D.S. to &quot;kill&quot;
+  <LI> Loop from J=1 to NBRE
+  <UL><LI> LEVEL(J) (I) : the level of D.S. J to delete from the arrays
+  </UL>
+  <LI> end of loop J 
+</UL>
+<P>
+<P>
+<P>
+<b> Remark:</b>
+<P>
+<UL><LI> This keyword can be activated to economize on memory space.
+</UL>
+<P>
+<b> IMPR </b> : Call module <b> IMNOPO</b> to print<A NAME=946>&#160;</A> the contents of a mesh data structure (D.S.).
+<P>
+<UL><LI> IMPR<A NAME=948>&#160;</A>  (A) : the keyword to activate 
+  <LI> IMPRE (I) : print parameter for execution  
+  <LI> NINOPO (I) : the level of the D.S. to print
+</UL>
+<P>
+<P>
+<P>
+<P>
+<b> DESS </b> : Calls  module <b> TRNOPO</b> to plot<A NAME=952>&#160;</A> a mesh.
+<P>
+<UL><LI> DESS<A NAME=954>&#160;</A>  (A) : the keyword to activate 
+  <LI> ITERM1  (I) : the terminal number in the nomenclature of <i> your</i> 
+  installation of the software package F3D
+  <LI> ITERM2  (I) : set  0
+  <LI> IOPT  (I) : the mesh plotting option: 1 the mesh, 2 the contour, 3 the referenced  boundaries, 
+    4 the shrunken mesh.
+  <LI> LEVEL (I) : the level of the D.S. to plot
+</UL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> The couple (ITERM1, ITERM2) defines the graphics device.
+<LI> The  preprocessor <b> TRNOXX</b> is more frequently used to plot meshes.
+<LI> Consequently, by deleting this keyword from the <b> APNOPO</b> facilities, we avoid loading the
+graphics libraries at the time the meshes are conceived.
+</UL>
+<P>
+<P> 
+<P>
+<P>
+<b> FIN</b> : Request to terminate the job.
+<P>
+<UL><LI> FIN<A NAME=964>&#160;</A>  (A) : the keyword to activate 
+</UL>
+<P>
+In addition, the following keywords are found in  preprocessor <b> APNOXX</b>:
+<P>
+<DL COMPACT><DT>LIRE
+<DD> : request to read<A NAME=968>&#160;</A> another data file (of the same format).
+<DT>CONT
+<DD> : request to suppress the data coherence controls<A NAME=969>&#160;</A>.
+<DT>MENU
+<DD> : request to obtain a  list of the keywords in the menu<A NAME=970>&#160;</A>.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<b> Remarks</b>
+<P>
+<UL><LI> &quot; ? &quot;, or anything : has the same effect as keyword <b> MENU</b>. 
+<LI> In case of an error, keyword <b> MENU</b> is selected. 
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1028 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1034 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1036 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1038 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1039 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1037 HREF="node16.html">1.4.4 A complete example</A>
+<B>Up: </B> <A NAME=tex2html1035 HREF="node12.html">1.4 The module APNOPO</A>
+<B> Prev: </B> <A NAME=tex2html1029 HREF="node14.html">1.4.2  APNOPO flowchart</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

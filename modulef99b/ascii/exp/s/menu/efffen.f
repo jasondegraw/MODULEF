@@ -1,0 +1,67 @@
+      SUBROUTINE EFFFEN(NUFEN)
+C ======================================================================
+C BUT : EFFACER LA FENETRE INTERACTIVE NUMERO NUFEN
+C ======================================================================
+C ENTREE :
+C      NUFEN : NUMERO DE LA FENETRE A EFFACER
+C ======================================================================
+C PROGRAMMEUR : ARDESHIR GOLGOLAB INRIA AVRIL 1988
+C ======================================================================
+C
+C ======================================================================
+C === INCLUDE DES VARIABLES ET DES COMMONS DE L'INTERACTIF
+C ======================================================================
+      PARAMETER(MAXFEN=4,MAXMEN=60,MAXITE=25,MAXGME=150)
+      INTEGER NBFEIN
+      REAL XMINFE(MAXFEN),XMAXFE(MAXFEN),YMINFE(MAXFEN),YMAXFE(MAXFEN)
+      REAL HAUTXT(MAXFEN)
+      INTEGER NBRMEN(MAXFEN)
+      CHARACTER*20 NOMMEN(MAXFEN,MAXMEN)
+      INTEGER NUMMEN(MAXFEN,MAXMEN)
+      INTEGER ITEMEN(MAXGME)
+      CHARACTER*20 EXPITE(MAXGME,MAXITE)
+      CHARACTER*20 ITEHLP(MAXGME,MAXITE)
+      INTEGER NIVARB(MAXFEN)
+      CHARACTER*20 ARBRE(MAXFEN,MAXITE)
+      INTEGER NIVTXT(MAXFEN),MENAFF(MAXFEN)
+      COMMON/INTNUM/NBFEIN,XMINFE,XMAXFE,YMINFE,YMAXFE,NUMMEN,ITEMEN,
+     +              NIVARB,NBRMEN,HAUTXT,NIVTXT,MENAFF
+      COMMON/INTCAR/NOMMEN,EXPITE,ARBRE
+      COMMON/INTHLP/ITEHLP
+C
+      PARAMETER ( MAXFEG=100 , SEPAR=2.5)
+      INTEGER NBFEGR
+      REAL XMINFG(MAXFEG),XMAXFG(MAXFEG),YMINFG(MAXFEG),YMAXFG(MAXFEG)
+      REAL XMINMG(MAXFEG),XMAXMG(MAXFEG),YMINMG(MAXFEG),YMAXMG(MAXFEG)
+      COMMON/INTGRA/NBFEGR,XMINFG,XMAXFG,YMINFG,YMAXFG,
+     +                     XMINMG,XMAXMG,YMINMG,YMAXMG
+      COMMON/INPGRA/ HAUTXG(MAXFEG),XTEXTG(MAXFEG),YTEXTG(MAXFEG)
+      LOGICAL ACTFEN(MAXFEN),ACTGRA(MAXFEG),ACTITE(MAXFEN,MAXITE)
+      COMMON/INTLOG/ACTFEN,ACTGRA,ACTITE,VIDE(100)
+C ======================================================================
+      REAL X(4),Y(4)
+      PARAMETER(MXCOU=20)
+C      COULLS(1)       FOND
+C      COULLS(2)       PAS_FOND
+C      COULLS(3:MXCOU) AUTRE COULEUR
+      COMMON/CTABCO/COULLS(MXCOU)
+      INTEGER COULLS
+C
+      X(1) = XMINFE(NUFEN)
+      X(2) = XMAXFE(NUFEN)
+      X(3) = X(2)
+      X(4) = X(1)
+      Y(1) = YMINFE(NUFEN)
+      Y(2) = Y(1)
+      Y(3) = YMAXFE(NUFEN)
+      Y(4) = Y(3)
+C
+      CALL MASQU2( X(1),X(2),Y(1),Y(3) )
+      CALL FENTR2( X(1),X(2),Y(1),Y(3) )
+C
+      ICOL = COULLS(2)
+      CALL POLY2F(X,Y,4,0,ICOL,2)
+      CALL LIMITS(0)
+      NIVTXT(NUFEN) = 0
+      MENAFF(NUFEN) = 0
+      END

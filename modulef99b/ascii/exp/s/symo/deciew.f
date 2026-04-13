@@ -1,0 +1,70 @@
+      SUBROUTINE DECIEW
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT :
+C     DECOUPER UNE BANDE MODULEF EN PLUSIEURS BIBLIOTHEQUES SOURCES.
+C     LA NORME ADOPTEE POUR LE FICHIER D'ENTREE EST CELLE DU PROCESSEUR
+C     IEBUPDTE DE IBM. UN TEL FICHIER CONTIENT DES LIGNES COMMENCANT
+C     PAR UN CRITERE DONNE ET CONTENANT LE MOT-CLE 'NAME='.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : P. LAUG - INRIA - AVRIL 84
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER NOMOLD*80,NOMNEW*80,LIGNE*80,CRITER*7,CEFF*1
+      LOGICAL EFFNUM
+C
+C QUESTIONS A L'UTLISATEUR ET OUVERTURE DU FICHIER D'ENTREE
+   60 FORMAT(A7)
+      PRINT *,'FICHIER D''ENTREE ?'
+      READ  *,NOMOLD
+      PRINT *,'CRITERE SUR 7 LETTRES'
+     +   // ' (EXEMPLES : ./UPDAT, ./BIBLI, C/MEMBR) ?'
+      READ  60,CRITER
+      PRINT *,'FAUT-IL EFFACER LA NUMEROTATION (O/N) ?'
+      READ  *,CEFF
+      EFFNUM = CEFF .EQ. 'O'
+      PRINT *,' '
+      CALL OUVRIS(10,NOMOLD,'OLD',0)
+C
+C BOUCLE SUR LES LIGNES DU FICHIER D'ENTREE
+  100 READ (10,'(A)',END=900) LIGNE
+C
+C LIGNE NORMALE
+      IF (LIGNE(1:7) .NE. CRITER) THEN
+         IF (EFFNUM) THEN
+            DO 200 IFIN = 72,1,-1
+               IF (LIGNE(IFIN:IFIN) .NE. ' ') GOTO 210
+  200       CONTINUE
+            PRINT *,'LIGNE BLANCHE IGNOREE'
+            GOTO 100
+  210       WRITE (20,'(A)') LIGNE(1:IFIN)
+            GOTO 100
+         ELSE
+            WRITE (20,'(A)') LIGNE
+            GOTO 100
+         END IF
+      END IF
+C
+C LIGNE SPECIALE
+      CLOSE (20)
+      INAME = INDEX(LIGNE,'NAME=')
+      IF (INAME.EQ.0) THEN
+         PRINT *,LIGNE
+         STOP
+      END IF
+      IFIN = INAME + 5
+  300 IFIN = IFIN + 1
+      IF (IFIN .GT. 80) THEN
+         PRINT *,LIGNE
+         STOP
+      END IF
+      IF (LIGNE(IFIN:IFIN) .EQ. ',') GOTO 400
+      IF (LIGNE(IFIN:IFIN) .EQ. ' ') GOTO 400
+      GOTO 300
+  400 NOMNEW = LIGNE(INAME+5:IFIN-1)
+      PRINT *,NOMNEW
+      CALL OUVRIS(20,NOMNEW,'NEW',0)
+      GOTO 100
+C
+C FIN DE L'EXECUTION
+  900 CLOSE (20)
+      CLOSE (10)
+      END

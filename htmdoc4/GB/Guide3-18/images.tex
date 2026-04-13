@@ -1,0 +1,2367 @@
+\batchmode
+\documentstyle[epsf,psfig,epic,eepic,f3d,acc,lfonts,html]{book}
+\makeatletter
+
+
+
+\topmargin -0.8cm
+\oddsidemargin -0.5cm
+\evensidemargin 3.1cm
+\footheight 12pt
+\textwidth  13cm
+\textheight 17cm
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%
+
+
+
+
+
+
+
+
+
+%
+
+%
+
+
+
+
+
+
+
+
+
+
+
+%
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%
+
+
+
+
+
+
+
+%
+
+
+
+%
+
+
+
+
+
+
+%
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+\makeindex
+
+
+\newcommand {\Simulog}{{\em Simulog\/}}
+
+\newcommand {\emc}{EMC²}
+
+\newcommand {\visu}{{\bf VISU}}
+
+\renewcommand {\cleardoublepage}{\clearpage}
+
+\newcommand {\PleaseNote}[2]{
+{\bf Please note:} this user guide is the #1 in a series of seven user
+guides destined to replace the set of MODULEF brochures. This guide
+replaces #2.
+}
+
+\newcommand {\GuideVersion}[1]{
+ When updating the documentation, only those pages which have been
+ modified or added  are distributed to the MODULEF Club members.
+ The updated pages are indicated by a new version identifier ({\it
+ MOD}i), appearing at the bottom of each page~:\\ 
+ #1
+}
+
+\newcommand {\GuideVersionHTML}[1]{
+ This document also replaces the paper versions of the {\em Modulef
+ Guide} bearing the following references~:\\ 
+ \begin{small}
+ #1
+ \end{small}
+}
+
+\newcommand {\NoteGuide}[4]{
+
+ #1
+
+\PleaseNote{#2}{#3}
+
+%
+
+
+
+\GuideVersionHTML{#4}
+%
+
+\medskip
+
+{\bf Contact: } should there be any queries, corrections or
+suggestions, please contact \Simulog~:\\ 
+
+\begin{center}
+\begin{tabular}{r@{:\hspace{0.5cm}}l}
+Tel.  & 33 (0) 1 30 12 27 00  \\ 
+Fax   & 33 (0) 1 30 12 27 27  \\ 
+Email & modulef@simulog.fr   \\ 
+\end{tabular}
+\end{center}
+}
+
+\newcommand {\GuideMOD}[2]{{\it MOD#1} corresponds to the version of #2}
+
+\newcommand {\pagegardecouv}{
+%
+
+
+
+}
+
+\newcommand {\pagegardefin}{
+%
+
+
+
+
+
+}
+
+\def\Ctrl{$_{\tt (ctrl))}$}
+
+\def\Esc{$_{\tt (esc)}$}
+
+\newcommand {\CR}{{\tt(CR)}}
+
+\newcommand {\ppx}[1]{{\tt <#1>}\index{emc2:\tt<#1>}}
+
+\newcommand {\pp}[1]{{\tt <#1>}}
+
+\newcommand {\IR}[0]{\hbox{$I\kern-.3648em R$}}
+
+\def\IN#1{$\stackrel{\searrow}{\mbox{#1}}$}
+
+\def\OUT#1{$\stackrel{\nearrow}{\mbox{#1}}$}
+
+\def\INOUT#1{$\stackrel{\updownarrow}{\mbox{#1}}$}
+
+\def\UTILITAIRE#1{\subsubsection{Utility #1}\index{utility: {\bf #1}}\label{UT-#1}}
+
+\def\VARIABLE#1{{\bf #1}\index{variable: {\bf #1}}}
+
+\def\SECTIONSD#1{\cleardoublepage\section{DS #1}\index{DS of type: {\bf #1}}}
+
+\newcommand {\leadstoKMA}{$\rightarrow$}
+
+\newcommand {\MINIPAGE}[3]{%
+
+
+
+
+
+
+{\parskip=-1.00cm%
+\begin{description}
+\labelwidth=2.00cm%
+\leftskip=2.00cm%
+\itemindent=-0.25cm%
+\item [{\makebox[0.8cm][l]{\rm #1}~\makebox[1.2cm][l]{\tt #2}}]
+\samepage
+#3
+\end{description}}%
+}
+
+\newcommand {\captionlabel}[2]{\caption{#2\label{#1}}}
+
+\newcommand {\dessintex}[3]{
+  \begin{figure}[htbp]
+   \begin{center}
+   \framebox{\input{#1.tex}} 
+   \end{center}
+   \captionlabel{#2}{{\it #3}}
+   \end{figure}}
+
+\newcommand {\dess}[3]{\plotftroisd{#1}{#2cm}{#3cm}}
+
+\newcommand {\undess}[5]{
+  \begin{figure}[htbp]
+  \hbox to \hsize {\hss \dess{#1}{#2}{#3} \hss}
+  \captionlabel{#4}{{\it #5}}
+  \end{figure}}
+
+\newcommand {\deuxdesslatex}[6]{
+  \undess{#1}{5}{5.5}{#2}{#3}
+  \undess{#4}{5}{5.5}{#5}{#6}
+}
+
+\newcommand {\deuxdesshtml}[6]{
+\begin{tabular}{lp{1cm}l}
+  \begin{figure}[htbp]
+  \hbox to \hsize {\hss \plotftroisd{#1}{5.8cm}{6cm} \hss}
+  \captionlabel{#2}{{\it #3}}
+  \end{figure}
+&&
+  \begin{figure}[htbp]
+  \hbox to \hsize {\hss \plotftroisd{#4}{5.8cm}{6cm} \hss}
+  \captionlabel{#5}{{\it #6}}
+  \end{figure}
+\end{tabular}
+}
+
+\newcommand {\deuxfigureslatex}[6]{
+  \begin{figure}[htp]
+     \psfig{file=#1,width=5.5cm}
+     \captionlabel{#2}{#3}
+  \end{figure}
+  \begin{figure}[htp]
+     \psfig{file=#4,width=5.5cm}
+     \captionlabel{#5}{#6}
+  \end{figure}
+}
+
+\newcommand {\deuxfigureshtml}[6]{
+\begin{tabular}{ll}
+  \begin{figure}[htp]
+     \psfig{file=#1,width=5.5cm}
+     \captionlabel{#2}{#3}
+  \end{figure}
+&
+  \begin{figure}[htp]
+     \psfig{file=#4,width=5.5cm}
+     \captionlabel{#5}{#6}
+  \end{figure}
+\end{tabular} 
+}
+
+\newcommand {\deuxdess}{\deuxdesshtml}
+
+\newcommand {\deuxfigures}{\deuxdesshtml}
+
+\newcommand {\figureemcdeux}[3]{
+  \begin{figure}[htbp]
+   \dess{#1}{13}{6.7}
+   \captionlabel{#2}{#3}
+  \end{figure}}
+
+\newcommand {\unefigure}[3]{
+  \begin{figure}[htbp]
+  \hbox to \hsize {\hfill
+  \begin{minipage}{12.2cm}
+     \psfig{file=#1.ps}
+     \captionlabel{#2}{{\it #3}}
+  \end{minipage}
+  \hfill}
+  \end{figure}}
+
+\newcommand {\unefigurebidon}[3]{
+  \begin{figure}[htbp]
+   \begin{center}
+   \framebox{\vbox to 8cm {\hbox to 12cm {\hss }\vss}}
+   \end{center}
+  \captionlabel{#2}{{\it #3}}
+  \end{figure}}
+
+\newcommand {\drawing}[4]{
+  \begin{figure}[htp]
+   \begin{center}
+   \setlength{\unitlength}{#2 mm}
+   \begin{picture}(80,80)(0,0)
+   \put(0,0){\framebox(80,80){}}
+   \input{#1}
+   \end{picture}
+  \end{center}
+  \captionlabel{#3}{{\it #4}}
+  \end{figure}}
+
+\newcommand {\textplusdraw}[5]{
+  \begin{picture}(0,0)(0,0)
+   \thinlines
+   \setlength{\unitlength}{#5cm}
+   \input{#2}
+   \setlength{\unitlength}{1cm}
+   \put(0,0){\makebox(#3,#4){\dess{#1}{#3}{#4}}}
+  \end{picture} }
+
+\newcommand {\txtps}[7]{
+  \begin{figure}[htb]
+  \begin{center}
+  \mbox{\epsfbox[#4 #5 #6 #7]{#1}}
+  \end{center}
+  \captionlabel{#2}{#3}
+  \end{figure}}
+
+\def\GuideNumber{3}
+
+\def\GuideRank{third}
+
+\def\GuideTitle{Mesh Construction and Modification}
+
+\def\GuideAuthor{P.-L.~George}
+
+\def\GuideCompos{
+Composed and edited from the following MODULEF brochure:
+
+\begin{itemize} 
+\item \mbox{[104]} Modulef: Mesh Generation by P.-L.~George.
+\end{itemize}
+}
+
+\def\GuideBrochures{brochure [104] mentioned above}
+
+\def\GuideModif{
+\begin{itemize}
+\item \GuideMOD{01}{November 1991}
+\item \GuideMOD{02}{April 1992}
+\item \GuideMOD{03}{April 1993}
+\item \GuideMOD{04}{March 1994}
+\item \GuideMOD{05}{March 1995}
+\item \GuideMOD{06}{March 1996}
+\end{itemize}
+}
+
+\def\thepage{\arabic{page}-1}
+
+\def\thepage{\arabic{page}}
+
+\makeatother
+\newenvironment{tex2html_wrap}{}{}
+\newwrite\lthtmlwrite
+\def\lthtmltypeout#1{{\let\protect\string\immediate\write\lthtmlwrite{#1}}}%
+\newbox\sizebox
+\begin{document}
+\pagestyle{empty}
+\setcounter{page}{3}
+\setcounter{equation}{0}
+\setcounter{enumi}{0}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{0}
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\setcounter{page}{52}
+\setcounter{equation}{0}
+\setcounter{enumi}{2}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{1}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{1}
+\setcounter{section}{4}
+\setcounter{subsection}{5}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{8}
+\setcounter{table}{0}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$^2$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9329: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\setcounter{page}{130}
+\setcounter{equation}{0}
+\setcounter{enumi}{7}
+\setcounter{enumii}{2}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{1}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{1}
+\setcounter{section}{5}
+\setcounter{subsection}{8}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{48}
+\setcounter{table}{0}
+\setcounter{page}{135}
+\setcounter{equation}{0}
+\setcounter{enumi}{7}
+\setcounter{enumii}{2}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{1}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{1}
+\setcounter{section}{5}
+\setcounter{subsection}{9}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{48}
+\setcounter{table}{0}
+\setcounter{page}{172}
+\setcounter{equation}{0}
+\setcounter{enumi}{3}
+\setcounter{enumii}{2}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{2}
+\setcounter{section}{8}
+\setcounter{subsection}{0}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{5}
+\setcounter{table}{0}
+\setcounter{page}{277}
+\setcounter{equation}{0}
+\setcounter{enumi}{2}
+\setcounter{enumii}{2}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{3}
+\setcounter{section}{4}
+\setcounter{subsection}{4}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{33}
+\setcounter{table}{0}
+\setcounter{page}{333}
+\setcounter{equation}{0}
+\setcounter{enumi}{3}
+\setcounter{enumii}{2}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{4}
+\setcounter{section}{3}
+\setcounter{subsection}{0}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{10}
+\setcounter{table}{0}
+\setcounter{page}{356}
+\setcounter{equation}{0}
+\setcounter{enumi}{3}
+\setcounter{enumii}{2}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{5}
+\setcounter{section}{3}
+\setcounter{subsection}{2}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{7}
+\setcounter{table}{0}
+\setcounter{page}{358}
+\setcounter{equation}{0}
+\setcounter{enumi}{3}
+\setcounter{enumii}{2}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{2}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{5}
+\setcounter{section}{3}
+\setcounter{subsection}{2}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{7}
+\setcounter{table}{0}
+\setcounter{page}{361}
+\setcounter{equation}{0}
+\setcounter{enumi}{3}
+\setcounter{enumii}{2}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{2}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{5}
+\setcounter{section}{3}
+\setcounter{subsection}{2}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{7}
+\setcounter{table}{0}
+\stepcounter{chapter}
+\stepcounter{section}
+\stepcounter{section}
+\stepcounter{section}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \( \rightarrow \)
+}
+
+\stepcounter{subsection}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \Leftrightarrow $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9344: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsection}
+\stepcounter{section}
+\stepcounter{subsection}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{arbre2d.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\rightarrow$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9363: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\geq$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9369: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\addtocounter{page}{-2}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\omega = 1 + {\frac{(a-1)}{20}} $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9383: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\omega=1.05, 1.10, 1.15, 1.20,$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9389: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\neq$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9409: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 9421
+$\theta$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9421: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 9445
+$Q = \alpha \frac{h}{\rho} $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9445: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 9447
+$\alpha $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9447: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\rho$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9453: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{rotor1.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{rotor2.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{inter.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+\stepcounter{subsection}
+\stepcounter{section}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+
+\begin{center}
+\mbox{\epsfxsize=12cm\epsfbox{ecran.ps}}
+\end{center}
+
+
+\index{emc2:menu:screen management}
+\index{emc2:menu:calculator}\index{emc2:menu:general} 
+\index{emc2:screen}\index{emc2:graphic window}\index{emc2:input
+output}\index{emc2:scratch} \index{emc2:state of the system}
+\index{emc2:menu:application}\index{emc2:menu:select}
+\index{emc2:state of the system:screen management} 
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$C^{1}$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9537: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\Omega$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9540: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$P^1$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9545: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$Q^1$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9547: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$360^\circ$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9552: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{circlecons.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{circleprep.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{circlemesh.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$0 \equiv 360\, mod\, 360$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9558: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{ex1_const.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{ex1_prep.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{ex1_edit.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{ex1_edit1.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{ex1_edit2.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htp]
+\begin{center}
+{\scriptsize\tt
+\begin{flushleft}
+\begin{tabular}{|c|c|c|c|c|c|c|c|r}
+\hline
+ &  & & &  & & & & $\rightarrow$ \\ 
+ POINT &STRT~LINE & CIRCLE & ARC & SEGMENT & SPLINE & MOUSE~P & 
+XY~POINT &  $\rightarrow$ \\ 
+ &  & & &  & & & & $\rightarrow$ \\ 
+\hline
+\end{tabular}
+\end{flushleft}
+\par
+\bigskip
+\begin{flushright}
+\begin{tabular}{l|c|c|c|c|c|c|c|}
+\hline
+$\leftarrow$ & & & &  & & & \\ 
+$\leftarrow$ &XY~FILE &ANY &NEAREST &EXTREM  &CENTER
+&MIDDLE  &INTERS \\  $\leftarrow$ & & & &  & & & \\ 
+\hline
+\end{tabular}
+\end{flushright} }
+
+
+\end{center}
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htp]
+\begin{center}
+{\scriptsize\tt
+\begin{flushleft}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+  & & & & & & & & \\ 
+  POINT &  ARC& SEGMENT &SPLINE &MOUSE~P &XY~POINT &ANY 
+&NEAREST &EXTREM \\ 
+  & & & & & & & & \\ 
+\hline
+\end{tabular}
+\end{flushleft} }
+
+
+\end{center}
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}\begin{center}
+{\scriptsize\tt
+\begin{flushleft}
+\begin{tabular}{|c|c|c|c|c|c|c|c|r}
+\hline
+ & & & & & & & &  $\rightarrow$ \\ 
+ VERTEX&EDGE&ELEMENT&S\_DOM & ARC& SEGMENT &SPLINE
+&MOUSE~P & $\rightarrow$ \\ 
+ & & & & & & & &  $\rightarrow$ \\ 
+\hline
+\end{tabular}
+\end{flushleft}
+\par
+\bigskip
+\begin{flushright}
+\begin{tabular}{l|c|c|c|c|c|c|}
+\hline
+$\leftarrow$ & & & & & & \\ 
+$\leftarrow$ & XY~POINT & ANY &NEAREST &EXTREM  &CENTER
+&MIDDLE  \\  $\leftarrow$ & & & & & & \\ 
+\hline
+\end{tabular}
+\end{flushright} }
+%
+
+
+\end{center}
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$_{\tt (ctrl))}$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9584: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$_{\tt (esc)}$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9588: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htp]
+\begin{center}$\displaystyle 
+\hfil
+\begin{array}{|c|c|c|c|}
+\hline 1  & 2  & 3  & 4 \\ 
+\hline 5  & 6  & 7  & 8 \\ 
+\hline 9  & 0  & =  & + \\ 
+\hline -  & *  & /  & . \\ 
+\hline C  & |  & (  & ) \\ 
+\hline ,  & PI & Y  & NO \\ 
+\hline AC & E  & Ra & Ag \\ 
+\hline Lg & Di &    & POP \\ 
+\hline
+\end{array}
+\hfil
+\begin{tabular}{c}
+ We move from one menu \\ 
+  to the other by clicking \\ 
+   the POP box \\ 
+\end{tabular}
+\hfil
+\begin{array}{|c|c|}
+\hline SIN & COS \\ 
+\hline TAN & ATAN \\ 
+\hline ATAN2 & EXP \\ 
+\hline LOG & LOG10 \\ 
+\hline SQRT & MOD \\ 
+\hline ABS & SIGN \\ 
+\hline INT & NINT \\ 
+\hline MIN & MAX \\ 
+\hline     & POP \\ 
+\hline
+\end{array}
+\hfil
+$\end{center}
+
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\pi$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9641: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\times$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9643: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htp]
+{\begin{center}
+\begin{tabular}{|c|}
+\hline
+   QUIT     \\ 
+\hline
+ QUERY %
+  \\ 
+\hline
+  DESTRUCT %
+\\ 
+\hline
+   SAVE    \\ 
+\hline
+  RESTORE  \\ 
+\hline
+    RESET\_DB   \\ 
+\hline
+ HARD\_COPY   \\ 
+\hline
+ SOFT\_COPY   \\ 
+\hline
+    SHELL    \\ 
+\hline
+   LOG FILE  \\ 
+\hline
+ INTERPRET  \\ 
+\hline
+ CONSTRUCTION \\ 
+\hline
+  PREP\_MESH  \\ 
+\hline
+  EDIT\_MESH  \\ 
+\hline
+\end{tabular}\end{center}}
+
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$O(coef^2)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9748: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htp]
+{\begin{center}\begin{tabular}{|c|}
+\hline
+   ZOOM +    \\ 
+\hline
+   ZOOM -    \\ 
+\hline
+ TRANSLATION \\ 
+\hline
+   SCALE   \\ 
+\hline
+ REFRESH  \\ 
+\hline
+   C\_MASK \\ 
+\hline
+ PREVIOUS  \\ 
+\hline
+ NEXT   \\ 
+\hline
+ SHOW\_ALL   \\ 
+\hline
+\end{tabular}\end{center}}
+
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htp]
+{\scriptsize\tt
+\begin{flushleft}
+\begin{tabular}{|c|c|c|c|c|c|c|r}
+\hline
+ & & & & & & &  $\rightarrow$   \\ 
+ POINT  & CIRCLE & ARC & ROUND & CENTER & DISTANCE & SWAP
+&$\rightarrow$  \\ 
+ & & & & & & & $\rightarrow$  \\ 
+\hline
+ & & & & & & & $\rightarrow$  \\ 
+STRT~LINE & SEGMENT & SPLINE & OUTLINE & RADIUS & ANGLE &
+INVERT &  $\rightarrow$ \\ 
+ & & & & & & & $\rightarrow$  \\ 
+\hline
+\end{tabular}
+\end{flushleft}
+\par
+\bigskip
+\begin{flushright}
+\begin{tabular}{l|c|c|c|c|c|c|}
+\hline
+$\leftarrow$ & & & & & & \\ 
+$\leftarrow$ & COMPLE\_ARC & CUT & ADD & RATIO & ROTATION &
+SYMMETRY    \\  $\leftarrow$ & & & & & & \\ 
+\hline
+$\leftarrow$ & & & & & & \\ 
+$\leftarrow$ & MERGE &  CHANGE & IDEM  & NUMBER & TRANSLAT  &
+HOMOTHETY \\  $\leftarrow$ & & & & & & \\ 
+\hline
+\end{tabular}
+\end{flushright}}
+
+
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$2\pi$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9873: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \leq$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9886: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$D_1$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9898: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$D_2$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9900: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$D_3$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9902: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$D_4$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9904: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$D_5$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9906: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$p_1$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9908: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$p_2$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9910: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$p_3$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9912: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$p_4$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9914: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$p_5$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9916: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$(p_1,p_2)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9918: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$(p_2,p_3)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9920: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$(p_3,p_4)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9922: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$(p_4,p_5)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9924: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$(p_5,p_1)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9926: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\mbox{\epsfxsize=8cm\epsfbox{contourage.ps}}
+\end{center}
+
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 9965
+$\alpha   \rightarrow -\alpha $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9965: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$(P1,P2) \rightarrow  (P1,2*P1-P2) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9967: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 9970
+$(\alpha<0)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9970: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 9972
+$\alpha=\alpha+2\pi $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9972: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 9974
+$\alpha=\alpha-2\pi $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9974: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 9977
+$(C,P,\alpha)        \rightarrow (C,Rot(P,\alpha)/C,-\alpha)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9977: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$(P_1,P_2)           \rightarrow (P_2,P_1)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9979: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$(P_1,P_2, ... , P_n) \rightarrow (P_n,P_{n-1}, ... , P_2,P_1)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline9981: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htp] {\scriptsize\tt \begin{flushleft}
+\begin{tabular}{|c|c|c|c|c|c|r}
+\hline
+ & & & & & &  $\rightarrow$   \\ 
+ LINE  & COMPONENT&UNCRACK&  RATIO   & NODE\_REF&
+DOMAIN\_REF&  $\rightarrow$ \\ 
+ & & & & & &  $\rightarrow$  \\ 
+\hline
+ & & & & & &  $\rightarrow$  \\ 
+ DOMAIN&   ALL    & CRACK &Nb\_INTERVALS&
+LINE\_REF&Lg\_INTERVAL&  $\rightarrow$ \\ 
+ & & & & & &  $\rightarrow$  \\ 
+\hline
+\end{tabular}
+\end{flushleft}
+\par
+\bigskip
+\begin{flushright}
+\begin{tabular}{l|c|c|c|c|c|c|}
+\hline
+$\leftarrow$ & & & & & & \\ 
+$\leftarrow$ & DOMAIN\_DEF& QUADRANGLE& REGULAR& REMOVE & SEE&
+GENERATE   \\  $\leftarrow$ & & & & & & \\ 
+\hline
+$\leftarrow$ & & & & & & \\ 
+$\leftarrow$ & INTERIOR &  TRIANGLE & CORNERS  & VERIFY& STRIP    & Gen.
+Base \\  $\leftarrow$ & & & & & & \\ 
+\hline
+\end{tabular}
+\end{flushright} }
+
+
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center} 
+\mbox{\epsfxsize=4cm\epsfbox{compo.ps}}
+\end{center}
+
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[155 370 440 470]{quadrangle.ps}}
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[155 370 440 470]{strip.ps}}
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[155 370 440 470]{nostrip.ps}}
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[155 370 440 470]{quadstrip.ps}}
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htp]
+\bigskip
+%
+{\footnotesize\tt
+\begin{flushleft}
+\begin{tabular}{|c|c|c|c|c|c|r}
+\hline
+ & & & & &  &  $\rightarrow$   \\ 
+ REGULARIZE  & DELAUNAY & ADD & MOVE & SUPPRESS &
+REVERSE   &$\rightarrow$ \\ 
+ & & & & &  & $\rightarrow$  \\ 
+\hline
+ & & & & &  & $\rightarrow$  \\ 
+ RENUMBER & ALL & ORIGINALS & EVALUATE & ROTATION &
+TRANSLATION  & $ \rightarrow$ \\ 
+ & & & & &  & $\rightarrow$  \\ 
+\hline
+\end{tabular}
+\end{flushleft}
+\par
+\bigskip
+\begin{flushright}
+\begin{tabular}{l|c|c|c|c|c|}
+\hline
+$\leftarrow$ & & & &  & \\ 
+$\leftarrow$ & MODIF\_REF & CRACK & TRIANGULATE & MIN ANGLE &
+MARK ELEMENT   \\  $\leftarrow$ & & & &  & \\ 
+\hline
+$\leftarrow$ & & & &  & \\ 
+$\leftarrow$ & SYMMETRY & HOMOTHETY &QUADRANGULATE  & MAX
+ANGLE
+ & BOUNDARY \\  $\leftarrow$ & & & &  & \\ 
+\hline
+\end{tabular}
+\end{flushright} }
+
+
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+\stepcounter{paragraph}
+\stepcounter{subsubsection}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$P_1$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10137: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$Q_1$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10139: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$2\times 3$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10142: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{ex_carre_troue_cons.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{ex_carre_troue_prep.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{ex_carre_troue_edit.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  Y(X) = 5 \times 0.12(0.2969 \sqrt{X} - 0.126 X - 0.3516 X^2 + 0.2843 X^3 - 
+0.1015 X^4)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10156: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ X \in [0,1.008930411365] $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10159: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  X = 1.008930411365 x $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10162: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  Y = 1.008930411365 y $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10166: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{naca_cons.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{naca_z_cons.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{naca_prep.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{naca_z_prep.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{naca_mesh.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\Gamma_\infty$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10169: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{naca_mesh_z1000.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$({1\over 2},0)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10171: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{naca_mesh_z10.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\plotftroisd{naca_meshtout_z10.ps}{13cm}{6.7cm}
+
+\end{figure}
+}
+
+\stepcounter{subsection}
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[39 520 374 741]{txt_const.ps}}
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[53 363 420 733]{txt_prep_mesh.ps}}
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[45 638 407 738]{txt_adjabd.ps}}
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[48 600 383 737]{txt_comp.ps}}
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{paragraph}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htb]
+\begin{center}
+\mbox{\epsfbox[39 442 386 740]{txt_sdomn.ps}}
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$d_i {\buildrel \rm def \over =} nsea(i,ie)  ,i=4,5,6$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10207: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$a_i$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10209: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$d_i < 0$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10215: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$-d_i$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10219: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$d_i = 8*t_a + a_{t_a}$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10221: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$t_a$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10223: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$a_{t_a}$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10225: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 10241
+$ reft(ie)<>finsd = 2^{30}$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10241: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ d_i \buildrel \rm def \over = 
+areadj(i,j), i= gauche,droite$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10245: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 10249
+$refsd(i)=videsd=-2^{30}$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10249: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$i (i \in 1,..,,nbsd)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10253: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{paragraph}
+\stepcounter{subsection}
+\stepcounter{chapter}
+\stepcounter{section}
+\stepcounter{section}
+\stepcounter{section}
+\stepcounter{subsection}
+\stepcounter{subsection}
+\stepcounter{subsection}
+\stepcounter{section}
+\stepcounter{section}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{arbre3d.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{section}
+\stepcounter{subsection}
+\stepcounter{subsection}
+\stepcounter{section}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{up1.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{up.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+\stepcounter{section}
+\stepcounter{chapter}
+\stepcounter{section}
+\stepcounter{section}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{bloc1.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{bloc2.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$n_1$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10436: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$n_2$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10438: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$n_1,n_2,n_3$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10446: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \hat{M} $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10448: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \hat{x} $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10450: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \hat{y} $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10452: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  F(\hat{x},\hat{y}) = {1-\hat{x}-\hat{y}\over1-\hat{x}}f_1(\hat{x}) 
++ {\hat{x}\over1-\hat{y}}f_2(\hat{y}) 
++ {\hat{y}\over\hat{x}+\hat{y}}f_3(1-\hat{x}-\hat{y}) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10455: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  - ( {\hat{y}\over\hat{x}+\hat{y}} (1-\hat{x}-\hat{y}) a_1 
++  {1-\hat{x}-\hat{y}\over1-\hat{x}} \hat{x} a_2 
++ {\hat{x}\over1-\hat{y}} \hat{y} a_3 ) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10459: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$f_i$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10464: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  F(\hat{x},\hat{y}) = (1-\hat{y}) f_1(\hat{x}) + \hat{x} f_2(\hat{y}) +
+ \hat{y} f_3(\hat{x}) + ( 1 - \hat{x}) f_4(\hat{y}) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10467: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle    - ( (1-\hat{x}) (1-\hat{y}) a_1 + \hat{x} (1-\hat{y}) a_2 +
+ \hat{x} \hat{y} a_3 + (1-\hat{x}) \hat{y} a_4 ) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10471: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsection}
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+\stepcounter{subsubsection}
+\stepcounter{subsubsection}
+\stepcounter{subsection}
+\stepcounter{subsection}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$n_1 = 4$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10490: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$n_2 = 5$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10492: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{pentacol2.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{tunnel.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{parttun.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{joint1.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{jointfinal.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+\stepcounter{section}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{extru1.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{subsection}
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{extru2.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  X = x $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10519: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  Y = y $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10523: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  Z = ZINT(0) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10527: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  X \mbox{ is calculated via } {\bf XYZ23}(0,NUMPOIN,NREF,x,y,z) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10531: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  \mbox{the same for }Y \mbox{ and } Z  $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10535: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{extru3.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  X \mbox{  calculated via  } XYZ23(i,NUMPOIN,NREF,x,y,z) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10539: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{extru4.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{extru5.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  X \mbox{ calculated via  }{\bf XYZ33}(i,NUMPOIN,NREF,x(i-1),y(i-1),z(i-1)) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10553: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsubsection}
+\stepcounter{subsubsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$s_1$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10572: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$s_2$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10574: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{extru6.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\Longrightarrow$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10612: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 10629
+$\alpha_x, \alpha_y, \alpha_z$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10629: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{ma23.12.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{ma23.36.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{ma23.4.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{ma23.5.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{ma23.6.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+\stepcounter{section}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{hexa1.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{subsection}
+\stepcounter{subsection}
+\stepcounter{subsubsection}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  x(M) = (I-1) \times X(1) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10653: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  y(M) = (J-1) \times Y(1) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10657: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  z(M) = (K-1) \times H(1) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10661: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  x(M) = X(I) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10665: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  y(M) = Y(J) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10669: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  z(M) = H(K) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10685: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  x(M) = X(I,J) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10691: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  y(M) = Y(I,J) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10695: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  xr = (I-1) \times X(1) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10717: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  yr = (J-1) \times Y(1) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10721: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  x(M) = F1(I,J,xr,yr,K) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10725: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  y(M) = F2(I,J,xr,yr,K) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10729: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  z(M) = F3(I,J,xr,yr,K) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10733: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  xr = X(I) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10737: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  yr = Y(J) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10741: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  xr = X(I,J) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10759: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  yr = Y(I,J) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10763: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  x(M) = X(I,J,K) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10781: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  y(M) = Y(I,J,K) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10785: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\displaystyle  z(M) = Z(I,J,K) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10789: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{hexa2.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{hexa3.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{hexa4.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{subsubsection}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{gel1.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{gel2.ps}{6cm}{6cm} \hss}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{gel3.ps}{11cm}{11cm} \hss}
+
+\end{figure}
+}
+
+\stepcounter{chapter}
+\stepcounter{section}
+\stepcounter{section}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \sum_{i=1}^{NE} ( 2 + NPO(i)) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10819: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \sum_{i=1}^{NE} NPO(i) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10821: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \sum_{i=1}^{NE} NBAR(i) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10823: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$ \sum_{i=1}^{NE} NBFA(i) $}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10825: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{conopo1.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+\stepcounter{section}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{affnop1.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$X_1,Y_1,Z_1,X_2,...$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10858: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 10880
+$r,\theta,z$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10880: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 10882
+$r,\theta,\phi$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10882: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\vec{V}=(A,B,C)$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10884: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\vec{V}$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10894: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 10900
+$\alpha_x$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10900: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 10902
+$\alpha_y$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10902: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{% latex2html id marker 10908
+$\alpha_z$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10908: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\addtocounter{page}{-2}
+{\newpage
+\clearpage
+\samepage \setbox\sizebox=\hbox{$\epsilon$}\lthtmltypeout{latex2htmlSize :tex2html_wrap_inline10920: \the\ht\sizebox::\the\dp\sizebox.}\box\sizebox
+}
+
+\stepcounter{chapter}
+\stepcounter{section}
+\stepcounter{section}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{four1.ps}{10cm}{8cm} \hss}
+
+\end{figure}
+}
+
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{four3.ps}{10cm}{10cm} \hss}
+
+\end{figure}
+}
+
+\stepcounter{section}
+\stepcounter{subsection}
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\begin{center}
+\framebox{\input{exe3d.tex}} 
+\end{center}
+
+\end{figure}
+}
+
+{\newpage
+\clearpage
+\samepage \begin{figure}[htbp]
+\hbox to \hsize {\hss \plotftroisd{fusee2d.ps}{10cm}{10cm} \hss}
+
+\end{figure}
+}
+
+\stepcounter{subsection}
+
+\end{document}

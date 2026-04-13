@@ -1,0 +1,245 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.1 Utilisation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.1 Utilisation">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html640 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html646 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html648 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html650 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html651 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node18.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node18.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node18.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html649 HREF="node19.html">2.2 Programmation</A>
+<B>Sup.: </B> <A NAME=tex2html647 HREF="node17.html"> Fonctions interprétées</A>
+<B> Préc.: </B> <A NAME=tex2html641 HREF="node17.html"> Fonctions interprétées</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04210000000000000000>2.1 Utilisation</A></H1>
+
+<A NAME=1160>&#160;</A>
+<A NAME=part2fiutn>&#160;</A>
+<P>
+La définition des fonctions est donnée en
+format libre (chapitre <A HREF="node14.html#part2lib">1</A>),
+sur une ou plusieurs lignes, en colonnes 1 à 72.
+La forme générale est la suivante :
+<P>
+<P>
+<TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=CENTER>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>
+<tt> fonction(parametre1, parametre2, ...) = expression ;</tt>
+</TD></TR>
+</TABLE>
+<P>
+<P>
+Exemple :
+<P>
+<tt>
+F(X,Y,Z) = (X-X**3) * (Y-Y**3) * (Z-Z**3)
+<P>
+           + LOG(X+Y+Z+1)
+<P>
+           - 5.9 ;
+</tt>
+<P>
+Ainsi, les blancs sont admis, et un point-virgule (<code>;</code>)
+marque la fin de la définition de la fonction.
+Cette forme est assez naturelle et
+les expressions simples ne soulèvent aucune difficulté.
+Pour les cas plus complexes, le lecteur trouvera ci-dessous
+deux présentations différentes :
+la première se situe par rapport à Fortran 77,
+et la deuxième est plus formelle.
+<P>
+<H2><A NAME=SECTION04211000000000000000> Présentation par rapport à Fortran 77</A></H2>
+<P>
+La forme est très voisine de celle des
+``statement functions'' de Fortran 77.
+Cependant, quelques différences doivent
+être notées :
+<P>
+<UL><LI> La définition peut commencer avant la colonne 7.
+<P>
+<LI> Si la définition est répartie sur plusieurs lignes, il
+      suffit d'écrire celles-ci les unes à la suite les autres, sans
+      oublier le point-virgule (<code>;</code>) final. Il n'y a pas, comme
+      en Fortran, de ``caractère suite'' en colonne 6.
+<P>
+<LI> Tous les opérandes sont considérés comme étant de type
+      REAL (réel simple précision) : les paramètres (quelle que
+      soit la première lettre de l'identificateur) et les constantes
+      numériques (<code>36</code> et <code>36.</code> sont équivalents,
+      et <code>1/2</code> retourne 0.5).
+<P>
+<LI> En Fortran, tous les opérateurs de même priorité sont
+      évalués de
+      gauche à droite, sauf l'exponentiation.
+      Ici, il n'y a pas d'exception :
+      <code>A**B**C</code> est évalué comme <code>(A**B)**C</code>.
+<P>
+<LI> Les noms des fonctions intrinsèques sont réservés, et ne
+      doivent donc pas être employés pour identifier un paramètre.
+      La liste des identificateurs réservés est donnée dans la
+      figure <A HREF="node18.html#part2fires">2.1</A>.
+<P>
+<LI> Un certain nombre d'extensions sont autorisées : par
+      exemple, la longueur des identificateurs peut excéder 6
+      caractères (section <A HREF="node18.html#part2fifor">2.1.2</A>).
+<P>
+</UL>
+<P>
+<P><A NAME=1325>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img22.gif">
+<BR><STRONG>Figure:</STRONG> Les identificateurs réservés<A NAME=part2fires>&#160;</A><BR>
+<P><H2><A NAME=SECTION04212000000000000000> Présentation formelle</A></H2>
+<P>
+<A NAME=part2fifor>&#160;</A>
+<P>
+Rappelons la forme générale (section <A HREF="node18.html#part2fiutn">2.1</A>) :
+<P>
+<tt>
+fonction(parametre1, parametre2, ...) = expression ;
+</tt>
+<P>
+<P>
+Cette syntaxe est symbolisée par le diagramme
+de la figure <A HREF="node18.html#part2fidiag">2.2</A>.
+<P>
+<P><A NAME=1327>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img23.gif">
+<BR><STRONG>Figure:</STRONG> Diagramme de la définition d'une fonction<A NAME=part2fidiag>&#160;</A><BR>
+<P>
+<P>
+<DL COMPACT><DT>identificateur
+<DD> est une suite non vide de lettres (A-Z),
+de soulignés (_) et de chiffres (0-9). Le premier caractère est
+obligatoirement une lettre ou un souligné. La longueur d'un
+identificateur est limitée uniquement par celle des lignes
+d'entrée, soit 72 caractères. L'analyseur syntaxique vérifie que
+tout identificateur est différent des mots réservés
+(figure <A HREF="node18.html#part2fires">2.1</A>).
+<P>
+<DT>fonction
+<DD> est l'identificateur de la fonction à définir,
+      considérée comme réelle simple précision.
+<P>
+<DT>paramètre1, paramètre2, ...
+<DD> sont les identificateurs des
+      paramètres formels pouvant apparaître dans l'expression,
+      ces paramètres étant considérés comme des variables
+      réelles simple précision.
+<P>
+<DT>expression
+<DD> est une construction formée d'opérandes,
+      d'opérateurs et de parenthèses, retournant une valeur
+      réelle simple précision.
+      Les <em> opérandes</em> sont des
+      paramètres ou des constantes numériques.
+      La liste des <em> opérateurs</em> disponibles est donnée dans la
+      section suivante.
+<P>
+<DT>un point-virgule
+<DD> termine la définition de toute fonction.
+<P>
+ </DL><H3><A NAME=SECTION04212100000000000000> Les opérateurs disponibles</A></H3>
+<P>
+<P><A NAME=1329>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img24.gif">
+<BR><STRONG>Figure:</STRONG> Priorités des opérateurs<A NAME=part2fiopera>&#160;</A><BR>
+<P>
+<P>
+La figure <A HREF="node18.html#part2fiopera">2.3</A> donne, pour chaque opérateur
+inséré ou de type fonction, sa cardinalité et sa priorité :
+<P>
+<UL><LI> Par définition,
+      un opérateur <em> inséré</em> se place <em> entre</em>  les deux opérandes ;
+      un opérateur <em> fonction</em> se place <em> devant</em> le ou les opérandes ;
+      Ainsi, on peut écrire :
+<P>
+<tt> A*B          -A          ABS A          MOD A B</tt>
+<P>
+      La forme <em> opérateur(opérande1, opérande2, ...)</em>,
+      qui
+      est plus habituelle et visualise mieux l'ordre d'évaluation,
+      est aussi autorisée :
+<P>
+<tt> ABS(X)          MOD(X*Y, Z)</tt>
+<P>
+<LI> La cardinalité est le nombre d'opérandes
+      (2 pour les opérateurs insérés).
+<P>
+<LI> La priorité détermine l'ordre d'évaluation d'une
+      expression ou d'une sous-expression,
+      en l'absence de parenthèses :
+<P>
+  <UL><LI> Si deux opérateurs ont des priorités différentes,
+          celui dont la priorité est la plus élevée
+          est évalué en premier.
+    <LI> Si deux opérateurs insérés ont des priorités égales,
+          le plus à gauche est évalué en premier.
+    <LI> Si deux opérateurs-fonctions ont des priorités égales,
+          le plus à droite est évalué en premier.
+  </UL>
+<P>
+      Exemples :
+<P>
+<TABLE COLS=3 RULES=NONE>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<code>A+B*C</code> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> est évalué comme </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <code>A+(B*C)</code> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<code>A/B*C</code> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> est évalué comme </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <code>(A/B)*C</code> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<code>A**B**C</code> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> est évalué comme </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <code>(A**B)**C</code> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<code>-A+B</code> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> est évalué comme </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <code>(-A)+B</code> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<code>-A**B</code> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> est évalué comme </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <code>-(A**B)</code> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<code>SIN COS A</code> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> est évalué comme </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <code>SIN(COS(A)))</code> </TD></TR>
+</TABLE>
+</UL><H3><A NAME=SECTION04212200000000000000> Optimisation</A></H3>
+<P>
+Afin d'optimiser le temps d'exécution et la précision des calculs,
+certaines exponentiations sont remplacées automatiquement par des
+multiplications.
+Ainsi, ne pas hésiter à taper <code>(X+1)**2</code>
+plutôt que <code>(X+1)*(X+1)</code> !
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html640 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html646 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html648 HREF="node19.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html650 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html651 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node18.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node18.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node18.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html649 HREF="node19.html">2.2 Programmation</A>
+<B>Sup.: </B> <A NAME=tex2html647 HREF="node17.html"> Fonctions interprétées</A>
+<B> Préc.: </B> <A NAME=tex2html641 HREF="node17.html"> Fonctions interprétées</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

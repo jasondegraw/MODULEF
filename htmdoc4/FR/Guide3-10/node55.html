@@ -1,0 +1,223 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Définitions des données</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Définitions des données">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1534 HREF="node54.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1540 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1542 HREF="node56.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1544 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1545 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node55.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node55.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node55.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1543 HREF="node56.html">3.3.4 Appel du module MA2D3E</A>
+<B>Sup.: </B> <A NAME=tex2html1541 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B> Préc.: </B> <A NAME=tex2html1535 HREF="node54.html"> Version simplifiée</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00633000000000000000> Définitions des données</A></H2>
+<P>
+On se donne un maillage 2D qui servira de section inférieure  ou permettra de définir celle-ci.  <P>
+Une section étant formée, on pourra en déduire d'autres sections. Les couches d'éléments 3D
+seront formées par liaison deux à deux des sections précédemment définies. <P>
+<P>
+On note:
+<P>
+<UL><LI> <b>M</b>  un point du maillage 3D
+<LI> <b>X, Y et Z</b>  ses coordonnées
+<LI> <b>m</b> le point générique 2D ayant permis de construire le point <b>M</b>
+<LI> <b>x</b> et <b>y</b> ses coordonnées
+</UL>
+<P>
+La base ou section inférieure est la section 0, les sections sont numérotées de 0 à <b>n</b>. Les
+couches sont numérotées de 1 à <b>n</b>, la couche <b>i</b> lie les sections <b>i-1</b> et <b>i</b>. Par ailleurs,
+il sera fait mention d'items verticaux, horizontaux, ... par référence à un cylindre
+classique supposé posé sur le plan <b>z=0</b>, donc ceci est relatif à la topologie du domaine.
+<P>
+<H3><A NAME=SECTION00633100000000000000> Construction des sections</A></H3>
+<P>
+<UL><LI> <b> Construction de la base</b> : Deux possibilités (option BFONC) sont présentes.
+<P>
+<P><A NAME=4288>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img123.gif">
+<BR><STRONG>Figure 3.9:</STRONG> <i> La base comme image du maillage 2D (2 cas)</i><A NAME=4284iLabasecommeimagedumaillage2D2casi4284>&#160;</A><BR>
+<P>
+<P>
+<UL><LI> BFONC = .FALSE. La base est le maillage 2D avec cote donnée:
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img124.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img125.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img126.gif"></DIV>
+<LI> BFONC = .TRUE. La base est le résultat d'une transformation du maillage 2D via une
+fonction:
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img127.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img128.gif"></DIV></UL>
+<P>
+<LI> <b> Construction des sections 1 à <b>n</b></b> : Plusieurs possibilités (TTYPE).
+<P>
+<P><A NAME=4298>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img129.gif">
+<BR><STRONG>Figure:</STRONG> <i> Les sections <b>p</b> à <b>q</b> comme image du maillage 2D</i><A NAME=4294iLessectionsbpbbqbcommeimagedumaillage2Di4294>&#160;</A><BR>
+<P>
+<P>
+<UL><LI> TTYPE = -2 <i> Définition totale</i> des sections <b>p</b> à <b>q</b> à partir du maillage 2D.
+ Les sections  <b>p</b> à <b>q</b> résultent d'une transformation du maillage 2D via une fonction, 
+soit pour la section <b>i</b> :
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img130.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img128.gif"></DIV>
+<P>
+<LI> <i> Définition globale</i> de <b>k</b> sections.  Deux cas de figures:
+<UL><LI> construction à partir de la donnée d'une section et définition  des <b>k</b> sections par
+translation de la section donnée;
+<LI> construction des <b>k</b> sections par interpolation entre une première section déjà créée et une
+section que l'on définit à ce moment via la fonction XYZ23 (permettant d'obtenir cette section par
+transformation du maillage 2D générique).
+</UL>
+<P>
+On trouve donc dans ce cas 3 possibilités:
+<UL><LI> TTYPE = - 4  A partir d'une section existante, les <b>k</b> sections sont déduites par translation
+selon l'axe du cylindre (selon l'axe des <b>z</b>, topologiquement parlant) de pas donnés dans le tableau ZINT(.).
+<P>
+<P><A NAME=4308>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img131.gif">
+<BR><STRONG>Figure:</STRONG> <i> Les sections <b>p</b> à <b>q</b> comme interpolées entre 2 sections (2 cas)</i><A NAME=4304iLessectionsbpbbqbcommeinterpolesentre2sections2casi4304>&#160;</A><BR>
+<P>
+<P>
+<LI> TTYPE = - 5  Les <b>k</b> sections résultent d'une interpolation entre deux sections extrêmes
+ d'indices <b>p</b> et <b>q</b>. La section <b>p</b> existe déjà et la section <b>q</b> est définie comme 
+la transformée du maillage 2D générique via la fonction XYZ23. Les sections créées d'indices <b>p+1</b>
+à <b>q</b> sont interpolées entre les sections <b>p</b> et <b>q</b> en fonction d'un pas constant en <b>z</b> (du point de
+vue topologique). 
+<LI> TTYPE = - 6  Les <b>k</b> sections résultent d'une interpolation entre deux sections extrêmes
+ d'indices <b>p</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img132.gif">. La section <b>p</b> existe déjà et la section <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img132.gif"> est définie comme 
+la transformée du maillage 2D générique via la fonction XYZ23. Les sections créées d'indices <b>p+1</b>
+à <b>q</b> sont interpolées entre les sections <b>p</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img132.gif"> en fonction de pas variables en <b>z</b> (du point de
+vue topologique) fournis dans le tableau ZINT(.) aux indices <b> p+1,p+2,...,q</b>. Notons que <b>q</b> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img132.gif"> peuvent être égaux ou non (dans ce cas la section
+supérieure est virtuelle et ne sert qu'à la construction).
+</UL>
+<P>
+<LI> <i> Définition locale</i> de la section <b>i</b> à partir de la section <b>i-1</b>.
+On trouve 2 possibilités:
+<UL><P><A NAME=4318>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img133.gif">
+<BR><STRONG>Figure 3.12:</STRONG> <i> La section <b>i</b> comme image de la section <b>i-1</b> (2 cas)</i><A NAME=4314iLasectionbibcommeimagedelasectionbi1b2casi4314>&#160;</A><BR>
+<P>
+<P>
+<LI> TTYPE = -3 La  section <b>i</b> résulte de la transformation de la section <b>i-1</b> via la fonction XYZ33. I.e.:
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img134.gif"></DIV>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img128.gif"></DIV> 
+<LI> TTYPE = -1  Même cas avec une transformation définie par sa matrice MAT(4,4,i).
+</UL></UL></UL>
+<P>
+<b> En résumé</b>: La base est construite comme le maillage 2D avec une cote donnée ou comme la
+transformée du maillage 2D via <b> XYZ23</b>. <P>
+Les sections sont déduites du maillage 2D via <b> XYZ23</b>, interpolées entre 2 sections extrêmes  
+avec cotes équidistantes ou fournies, déduites les une des autres, de proche en proche, via <b> XYZ33</b> ou MAT.
+<P> 
+On pourra également combiner ces différentes méthodes.
+<P>
+<H3><A NAME=SECTION00633200000000000000> Construction des couches</A></H3>
+<P>
+Une couche est définie par 2 sections consécutives. Les éléments constitutifs de la couche sont
+créés par liaison des points se correspondant. En pratique, dès que l'on définit au moins 2 sections, 
+on crée en parallèle  au moins 1 couche.
+<P>
+<H3><A NAME=SECTION00633300000000000000> Options</A></H3>
+<P>
+Il est possible d'identifier les points, arêtes et faces de la base et de la section supérieure du cylindre 
+dans le cas où ce dernier est 'fermé' (option COLLER). <P>
+<P>
+Certaines transformations (rotation par exemple) peuvent engendrer des éléments dégénérés 
+(quand l'axe de la rotation est porté par une arête  du maillage initial), dans ce cas, les éléments 
+créés ne sont plus les correspondants naturels des éléments 2D (opération automatiquement
+réalisée par le module). <P>
+<P>
+Certaines transformations (rotation par exemple) peuvent engendrer des éléments dégénérés 
+(quand l'axe de la rotation est interne au maillage), dans ce cas, les éléments 
+créés ne sont plus les correspondants naturels des éléments 2D (option RAPIDE). <P>
+<P>
+<P>
+<H3><A NAME=SECTION00633400000000000000> Les attributs physiques</A></H3>
+<P>
+Les attributs physiques (sous-domaines et références) du maillage 3D 
+dépendent des numéros présents dans le maillage 2D initial.
+Cette correspondance consiste à indiquer:
+<UL><LI> la plage d'action : par exemple de la section <b>i</b> à la section <b>j</b> 
+<LI> le type du transfert : par exemple les numéros d'arêtes verticales sont
+déduits des numéros des points 2D
+<LI> la correspondance entre les numéros : par exemple <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> devient <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"></UL>
+<P>
+<P>
+<P>
+Soit NBDES le nombre de descriptions à effectuer, on donnera pour I=1,NBDES  5 valeurs 
+<b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img135.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img136.gif">, TYPE, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"></b> définies dans le tableau <b> DESREF(5,NBDES)</b> par:
+<UL><LI> valeur 1 : l'indice de la section de départ  (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img135.gif">)
+<LI> valeur 2 :  l'indice de la section d'arrivée (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img136.gif">)
+<LI> valeur 3 : le type du transfert (paramètre TYPE)
+<UL><LI> 1 : numéro de sous-domaine 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> numéro de sous-domaine 3D
+<LI> 2 : numéro de sous-domaine 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence de faces horizontales  3D
+<LI> 3 : référence d'arête 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence de faces verticales 3D
+<LI> 4 : référence d'arête 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence d'arêtes horizontales 3D
+<LI> 5 : référence d'arête 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence d'arêtes 
+horizontales et de faces verticales  3D
+<LI> 6 : référence de point 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence d'arêtes verticales 3D
+<LI> 7 : référence de point 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence de points 3D
+<LI> 8 : référence de point 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> référence de points et
+d'arêtes verticales 3D
+<LI> 0 : affectation d'un numéro (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">) à tous les items (faces, arêtes et points) d'une section donnée 
+(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img136.gif">)
+<LI> -1 : correspondance directe des références 2D (points et arêtes) aux items 3D des faces
+verticales.
+</UL>
+<LI> valeur 4 : le numéro 2D servant de référence  (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif">)
+<LI> valeur 5 : le numéro 3D (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif">) à associer aux items 3D déduits des items 2D ayant
+le numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif"> ci-dessus comme attribut.
+</UL>
+<P>
+<P>
+<P>
+<P><A NAME=4328>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img137.gif">
+<BR><STRONG>Figure 3.13:</STRONG> <i> Les transferts d'attributs physiques</i><A NAME=4324iLestransfertsdattributsphysiquesi4324>&#160;</A><BR>
+<P>
+<P>
+Notons que de la sorte, on peut définir entièrement tous les items du maillage 3D: points, arêtes et 
+faces qu'elle que soit leur situation (cf. figure <A HREF="#figmaref">3.13</A>). <P>
+<P>
+<P>
+<P>
+<b> Remarque importante</b> : Les affectations sont effectuées dans l'ordre de leur description (il n'y a pas
+commutativité, une requête donnée supplante une requête prescrite auparavant).
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1534 HREF="node54.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1540 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1542 HREF="node56.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1544 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1545 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node55.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node55.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node55.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1543 HREF="node56.html">3.3.4 Appel du module MA2D3E</A>
+<B>Sup.: </B> <A NAME=tex2html1541 HREF="node52.html"> Méthode d'extrusion (topologie cylindrique)</A>
+<B> Préc.: </B> <A NAME=tex2html1535 HREF="node54.html"> Version simplifiée</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

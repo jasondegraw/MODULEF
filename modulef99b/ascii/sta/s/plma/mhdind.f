@@ -1,0 +1,78 @@
+      SUBROUTINE MHDIND(NU,IF,NS,NT,NAC,IRA,IA)
+C ----------------------------------------------------------------------
+C
+C     SOUS-PROGRAMME MHDIND
+C
+C ----------------------------------------------------------------------
+C
+C     BUT:
+C     ---
+C     DETERMINATION DES POINTEURS DES ELEMENTS NON NULS NON DIAGONAUX
+C
+C     ARGUMENTS D'ENTREE:
+C     ------------------
+C
+C     NU:NUMERO DES TROIS SOMMETS DE CHAQUE TRIANGLE
+C     IF:NUMERO DE REFERENCE DE CHAQUE SOMMET SUIVANT LA CONVENTION:
+C     IF(I)=0   INTERIEUR DU DOMAINE
+C     IF(I)=1   FRONTIERE AVEC CONDITION DE DIRICHLET
+C     IF(I)=-1  FRONTIERE AVEC CONDITION DE NEUMANN
+C     NS,NT:NOMBRE DE SOMMETS ET DE TRIANGLES
+C
+C     ARGUMENTS DE SORTIE:
+C     -------------------
+C     NAC,IRA,IA(I),I=1,NAC (CF. MHDCAL)
+C
+C     REMARQUES:
+C     ---------
+C
+C     IL EST IMPERATIF QUE TOUS LES TRIANGLES SOIENT NUMEROTES DANS LE
+C     MEME SENS
+C
+C ----------------------------------------------------------------------
+C     PROGRAMMEUR: MICHEL SERMANGE,INRIA,JANVIER 82
+C ----------------------------------------------------------------------
+C
+C
+      DIMENSION NU(*),IF(*),IRA(*),IA(*),IP(3)
+      DATA IP/2,3,1/
+      II=0
+      DO 3 I=1,NS
+      IRA(I)=0
+      IF(IF(I).EQ.1) GO TO 3
+      II=II+1
+      IRA(I)=II
+    3 CONTINUE
+      NAC=II
+C     CALCUL DU NOMBRE DE VOISINS ACTIFS
+C     IA(II)=NOMBRE DE VARIABLES ACTIVES VOISINES DE II
+C     CHAQUE ARETE INTERIEURE APPARTIENT A DEUX TRIANGLES
+C     UNE ARETE FRONTALIERE  N'APPARTIENT QU'A UN TRIANGLE
+      DO 4 I=1,NAC
+    4 IA(I)=0
+      JT3=-3
+      DO 5 JT=1,NT
+      JT3=JT3+3
+      DO 6 K=1,3
+      L=IP(K)
+      I=NU(K+JT3)
+      J=NU(L+JT3)
+C     L'ARETE N'INTERVIENT QUE SI LES DEUX SOMMETS SONT ACTIFS
+      IF(IF(I).EQ.1.OR.IF(J).EQ.1) GO TO 6
+      II=IRA(I)
+      IA(II)=IA(II)+1
+      IF(IF(I)*IF(J).EQ.0) GO TO 6
+C     CAS D'UNE ARETE FRONTALIERE
+      JJ=IRA(J)
+      IA(JJ)=IA(JJ)+1
+    6 CONTINUE
+    5 CONTINUE
+C     SOMMATION:IA(I)=NAC+SOMME DES IA(J) POUR J<=I
+      IA(1)=NAC+IA(1)
+      DO 7 I=2,NAC
+      IA(I)=IA(I-1)+IA(I)
+    7 CONTINUE
+C
+      RETURN
+C
+      END

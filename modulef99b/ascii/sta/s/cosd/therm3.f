@@ -1,0 +1,210 @@
+      SUBROUTINE THERM3(M,XM,ELEM,IA,NN1,NCOPNP,NDIM,NOTEL,
+     +           ETRE,IACOO4,NAR,X,IAPTAA,IATYEL,IANCEL,NCTE,NPO,
+     +           LOTA,NTYELM,NTY,IEMILI,IEFORC,IABD,NPROV,NTYPE)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :  BOUCLE SUR LES ELEMENTS ==> MASSE DE DIRAC
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  LES PARAMETRES :
+C  ---------------
+C  M,XM     : SUPER TABLEAU DE TRAVAIL
+C  ELEM     : TABLEAU QUI DECRIT L ELEMENT COURANT DANS LA SD MAIL
+C  IA       : EN ENTREE   ADRESSE DE L ELEMENT COURANT
+C             EN SORTIE   ADRESSE DE L ELEMENT SUIVANT
+C  NN1      : DEPLACEMENT DU DEBUT DU TABLEAU MAIL JUSQU AU MOT QUI
+C             DONNE LE NOMBRE DE NOEUDS. = 6 SI NCACAR = 0 , = 7 SINON
+C  NCOPNP   : 1 SI NOEUDS ET POINTS COINCIDENT PARTOUT , 0 SINON
+C  NDIM     : DIMENSION DE L ESPACE
+C  ETRE     : TABLEAU AUXILIAIRE.CONTIENT DES POINTEURS SUR LES TABLEAUX
+C             DE MILI ET/OU FORC QUI DECRIVENT LES CONSTANTES DES
+C             MATERIAUX PAR ELEMENT
+C  IACOO4   : ADRESSE DANS M DES COORDONNEES DES POINTS
+C  NAR      : TABLEAU DES ARETES
+C  X        : TABLEAU DES COORDONNEES
+C  IAPTAA,IATYEL,IANCEL,NCTE : TABLEAUX (DONT LES 3 PREMIERS
+C                              SONT DONNES PAR LEURS ADRESSE DANS M)
+C                              DE MAIL,DECRIVENT LES TYPES D ELEMENT
+C  NPO      : NOMBRE DE POINTS
+C  TAE6     : TABLEAU DES MATRICES ELEMENTAIRES (OU SECONDS MEMBRES)
+C  LOTA     :TABLEAU QUI INDIQUE LES NOMS,ADRESSES,NOMBRE DE MOTS DES
+C            TABLEAUX DECRIVANT LES MATERIAUX
+C  NTYELM   : NOMBRE DE TYPES D ELEMENTS
+C  NTY      : TYPE DES TABLEAUX : 2 : REEL SIMPLE PRECISION , 5 : D.P
+C  NPROV    : 1 THERMIQUE, 2 ELASTICITE , 5 MAXWELL
+C  NTYPE    : TYPE DE L'ELEMENT (2 SIMPLE, 5 DOUBLE)
+C ....................................................................
+C  PROGRAMMEUR : MARINA VIDRASCU    ****  INRIA *****
+C .....................................................................
+      CHARACTER*4 CHAR4,NOMS
+      INTEGER ELEM,ETRE
+      DIMENSION ELEM(*),ETRE(*),M(*),XM(*),LOTA(12,*),NAR(*),
+     +          X(NPO,*),MMFR(4),NCTE(4,*),NOTEL(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/ALMILI/NEMILI,NMIL0,IAMIL0,LMIL0,NMIL1,IAMIL1,LMIL1,
+     +                     NMIL2,IAMIL2,LMIL2,NMIL3,IAMIL3,LMIL3,
+     +                     NMIL4,IAMIL4,LMIL4,NMIL5,IAMIL5,LMIL5,
+     +                     NMIL6,IAMIL6,LMIL6,NMIL7,IAMIL7,LMIL7,
+     +                     NMIL8,IAMIL8,LMIL8,NMIL9,IAMIL9,LMIL9,
+     +                     NMILA,IAMILA,LMILA
+      COMMON/ALFORC/NEFORC,NFOR0,IAFOR0,LFOR0,NFOR1,IAFOR1,LFOR1,
+     +                     NFOR2,IAFOR2,LFOR2,NFOR3,IAFOR3,LFOR3,
+     +                     NFOR4,IAFOR4,LFOR4,NFOR5,IAFOR5,LFOR5,
+     +                     NFOR6,IAFOR6,LFOR6,NFOR7,IAFOR7,LFOR7,
+     +                     NFOR8,IAFOR8,LFOR8,NFOR9,IAFOR9,LFOR9,
+     +                     NFORA,IAFORA,LFORA
+      COMMON/TRAVA1/NX(28),LONREE,IMPRE,IFILL(3)
+C
+      NDSM   = M(IAFOR2+8)
+      NEL    = ELEM(1)
+      NTYE   = ELEM(2)
+      NFRON  = ELEM(3)
+      NDSDE  = ELEM(4)
+      NTALIR = ELEM(5)
+      NNO    = ELEM(NN1)
+      CALL TYPMOT(NTY,NBREMO)
+      NCODE   = M(IANCEL+NTYE-1)
+      MMFR(1) = 1
+      MMFR(2) = NBFACE(NCODE)
+      IF ( MMFR(2) .EQ. 0 ) MMFR(2) = 1
+      MMFR(3) = NBARET(NCODE)
+      MMFR(4) = NBSOME(NCODE)
+      MFR     = NBSOME(NCODE)+NBARET(NCODE)+NBFACE(NCODE)
+C
+C                  INITIALISATION DU TABLEAU NOTEL
+C                  -------------------------------
+      LNOTEL  = MFR
+      IF( IEFORC .NE. 0  .AND.  IEMILI .NE. 0) LNOTEL = 2 * LNOTEL
+      DO 1 I=1,LNOTEL
+         NOTEL(I) = 0
+    1 CONTINUE
+C
+C    RECUPERATION DES COORDONNEES DES SOMMETS
+C    ----------------------------------------
+      IND = NN1
+      IF ( NCOPNP .NE. 1 ) IND = IND + NNO + 1
+C
+C    DISTINGUER LE CAS OU NOEUDS ET POINTS COINCIDENT PARTOUT
+C
+      DO 3 K=1,NPO
+         N = ELEM(IND+K)
+         IAC = IACOO4 - 1 + NDIM*(N-1)
+         DO 2 KK=1,NDIM
+            X(K,KK) = XM(IAC+KK)
+    2    CONTINUE
+    3 CONTINUE
+C
+C    ICI SUIVRONT LES AUTRES CARACTERISTIQUES
+C
+C  MISE A ZERO DES PARAMETRES DU MATERIAU : SE FAIT AU DEBUT DU TRAITE-
+C  MENT POUR UN TYPE DE TABLEAU ELEMENTAIRE
+C
+C  SI LA MATRICE DE RAIDEUR OU LE SECOND  MEMBRE EST DEMANDE IL FAUT
+C  CALCULER LES NUMEROS DE REFERENCE DES FRONTIERES (FACES OU ARETES)
+C  SE PLACER EN TETE DU TABLEAU DES FRONTIERES
+C
+      IAN = IA
+      IA  = IA + NN1 + NNO
+C  MISE A ZERO DES NUMEROS DES FRONTIERES
+      DO 4 I=1,MFR
+         NAR(I) = 0
+    4 CONTINUE
+      NTA  = NTALIR
+      IF ( NFRON .NE. 0 ) NTA = NTA - 1
+      IF (NTA .GT. 0) THEN
+         CALL AELESU(M,NCOPNP,NTYE,NTA,IAPTAA,IATYEL,IA,0)
+      ELSE
+         IF ( NCOPNP .NE. 1 ) IA = IA + NPO + 1
+      END IF
+      IF ( NTALIR .GT. NTA ) THEN
+C        L'ELEMENT EST FRONTALIER,TROUVER LES NUMEROS DE FRONTIERE
+         NIN  = 5
+         CALL CARET(M,M(IA+1),NDIM,NIN,NAR,NBAR,NCODE,MOT)
+         IA   = IA + MOT
+      END IF
+C
+C  REMPLIR LES TABLEAUX QUI CONTIENNENT LES CONSTANTES DU MATERIAU
+C  ----------------------------------------------------------------
+C        MISE A ZERO DE TOUS LES TABLEAUX POIN
+C
+      NCOL = NTYELM + 1
+      DO 10 K=4,12,4
+         IAD = LOTA(K,NCOL)
+         IF ( IAD .EQ. 0 ) GO TO 10
+         L = LOTA(K,NTYE) * MMFR(4)
+         DO 9 KK=1,L
+            M(IAD+KK-1) = 0
+    9    CONTINUE
+   10 CONTINUE
+C
+C                  REMPLISSAGE DES TABLEAUX
+C                  ------------------------
+C          -----   LES MATRICES  -----
+C          ---------------------------
+      INOTEL = 1
+      IF ( IEMILI .EQ. 0 ) GO TO 18
+      NPRO   = 1
+      IAPRO  = IAMIL2
+C
+C LES POINTS
+C ----------
+      IADR  = IAMIL6
+      IADR1 = IAMILA
+      NBGR  = M(IAMIL2+3)
+      NBGR1 = M(IAMIL2+7)
+      IAD1  = LOTA(4,NCOL)
+      L     = LOTA(4,NTYE) + LOTA(8,NTYE)
+      IAD2  = NBFACE(NCODE) + NBARET(NCODE)
+      NNART = NBSOME(NCODE)
+      N1    = 8
+      GO TO 25
+C
+C          -----------------------------------
+C          -----   LES SECONDS MEMBRES   -----
+C          -----------------------------------
+   17 CONTINUE
+      INOTEL = INOTEL + NBSOME(NCODE)
+   18 CONTINUE
+      IF (NPROV.EQ.1) THEN
+         NPRO = 4
+      ELSE IF (NPROV.EQ.2) THEN
+         NPRO = 6
+      ELSE IF (NPROV.EQ.5) THEN
+         NPRO = 2
+      ELSE
+         CALL ARRET(88)
+      END IF
+      IAPRO  = IAFOR2
+C
+C LES POINTS
+C ----------
+      IADR  = IAFOR6
+      IADR1 = IAFORA
+      NBGR  = M(IAFOR2+3)
+      NBGR1 = M(IAFOR2+7)
+      IAD1  = LOTA(12,NCOL)
+      L     = LOTA(12,NTYE)
+      IAD2  = NBFACE(NCODE)+NBARET(NCODE)
+      NNART = NBSOME(NCODE)
+      N1     = 8
+   25 I1     = 0
+      CALL REMPL2(M,IADR,M(IAD1),L,NDSDE,NPRO,NOTEL(INOTEL),X,NDIM,NPO,
+     +            I1,IAN,NBGR,NAR(IAD2+1),NNART,NTYPE)
+C
+C  PAR ELEMENT
+C
+      IF ( NBGR1 .EQ. 0 ) GO TO 26
+      I1     = 0
+      CALL REMPL1(M,IADR1,NEL,ETRE,NPRO,N1,NOTEL(INOTEL),M(IAD1),L,
+     +   M(IAPRO),X,NDIM,NPO,I1,IAN,NBGR1,NAR(IAD2+1),NNART,NTYPE)
+C
+   26 IF ( NPRO .EQ. 1) GO TO 17
+      IADE  = 0
+      DO 27 NUMREF =1,NNART
+            IF (NAR(IAD2 + NUMREF) .NE. 0) THEN
+               NONOE = ELEM(NN1 + NUMREF)
+               NDUN  = NDL(NONOE) * NBREMO*NDSM + IABD
+               CALL TRTATA(M(IAD1+IADE),M(NDUN),L)
+            END IF
+            IADE  = IADE + L
+   27 CONTINUE
+      END

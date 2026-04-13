@@ -1,0 +1,10 @@
+      PROGRAM APNOXX
+      PARAMETER (LM = 8 000 000)
+      COMMON M(LM)
+      EXTERNAL FFRONT
+   
+      CALL ESPION('APNOYY')
+      CALL INITIS(M,LM,0,0)
+      PRINT*,' APNOYY: LM=',LM
+      CALL APNOPW(M,FFRONT)
+      END

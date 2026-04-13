@@ -1,0 +1,263 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.1 Construction manuelle  d'une S.D.  B</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.1 Construction manuelle  d'une S.D.  B">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html632 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html638 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html640 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html642 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html643 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node11.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node11.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node11.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html641 HREF="node12.html"> Symétrisation et recollement d'une S.D.  </A>
+<B>Sup.: </B> <A NAME=tex2html639 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html633 HREF="node10.html">2 Manipulation de solutions</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03310000000000000000>2.1 Construction manuelle  d'une S.D.  B</A></H1>
+<P>
+ Le préprocesseur <b> COSDXX</b> 
+permet de construire une S.D. <b> B</b> à partir :
+<UL><LI> d'une valeur donnée : tous les degrés de liberté seront affectés à cette valeur.
+<LI> d'une fonction dépendant des coordonnées des noeuds avec:
+<UL><LI> utilisation d'une S.D. <b> NOPO</b>,
+<LI> utilisation des S.D. <b> MAIL</b> et <b> COOR</b>, en particulier dans le cas où le nombre
+de degrés de liberté par noeud, ND, est non constant.  <P>
+</UL></UL>
+<P>
+<P>
+<P>
+Dans le cas où on affecte une valeur donnée (via un vecteur), le module COSDB est
+appelé. Pour affecter une valeur dépendant des coordonnées du noeud, on utilise
+le module COSNOB qui, pour ND constant, exploite la S.D. <b> NOPO</b> ou on utilise
+le module COSMCB qui, pour ND quelconque, exploite les S.D. <b> MAIL</b> et <b> COOR</b>. <P>
+<P>
+Le module COSDB correspond au cas où l'on donne un vecteur (U) ou deux vecteurs (U et V) pour
+construire la S.D. <b> B</b> telle que:
+<P>
+<b> B4(I) = U(I) </b>
+<P>
+ou, pour créer une structure à deux tableaux B4 (deux vecteurs sont alors  utilisés):
+<P>
+<b> B4(I) = U(I)</b>      et     <b>B4(I) = V(I) </b>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE COSDB(M,NVEC,U,V,LUV,ND,NFB,NIB,NTAB)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  UTILITAIRE COSDB : CREER UNE SD B A PARTIR DE UN OU DEUX VECTEURS
+C  ----------------
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M est le super-tableau,
+<LI> NVEC est le nombre de vecteurs (1 ou 2) indiquant que l'on veut un ou deux tableaux B4. Si
+NVEC <b>&gt;</b> 0, la structure sera en simple précision, pour NVEC négatif, elle sera en double précision,
+<LI> U (V) sont les vecteurs dûment remplis (en fonction du type) contenant les valeurs à affecter,
+<LI> LUV est le <b> nombre de mots</b> de chaque vecteur,  
+<LI> NFB, NIB et NTAB sont  le numéro de fichier, le niveau et le nombre de tableaux à associer 
+de la S.D.S.  <b> B</b>.
+</UL>
+<P>
+Si NTAB est non nul, on doit donner :
+<P>
+<P>
+<P>
+Boucle I de 1 à NTAB
+<UL><LI> nom du tableau I sur 4 caractères,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...)
+<LI> nombre de mots de ce tableau
+<LI> les variables de ce tableau 
+<LI> commentaire sur le contenu du tableau I sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.  <P>
+<P>
+Le module COSNOB correspond au cas où l'on calcule un vecteur (U) ou deux vecteurs (U et V) pour
+construire la S.D. <b> B</b> telle que:
+<P>
+<b> B4(I) = VALCL*(I,X,Y,Z) </b>
+<P>
+ou, pour créer une structure à deux tableaux B4 (deux vecteurs sont alors  utilisés):
+<P>
+<b> B4(I) = VALCL*(I,X,Y,Z)</b>     et    <b>B4(I) = VALCL*(I,X,Y,Z) </b>
+<P>
+<P>
+<P>
+Les fonctions <b>VALCL*</b> sont en fait VALCLR en simple précision et VALCLD en double précision. Leurs
+arguments sont I (de 1 à ND, <b> supposé constant</b>, cf. plus bas) le numéro du degré de liberté, X, Y et Z les coordonnées du point traité lues
+dans le tableau NOP4 de la structure <b> NOPO</b>. Ces fonctions seront données:
+<UL><LI> sous la forme d'une FUNCTION dans le cas de l'appel classique du module (FONINT = .FALSE.),
+<LI> sous forme interprétée ou sous la forme d'une FUNCTION (au choix) 
+dans le cas d'un appel via <b> COSDXX</b>.<P>
+<P>
+</UL>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE COSNOB(M,XM,NFNOPO,NINOPO,NVEC,U,V,DU,DV,ND,
+     +                  NFB,NIB,NTAB,FONINT,VALCLR,VALCLD)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  UTILITAIRE COSNOB : CREER UNE SD B A PARTIR DE NOPO ET D'UNE FONCTION
+C  ----------------   ( MEME BUT QUE COSDB )
+C  U(I) ( V(I) ) = FONCTION(X(I),Y(I),Z(I)) AU POINT I DE LA SD NOPO
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M et XM représentent le super-tableau, 
+<LI> NFNOPO, NINOPO sont le numéro de fichier et le niveau de la structure <b> NOPO</b>,
+<LI> NVEC est le nombre de vecteurs (1 ou 2) indiquant que l'on veut un ou deux tableaux B4. Si
+NVEC <b>&gt;</b> 0, la structure sera en simple précision, pour NVEC négatif, elle sera en double précision,
+<LI> U ou DU (V ou DV) sont les vecteurs qui seront utilisés (selon le type) avec les valeurs à affecter,
+<LI> ND est le nombre (supposé constant) de degrés de liberté en chaque noeud,  
+<LI> NFB, NIB et NTAB sont  le numéro de fichier, le niveau et le nombre de tableaux à associer 
+de la S.D.S.  <b> B</b>,
+<LI> FONINT est un logique valant .TRUE. si  on utilise les fonctions VALCLR ou VALCLD sous forme 
+interprétée, .FALSE. si on les utilise normalement.  <P>
+</UL>
+<P>
+<P>
+<P>
+Si NTAB est non nul, on doit donner :
+<P>
+<P>
+<P>
+Boucle I de 1 à NTAB
+<UL><LI> nom du tableau I sur 4 caractères,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...)
+<LI> nombre de mots de ce tableau
+<LI> les variables de ce tableau 
+<LI> commentaire sur le contenu du tableau I sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.  <P>
+<P>
+<P>
+<P>
+Selon la valeur de FONINT, on doit écrire les fonctions VALCL* ou non.
+VALCLR et VALCLD ont la forme suivante:<P>
+<P>
+<PRE>      FUNCTION VALCLR(I,X,Y,Z)
+</PRE>
+<P>
+<PRE>      DOUBLE PRECISION FUNCTION VALCLD(I,X,Y,Z)
+</PRE>
+<P>
+Notons par ailleurs que le
+nombre de variables des vecteurs est calculé comme <b>ND x NP</b> où NP est le nombre
+de points du maillage.
+<P>
+Le module COSMCB correspond au cas où l'on calcule un vecteur (U) ou deux vecteurs (U et V) pour
+construire la S.D. <b> B</b> telle que:
+<P>
+<b> B4(I) = VALCL*(I,X,Y,Z) </b>
+<P>
+ou, pour créer une structure à deux tableaux B4 (deux vecteurs sont alors  utilisés):
+<P>
+<b> B4(I) = VALCL*(I,X,Y,Z)</b>      et     <b> B4(I) = VALCL*(I,X,Y,Z)</b>
+<P>
+<P>
+<P>
+Les fonctions <b>VALCL*</b> sont en fait VALCLR en simple précision et VALCLD en double précision. Leurs
+arguments sont I (de 1 à ND, cf. plus bas) le numéro du degré de liberté, X, Y et Z les coordonnées du point traité lues
+dans le tableau COO4 de la structure <b> COOR</b> associée à la structure <b> MAIL</b>. 
+Ces fonctions seront données:
+<UL><LI> sous la forme d'une FUNCTION dans le cas de l'appel classique du module (FONINT = .FALSE.),
+<LI> sous forme interprétée ou sous la forme d'une FUNCTION dans le cas d'un appel via <b> COSDXX</b>.<P>
+<P>
+</UL>
+<P>
+<P>
+<PRE>      SUBROUTINE COSMCB (M,XM,DM,NFMAIL,NIMAIL,NFCOOR,NICOOR,NVEC,
+     +   NFB,NIB,NTAB,FONINT,VALCLR,VALCLD,U,V,DU,DV)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  UTILITAIRE COSMCB : CREER UNE SD B A PARTIR DE MAIL ET COOR ET
+C  ----------------    D'UNE FONCTION ( MEME BUT QUE COSDB )
+C  U(I) ( V(I) ) = FONCTION(X(I),Y(I),Z(I)) AU POINT I DE LA SD COOR
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M, XM et DM représentent le super-tableau,
+<LI> NFMAIL, NIMAIL sont le numéro de fichier et le niveau de la structure <b> MAIL</b>,
+<LI> NFCOOR, NICOOR sont le numéro de fichier et le niveau de la structure <b> COOR</b>,
+<LI> NVEC est le nombre de vecteurs (1 ou 2) indiquant que l'on veut un ou deux tableaux B4. Si
+NVEC <b>&gt;</b> 0, la structure sera en simple précision, pour NVEC négatif, elle sera en double précision,
+<LI> U ou DU (V ou DV) sont les vecteurs qui seront utilisés (selon le type) avec les valeurs à affecter,
+<LI> NFB, NIB et NTAB sont  le numéro de fichier, le niveau et le nombre de tableaux à associer 
+de la S.D.S.  <b> B</b>,
+<LI> FONINT est un logique valant .TRUE. si  on utilise les fonctions VALCLR ou VALCLD sous forme 
+interprétée, .FALSE. si on les utilise normalement.  <P>
+</UL>
+<P>
+<P>
+<P>
+Si NTAB est non nul, on doit donner :
+<P>
+<P>
+<P>
+Boucle I de 1 à NTAB
+<UL><LI> nom du tableau I sur 4 caractères,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...)
+<LI> nombre de mots de ce tableau
+<LI> les variables de ce tableau 
+<LI> commentaire sur le contenu du tableau I sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.  <P>
+<P>
+<P>
+<P>
+Selon la valeur de FONINT, on doit écrire les fonctions VALCL* ou non.
+Rappelons que VALCLR et VALCLD ont la forme suivante:<P>
+<P>
+<PRE>      FUNCTION VALCLR(I,X,Y,Z)
+</PRE>
+<P>
+<PRE>      DOUBLE PRECISION FUNCTION VALCLD(I,X,Y,Z)
+</PRE>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html632 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html638 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html640 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html642 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html643 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node11.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node11.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node11.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html641 HREF="node12.html"> Symétrisation et recollement d'une S.D.  </A>
+<B>Sup.: </B> <A NAME=tex2html639 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html633 HREF="node10.html">2 Manipulation de solutions</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

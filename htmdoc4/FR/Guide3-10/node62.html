@@ -1,0 +1,278 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.4.3 Appel du module GEL3D1</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.4.3 Appel du module GEL3D1">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1618 HREF="node61.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1624 HREF="node59.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1626 HREF="node63.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1628 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1629 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node62.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node62.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node62.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1627 HREF="node63.html">3.4.4 Des exemples d'utilisation</A>
+<B>Sup.: </B> <A NAME=tex2html1625 HREF="node59.html"> Méthode pour une topologie hexaédrique</A>
+<B> Préc.: </B> <A NAME=tex2html1619 HREF="node61.html"> Description des données à fournir</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00643000000000000000>3.4.3 Appel du module GEL3D1</A></H2>
+<P>
+<H3><A NAME=SECTION00643100000000000000> Description des données</A></H3>
+<P>
+Les différentes options permettent de définir la géométrie, le découpage des éléments et les attributs physiques.
+<P>
+<UL><LI> La <b> géométrie</b> : option IOPTM, tableaux X,Y et H, fonctions F1, F2 et F3:
+<P>
+ <UL><LI> IOPTM = 0 : le maillage est de type différences finies à pas constants dans les 3 directions.
+  X, Y et H  sont trois réels (déclarés comme tableaux) qui représentent les 3
+  pas d'espacement dans les 3 directions. Tout point M est repéré par ses trois indices I, J et K et
+  aura comme coordonnées: 
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img146.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img147.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img148.gif"></DIV>
+<P>
+  <LI> IOPTM = 1 : le maillage est de type différences finies à pas variables dans les 2 
+  premières directions et à pas constants dans la troisième.
+  X, Y sont deux tableaux de longueur N1 et N2,  H  est un réel (déclaré comme tableau), ces
+  valeurs permettent de trouver les coordonnées de tout point M, d'indices I, J et K comme:
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img149.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img150.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img148.gif"></DIV>
+<P>
+  <LI> IOPTM = 2 : le maillage est de type différences finies à pas variables dans les 3 
+  directions.  X, Y et H sont trois tableaux de longueur N1, N2 et NB+1, ces
+  valeurs permettent de trouver les coordonnées de tout point M, d'indices I, J et K comme:
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img149.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img150.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img151.gif"></DIV>
+<P>
+  <LI> IOPTM = 3 : le maillage est de type différences finies à pas variables dans les 2 
+  premières directions et à pas constants dans la troisième.  X, Y sont deux tableaux de longueur
+   N1<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif">N2 et H est un réel (déclaré comme tableau), ces
+  valeurs permettent de trouver les coordonnées de tout point M, d'indices I, J et K comme:
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img153.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img154.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img148.gif"></DIV>
+<P>
+  <LI> IOPTM = 4 : le maillage est de type différences finies à pas variables dans les 2 
+  premières directions et à pas variables dans la troisième.  X, Y sont deux tableaux de longueur
+   N1<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img152.gif">N2 et H est un tableau de longueur NB+1, ces
+  valeurs permettent de trouver les coordonnées de tout point M, d'indices I, J et K comme:
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img153.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img154.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img151.gif"></DIV>
+<P>
+  <LI> IOPTM = 5 : un maillage de type différences finies à pas constants dans les 2 
+  premières directions sert à construire le maillage final via la définition des points grâce aux 
+  fonctions F1, F2 et F3.  X, Y sont deux réels (déclarés comme tableau) et on obtient la construction 
+  suivante:
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img155.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img156.gif"></DIV>
+   et
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif"></DIV>
+<P>
+  <LI> IOPTM = 6 : un maillage de type différences finies à pas variables dans les 2 
+  premières directions sert à construire le maillage final via la définition des points grâce aux 
+  fonctions F1, F2 et F3.  X, Y sont deux tableaux de longueur N1 et N2 et on obtient la construction 
+  suivante:
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img160.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img161.gif"></DIV>
+   et
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif"></DIV>
+<P>
+  <LI> IOPTM = 7 : un maillage de type différences finies à pas variables dans les 2 
+  premières directions sert à construire le maillage final via la définition des points grâce aux 
+  fonctions F1, F2 et F3.  X, Y sont deux tableaux de longueur N1xN2 et on obtient la construction 
+  suivante:
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img162.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img163.gif"></DIV>
+   et
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img157.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img159.gif"></DIV>
+<P>
+  <LI> IOPTM = <b>&lt;</b> 0 : un maillage de type différences finies à pas variables dans les 3 
+  directions sert à construire le maillage final via la définition des points grâce aux 
+  tableaux à 3 indices  X, Y et H (sans vérification):
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img164.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img165.gif"></DIV>
+   <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img166.gif"></DIV></UL>
+<P>
+ <LI> Le <b> découpage des éléments</b> : option NOPTDE:
+ <UL><LI> NOPTDE = 0 :  le résultat est composé des hexaèdres logiquement formés
+  <LI> NOPTDE = 1 : chaque hexaèdre est découpé en 2 pentaèdres suivant la direction
+  de la première bissectrice du plan <b>z=0</b>.
+  <LI> NOPTDE = 2 : chaque hexaèdre est découpé en 2 pentaèdres suivant la direction
+  de l'autre diagonale.
+  <LI> NOPTDE = 3 : on suit d'abord le cas NOPTDE = 1 puis chaque pentaèdre est découpé en
+  3 tétraèdres.
+  <LI> NOPTDE = 4 : idem avec le choix NOPTDE = 2
+  <LI> NOPTDE = 5 : chaque hexaèdre est découpé en 5 tétraèdres
+ </UL>
+<P>
+ <LI> Les <b> attributs physiques</b> : sous-domaines et références:
+ <UL><LI> Les numéros de sous-domaines: option JOPTSD et tableaux NUMAT et ITYP:
+<P>
+  <P><A NAME=4521>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img167.gif">
+<BR><STRONG>Figure:</STRONG> <i> Affectation des numéros de sous-domaine</i><A NAME=4517iAffectationdesnumrosdesousdomainei4517>&#160;</A><BR>
+<P>
+<P>
+  <UL><LI> JOPTSD <b>&lt; 0</b> : chaque élément aura comme numéro de sous-domaine la valeur -JOPTSD.
+<P>
+   <LI> JOPTSD = 1 : le domaine est constitué de bandes identiques en terme de matériaux. Le
+   tableau NUMAT(1:N1,1:N2) permet d'associer à tous les éléments dont la trace sur le plan
+   <b>z=0</b> est l'élément en position I, J la valeur NUMAT(I,J) comme numéro de sous-domaine.
+<P>
+   <LI> JOPTSD = 2 : le domaine (maillé en hexaèdres) est constitué de bandes différentes
+    en terme de matériaux. Le
+   tableau <BR> NUMAT(1:N1,1:N2,1:max(NTYP)) et le tableau ITYP(1:NB)  permettent d'associer à tous 
+   les éléments 
+   dont la trace sur le plan  <b>z=0</b> est l'élément en position I, J la valeur NUMAT(I,J,NTYP)
+   comme numéro de sous-domaine avec NTYP = ITYP(K) (i.e. NTYP est le type de la bande K).
+<P>
+   <LI> JOPTSD = 3 : le domaine (maillé en pentaèdres ou tétraèdres) est constitué
+    de bandes identiques en terme de matériaux. Le
+   tableau NUMAT(2(1:N1),1:N2) permet d'associer à tous 
+   les éléments 
+   dont la trace sur le plan  <b>z=0</b> est l'un des 2 triangles en position I, J la valeur NUMAT(I,J)
+   comme numéro de sous-domaine.
+<P>
+   <LI> JOPTSD = 4 : le domaine (maillé en pentaèdres ou tétraèdres) est constitué
+    de bandes différentes en terme de matériaux. Le
+   tableau NUMAT(2(1:N1),1:N2,1:max(NTYP)) et le tableau ITYP(1:NB) permettent d'associer à tous 
+   les éléments 
+   dont la trace sur le plan  <b>z=0</b> est l'un des 2 triangles en position I, J la valeur 
+   NUMAT(I,J,NTYP)  comme numéro de sous-domaine avec NTYP = ITYP(K)
+   (i.e. NTYP est le type de la bande K).
+<P>
+  </UL>
+<P>
+  <LI> Les numéros de référence  (voir la figure <A HREF="#figrefgel">3.29</A>):
+<P>
+  <P><A NAME=4531>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img168.gif">
+<BR><STRONG>Figure:</STRONG> <i> Affectation des références</i><A NAME=4527iAffectationdesrfrencesi4527>&#160;</A><BR>
+<P>
+<P>
+  <UL><LI> points:  les points du maillage final sont soit des sommets du cube topologique, soit des points des
+   arêtes de celui-ci, soit des points des faces de celui-ci, soit enfin des points internes. Par suite, ils
+   auront successivement comme numéro de référence les valeurs 19 à 26, 7 à 18, 1 à 6 ou 0.
+   <LI> arêtes:  les arêtes du maillage final sont soit portées par des arêtes du cube topologique, 
+   soit portées par des faces de celui-ci, soit enfin des arêtes internes. Par suite, elles
+   auront successivement comme numéro de référence les valeurs 7 à 18, 1 à 6 ou 0.
+   <LI> faces:  les faces du maillage final sont soit portées par des faces du cube topologique, 
+   soit des faces internes. Par suite, elles  auront successivement comme numéro de référence
+   les valeurs 1 à 6 ou 0.
+  </UL></UL></UL>
+<P>
+<P>
+<P>
+La numérotation des points est effectuée selon les indications portées sur la figure <A HREF="#fignumgel">3.30</A>.
+Celle des éléments est faite de façon analogue, couche par couche.
+<P>
+<P><A NAME=4541>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img169.gif">
+<BR><STRONG>Figure:</STRONG> <i> Numérotation des points par le module GEL3D1</i><A NAME=4537iNumrotationdespointsparlemoduleGEL3D1i4537>&#160;</A><BR>
+<P>
+<P>
+<H3><A NAME=SECTION00643200000000000000> Appel du module</A></H3>
+<P>
+Pour appeler le module <b> GEL3D1</b><A NAME=4489>&#160;</A>, il est nécessaire d'écrire un programme principal de la manière suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> déclarer le tableau entier NUMAT(.), tableau à 2 ou 3 indices selon les cas 
+<LI> déclarer le tableau entier ITYP(NB) où NB est le nombre de couches
+<LI> déclarer le tableau réel X(.), tableau à <b>1, 2</b> ou 3 indices selon les cas 
+<LI> déclarer de même les tableaux réels Y(.) et H(.) 
+<LI> déclarer les externals F1, F2 et F3 (selon les cas)
+<LI> appeler INITI 
+</UL>
+<P>
+<P>
+<P>
+appel du module <P>
+<P>
+<P>
+<P>
+CALL GEL3D1 (M,IOPTM,JOPTSD,NOPTDE,N1,N2,NB,X,Y,H,<BR> 
+.  F1,F2,F3,NUMAT,ITYP,NFNOPO,NINOPO,NFAUX) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau 
+<LI> IOPTM : l'option de description des données
+<LI> JOPTSD : l'option de numérotation des sous-domaines
+<LI> NOPTDE : l'option de découpage des éléments
+<LI> N1 : le nombre de points dans la direction <b>x</b> 
+<LI> N2 : le nombre de points dans la direction <b>y</b> 
+<LI> NB : le nombre de couches (i.e. le nombre de points <b>-1</b> dans la direction <b>z</b>)
+<LI> X,Y et H : les tableaux à <b>1, 2</b> ou 3 indices pour définir les coordonnées des points 
+<LI> F1, F2 et F3 : les noms des 3 fonctions externes à fournir (selon la valeur de IOPTM) pour définir
+les coordonnées des points. Ces fonctions sont de la forme suivante:
+<UL><LI> F1(I,J,XR,YR,K) définit l'abscisse des points à partir de I et J , la position du point du plan de définition, 
+XR et YR les coordonnées du point I, J et K est l'indice de section (i.e. K=1,NB+1) 
+<LI> F2(I,J,XR,YR,K)  à la même forme et définit l'ordonnée des points
+<LI> F3(I,J,XR,YR,K)  à la même forme et définit la cote des points
+</UL>
+<LI> NUMAT : le tableau à 2 ou 3 indices permettant l'affectation des numéros de sous-domaine
+<LI> ITYP : le tableau déterminant  le type des couches (tableau lié à NUMAT)
+<LI> NF(NI)NOPO : le numéro de support de la S.D.S. NOPO et son niveau 
+<LI> NFAUX : la valeur 0
+<P>
+</UL>
+<P>
+<P>
+<P>
+Remarque : <P>
+<P>
+<P>
+<P>
+Pour changer les références affectées automatiquement, on pourra utiliser le module <b> MODNOP</b>,
+le préprocesseur <b> MODNXX</b> ou le mot-clé <b> NUME</b> de <b> APNOP3</b>.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1618 HREF="node61.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1624 HREF="node59.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1626 HREF="node63.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1628 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1629 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node62.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node62.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node62.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1627 HREF="node63.html">3.4.4 Des exemples d'utilisation</A>
+<B>Sup.: </B> <A NAME=tex2html1625 HREF="node59.html"> Méthode pour une topologie hexaédrique</A>
+<B> Préc.: </B> <A NAME=tex2html1619 HREF="node61.html"> Description des données à fournir</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

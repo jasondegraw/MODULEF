@@ -1,0 +1,229 @@
+      SUBROUTINE TCMQ21(NOCAL,NOTELM,NOTELF,
+     +NMMAST,NTYTA,NINDI,NSTOC,NDSM,
+     +NDSDE,X,Y,SURFAF,LSURFF,SURFAC,LSURFA,
+     +LCPT,IE,RT,AE1,AE,BE)
+C *****************************************************************
+C BUT:
+C ****
+C CALCULE LES MATRICES ELEMENTAIRES DE REMONTEE A LA TEMPERATURE
+C DE L ELEMENT TRIA MQ21
+C POUR LE PROBLEME THERMIQUE,EN DIMENSION 2,EN FORMULATION MIXTE
+C *****************************************************************
+C PARAMETRES D ENTREE:
+C **********************
+C NOCAL: OPTION DE CALCUL
+C NMMAST:LONGUEUR TOTALE DES TABLEAUX
+C NTYTA:TYPE=5 (REEL DOUBLE PRECISION)
+C NINDI:NOMBRE D INDICES=2
+C NSTOC=TYPE DE STOCKAGE=-1 ( NON SYMETRIQUE)
+C SURFAF=PUISSANCE VOLUMIQUE PRODUITE
+C (VALEURS AUX POINTS DE GAUSS LEGENDRE)
+C LSURFF=NOMBRE DE MOTS DU TABLEAU SURFAF (8*NDSM)
+C SURFAC:MATRICE SYMETRIQUE DE CONDUCTIVITE THERMIQUE DONT LA PARTIE
+C SUPERIEURE EST STOCKEE SOUS FORME D UN TABLEAU NUMEROTE DE GAUCHE
+C A DROITE,DE HAUT EN BAS,CONSTANTE PAR ELEMENT
+C LSURFA:NOMBRE DE MOTS DU TABLEAU SURFAC
+C NDSM=NOMBRE DE SECONDS MEMBRES
+C X:ABSCISSE DES POINTS DE L ELEMENT
+C Y:ORDONNEE DES POINTS DE L ELEMENT
+C *****************************************************************
+C PARAMETRES DE SORTIE:
+C ***********************
+C IE:TABLEAU DESCRIPTIF DES MATRICES ET VECTEURS
+C RT::TABLEAU DES COORDONNEES DES NOEUDS OU EST CALCULEE LA
+C TEMPERATURE
+C AE1:MATRICE TRIANGULAIRE SUPERIEURE(CAS LIMITE,DECLAREE POUR
+C COMPATIBILITEE)
+C AE:MATRICE COMPLETE
+C BE :VECTEURS
+C *****************************************************************
+C PROGRAMMEUR:DUPUY J M,LAN189,PARIS,DECEMBRE 1980
+C *****************************************************************
+      PARAMETER (LVALMX=276)
+      PARAMETER (SQRT3=1.732050807568877)
+      PARAMETER ( GL1=1./2.-1./(2.*SQRT3) ,
+     +            GL2=1./2.+1./(2.*SQRT3) )
+      INTEGER    NOTELM(*),NOTELF(*)
+      DOUBLE PRECISION XK,AA,BB,CC,DD,AB1,AB2,AB3,PFB,AJ,BJ,AK
+     +,AI,AAE,BT,TB,CT,AT,CI,D,SURFAC,SURFAF,AE1,AE,BE
+      DIMENSION IE(14),RT(2,4),AE1(10),AE(4,8),BE(NDSM,4),IER(9),
+     +X(*),Y(*),SURFAF(NDSM,*),SURFAC(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/THELA0/INDICV,INDICS,INDICA,INDICP(7),XK(3),AA(3),BB(4),
+     +CC(3),DD,AB1(9),AB2(9),AB3(9),PFB(9,10),AJ(10),BJ(10),AK(36),
+     +AI(4,4),AAE(8,4),BT(8,4),TB(4,8),CT(10),AT(10),CI(8,4),D(4),
+     +I,J,K,II,JJ,I1,J1,I2,J2,N1,SENS(4),C(3),XX(4),YY(4),NTM,NLAT
+     +,NAT,VAL(LVALMX)
+      REAL  GLS(2)
+      DATA  GLS / GL1 , GL2 /
+      DATA IER/2,14,22,2,3,4,5,4,8/
+C
+  100 FORMAT('OERREUR TCMQ21:NOTELM=0 AU LIEU DE#O'/)
+  200 FORMAT('OERREUR TCMQ21:DETERMINANT DE LA MATRICE DE CONDUCTIVITE=0
+     + AU LIEU DE #0')
+C
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST = 22 + (42+4*NDSM)*NBREMO   
+      NSTOC=-1
+C
+      GOTO(1,2),NOCAL
+    1 CONTINUE 
+      NINDI=1
+      LSURFF=4*NBREMO*NDSM
+      LSURFA=3*NBREMO
+      RETURN
+    2 CONTINUE
+C
+      DO3 I=1,9
+      IE(I)=IER(I)
+    3 CONTINUE
+      IE(7) = NTYTA
+      IE(10)=NDSM
+      DO4 I=11,13
+      IE(I)=0
+    4 CONTINUE
+C
+      RT(1,1)=X(1)*0.6220085+X(2)*0.16666666
+     ++X(3)*0.0446582+X(4)*0.16666666
+      RT(2,1)=Y(1)*0.6220085+Y(2)*0.16666666
+     ++Y(3)*0.0446582+Y(4)*0.16666666
+      RT(1,2)=X(1)*0.16666666+X(2)*0.6220085
+     ++X(3)*0.16666666+X(4)*0.0446582
+      RT(2,2)=Y(1)*0.16666666+Y(2)*0.6220085
+     ++Y(3)*0.16666666+Y(4)*0.0446582
+      RT(1,3)=X(1)*0.0446582+X(2)*0.16666666
+     ++X(3)*0.6220085+X(4)*0.16666666
+      RT(2,3)=Y(1)*0.0446582+Y(2)*0.16666666
+     ++Y(3)*0.6220085+Y(4)*0.16666666
+      RT(1,4)=X(1)*0.16666666+X(2)*0.0446582
+     ++X(3)*0.16666666+X(4)*0.6220085
+      RT(2,4)=Y(1)*0.16666666+Y(2)*0.0446582
+     ++Y(3)*0.16666666+Y(4)*0.6220085
+C
+      IF(INDICA.GE.1) GOTO 5
+C
+      IF (ABS(NOTELM(1)) .GE. 20) THEN
+         LVAL   = 1
+         IF (NOTELM(1) .LT. 0) LVAL = 3
+         CALL SPUTTH('COND',NDSDE,
+     +      (X(1)+X(2)+X(3)+X(4))/4.,
+     +      (Y(1)+Y(2)+Y(3)+Y(4))/4.,0.,LVAL,VAL)
+         DO 21 I = 1,LVAL
+            SURFAC(I) = VAL(I)
+   21    CONTINUE
+      END IF
+C
+      IF(NOTELM(1)) 6,7,8
+    7 WRITE (IMPRIM,100)
+      STOP
+C ****************************************
+C  CAS ISOTROPE
+C ****************************************
+    8 XK(1)=1.D0 / SURFAC(1)
+      XK(2)=0.D0
+      XK(3)=XK(1)
+      GOTO10
+C ****************************************
+C CAS ANISOTROPE
+C ****************************************
+    6 XK(1)=SURFAC(1)*SURFAC(3)-SURFAC(2)**2
+      IF(XK(1).EQ.0) GOTO9
+      XK(2)=-SURFAC(2) / XK(1)
+      XK(3)= SURFAC(1) / XK(1)
+      XK(1)= SURFAC(3) / XK(1)
+      GOTO10
+    9 WRITE (IMPRIM,200)
+      STOP
+C
+   10 INDICA=3
+      CALL CALQ21(LCPT,X,Y)
+C
+    5 IF (ABS(NOTELF(1)) .GE. 20) THEN
+C        LES POINTS D'INTEGRATION SONT LES POINTS DE GAUSS LEGENDRE
+C        DU QUADRANGLE
+         DO 400 J=1,2
+            DO 300 I=1,2
+C              LES COORDONNEES DU POINT D'INTEGRATION NUMERIQUE
+               GI  = GLS(I)
+               GI1 = 1. - GI
+               GJ  = GLS(J)
+               GJ1 = 1. - GJ
+               XPI = X(1) * GI1 * GJ1
+     +             + X(2) * GI  * GJ1
+     +             + X(3) * GI  * GJ
+     +             + X(4) * GI1 * GJ
+               YPI = Y(1) * GI1 * GJ1
+     +             + Y(2) * GI  * GJ1
+     +             + Y(3) * GI  * GJ
+     +             + Y(4) * GI1 * GJ
+C              LE NUMERO DU POINT D'INTEGRATION NUMERIQUE
+               K   = I + 2 * J - 2
+               IF( K .EQ. 3 ) THEN
+                  K = 4
+               ELSE IF( K .EQ. 4 ) THEN
+                  K = 3
+               ENDIF
+               CALL SPUTTH('SOUR', NDSDE,
+     +                      XPI , YPI , 0. ,
+     +                      NDSM, VAL)
+               DO 250 L = 1,NDSM
+                  SURFAF(L,K) = VAL(L)
+  250          CONTINUE
+  300       CONTINUE
+  400    CONTINUE
+      END IF
+C
+      DO18 J=1,NDSM
+             DO19 I=1,4
+                  SURFAF(J,I)=SURFAF(J,I)*D(I)*0.25D0
+   19        CONTINUE
+   18 CONTINUE
+C
+      IF(INDICA.NE.2) GOTO11
+      IE(14)=0
+C
+C DECLARATION DE LA MATRICE IDENTITE POUR COMPATIBILITE
+C
+      DO12 I=1,4
+      II=(I+1)*I/2
+      AE1(II)=1.D0
+      II=I-1
+      I1=(I-1)*I/2
+      IF(II.EQ.0) GOTO12
+            DO13 J=1,II
+               N1=I1+J
+               AE1(N1)=0.D0
+   13       CONTINUE
+   12 CONTINUE
+C
+C DECLARATION DE LA MATRICE RECTANGULAIRE
+C
+      CALL ATAD(8,4,CI,AE)
+C
+C CALCUL DES VECTEURS REGROUPANTS LES EFFORTS SURFACIQUES
+C
+      CALL ASMPVD(CT,SURFAF,BE,4,NDSM)
+      GOTO 14
+C
+   11 CALL ATAD(8,4,BT,TB)
+      CALL ATMPBD(CT,TB,AE,4,8)
+C
+      CALL ATMPVD(CT,SURFAF,BE,4,NDSM)
+C
+      IE(14)=1
+C
+      DO17 I=1,10
+      AE1(I)=AT(I)
+   17 CONTINUE
+C
+   14 DO15 I=1,4
+      J1=1
+             DO16 J=1,8
+                 AE(I,J)=AE(I,J)*SENS(J1)
+                 J2=2*J1
+                 IF(J.EQ.J2) J1=J1+1
+   16        CONTINUE
+   15 CONTINUE
+      END

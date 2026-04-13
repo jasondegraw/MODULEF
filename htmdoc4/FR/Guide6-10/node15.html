@@ -1,0 +1,155 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Calcul des forces d'interface et de réaction</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Calcul des forces d'interface et de réaction">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html680 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html686 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html688 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html690 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html691 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html689 HREF="node16.html"> Remontée  aux contraintes (S.D.  TAE)</A>
+<B>Sup.: </B> <A NAME=tex2html687 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html681 HREF="node14.html">2.4 Changement de type d'une S.D.  </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03350000000000000000> Calcul des forces d'interface et de réaction</A></H1>
+<P>
+ En général, le champ de contraintes calculé  par la méthode des éléments finis n'est pas continu d'un
+élément à l'autre. Les vecteurs contraintes (effort normal, effort tangentiel) le long d'une interface (une
+ligne ou une surface) déduis de ce champ de contraintes ne sont pas en équilibre sur cette interface (l'action
+est différente de la réaction).
+<P>
+<P>
+<P>
+ Le préprocesseur <b> FOINXX</b> 
+permet de construire la S.D. <b> B</b> des forces d'interface et de réaction obtenue en 
+remontant les tableaux des contraintes
+élémentaires de la S.D. <b> TAE</b>, établie au moment où l'on calcule matrices et seconds membres 
+élémentaires, par la S.D. <b> B</b> contenant les déplacements, S.D.  obtenue lors du calcul
+ de la solution du  problème d'élasticité  considéré. <P>
+<P>
+<P>
+<P>
+Le module FOINRE, appelé par <b> FOINXX</b> calcule les forces d'interface et de réaction
+ dans tout ou partie des éléments du maillage. Dans le cas d'un problème
+ bidimensionnel, la structure <b> B</b> issue de FOINRE
+ est utilisée pour visualiser  les forces d'interface et de réaction
+via <b> TRMCXX</b> (cf. partie 2 de ce guide). En dimension 3, la structure <b> B</b> issue de FOINRE est
+visualisable via <b> TRC3XX</b> (cf. partie 2 également). <P>
+<P>
+<P>
+<P>
+Le programme FOINRE se présente sous la forme:
+<P>
+<PRE>      SUBROUTINE FOINRE(M,ISTRES,LINDIC,INDIC,NFTAE,NITAE,NFB,NIB,
+     +       NFMAIL,NIMAIL,NFNDL1,NINDL1,NFB2,NIB2,NTB2,NOT1,NOT2)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CALCUL DES FORCES D'INTERFACE ET DE REACTION
+C  ---   RESTAURATION DES S.D. ET ADRESSAGE DES TABLEAUX DE TRAVAIL
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+où
+<P>
+<UL><LI> M est  le tableau de travail,
+<LI> ISTRES est une option permettant le choix des éléments à traiter, avec:
+<DL COMPACT><DT>.
+<DD> 1, choix de tous les éléments, 
+<DT>.
+<DD> 2, choix des éléments compris entre les numéros N1 et N2 donnés dans INDIC,
+<DT>.
+<DD> 3, choix des LINDIC éléments dont les numéros sont donnés dans INDIC,
+<DT>.
+<DD> 4, choix des éléments dont les numéros (LINDIC numéros) de sous-domaine 
+sont donnés dans INDIC,
+<P>
+ </DL>
+<LI> LINDIC, fonction de ISTRES, est la longueur du tableau INDIC,
+<LI> INDIC, fonction de ISTRES, est le tableau suivant:
+<DL COMPACT><DT>.
+<DD> ISTRES = 1, le tableau est inutilisé,
+<DT>.
+<DD> ISTRES = 2, de longueur 2, le tableau contient le numéro du premier et du dernier
+ élément à traiter, 
+<DT>.
+<DD> ISTRES = 3 , le numéro des LINDIC éléments à traiter,
+<DT>.
+<DD> ISTRES = 4, le numéro des LINDIC sous-domaines à traiter. Seront choisis 
+les éléments ayant ces numéros de sous-domaine.
+<P>
+ </DL>
+<LI> NFTAE, NITAE sont le numéro de fichier et le niveau de la S.D. <b> TAE</b> contenant les tableaux 
+élémentaires. NFTAE <b>&gt;</b> 0.
+<LI> NFB, NIB sont le numéro de fichier et le niveau de la S.D. <b> B</b> contenant les déplacements (NFB <b>&gt;</b> 0: le
+fichier est séquentiel, NFBE = 0, la S.D. est en mémoire centrale),
+<LI> NFMAIL, NIMAIL sont le numéro de fichier et le niveau de la S.D. <b> MAIL</b>,
+<LI> NFNDL1, NINDL1, utiles si ND = 0, sont le numéro de fichier et le niveau de la S.D. <b> NDL1</b>
+ élastique (ND = 0 indique que le nombre de degrés de liberté par noeud n'est pas constant),
+<LI> NFB2, NIB2, NTB2 sont le numéro de fichier, le niveau et le nombre de tableaux à associer 
+de la S.D.S.  <b> B</b> qui contiendra les forces d'interface des éléments choisis (NFB2 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif"> 0),
+<LI> NOT1 est le  numéro dans <b> TAE</b> du tableau élémentaire des rigidités,
+<LI> NOT2 est le numéro dans <b> TAE</b> du tableau élémentaire des seconds membres. <P>
+</UL>
+<P>
+Les fichiers d'entrée nécessaires sont NFB, NFTAE, NFMAIL et éventuellement NFNDL1.
+Le fichier de sortie est NFB2. <P>
+Il n'y a pas de données à fournir spécifiquement pour ce module sauf dans le cas où NTB2 est non nul. 
+Alors, il faudra fournir:  <P>
+<P>
+<P>
+<P>
+Boucle I de 1 à NTB2
+<UL><LI> nom du tableau I sur 4 caractères,
+<LI> type de ce tableau (1 = entier, 2 = réel simple précision, 4 = character, 5 = réel 
+double précision, ...)
+<LI> nombre de mots de ce tableau
+<LI> les variables de ce tableau 
+<LI> commentaire sur le contenu du tableau I sur 18 mots de 4 caractères.
+</UL> 
+Fin de boucle.  <P>
+<P>
+<P>
+<P>
+La structure de sortie <b> B</b> est décrite dans le [<A HREF="node106.html#guide2"><A NAME=tex2html337 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>].  <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html680 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html686 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html688 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html690 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html691 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html689 HREF="node16.html"> Remontée  aux contraintes (S.D.  TAE)</A>
+<B>Sup.: </B> <A NAME=tex2html687 HREF="node10.html">2 Manipulation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html681 HREF="node14.html">2.4 Changement de type d'une S.D.  </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

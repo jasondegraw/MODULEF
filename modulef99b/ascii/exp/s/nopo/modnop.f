@@ -1,0 +1,82 @@
+      SUBROUTINE MODNOP(M,NF1,NI1,NF2,NI2,NTRANS,ITYPE,TRANS,
+     +                  INVER,LNNF,NNF,LNDSD,NNDSD)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : TRANSFORMATION GEOMETRIQUE D'UNE S.D. NOPO
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  IN :
+C  --
+C  M           : LE SUPER TABLEAU
+C  NF1,NI1     : FICHIER ET NIVEAU DE LA S.D.E. NOPO
+C  NF2,NI2     : FICHIER ET NIVEAU DE LA S.D.S. NOPO
+C  NTRANS      : NOMBRE DE TRANSFORMATIONS
+C  ITYPE       : TABLEAU DE DIMENSION NTRANS CONTENANT POUR CHAQUE
+C                TRANSFORMATION SON TYPE :
+C                0 : IDENTITE
+C                1 : TRANSLATION
+C                2 : SYMETRIE ( /DROITE EN 2-D, /PLAN EN 3-D)
+C                3 : ROTATION / UNE DROITE QUELCONQUE
+C                4 : DILATATION
+C               10 : TRANSFORMATION A DEFINIR (MATRICE ET SECOND MEMBRE)
+C  TRANS       : TABLEAU (12,NTRANS) CONTENANT POUR CHAQUE TRANSFORMATIO
+C                 LES PARAMETRES (CF NOTICE)
+C                0 : RIEN
+C                1 : A,B,C ( VECTEUR DE TRANSLATION )
+C                2 : A,B,C ( 2D EQUATION DROITE : AX + BY + C = 0 )
+C                     '+D  ( 3D EQUATION PLAN : AX + BY + CZ + D = 0 )
+C                3 : A,B,C,X0,Y0,Z0,TETA
+C                      (A,B,C) : VECTEUR DIRECTEUR DE L'AXE DE ROTATION
+C                      (X0,Y0,Z0) : COORDONNEES D'UN POINT DE L'AXE
+C                      TETA : ANGLE DE ROTATION EN DEGRES
+C                4 : A,B,C,X0,Y0,Z0
+C                      (A,B,C) : COEFFICIENTS DE DILATATION
+C                      (X0,Y0,Z0) : COORDONNEES DU POINT FIXE
+C               10 : MATRICE A(3,3),VECTEUR B(3)
+C  INVER        : 1 SI INVERSION DE SENS DES ELEMENTS (0 SINON)
+C  LNNF         : NBRE DE NUMEROS DE FRONTIERE A CHANGER
+C  NNF(2*LNNF)  : ANCIEN-NOUVEAU NUMERO DES FRONTIERES
+C  LNDSD        : NBRE DE NUMEROS DE SOUS-DOMAINES A CHANGER
+C  NNDSD(2*LNDSD)  : ANCIEN-NOUVEAU NUMERO DES SOUS-DOMAINES
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR  : F.PISTRE     INRIA NOVEMBRE 1982
+C  ...................................................................
+      DIMENSION M(*),NNF(*),NNDSD(*),ITYPE(*),TRANS(*),AAA(9),BBB(3),
+     +          NZNOPO(19)
+      COMMON/ALNOPO/NENOPO,NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,
+     +                     NNOP2,IANOP2,LNOP2,NNOP3,IANOP3,LNOP3,
+     +                     NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      COMMON /TRAVA1/ NTITRE(20),IFILL1(9),IMPRE,IFILL(3)
+      COMMON /UNITES/ LEC,IMP,UUUU(30)
+      EQUIVALENCE (NENOPO,NZNOPO(1))
+      IF (IMPRE.GT.0) WRITE(IMP,1000) NTITRE
+C
+      CALL SDREST(M,'NOPO',NF1,NI1,NZNOPO,19,NCNO1,ICNO1)
+C
+C    EN VUE DE LA SAUVEGARDE
+C    -----------------------
+      IF ( NI2. NE. NI1 ) THEN
+         CALL TUERSD(M,'NOPO',NI2,0)
+         CALL COPISD(M,'NOPO',6,NI1,NCNO1,ICNO1,NI2,NCNO2,ICNO2)
+         CALL INICSD(M,'NOPO',NI2,NZNOPO,19,NCNO2,ICNO2)
+      ELSE
+         NCNO2 = NCNO1
+         ICNO2 = ICNO1
+      END IF
+C
+      M(IANOP0+29) = NI2
+      NDIM = M(IANOP2)
+      CALL MATNOP(NTRANS,ITYPE,TRANS,NDIM,AAA,BBB,IOPT)
+      CALL NOUNOP(M,M,AAA,BBB,INVER,LNNF,NNF,LNDSD,NNDSD,IOPT)
+C
+C    SAUVEGARDE DE LA S.D.S
+C    ----------------------
+      CALL SDSAUV(M,'NOPO',NF2,NI2,NZNOPO,19,NCNO2,ICNO2,NMNOP)
+      IF (IMPRE .GT. 0) WRITE(IMP,2000)
+C
+C1000 FORMAT (/1X,78('&')/' MODULE MODNOP : ',20A4/,1X,78('&'))         #GB
+C2000 FORMAT (/1X,78('&')/' END OF MODULE MODNOP',/,1X,78('&'))         #GB
+C
+ 1000 FORMAT (1X,78('&')/' MODULE MODNOP : ',20A4/,1X,78('&'))          #F
+ 2000 FORMAT (1X,78('&')/' FIN DU MODULE MODNOP',/,1X,78('&'))          #F
+C
+      END

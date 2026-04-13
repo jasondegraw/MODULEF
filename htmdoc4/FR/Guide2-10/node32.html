@@ -1,0 +1,309 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Obtention d'informations générales</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Obtention d'informations générales">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html811 HREF="node31.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html817 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html819 HREF="node33.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html821 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html822 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node32.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node32.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node32.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html820 HREF="node33.html">5.4 Manipulation de fichiers</A>
+<B>Sup.: </B> <A NAME=tex2html818 HREF="node29.html">5 Utilitaires divers</A>
+<B> Préc.: </B> <A NAME=tex2html812 HREF="node31.html"> Traitement des caractères</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04530000000000000000> Obtention d'informations générales</A></H1>
+
+<A NAME=2608>&#160;</A>
+<A NAME=part2utinfo>&#160;</A>
+<P>
+Les programmes ont parfois besoin d'obtenir des informations
+générales (constantes-machines, nom de l'utilisateur, ...).
+Dans ce but, les fonctions
+<tt> DINFO</tt>, <tt> IINFO</tt>, <tt> KINFO</tt>, <tt> RINFO</tt>
+retournent des informations de types respectifs
+<tt> DOUBLE PRECISION</tt>, <tt> INTEGER</tt>, <tt> CHARACTER*80</tt>, <tt> REAL</tt>.
+<P>
+Par exemple, <tt> IINFO('GRAND')</tt> retourne le plus grand entier
+représentable en machine. Ces fonctions doivent évidemment être
+adaptées à chaque type de machine [<A HREF="node57.html#guide1"><A NAME=tex2html162 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>].
+<P>
+<H3><A NAME=SECTION04530100000000000000> Utilitaire  DINFO</A></H3>
+<A NAME=2889>&#160;</A><A NAME=UTDINFO>&#160;</A>
+<P>
+<tt>
+      DOUBLE PRECISION FUNCTION DINFO(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img105.gif">
+)
+<P>
+      CHARACTER*(*) MOTCLE
+</tt>
+<P>
+<P>
+Cet utilitaire retourne une information de type <tt> DOUBLE PRECISION</tt>,
+en fonction du paramètre <tt> MOTCLE</tt> :
+<P>
+<DL COMPACT><DT><tt> 'CPU'</tt> :
+<DD>
+temps CPU à partir d'un instant fixé.
+<P>
+<DT><tt> 'DELTA CPU'</tt> :
+<DD>
+accroissement du temps CPU.
+<P>
+- Au premier appel, retourne la même valeur que <tt> DINFO('CPU')</tt>.
+<P>
+- Ensuite, retourne la différence entre la valeur courante du
+temps CPU et la valeur qu'il avait à l'appel précédent.
+<P>
+Remarque : pour que le résultat ait un sens, l'utilisateur doit
+bien localiser tous les appels à <tt> DINFO('DELTA CPU')</tt>.
+<P>
+<DT><tt> 'DELTA HORLOGE'</tt> :
+<DD>
+accroissement du temps horloge.
+<P>
+- Au premier appel, retourne la même valeur que <tt> DINFO('HORLOGE')</tt>.
+<P>
+- Ensuite, retourne la différence entre la valeur courante de
+l'horloge et la valeur qu'elle avait à l'appel précédent.
+<P>
+Remarque : pour que le résultat ait un sens, l'utilisateur doit
+bien localiser tous les appels à <tt> DINFO('DELTA HORLOGE')</tt>.
+<P>
+<DT><tt> 'GRAND'</tt> :
+<DD>
+plus grand réel
+(en double précision).
+<P>
+<DT><tt> 'HORLOGE'</tt> :
+<DD>
+temps horloge a partir d'un instant fixé.
+<P>
+<DT><tt> 'PETIT'</tt> :
+<DD>
+plus petit réel positif
+(en double précision).
+<P>
+<DT><tt> 'PRECISION'</tt> :
+<DD>
+précision = plus petit réel <b>p</b> tel que <b>1+p &gt; 1</b>
+(en double précision).
+<P>
+ </DL><H3><A NAME=SECTION04530200000000000000> Utilitaire  IINFO</A></H3>
+<A NAME=2897>&#160;</A><A NAME=UTIINFO>&#160;</A>
+<P>
+<tt>
+      INTEGER FUNCTION IINFO(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img105.gif">
+)
+<P>
+      CHARACTER*(*) MOTCLE
+</tt>
+<P>
+<P>
+Cet utilitaire retourne une information de type <tt> INTEGER</tt>,
+en fonction du paramètre <tt> MOTCLE</tt> :
+<P>
+<DL COMPACT><DT><tt> 'L'</tt> ou <tt> 'LECTEUR'</tt> :
+<DD>
+numéro des entrées.
+Toutes les entrées Modulef ont lieu sur ce numéro d'unité.
+Ce numéro est modifiable par :<BR> 
+<tt> CALL LIBSET('LIRE', ...)</tt>
+<P>
+<DT><tt> 'LECTEUR INITIAL'</tt> :
+<DD>
+numéro initial des entrées (voir aussi <tt> 'LECTEUR'</tt>).
+Ce numéro est
+attribué en début d'exécution par l'utilitaire
+<tt> INITIS</tt> (p. <A HREF="node30.html#UTINITIS"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+<P>
+<DT><tt> 'I'</tt> ou <tt> 'IMPRIMANTE'</tt> :
+<DD>
+numéro des sorties.
+Toutes les sorties Modulef ont lieu sur ce numéro d'unité.
+Ce numéro est modifiable par :<BR> 
+<tt> CALL LIBSET('IMPRIMANTE', ...)</tt>
+<P>
+<DT><tt> 'IMPRIMANTE INITIALE'</tt> :
+<DD>
+numéro initial des sorties (voir aussi <tt> 'IMPRIMANTE'</tt>).
+Ce numéro est
+attribué en début d'exécution par l'utilitaire
+<tt> INITIS</tt> (p. <A HREF="node30.html#UTINITIS"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+<P>
+<DT><tt> 'INTERACTIVITE'</tt> :
+<DD>
+interactivité (peu utilisé actuellement) :
+0 batch,
+1 interactif alphanumérique,
+2 interactif graphique.
+Ce numéro est modifiable par :<BR> 
+<tt> CALL LIBSET('TERMINAL', ...)</tt>
+<P>
+<DT><tt> 'INTERACTIVITE INITIALE'</tt> :
+<DD>
+interactivité initiale (voir aussi <tt> INTERACTIVITE</tt>).
+Ce numéro est
+attribué en début d'exécution par l'utilitaire
+<tt> INITIS</tt> (p. <A HREF="node30.html#UTINITIS"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+<P>
+<DT><tt> 'BAVARD'</tt> :
+<DD>
+taux d'impression Modulef (de 0 à 10) :
+plus il est élevé, plus les impressions sont nombreuses.
+Ce numéro est modifiable par :<BR> 
+<tt> CALL LIBSET('BAVARDAGE', ...)</tt>
+<P>
+<DT><tt> 'GRAND'</tt> :
+<DD>
+plus grand entier.
+<P>
+<DT><tt> 'LANGUE'</tt> :
+<DD>
+langue : 0 français, 1 anglais.
+Il est préférable de filtrer statiquement les lignes contenant
+<tt> #F</tt>, <tt> #GB</tt>, ...
+<P>
+<DT><tt> 'RECL'</tt> ou <tt> 'UNITE RECL'</tt> :
+<DD>
+dans un ordre <tt> OPEN</tt> pour des entrées/sorties non formatées,
+le mot-clé <tt> RECL</tt> définit une longueur mesurée en une unité
+qui dépend du processeur ([<A HREF="node57.html#Fortran77">Fortran 77</A>], p. 12-20, l. 1 à 16).
+Ce mot-clé fournit la taille d'un mot-machine exprimée
+dans cette unité.
+<P>
+<DT><tt> 'REEL2'</tt> :
+<DD>
+type effectif des tableaux dynamiques double précision
+(5 en général, 2 sur les super-calculateurs).
+<P>
+ </DL><H3><A NAME=SECTION04530300000000000000> Utilitaire  KINFO</A></H3>
+<A NAME=2905>&#160;</A><A NAME=UTKINFO>&#160;</A>
+<P>
+<tt>
+      CHARACTER*80 FUNCTION KINFO(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img105.gif">
+)
+<P>
+      CHARACTER*(*) MOTCLE
+</tt>
+<P>
+<P>
+Cet utilitaire retourne une information de type <tt> CHARACTER*80</tt>,
+en fonction du paramètre <tt> MOTCLE</tt> :
+<P>
+<DL COMPACT><DT><tt> 'DATE'</tt> :
+<DD>
+date du jour (<tt> AAMMJJ</tt>)
+<tt> AA</tt> année, <tt> MM</tt> mois, <tt> JJ</tt> jour.
+<P>
+<DT><tt> 'HEURE'</tt> :
+<DD>
+heure (<tt> HHMMSSFFFFFF</tt>)
+<tt> HH</tt> heure de 00 à 23, <tt> MM</tt> minute de 00 à 59,
+<tt> SS</tt> seconde de 00 à 59,
+<tt> FFFFFF</tt> microseconde de 000000 à 999999.
+<P>
+<DT><tt> 'MACHINE'</tt> :
+<DD>
+nom de la machine hôte.
+<P>
+<DT><tt> 'POBA'</tt> :
+<DD>
+nom du fichier <tt> POBA</tt> (polynômes de base).
+<P>
+<DT><tt> 'PRE_HELP'</tt> ou <tt> 'SYMD'</tt> :
+<DD>
+nom absolu du catalogue <tt> PPAD</tt>
+(données des programmes principaux).
+<P>
+<DT><tt> 'PROC'</tt> :
+<DD>
+nom du fichier <tt> PROC</tt> (base des procédures).
+<P>
+<DT><tt> 'SUF_HELP'</tt> :
+<DD>
+suffixe des fichiers d'aide.
+<P>
+<DT><tt> 'TESD'</tt> :
+<DD>
+nom absolu du catalogue <tt> TESD</tt>
+(données des tests).
+<P>
+<DT><tt> 'TITRE'</tt> :
+<DD>
+titre (cf. <tt> INITI</tt>).
+<P>
+<DT><tt> 'UTILISATEUR'</tt> :
+<DD>
+nom de l'utilisateur.
+<P>
+ </DL><H3><A NAME=SECTION04530400000000000000> Utilitaire  RINFO</A></H3>
+<A NAME=2913>&#160;</A><A NAME=UTRINFO>&#160;</A>
+<P>
+<tt>
+      REAL FUNCTION RINFO(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img105.gif">
+)
+<P>
+      CHARACTER*(*) MOTCLE
+</tt>
+<P>
+<P>
+Cet utilitaire retourne une information de type <tt> REAL</tt>,
+en fonction du paramètre <tt> MOTCLE</tt> :
+<P>
+<DL COMPACT><DT><tt> 'GRAND'</tt> :
+<DD>
+plus grand réel.
+<P>
+<DT><tt> 'PETIT'</tt> :
+<DD>
+plus petit réel positif.
+<P>
+<DT><tt> 'PRECISION'</tt> :
+<DD>
+précision = plus petit réel <b>p</b> tel que <b>1+p &gt; 1</b>.
+<P>
+ </DL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html811 HREF="node31.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html817 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html819 HREF="node33.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html821 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html822 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node32.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node32.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node32.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html820 HREF="node33.html">5.4 Manipulation de fichiers</A>
+<B>Sup.: </B> <A NAME=tex2html818 HREF="node29.html">5 Utilitaires divers</A>
+<B> Préc.: </B> <A NAME=tex2html812 HREF="node31.html"> Traitement des caractères</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

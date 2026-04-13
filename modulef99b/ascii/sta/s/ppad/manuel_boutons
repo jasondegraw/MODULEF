@@ -1,0 +1,663 @@
+       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+       %%%%%%%%%%%%%%%%%%%%  MANUEL  DES   BOUTONS   %%%%%%%%%%%%%%%%%%%%%%%%%%
+       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+      SUBROUTINE INIBUT
+c     initialisation des boutons
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+
+
+
+      SUBROUTINE IQMXBT(NBT,NBTMX)
+      integer nbt,nbtmx
+c     en out:
+c         nbt = nombre de boutons
+c       nbtmx = nombre de boutons maxi admisible
+       include 'boutons.ins'
+C ======================================================================
+
+
+              
+
+      SUBROUTINE COLBUT(PTBUT,COLFND,COLTXT)
+      integer ptbut,colfnd,coltxt
+c    en in:
+c       ptbut pointeur sur un bouton
+c    en out:
+c       colfnd = numero de couleur du fond du bouton   
+c       coltxt = numero de couleur du text du bouton   
+       include 'boutons.ins'
+C ======================================================================
+   
+
+
+      SUBROUTINE COLTAB(I,BONOFF,COLFND,COLTXT)
+      integer i,colfnd,coltxt
+      logical bonoff
+c    en in:
+c       i    = index dans tcbut
+c     bonoff = flag pour prendre on ou off
+c    en out:
+c       colfnd = numero de couleur du fond
+c       coltxt = numero de couleur du text
+       include 'boutons.ins'
+C ======================================================================
+        
+
+
+
+      INTEGER FUNCTION PTICOD(ICOD)
+      integer icod
+c     renvoie le pointeur sur le bouton de icode icod
+c     en in:
+c          cod = code entier du bouton
+c     en out:
+c       pticod = pointeur sur le bouton de code entier 'icod'
+       include 'boutons.ins'
+C ======================================================================
+
+
+
+
+      INTEGER FUNCTION PTCCOD(COD)
+      character*(*) cod
+c     renvoie le pointeur sur le bouton de code cod
+c     en in:
+c          cod = code caractere du bouton
+c     en out:
+c       ptccod = pointeur sur le bouton de code caractere 'cod'
+       include 'boutons.ins'
+C ======================================================================
+
+
+
+
+
+      SUBROUTINE BUTAFF(PTBUT)
+      integer ptbut
+c     affiche le bouton pointe par ptbut
+c     en in:
+c       ptbut = pointeur sur bouton
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+
+      SUBROUTINE INQBUT(PTBUT,TYP,COD,LCOD,ICOD,ITM,LITM,VAL
+     +      ,ETAON,ETAACT,ETAAFF,RFLX)
+      integer ptbut,typ,icod,lcod,litm,rflx
+      character*(*) cod,itm
+      logical etaon,etaact,etaaff
+      real val
+c     lit les valeurs associees au bouton pointe par ptbut :
+c          typ,cod,lcod,icod,itm,litm,val,etaon,etaact,etaaff
+c     en in:
+c      ptbut = pointeur sur bouton
+c     en out:
+c        typ = type du bouton
+c        cod = code caractere du bouton
+c       lcod = nombre de caracteres de 'cod'
+c       icod = code entier du bouton
+c        itm = item ( chaine associee au bouton)
+c       litm = nombre de caracteres de 'itm'
+c        val = valeur associee au bouton
+c      etaon = etat  on/off du bouton
+c     etaact = etat actif/inactif du bouton
+c     ataaff = etat affiche/non_affiche du bouton
+c       rflx = numero du reflexe associe au bouton
+
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+
+      SUBROUTINE INQXBT(PTBUT,XYC)
+      integer ptbut
+      real xyc(4)
+c     lit la position en cm. du bouton pointe par ptbut :
+c     en in:
+c       ptbut = pointeur sur bouton
+c     en out:
+c         xyc = extremas ( en cm.) du boutons (xmin,xmax,ymin,ymax)
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+
+
+      SUBROUTINE SETBUT(PTBUT,ITM,LITM,VAL,ETAON,ETAACT,ETAAFF)
+      integer ptbut,litm
+      character*(*) itm
+      logical etaon,etaact,etaaff
+      real val
+c     affecte au bouton pointe par ptbut :
+c          typ,cod,lcod,icod,itm,litm,val,etaon,etaact,etaaff
+c     et FAIT UN AFFICHAGE SI IL Y A LIEU  ( MET L'ECRAN A JOUR )
+c     en in:
+c      ptbut = pointeur sur bouton
+c        itm = item ( chaine associee au bouton)
+c       litm = nombre de caracteres de 'itm'
+c        val = valeur associee au bouton
+c      etaon = etat  on/off du bouton
+c     etaact = etat actif/inactif du bouton
+c     ataaff = etat affiche/non_affiche du bouton
+       include 'boutons.ins'
+c ======================================================================
+            
+
+                            
+      SUBROUTINE VALCUR(PTBUT,VAL)
+      integer ptbut
+      real val
+c     mise a jour du curseur de type "curs" avec une valeur val
+c     en in:
+c       ptbut = pointeur sur le bouton
+c       val   = valeur a affecter au curseur (potentiometre)
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+      SUBROUTINE SETCUR(PTBUT,VALMI,VALMA,VALDEF)
+      integer ptbut
+      real valmi,valma,valdef
+c     modification du curseur de type "curs"
+c     en in:
+c       ptbut = pointeur sur le bouton
+c       valmi   = valeur mini du curseur
+c       valma   = valeur maxi du curseur
+c       valdef  = valeur par defaut du curseur
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+      SUBROUTINE GETCUR(PTBUT,VALMI,VALMA,VALDEF)
+      integer ptbut
+      real valmi,valma,valdef
+c     lit parametres du curseur de type "curs"
+c     en in:
+c       ptbut = pointeur sur le bouton
+c     en out:
+c       valmi   = valeur mini du curseur
+c       valma   = valeur maxi du curseur
+c       valdef  = valeur par defaut du curseur
+       include 'boutons.ins'
+c ======================================================================
+                    
+
+
+      SUBROUTINE STRBUT(PTBUT,ITM,LITM,VAL,ETAON,ETAACT,ETAAFF)
+      integer ptbut,litm
+      character*(*) itm
+      logical etaon,etaact,etaaff
+      real val
+c     affecte au bouton pointe par ptbut :
+c          typ,cod,lcod,icod,itm,litm,val,etaon,etaact,etaaff
+c     et NE MET PAS L'ECRAN A JOUR
+c     en in:
+c       ptbut = pointeur sur bouton
+c      itm    = item ( chaine associee au bouton)
+c     litm    = nombre de caracteres de 'itm'
+c      val    = valeur associee au bouton
+c     etaon   = etat  on/off du bouton
+c     etaact  = etat actif/inactif du bouton
+c     ataaff  = etat affiche/non_affiche du bouton
+       include 'boutons.ins'
+c ======================================================================
+             
+
+
+
+
+      SUBROUTINE BONOFF(PTBUT,ETAON)
+      integer ptbut
+      logical etaon
+c     affect etaon a l'etat onoff
+c     et fait un affichage si il y a lieu
+c     en in:
+c       ptbut = pointeur sur bouton
+c       etaon = etat onoff
+       include 'boutons.ins'
+       include 'external_boutons.ins'
+C ======================================================================
+      
+
+
+
+      SUBROUTINE SETITM(PTBUT,ITM)
+      integer ptbut
+      character*(*) itm
+c     affect un nouveau texte au bouton ptbut
+c     et fait un affichage
+c     en in:
+c       ptbut = pointeur sur bouton
+c        itm  = texte a afficher sur le bouton
+       include 'boutons.ins'
+       include 'external_boutons.ins'
+C ======================================================================
+                
+
+
+
+
+      SUBROUTINE CLRBUT(PTBUT,COUL)
+      integer ptbut,coul
+c     efface le bouton pointe par ptbut avec la couleur coul
+c     en in:
+c      ptbut = pointeur sur bouton
+c       coul = couleur
+       include 'boutons.ins'
+       include 'external_boutons.ins'
+C ======================================================================
+
+
+
+
+
+      SUBROUTINE CLEARF(PTF)
+      integer ptf
+c     efface le bouton pointe par ptbut avec sa couleur du fond de son etat
+c     en in:
+c       ptf = pointeur sur bouton
+       include 'boutons.ins'
+c======================================================================
+
+
+
+
+
+      SUBROUTINE DRWREC(PTBUT,COUL)
+      integer ptbut,coul
+c     trace d'un rectangle entourant un bouton  en couleur coul
+c     en in:
+c      ptbut = pointeur sur bouton
+c       coul = couleur
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+
+
+      SUBROUTINE DRECT(X,Y,DX,DY)
+c     trace un rectangle
+      real x,y,dx,dy
+c====================================================================================
+
+
+
+      SUBROUTINE RECT(X,Y,X2,Y2)
+c     trace un rectangle
+      real x,y,x2,y2
+c====================================================================================
+
+
+
+
+      SUBROUTINE PRPBUT(FEN,PTBUT)
+      integer ptbut
+      real fen(4)
+c     preparation du bouton pointe par ptbut
+c     en in:
+c       ptbut = pointeur sur bouton
+c         fen = fenetre (en cm.) dans la quelle les coordonnees relatives du bouton
+c               seront calculees pour donner des coordonnees en cm.
+       include 'boutons.ins'
+       include 'external_boutons.ins'
+C ======================================================================
+
+
+
+
+
+      SUBROUTINE SCNBUT(TOKEN,PTBUT,REFLEX,PTOUTX)
+      integer token
+      integer ptbut,ptoutx
+      external reflex
+c     scanner des boutons
+c     en in:
+c       reflex = fonction de reflexe declanchee a chaque clique
+c       ptoutx = pointeur sur un outxt ou 0 ( pour sortie des messages de SCNBUT)
+c               SUBROUTINE REFLEX(reflx(ptbut),token,ptbut,xcm,ycm,x,y
+c                                 ,car,texte,ltexte)
+c               en in:
+c                 reflx(ptbut) = numero de reflex du bouton clique
+c                        token = icode du bouton clique
+c                        ptbut = pointeur sur bouton clique
+c                      xcm,ycm = coordonnees du clique en cm.
+c                          x,y = coordonnees du clique en relatif / bouton clique
+c                          car = caracter de validation du clique
+c                        texte = texte eventuelement entre si on a clique un intxt
+c                       ltexte = nombre de caracteres de texte
+c              en out:
+c                        token = token rendu (generalement icode(ptbut) )
+c                        ptbut = pointeur sur bouton clique
+c     en out:
+c        token = code entier du bouton designe
+c        ptbut = pointeur sur bouton
+c  
+c     si on a clique avec la souris:
+c             =====================
+c         si c'est dans un "curseur" alors
+c                on met a jour le cadran et la valeur du curseur
+c         sinon si c'est dans un "outxt" et si le clique est dans l'ascenceur alors
+c                on met a jour l'ascenceur 
+c                et on refait un scan
+c         on fait le reflexe utilisateur
+c     si on a fait une entree au clavier:
+c             ==========================
+c         si c'est dans "intxt" alors
+c                on entre la suite des caracteres 
+c                on fait le reflexe utilisateur
+c         sinon si c'est dans un "curseur" alors
+c                on met a jour le cadran et la valeur du curseur
+c                on fait le reflexe utilisateur
+c         sinon si c'est dans un "outxt" et si c'est une commande alors
+c                on l'effectue
+c                et on refait un scan
+c         sinon ( on a tape n'importe ou)
+c                on fait le reflexe utilisateur par defaut (-1)
+
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+
+
+      SUBROUTINE LIRBUT(NFIC,NAMFIC,MODE)
+c     lit un fichier asci de description de boutons
+      integer nfic,mode
+      character*(*) namfic
+c     en in:
+c       nfic = etiquette logique de lecture
+c     namfic = nom du fichier
+c       mode = mode  d'interpretation des data
+c            = 0 interpretation normale
+c            = 1  on met les boutons en colone
+       include 'external_boutons.ins'
+       include 'boutons.ins'
+c ======================================================================
+
+
+
+
+
+      SUBROUTINE ENCOD(VAL,EPS,TXT,LTXT)
+      real val
+      real eps
+      character*(*) txt
+      integer ltxt
+c     en in:
+c        val = valeur a coder
+c        eps = epsillon relatif pour savoir si val est entier ou reel
+c     en out
+c        txt  = codage de val en caracteres
+c        ltxt = nombre de caracteres de txt
+c========================================================================================= 
+
+
+
+
+
+      REAL FUNCTION DECOD(STRING)
+      character*(*) string
+c    en in:
+c        string = chaine a decoder, toute affectation d'une expression fortran ou expression
+c    en out:
+c        decode = valeur de la chaine
+c====================================================================
+
+
+
+
+      REAL FUNCTION LGQNU(BUF,STATUS,PTOUT)
+      character*(*) buf
+      integer status,ptout
+c    en in:
+c         buf   = chaine a decoder, toute affectation d'une expression fortran ou expression
+c         ptout = pointeur sur bourton outxt ou 0
+c    en out:
+c        lgqnu = valeur de la chaine
+c       status = 0 si O.K.
+c========================================================
+
+
+       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+       %%%%%%%%%%%%%%%%%%%%     MENUS    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+      SUBROUTINE INIMN
+c     initialisation menus
+       include 'menus.ins'
+c===============================================================
+
+
+      SUBROUTINE FENMN(NMFEN,FEN)
+      real fen(4)
+      character*(*) nmfen
+c     defini diferentes fenetres pour les menus
+c   en in:
+c     nmfen  = nom de la fenetre
+c        fen = fenetre (en cm.)
+       include 'menus.ins'
+c===============================================================
+
+
+
+      INTEGER FUNCTION PRPMN(NOMMN,NMFEN)
+      character*(*) nommn,nmfen
+c     prepar le menu de nom nommn et associe ce menu a une fenetre
+c      en in:
+c       nommn = nom du menu a etre preparer
+c       nmfen = nom de la fenetre
+c      en out:
+c        prpmn = 0 si tout est ok
+c              = 1 si on n'a pas trouve le menu
+c              = 2 si on n'a pas trouve la fenetre
+       include 'menus.ins'
+c===============================================================
+
+
+
+
+
+      SUBROUTINE AFFMN(NOMMN)
+      character*(*) nommn
+c     affiche le menu de nom nommn et rend affichable ses boutons
+c      en in:
+c        nommn = nom du menu a afficher
+       include 'menus.ins'
+c===============================================================
+
+
+
+
+
+      SUBROUTINE ETEIMN(NOMMN)
+      character*(*) nommn
+c     eteint le menu de nom nommn
+c      en in:
+c        nommn = nom du menu a eteindre
+       include 'menus.ins'
+c===============================================================
+          
+
+
+
+      SUBROUTINE ETEIFN(NMFEN)
+      character*(*) nmfen
+c     eteint la fenetre de nom nmfen
+c      en in:
+c        nmfen : nom du menu a eteindre
+       include 'menus.ins'
+c===============================================================
+
+               
+
+
+      SUBROUTINE DACTMN(NOMMN)
+      character*(*) nommn
+c     desactive le menu de nom nommn
+c      en in:
+c        nommn : nom du menu a desactiver
+       include 'menus.ins'
+c===============================================================
+
+
+                        
+      SUBROUTINE ACTMN(NOMMN)
+      character*(*) nommn
+c     active le menu de nom nommn
+c      en in:
+c        nommn : nom du menu a activer
+       include 'menus.ins'
+c===============================================================
+
+                       
+
+      SUBROUTINE INQAMN(NB,NOMS,LNOMS)
+      integer nb
+      character*64 noms(*)
+      integer      lnoms(*)
+c     renvoie l'ensemble des menus actifs
+c   en in :
+c      nb = taille maxi des tableaux de recuperations ( noms,lnoms)
+c   en out:
+c     nb = nombre de menus actifs
+c    noms = ensemble des noms des menus actifs
+c   lnoms = nombre de caracteres des noms
+       include 'menus.ins'
+       external longg,ptccod
+       integer longg,ptccod
+c===============================================================
+
+
+
+      SUBROUTINE INQFN(NOMMN,NMFEN,LNMFEN)
+      character*(*) nommn,nmfen
+      integer lnmfen
+c     renvoie le nom de la fenetre dans la quelle se trouve le menu  nommn
+c      en in:
+c        nommn = nom du menu 
+c      en out:
+c        nmfen = nom de la fenetre dans la quelle il est
+c       lnmfen = nombre de caracteres  de nmfen
+       include 'menus.ins'
+c===============================================================
+
+
+                         
+ 
+      SUBROUTINE INQMN(NMFEN,NOMMN,LNM)
+      character*(*) nommn,nmfen
+      integer lnm
+c     renvoie le nom du menu affiche dans la fenetre nmfen
+c      en in:
+c        nmfen = nom de la fenetre
+c      en out:
+c        nommn = nom du menu affiche dans la fenetre nmfen
+c         lnm  = nombre de caracteres  de nommn
+       include 'menus.ins'
+c===============================================================
+
+
+
+
+      SUBROUTINE INQFMN(NMFEN,NOMMN,LNM,N)
+      integer n,lnm(n)
+      character*(*)nmfen
+      character*64 nommn(n)
+c     renvoie l'ensemble des menus associes a la fenetre nommn
+c    in:
+c     nmfen = nom de la fenetre
+c         n = nombre maxi de noms a renvoyer
+c    out:
+c     nommn = ensemble des noms des menus associes a la fenetre nommn
+c      lnm  = ensembles des nombre de caracteres des noms des menus
+c       n   = nombre de noms de menus associes a la fenetre nommn
+       include 'menus.ins'
+c===================================================================
+
+
+
+      SUBROUTINE PUSHMN(NOMMN)
+      character*(*) nommn
+c     empile le menu nommn et l'affiche
+       include 'menus.ins'
+c===================================================================
+
+
+
+      SUBROUTINE PULLMN(NOMMN)
+      character*(*) nommn
+c     remplace le sommet de pile par le menu nommn et l'affiche
+       include 'menus.ins'
+c===================================================================
+
+
+
+      SUBROUTINE POPFN(NMFEN,N)
+      character*(*)nmfen
+      integer n
+c     desempile de n la fenetre nmfen et affiche le sommet de pile
+c     si n=0 on desempile toute la fenetre
+       include 'menus.ins'
+c===================================================================
+   
+
+
+      SUBROUTINE MOVEFN(NMFEN,FF)
+      real ff(4)
+      character*(*)nmfen
+c     bouge la position de la fenetre nmfen 
+c        ff est sa nouvelle position
+       include 'menus.ins'
+c===================================================================
+   
+                                                         
+
+
+      SUBROUTINE INQSTK(NMFEN,NOMMN,LNM,N)
+      integer n,lnm(n)
+      character*(*)nmfen
+      character*64 nommn(n)
+c     renvoie la pile des nom de menus de la fenetre nmfen
+c    in:
+c     nmfen = nom de la fenetre
+c         n = nombre maxi de noms a renvoyer
+c    out:
+c     nommn = ensemble des noms des menus empiles sous la fenetre nommn
+c      lnm  = ensembles des nombre de caracteres des noms des menus
+c       n   = nombre de noms de menus empiles sous la fenetre nommn
+       include 'menus.ins'
+c===================================================================
+
+
+
+      SUBROUTINE LIRMN(NFIC,NAMFIC)
+c     lit un fichier asci de description de menus
+      integer nfic
+      character*(*) namfic
+c     en in:
+c         nfic = etiquette logique de lecture
+c       namfic = nom du fichier
+       include 'menus.ins'
+       external long,ptccod
+       integer long,ptccod
+

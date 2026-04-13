@@ -1,0 +1,110 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Définition du terminal et de la surface d'entrée</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Définition du terminal et de la surface d'entrée">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1572 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1578 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1580 HREF="node87.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1582 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1583 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node86.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node86.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node86.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1581 HREF="node87.html">6.2 sous-programmes d'interaction</A>
+<B>Sup.: </B> <A NAME=tex2html1579 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B> Préc.: </B> <A NAME=tex2html1573 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05610000000000000000> Définition du terminal et de la surface d'entrée</A></H1>
+<P>
+  Comme pour la sortie, il faut, la aussi, déclarer le terminal d'entrée :
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE DEVICI(N, PARAM)
+      INTEGER N, PARAM(2)
+</PRE>
+<P>
+ Sélectionne le<A NAME=3046>&#160;</A> terminal d'entrée N comme terminal actif.
+ PARAM est un paramètre supplémentaire pour le terminal d'entrée. 
+ Par exemple il peut définir le type de mire que l'on peut déplacer sur l'écran 
+(0, 1 ou 2).   <P>
+ Dans le cas d'une initialisation<A NAME=3047>&#160;</A> par DEFDEV, DEVICI est automatiquement appelé.  <P>
+<P>
+<P>
+<P>
+ La surface d'entrée utilisée pour l'entrée des coordonnées est a priori distincte de la
+surface de visualisation. Une tablette graphique, par exemple, possède généralement 
+des dimensions différentes de celles de l'écran utilisé, et il n'est pas évident qu'on 
+désire les faire se correspondre exactement.
+ C'est pourquoi FORTRAN 3D permet de définir comme pour la sortie graphique, un cadre
+sur la surface d'entrée et un masque dans l'espace utilisateur correspondant.  <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE FENTRI(XMIN, XMAX, YMIN, YMAX)
+      REAL XMIN, XMAX, YMIN, YMAX
+</PRE>
+<P>
+ Définit un<A NAME=3048>&#160;</A> cadre sur la surface<A NAME=3049>&#160;</A> d'entrée dont les coordonnées du coin bas gauche sont
+(XMIN, YMIN)  et celle du coin haut droit (XMAX, YMAX). Il est assez fréquent que les 
+dimensions de FENTRI et de FENTR2 soient les mêmes pour des raisons qui se revéleront 
+dans les sous-programmes suivants.
+ Ces coordonnées sont exprimées en centimètres.  <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE MASQUI(XMIN, XMAX, YMIN, YMAX)
+      REAL XMIN, XMAX, YMIN, YMAX
+</PRE>
+<P>
+ Définit un<A NAME=3050>&#160;</A> masque<A NAME=3051>&#160;</A> dans l'espace utilisateur correspondant au cadre défini par FENTRI.
+ Le coin bas gauche du cadre est donné par (XMIN, YMIN) et le coin haut droit par
+(XMAX, YMAX). La aussi, comme pour le sous-programme MASQU2, le choix du système d'unités 
+pour exprimer le masque dépend de l'utilisateur. Il est assez fréquent que les 
+dimensions de MASQUI et de MASQU2 soient les mêmes pour des raisons qui se revèleront 
+dans les sous-programmes suivants.  <P>
+<P>
+<P>
+<P>
+  Il existe des sous-programmes d'interrogation permettant à l'utilisateur d'adapter au 
+mieux les dimensions des masques et fenêtres. <P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1572 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1578 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1580 HREF="node87.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1582 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1583 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node86.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node86.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node86.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1581 HREF="node87.html">6.2 sous-programmes d'interaction</A>
+<B>Sup.: </B> <A NAME=tex2html1579 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B> Préc.: </B> <A NAME=tex2html1573 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

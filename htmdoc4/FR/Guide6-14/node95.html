@@ -1,0 +1,262 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>7.6 Manipulations de matrices et vecteurs</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="7.6 Manipulations de matrices et vecteurs">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1687 HREF="node94.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1693 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1695 HREF="node96.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1697 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1698 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node95.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node95.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node95.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1696 HREF="node96.html">7.7 Tris et dichotomies</A>
+<B>Sup.: </B> <A NAME=tex2html1694 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1688 HREF="node94.html">7.5 Conversions</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05760000000000000000>7.6 Manipulations de matrices et vecteurs</A></H1>
+<P>
+<PRE>      SUBROUTINE NRMVCT(V1, V)
+      REAL V1(3), V(3)
+</PRE>
+<P>
+ Normalisation du<A NAME=3134>&#160;</A> vecteur V1 :  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif">       <P>
+<P>
+<PRE>      SUBROUTINE PRDVCT(V1, V2, V)
+      REAL V1(3), V2(3), V(3)
+</PRE>
+<P>
+ Produit vectoriel<A NAME=3136>&#160;</A> :  <b>     V=V1*V2    </b>      <P>
+<P>
+<PRE>       REAL FUNCTION PRDSCL(V1, V2)
+       REAL V1(3), V2(3)
+</PRE>
+<P>
+ Produit scalaire<A NAME=3137>&#160;</A> :   <b>  PRDSCL=V1.V2  </b>          <P>
+<P>
+<PRE>      REAL FUNCTION PRDMXT(V1, V2, V3) 
+      REAL V1(3), V2(3), V3(3)
+      EXTERNAL PRDSCL
+      REAL PRDSCL
+</PRE>
+<P>
+ Produit mixte<A NAME=3138>&#160;</A> :      <b>  PRDMXT=V1.(V2*V3) </b>        <P>
+<P>
+<PRE>      SUBROUTINE  NORMAL(CC)
+      REAL CC(4)
+</PRE>
+<P>
+ Convertit les<A NAME=3139>&#160;</A> CC(1:4), en coordonnées homogènes, en coordonnées normales.
+ (c'est-à-dire telles que  CC(4) = 1.).        <P>
+<P>
+ <P>
+<P>
+ L'appel des sous-programmes permettant les transformations dans l'espace tridimensionnel
+déclenche un processus de calcul d'une  matrice, correspondant à l'application linéaire 
+associée à la transformation.   <P>
+ D'autres sous-programmes permettent le calcul du clipping (voir masques et fenêtres). 
+ Généralement l'utilisateur n'a pas à s'occuper de ces sous-programmes. Cependant pour 
+certains calculs (pas forcémment graphiques !) il est possible d'utiliser 
+avantageusement ces procédures d'un intérêt pratique. <P>
+<P>
+<P>
+<P>
+ Il est cependant nécessaire de préciser certaines notions.  <P>
+<P>
+ Les procédures internes de FORTRAN 3D manipulent une matrice 4*4 de type réel, que nous
+appelerons MAT(4, 4) par la suite, telle qu'une sous matrice 3*3 extraite de celle-ci 
+représente la rotation et un vecteur placé en dernière colonne représente 
+la translation.
+Le coin inférieur droit de la matrice contient le nombre 1. et les trois premiers
+éléments de la dernière lignes sont nuls : <P>
+<P>
+<PRE> 
+    MAT(1:3, 1:3)   ---&gt; Rotation                |  R  R  R  T  |
+    MAT(1:3,  4 )   ---&gt; Translation             |  R  R  R  T  |
+                                                 |  R  R  R  T  |
+    MAT(4, 1:4)     ---&gt; Affine                  |  0  0  0  1. |
+</PRE>
+<P>
+ Avant toute opération il faut initialiser MAT à la matrice unité. L'appel séquentiel
+des  procédures  de  transformation  multiplie la  matrice  en cours par la  matrice 
+correspondant à la transformation demandée. A la fin des opérations la matrice contient
+le résultat de toutes les opérations effectuées.  <P>
+<P>
+<PRE>      SUBROUTINE MATUNI(MAT)
+      REAL MAT(4, 4)
+</PRE>
+<P>
+ Renvoie dans MAT une<A NAME=3140>&#160;</A> matrice unité. L'appel de cette procédure est obligatoire avant 
+l'utilisation des sous-programmes qui suivent. <P>
+<P>
+<PRE>      SUBROUTINE LDMAT(MAT)
+      REAL MAT(4, 4)
+</PRE>
+<P>
+ Renvoie dans MAT la<A NAME=3141>&#160;</A> matrice du niveau de pile courant. Cette procédure peut remplacer 
+la précédante si on désire effectuer des transformations relatives au niveau actuel 
+des opérations en cours, au lieu de partir de l'identitée. <P>
+<P>
+<PRE>      SUBROUTINE PRDMAT(MAT1, MAT)
+      REAL MAT1, MAT
+</PRE>
+<P>
+ Renvoie dans MAT le<A NAME=3142>&#160;</A> produit matriciel : <b>  MAT = MAT1 * MAT </b>   <P>
+<P>
+<PRE>      SUBROUTINE TRSFO1(P, MAT)
+      REAL P(4), MAT(4, 4)
+</PRE>
+<P>
+ Renvoie dans le<A NAME=3143>&#160;</A> vecteur P le produit :  <b>  P = P*MAT  </b>.
+   Après transformation P est en coordonnées homogènes.   <P>
+<P>
+<PRE>      SUBROUTINE INVMAT(MAT, MAT1)
+      REAL MAT(4, 4), MAT1(4, 4)
+</PRE>
+<P>
+ Renvoie dans MAT1 l'inverse de<A NAME=3144>&#160;</A> MAT calculée par la méthode de Gauss-Jordan 
+(pivot maximum).  <P>
+<P>
+<PRE>      SUBROUTINE TRSLL(A, B, C, MAT)
+      REAL A, B, C, MAT(4, 4)
+</PRE>
+<P>
+ La translation est<A NAME=3145>&#160;</A> définie par: <b> X = X + A </b>, <b> Y = Y + B </b> et <b> Z = Z + C </b>.
+ Calcule une matrice de translation M1, puis renvoie dans MAT le produit matriciel : <b>  MAT = M1 * MAT  </b> <P>
+<P>
+<PRE>      SUBROUTINE ROTT(I, BETA, MAT)
+      INTEGER I
+      REAL BETA, MAT(4, 4)
+</PRE>
+<P>
+ Calcule une matrice de<A NAME=3146>&#160;</A> rotation M1 d'un angle BETA autour d'un axe défini par la valeur 
+de I :  I=1 axe OX,   I=2 axe OY ou   I=3 axe OZ <P>
+ puis renvoie dans MAT le produit matriciel : <b>   MAT = M1 * MAT </b> <P>
+<P>
+<PRE>      SUBROUTINE SCALEE(A, B, C, MAT)
+      REAL A, B, C, MAT(4, 4)
+</PRE>
+<P>
+ Mise à l'échelle<A NAME=3147>&#160;</A>:  <b> X = A * X </b>,   <b> Y = B * Y </b> et  <b> Z = C * Z</b>     <P>
+ Calcule une matrice de mise à l'échelle M1, puis renvoie dans MAT le produit matriciel :
+     <b> MAT = M1 * MAT  </b> <P>
+<P>
+<PRE>      SUBROUTINE SHEARR(A, B, C, MAT)
+      REAL A, B, C, MAT(4, 4)
+</PRE>
+<P>
+ Définit une<A NAME=3148>&#160;</A> matrice de cisaillement. C'est-à-dire la transformation suivante :
+     <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img120.gif"><b> =   X + B*Y + C*Z  </b>,
+     <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img121.gif"><b> = A*X +   Y + C*Z  </b>
+     et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img122.gif"><b> = A*X + B*Y +   Z  </b>   <P>
+ Puis renvoie dans MAT le produit matriciel :
+    <b>  MAT = M1 * MAT  </b> <P>
+<P>
+<PRE>      SUBROUTINE REPERR(XO, YO, ZO, XR, YR, ZR, IVERTI, MAT)
+      REAL XO, YO, ZO, XR, YR, ZR, MAT(4, 4)
+      INTEGER IVERTI
+</PRE>
+<P>
+  (XO, YO, ZO)  est la<A NAME=3149>&#160;</A> position de l'observateur dans le repère de l'objet.   <P> 
+<P>
+  (XR, YR, ZR)  représente les coordonnées du point regardé dans le même repère.    <P>
+<P>
+<P>
+  IVERTI  est la verticale du repère initial    <P>
+<P>
+<P>
+    IVERTI = 1   OX verticale     <P>
+<P>
+<P>
+    IVERTI = 2   OY verticale     <P>
+<P>
+<P>
+    IVERTI = 3   OZ verticale     <P>
+<P>
+<P>
+  On peut alors associer à l'observateur un repère local tel qu'il soit placé à l'origine
+de celui-ci, regardant dans la direction de Z négatifs (position normalisée).  <P>
+<P>
+Ce sous-programme calcule la matrice de cette transformation, M1, puis renvoie dans MAT
+ le produit matriciel :   <b> MAT = M1 * MAT  </b>  <P>
+<P>
+Voir aussi le sous-programme NRMLST.   <P>
+<P>
+<PRE>      SUBROUTINE ROTAXX(PX, PY, PZ, VX, VY, VZ, THETA, MAT)
+      REAL PX, PY, PZ, VX, VY, VZ, THETA, MAT(4, 4)
+</PRE>
+<P>
+ Calcule une matrice de<A NAME=3150>&#160;</A> rotation d'un angle THETA radians autour de l'axe défini par le 
+vecteur d'origine (PX, PY, PZ) et de composantes (VX, VY, VZ), puis renvoie dans 
+MAT le produit matriciel : <b>  MAT = M1 * MAT  </b>    <P>
+Correspond au sous-programme ROTAXE.     <P>
+<P>
+<PRE>      SUBROUTINE SYMTRR(I, J, MAT)
+      REAL MAT(4, 4)
+      INTEGER I, J
+</PRE>
+<P>
+ Voir le<A NAME=3151>&#160;</A> sous-programme SYMTRI.   <P>
+<P>
+    I=1  symétrie par rapport à l'origine       <P>
+<P>
+<P>
+    I=2  symétrie par rapport au plan : J=1  xoy , J=2  yoz , J=3  zox   <P>
+<P>
+<P>
+    I=3  symétrie par rapport à l'axe  : J=1   ox , J=2  oy  , J=3  oz    <P>
+<P>
+<P>
+ Calcule une matrice M1 de symétrie, puis renvoie dans MAT le produit matriciel :
+              <b>    MAT = M1 * MAT  </b>  <P>
+<P>
+<PRE>      SUBROUTINE POS3DD(P1, P2, P3, Q1, Q2, Q3, MAT)
+      REAL P1(3), P2(3), P3(3), Q1(3), Q2(3), Q3(3), MAT(4, 4)
+</PRE>
+<P>
+  Crée MAT matrice qui<A NAME=3152>&#160;</A> positionne l'objet défini par P1, P2, P3 sur Q1, Q2, Q3. Voir le 
+sous-programme POS3D.   <P>
+ Calcule une matrice M1 de transformation, puis renvoie dans MAT le produit matriciel:
+               <b>   MAT = M1 * MAT  </b>    <P>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1687 HREF="node94.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1693 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1695 HREF="node96.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1697 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1698 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node95.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node95.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node95.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1696 HREF="node96.html">7.7 Tris et dichotomies</A>
+<B>Sup.: </B> <A NAME=tex2html1694 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1688 HREF="node94.html">7.5 Conversions</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

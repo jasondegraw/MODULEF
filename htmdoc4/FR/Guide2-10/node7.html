@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.2 Les niveaux d'utilisation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.2 Les niveaux d'utilisation">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html503 HREF="node6.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html509 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html511 HREF="node8.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html513 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html514 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node7.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node7.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node7.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html512 HREF="node8.html">1.3 Format libre</A>
+<B>Sup.: </B> <A NAME=tex2html510 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html504 HREF="node6.html">1.1 Introduction</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03120000000000000000>1.2 Les niveaux d'utilisation</A></H1>
+
+<A NAME=422>&#160;</A>
+<A NAME=part1niv>&#160;</A>
+<P>
+Le logiciel Modulef est formé d'un ensemble de couches successives
+(figure <A HREF="node7.html#part1nivfig">1.1</A>).
+De même que le langage Fortran constitue une
+couche de plus haut niveau que le langage machine, Modulef comprend
+quatre couches situées au-dessus de Fortran (ceci est présenté
+également dans [<A HREF="node57.html#guide1"><A NAME=tex2html162 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>], section 2.2).
+Les couches de plus haut niveau sont les plus simples
+d'emploi, mais il est nécessaire de recourir aux couches de
+plus bas niveau pour traiter certains problèmes.
+<P>
+<P><A NAME=839>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif">
+<BR><STRONG>Figure 1.1:</STRONG> Niveaux d'utilisation<A NAME=part1nivfig>&#160;</A><BR>
+<P>
+<P>
+<P>
+Ainsi, l'utilisateur peut se placer dans l'une des situations
+suivantes, classées ici par ordre de complexité
+croissante (des couches les plus hautes vers
+les couches les plus basses) :
+<P>
+  <UL><LI> <em> activer une boîte noire</em>,
+    <LI> écrire (ou modifier) une boîte noire,
+          c'est-à-dire <em> activer des processeurs</em>,
+    <LI> écrire (ou modifier) un processeur,
+          c'est-à-dire <em> appeler des modules</em>,
+    <LI> écrire (ou modifier) un module,
+          c'est-à-dire <em> appeler des algorithmes
+          et des utilitaires)</em>.
+  </UL>
+<P>
+Ces quatre situations sont décrites ci-dessous.
+<P>
+<H2><A NAME=SECTION03121000000000000000> Niveau supérieur : ``activer une boîte noire''</A></H2>
+<P>
+Le but des boîtes noires est de masquer certains détails de Modulef.
+Elles traitent le plus souvent des problèmes très spécifiques et ne
+font donc pas partie de la version standard de Modulef. Citons
+cependant deux exceptions, à vocation plus générale :
+<P>
+  <DL COMPACT><DT>DOMINO
+<DD> [<A HREF="node57.html#Avignon90">Hassim-Laug 1990</A>]
+          est un système à base de
+          connaissances écrit en LE-LISP et  couplé avec la
+          bibliothèque Modulef.
+          Il guide l'utilisateur durant la
+          spécification de son
+          problème, active automatiquement les processeurs adéquats,
+          et contrôle leur exécution.
+          <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Le logiciel DOMINO est mis à disposition par
+          le service VRI de l'INRIA.)</I></FONT>
+    <DT>TOUTXX
+<DD>
+          permet d'activer les processeurs usuels de Modulef
+          via un menu. En fait, ce dernier type d'utilisation
+          masque très peu le niveau immédiatement inférieur,
+          décrit ci-après.
+          <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Le processeur TOUTXX
+          fait partie du source Modulef.)</I></FONT>
+<P>
+ </DL><H2><A NAME=SECTION03122000000000000000>1.2.2 Niveau ``activer des processeurs''</A></H2>
+<P>
+<A NAME=part1actiproc>&#160;</A>
+<P>
+Ce niveau représente l'utilisation la plus habituelle de Modulef,
+qui consiste à activer des processeurs les uns à la suite des
+autres (<em> enchaîner</em> des processeurs).
+<P>
+En pratique, activer un processeur revient à exécuter un programme
+en deux temps : une première phase prépare un ensemble de données
+de façon interactive, tandis que la deuxième phase effectue les
+calculs proprement dits, sans intervention de l'utilisateur.
+<P>
+Chaque processeur réalise une tâche bien déterminée, comme par
+exemple la construction d'un maillage, la spécification des
+conditions aux limites, le calcul de la solution
+d'un système linéaire, etc.
+<P>
+Si certaines fonctionnalités ne sont pas disponibles, l'utilisateur
+doit modifier lui-même un processeur existant, voire même créer un
+nouveau processeur : ce travail consiste à appeler des
+<em> modules</em> (section suivante).
+<P>
+<H2><A NAME=SECTION03123000000000000000>1.2.3 Niveau ``appeler des modules''</A></H2>
+<P>
+Pour un utilisateur qui désire appeler des modules, Modulef
+ressemble à une bibliothèque classique de sous-programmes Fortran.
+Par exemple, l'appel du module <tt> THELAS</tt> s'écrit :
+<P>
+<tt> CALL THELAS(M, M, M, NFMAIL, NIMAIL, NFCOOR, NICOOR, ...)</tt>
+<P>
+<P>
+Cependant, certains paramètres de ces sous-programmes
+jouent un rôle bien particulier :
+<P>
+  <UL><LI> Le super-tableau<A NAME=474>&#160;</A> <tt> M</tt>, nécessaire
+          aux tableaux dynamiques. Ce super-tableau est souvent
+          demandé en paramètre plusieurs fois, car il est
+          utilisé dans le module avec des types différents
+          (<tt> INTEGER</tt>, <tt> REAL</tt>, <tt> DOUBLE PRECISION</tt>).
+          Des indications sur
+          la déclaration de ce super-tableau sont fournies
+          section <A HREF="node10.html#part1dyn">1.5</A>.
+    <LI> Les Structures de Données (SD), qui permettent
+          aux modules de se communiquer des résultats.
+          Chaque SD est désignée  par deux entiers
+          <tt> NFtysd</tt>, <tt> NItysd</tt>,
+          où <tt> tysd</tt> est le type de la SD
+          (section <A HREF="node11.html#part1sd">1.6</A>).
+  </UL><H2><A NAME=SECTION03124000000000000000> Niveau inférieur : ``appeler des algorithmes et des utilitaires''</A></H2>
+
+<A NAME=486>&#160;</A>
+<A NAME=487>&#160;</A>
+<P>
+Un module est un sous-programme écrit selon des
+normes et des conventions précisées dans ce guide
+(section <A HREF="node12.html#part1mod">1.7</A>).
+Notamment, un module appelle :
+<P>
+  <UL><LI> des utilitaires de gestion des SD et des tableaux
+          dynamiques,
+    <LI> des algorithmes numériques, écrits indépendamment des
+          utilitaires précédents.
+  </UL>
+<P>
+<P>
+A tous ces niveaux, l'utilisateur doit avoir la possibilité
+de fournir simplement des données,
+d'où la notion de <em> format libre</em> :
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html503 HREF="node6.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html509 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html511 HREF="node8.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html513 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html514 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node7.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node7.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node7.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html512 HREF="node8.html">1.3 Format libre</A>
+<B>Sup.: </B> <A NAME=tex2html510 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html504 HREF="node6.html">1.1 Introduction</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

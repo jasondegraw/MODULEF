@@ -1,0 +1,23 @@
+      SUBROUTINE RECMIX(M,NZMAIL,IMIXTE)
+      DIMENSION M(*),NZMAIL(3,*)
+      PARAMETER (NBMIXT = 6)
+      CHARACTER*9 LISTE(NBMIXT),NOMELE,CHAR4*4
+      DATA LISTE/'TRIA MT10','TRIA MT21','QUAD MQ10','QUAD MQ21',
+     +           'TETR M3T1','HEXA M3H1'/
+      IMIXTE = 0
+      IAMAI2 = NZMAIL(2,3)
+      IAMAIB = NZMAIL(2,12)
+      NTYELM = M(IAMAI2 + 2)
+      DO 10 J = 1 , NTYELM
+        K1 = M(IAMAIB + 4 * J - 3)
+        K2 = M(IAMAIB + 4 * J - 2)
+        NOMELE = CHAR4(K1)//' '//CHAR4(K2)
+        DO 11 I = 1 , NBMIXT
+          IF (LISTE(I) .EQ. NOMELE) THEN
+C
+C      PRESENCE D'ELEMENTS MIXTES
+            IMIXTE = IMIXTE + 1
+          ENDIF
+   11   CONTINUE
+   10 CONTINUE
+      END

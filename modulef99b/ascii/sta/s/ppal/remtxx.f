@@ -1,0 +1,7 @@
+      PROGRAM REMTXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('REMTXX')
+      CALL INITIS(M,LM,0,0)
+      CALL REMTEW(M)
+      END

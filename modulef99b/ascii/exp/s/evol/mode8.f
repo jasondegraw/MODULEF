@@ -1,0 +1,111 @@
+      SUBROUTINE MODE8(A,B,C,D,U0,U1,XI,F,MUA,N4,NDL,NVALPR,NPT,
+     +                 NDSM,DT,SOS,T1,T2,NFBS)
+C **************************************************
+C             SOUS PROGRAMME MODE8
+C **************************************************
+C   BUT:RESOLUTION D UN PROBLEME D EVOLUTION GENERALISE
+C       PAR LA METHODE DE SUPERPOSITION DES MODES DE
+C       FREQUENCE PROPRES
+C       INTEGRATION NUMERIQUE PAR LA FORMULE DE SIMPSON
+C       SECONDS MEMBRES PROPORTIONNELS
+C **************************************************
+C   PROGRAMMEUR:HERMELINE
+C **************************************************
+C     A:MATRICE DE MASSE STOCKEE SOUS FORME PROFIL
+C     B:TABLEAU A DOUBLE ENTREE OU SONT STOCKES LES SECONDS
+C       MEMBRES
+C     C:TABLEAU DES VALEURS PROPRES
+C     D:TABLEAU A DOUBLE ENTREE OU SONT STOCKEES LES
+C       COMPOSANTES DES VECTEURS PROPRES SUR LA BASE DES
+C       ELEMENTS FINIS
+C    U0:TABLEAU A DOUBLE ENTREE OU SONT STOCKEES LES SOLUTIONS
+C       AU TEMPS T=0 POUR CHAQUE CAS DE CHARGE
+C    U1:TABLEAU A DOUBLE ENTREE OU SONT STOCKEES LES DERIVEES DES
+C        SOLUTIONS AU TEMPS T=0 POUR CHAQUE CAS DE CHARGE
+C    XI:TABLEAU DES COEFFICIENTS D AMORTISSEMENT POUR
+C       CHAQUE MODE DE FREQUENCE PROPRE
+C     F:VALEURS DE LA FONCTION DU TEMPS
+C   MUA:TABLEAU POINTEUR SUR LES COEFFICIENTS DIAGONAUX DE
+C       LA MATRICE DE MASSE
+C    N4:OPTION POUR LE NOMBRE DE SOLUTIONS
+C   NDL:NOMBRE DE DEGRES DE LIBERTE
+C NVALPR:NOMBRE DE VALEURS PROPRES PRISES EN COMPTE
+C   NPT:NOMBRE DE PAS DE TEMPS
+C  NDSM:NOMBRE DE CAS DE CHARGE
+C    DT:VALEUR DU PAS DE TEMPS
+C   SOS:TABLEAU DE TRAVAIL
+C    T1:TABLEAU DE TRAVAIL
+C    T2:TABLEAU DE TRAVAIL
+C  NFBS:NUMERO DU FICHIER DE SORTIE DES SOLUTIONS
+C **************************************************
+      DIMENSION A(*),B(NDSM,*),C(NVALPR),D(NDL,*),U0(NDL,NDSM),
+     +   U1(NDL,NDSM),XI(NVALPR),F(*),MUA(*),SOS(NVALPR,*),
+     +   T1(NDL),T2(NDL)
+      DO 111 I=1,NVALPR
+        C(I)=SQRT(C(I))*XI(I)*DT
+  111 XI(I)=C(I)*SQRT(1-XI(I)*XI(I))/(XI(I)*DT)
+      IF(N4) 110,110,120
+C       **************************************************
+C       SOLUTION AU DERNIER PAS DE TEMPS
+C       **************************************************
+  110   DO 12 II=1,NDSM
+          CALL APBEBR(1,MUA,A,U0(1,II),1,NDL,T1)
+          CALL APBEBR(1,MUA,A,U1(1,II),1,NDL,T2)
+          DO 10 I=1,NVALPR
+            VA=XI(I)*DT
+            UU=0
+            VV=0
+            FF=0
+            DO 13 J=1,NDL
+              UU=UU+D(J,I)*T1(J)
+              VV=VV+D(J,I)*T2(J)
+   13       FF=FF+D(J,I)*B(II,J)
+            V1=FF*DT
+            V2=EXP(-NPT*C(I))
+            V3=V2*((VV+UU*C(I)/DT-V1*F(1)/2.)*SIN(NPT*VA)
+     +      /XI(I)+UU*COS(NPT*VA))
+            R=F(1)*SIN(NPT*VA)
+            S=0
+            DO 14 J=1,NPT
+              R=R+F(2*J+1)*EXP(J*C(I))*SIN((NPT-J)*VA)
+   14       S=S+F(2*J)*EXP((J-0.5)*C(I))*SIN((NPT-J+0.5)*VA)
+   10     SOS(I,1)=V3+V2*V1*(R+2.*S)/(3.*XI(I))
+          CALL MUMV(D,SOS(1,1),NDL,NVALPR,U0(1,II))
+          WRITE (NFBS) NDL,(U0(I,II),I=1,NDL)
+   12   CONTINUE
+      RETURN
+C **************************************************
+C   SOLUTION A CHAQUE PAS DE TEMPS
+C **************************************************
+  120 DO 22 II=1,NDSM
+      CALL APBEBR(1,MUA,A,U0(1,II),1,NDL,T1)
+      CALL APBEBR(1,MUA,A,U1(1,II),1,NDL,T2)
+      DO 20 I=1,NVALPR
+      VA=XI(I)*DT
+      UU=0
+      VV=0
+      FF=0
+      DO 23 J=1,NDL
+      UU=UU+D(J,I)*T1(J)
+      VV=VV+D(J,I)*T2(J)
+   23 FF=FF+D(J,I)*B(II,J)
+      V1=FF*DT
+      V2=(VV+UU*C(I)/DT-V1*F(1)/6.)/XI(I)
+      DO 24 J=1,NPT
+      V3=EXP(-J*C(I))
+      V4=SIN(J*VA)
+      V5=UU*COS(J*VA)
+      R=F(1)*V4
+      S=0
+      DO 25 K=1,J
+      R=R+F(2*K+1)*EXP(K*C(I))*SIN((J-K)*VA)
+      S=S+F(2*K)*EXP((K-0.5)*C(I))*SIN((J-K+0.5)*VA)
+   25 CONTINUE
+   24 SOS(I,J)=V3*(V2*V4+V5+V1*(R+2.*S)/(3.*XI(I)))
+   20 CONTINUE
+      DO 107 J=1,NPT
+      CALL MUMV(D,SOS(1,J),NDL,NVALPR,U0(1,II))
+      WRITE (NFBS) NDL,(U0(I,II),I=1,NDL)
+  107 CONTINUE
+   22 CONTINUE
+      END

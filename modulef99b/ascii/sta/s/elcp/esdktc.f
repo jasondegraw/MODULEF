@@ -1,0 +1,275 @@
+      SUBROUTINE ESDKTC(MM,NOCAL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,SUR,LSUR,
+     &                  ARET,LARET,NOREF,NOTEL,NDSM,BE)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                      S.P. ESDKTC
+C                      -----------
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CALCUL DU SECOND MEMBRE DE L'ELEMENT DE COQUE 'TRIA DKTC'
+C  ---
+C
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C   NOCAL  : 1 AU PREMIER PASSAGE, INITIALISATIONS A FAIRE. 2 SINON
+C   NMMAST : NOMBRE DE MOTS DU TABLEAU RESULTAT
+C   NSTOC  : SON MODE DE STOCKAGE (-1 NON SYMETRIQUE)
+C   NTYTA  : SON TYPE
+C   NINDI  : NOMBRE DE SES INDICES (2 ICI)
+C   X , Y  : TABLEAUX DES COORDONNEES DES POINTS DE L'ELEMENT
+C   SUR    : TABLEAU DONEES PHYSIQUES SURFACIQUES (VALEURS DES CHARGES
+C            AUX POINTS D'INTEGRATION NUMERIQUE)
+C   LSUR   : NOMBRE DE MOTS DU TABLEAU SUR
+C   ARET   : TABLEAU DES VALEURS DES CHARGES AUX POINTS D'INTEGATION
+C            NUMERIQUE DE CHAQUE ARETE (SCHEMA : GAUSS POUR N = 3)
+C   LARET  : NOMBRE DE MOTS DU TABLEAU ARET
+C   NOREF  : NUMEROS DE REFERENCE DES ARETES
+C   NOTEL =  3 : SCHEMA D'INTEGRATION EXACT POUR LES POLYNOMES DEGRE 2
+C   NOTEL =  6 : SCHEMA D'INTEGRATION EXACT POUR LES POLYNOMES DEGRE 4
+C   NOTEL = 12 : SCHEMA D'INTEGRATION EXACT POUR LES POLYNOMES DEGRE 6
+C   NDSM   : NOMBRE DE CAS DE CHARGE
+C
+C  PARAMETRE DE SORTIE :
+C  -------------------
+C   BE     : TABLEAU DES SECONDS MEMBRES ( BE(NDSM,21) )
+C
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : PILAR MATO (SANTIAGO DE COMPOSTELA) 
+C                * INRIA, AOUT 1986 *
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+      DOUBLE PRECISION BE(NDSM,21),SUR(NDSM,72),ARET(NDSM,27),
+     &       X21,X31,Y21,Y31,DELTA,BG,DA2,DKV1,DKV2,DKV3,CB,POIDS,
+     &       DLAM2,DLAM3,PHI,RA,ACON,BMIX,PVEC,GLAM,GM,ACOV(3,3),
+     &       BCOV(3),GAUSS(6),XI,YI,F(13),COE,COE1,COE2,COE3,POID(3),
+     &       BNOY(34),XX(6),BLOC1(6),BLOC2(6),BLOC3(9),X23,Y23,DF1,
+     &       DF2,XL,YL,DGAM(3),COB(3)
+      DIMENSION X(3),Y(3),NPERMU(21),NOREF(3),MM(*)
+      COMMON/THELA0/INDV,INDS,INDL,INDP,X21,X31,Y21,Y31,DELTA,
+     &              BG(2,3),DA2(6,6),DKV1(6,22),DKV2(6,22),
+     &              DKV3(9,22),NWW(2)
+      COMMON/GEODI1/CB(3,12),POIDS(12),DLAM2(6,3,12),DLAM3(10,12),
+     &              PHI(3,11,12),RA(12),ACON(3,12),BMIX(4,12),
+     &              PVEC(3,12),GLAM(4,13,12),GM(4,13,12)
+C
+C     POINTS ET POIDS SUR  ^-1,1^  (GAUSS POUR N = 3)
+C
+      DATA GAUSS/ -.774596669241483D0,0.D0,.774596669241483D0,
+     &.555555555555556D0,.888888888888889D0,.555555555555556D0/
+C
+      DATA NPERMU/1,6,11,18,20,16,2,7,12,19,21,17,3,8,13,4,9,14,5,
+     &            10,15/
+C
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C      NMMAST = 42 * NDSM
+      NMMAST = 21 * NDSM * NBREMO
+      NSTOC  = - 1
+C
+      IF (NOCAL-1) 1, 1, 2
+    1 NINDI  = 2
+C      LSUR   = NBREMO * NDSM * 6 * NOTEL
+      LSUR   = NBREMO * NDSM * 6 * 12
+C      LARET  = NBREMO * NDSM * 3 * 3
+      LARET  = NBREMO * NDSM * 3 * 3 
+      RETURN
+CP
+    2 IF (INDS) 3, 3, 4
+    3 X21 = X(2) - X(1)
+      X31 = X(3) - X(1)
+      Y21 = Y(2) - Y(1)
+      Y31 = Y(3) - Y(1)
+      DELTA = X21 * Y31 - X31 * Y21
+C
+C     ON RECUPERE LA MATRICE  ^ B ^
+C                               21*34
+      CALL CDBIJC(X,Y)
+C
+C     REMPLIR LE COMMON GEODIF (GEOMETRIE DIFFERENTIELLE)
+C     BOUCLE SUR LES NOEUDS D'INTEGRATION
+C
+      NOP   = 0
+C
+      DO 5 IN = 1, NOTEL
+C
+C     ON RECUPERE LE POIDS ET LES COORDONNEES BARYC. DU IN-EME NOEUD
+C
+        IF (NOTEL-6) 6, 7, 8
+    6   CALL INTEG3(CB(1,IN),POIDS(IN),IN)
+        GO TO 9
+    7   CALL INTEG6(CB(1,IN),POIDS(IN),IN)
+        GO TO 9
+    8   CALL INTEG2(CB(1,IN),POIDS(IN),IN)
+C
+    9   POIDS(IN) = .5D0 * POIDS(IN) * DABS(DELTA)
+C
+C       ON RECUPERE LA MATRICE  ^ LAMBD ^   PAR BLOCS :
+C                                     34*13
+C         ^ DLAM2 ^  ,  ^ DLAM3 ^
+C                6*3          10*1
+C
+        CALL CDLAMC(CB(1,IN),DLAM2(1,1,IN),DLAM3(1,IN))
+C
+C       ON RECUPERE LA CARTE
+C
+        XI  = CB(1,IN) * X(1) + CB(2,IN) * X(2) + CB(3,IN) * X(3)
+        YI  = CB(1,IN) * Y(1) + CB(2,IN) * Y(2) + CB(3,IN) * Y(3)
+        CALL CARTFI(XI,YI,PHI(1,1,IN),NOP)
+C
+C       ON RECUPERE LA GEOMETRIE DIFFERENTIELLE
+C
+        CALL CALGEC(PHI(1,1,IN),RA(IN),ACON(1,IN),BMIX(1,IN),
+     &              PVEC(1,IN),GLAM(1,1,IN),GM(1,1,IN),ACOV,BCOV,NOP)
+    5 CONTINUE
+C
+      INDS = 2
+C
+    4 CONTINUE
+C
+C     BOUCLE SUR LES NDSM CAS DE CHARGES
+C
+      DO 15  K = 1, NDSM
+C
+C     CONTRIBUTIONS SURFACIQUES AUX POINTS D'INTEGRATION NUMERIQUE
+C     POUR LE K-EM CAS DE CHARGE
+C
+      DO 16 IN = 1, NOTEL
+             J = 6 * (IN-1)
+C
+           CALL AZEROD(13,1,1,F)
+C
+C     CONTRIBUTION DES COMPOSANTES DE F DANS LE REPERE GLOBAL
+C
+      DO 17 I = 1, 3
+C
+      COE  = SUR(K,I+J)
+C
+      IF (COE .EQ. 0.D0) GO TO 17
+C
+      COE  = COE * RA(IN) * POIDS(IN)
+C
+      F(1) = F(1) + COE * (ACON(1,IN) * PHI(I,2,IN) +
+     &       ACON(2,IN) * PHI(I,3,IN))
+      F(4) = F(4) + COE * (ACON(2,IN) * PHI(I,2,IN) +
+     &       ACON(3,IN) * PHI(I,3,IN))
+      F(7) = F(7) + COE * PVEC(I,IN)
+   17 CONTINUE
+C
+C     CONTRIBUTION DES COMPOSANTES CONTRAVARIANTES DE F
+C
+      COE1 = SUR(K,4+J)
+      COE2 = SUR(K,5+J)
+      COE3 = SUR(K,6+J)
+C
+      IF (COE1 .EQ. 0.D0) GO TO 20
+      F(1) = F(1) + COE1 * RA(IN) * POIDS(IN)
+   20 IF (COE2 .EQ. 0.D0) GO TO 21
+      F(4) = F(4) + COE2 * RA(IN) * POIDS(IN)
+   21 IF (COE3 .EQ. 0.D0) GO TO 22
+      F(7) = F(7) + COE3 * RA(IN) * POIDS(IN)
+   22 CONTINUE
+C
+C     CALCUL DU NOYAU EN 4 PARTIES
+C
+      IF (IN .EQ. 1) THEN
+           CALL ATB0D(1,3,6,F(1),DLAM2(1,1,IN),BNOY(1))
+           CALL ATB0D(1,3,6,F(4),DLAM2(1,1,IN),BNOY(7))
+           CALL ATB0D(1,1,10,F(7),DLAM3(1,IN),BNOY(13))
+      ELSE
+           CALL ATB1D(1,3,6,F(1),DLAM2(1,1,IN),BNOY(1))
+           CALL ATB1D(1,3,6,F(4),DLAM2(1,1,IN),BNOY(7))
+           CALL ATB1D(1,1,10,F(7),DLAM3(1,IN),BNOY(13))
+      END IF
+   16 CONTINUE
+C
+C     CONTRIBUTION DES ARETES AUX 3 POINTS D'INTEGRATION NUMERIQUE
+C     POUR LE K-EM CAS DE CHARGE
+C
+      DO 25 I = 1, 3
+      IF (NOREF(I)) 26, 25, 26
+   26 X23 = -BG(1,1)
+      Y23 = -BG(2,1)
+        J = MOD(I,3)+1
+      DF1 = X(J) - X(I)
+      DF2 = Y(J) - Y(I)
+C
+C     CONTRIBUTION DU L-EM NOEUD D'INTEG. AU K-EM CAS DE CHARGE
+C
+      DO 28 L = 1, 3
+           CALL AZEROD(13,1,1,F)
+C
+C     X-COORDONNE CARTESIENNE DU L-EM NOEUD D'INTEG. NUMERIQUE
+C     Y-COORDONNE CARTESIENNE DU L-EM NOEUD D'INTEG. NUMERIQUE
+C
+      XL  = DBLE(X(I)) + DF1 * (GAUSS(L) + 1.D0) / 2.D0
+      YL  = DBLE(Y(I)) + DF2 * (GAUSS(L) + 1.D0) / 2.D0
+      NOP   = 1
+      CALL CARTFI(XL,YL,PHI(1,1,L),NOP)
+      CALL CALGEC(PHI(1,1,L),RA,ACON,BMIX,PVEC,GLAM,GM,
+     &            ACOV(1,L),BCOV,NOP)
+      DGAM(L) = ACOV(1,L) * DF1 * DF1 + 2.D0 * ACOV(2,L) * DF2 * DF1
+     &          + ACOV(3,L) * DF2 * DF2
+      DGAM(L) = DSQRT(DGAM(L))
+C
+C     COORDONNES BARYCENTRIQUES DU L-EM NOEUD D'INTEG. NUMERIQUE
+C
+      COB(1) = 1.D0 / DELTA * ( (XL - DBLE(X(2))) * Y23 -
+     &         (YL - DBLE(Y(2))) * X23 )
+      COB(2) = 1.D0 / DELTA * ( (XL - DBLE(X(3))) * Y31 -
+     &         (YL - DBLE(Y(3))) * X31 )
+      COB(3) = 1.D0 / DELTA * (-(XL - DBLE(X(1))) * Y21 +
+     &         (YL - DBLE(Y(1))) * X21 )
+C
+      COE1 = ARET(K , 3*L-2 + 9*(I-1))
+      COE2 = ARET(K , 3*L-1 + 9*(I-1))
+      COE3 = ARET(K , 3*L   + 9*(I-1))
+C
+      POID(L) = DGAM(L) * GAUSS(L+3) / 2.D0
+C
+      IF (COE1 .EQ. 0.D0) GO TO 29
+      F(1) = COE1 * POID(L)
+   29 IF (COE2 .EQ. 0.D0) GO TO 30
+      F(4) = COE2 * POID(L)
+   30 IF (COE3 .EQ. 0.D0) GO TO 31
+      F(7) = COE3 * POID(L)
+   31 CONTINUE
+C
+      CALL CDLAMC(COB(1),DLAM2(1,1,L),DLAM3(1,L))
+C
+           CALL ATB1D(1,3,6,F(1),DLAM2(1,1,L),BNOY(1))
+           CALL ATB1D(1,3,6,F(4),DLAM2(1,1,L),BNOY(7))
+           CALL ATB1D(1,1,10,F(7),DLAM3(1,L),BNOY(13))
+C
+   28 CONTINUE
+   25 CONTINUE
+C
+           CALL AZEROD(12,1,1,BNOY(23))
+C
+C     CALCUL DU SEGOND MEMBRE EN 3 PARTIES
+C
+           CALL ATB0D(1,6,6,BNOY(1),DA2,BLOC1)
+           CALL ATB0D(1,22,6,BNOY(13),DKV1,XX)
+           CALL SOMABD(1,6,BLOC1,XX,BLOC1)
+           CALL AZEROD(6,1,1,XX)
+           CALL ATB0D(1,6,6,BNOY(7),DA2,BLOC2)
+           CALL ATB0D(1,22,6,BNOY(13),DKV2,XX)
+           CALL SOMABD(1,6,BLOC2,XX,BLOC2)
+           CALL ATB0D(1,22,9,BNOY(13),DKV3,BLOC3)
+C
+C     RANGEMENT PAR NOEUD (D.L.) VIA PERMUTATION (NPERMU)
+C
+      DO 35 M = 1, 6
+      M1 = NPERMU(M)
+      M2 = NPERMU(M+6)
+      BE(K,M1) = BLOC1(M)
+      BE(K,M2) = BLOC2(M)
+   35 CONTINUE
+C
+      DO 36 M =1, 9
+      M1 = NPERMU(M+12)
+      BE(K,M1) = BLOC3(M)
+   36 CONTINUE
+C
+C     FIN BOUCLE SUR CAS DE CHARGES
+C
+   15 CONTINUE
+      RETURN
+      END

@@ -1,0 +1,155 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>6.2 sous-programmes d'interaction</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="6.2 sous-programmes d'interaction">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1584 HREF="node86.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1590 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1592 HREF="node88.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1594 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1595 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node87.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node87.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node87.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1593 HREF="node88.html"> Entrée d'une position dans l'espace</A>
+<B>Sup.: </B> <A NAME=tex2html1591 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B> Préc.: </B> <A NAME=tex2html1585 HREF="node86.html"> Définition du terminal et de </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05620000000000000000>6.2 sous-programmes d'interaction</A></H1>
+<P>
+<PRE>      SUBROUTINE GETXY(X, Y)
+      REAL X, Y
+</PRE>
+<P>
+ Retourne dans (X, Y) les<A NAME=3053>&#160;</A> coordonnées du<A NAME=3054>&#160;</A> curseur graphique (visible sur la surface de 
+visualisation sous forme d'une croix ou d'un petit rectangle), exprimées dans l'espace 
+utilisateur, défini par MASQUI et FENTRI.
+ Le système d'unités, dans lequel seront exprimées ces coordonnées, est bien entendu celui défini
+pour MASQUI. <P>
+ Si on choisit de prendre les mêmes dimensions pour MASQUI et MASQU2 et si l'objet visualisé
+ est un objet bidimensionnel alors le couple de coordonnées retourné dans X et Y
+ correspond exactement aux coordonnées réelles de l'objet.  <P>
+ Si pour les mêmes masques l'objet visualisé est tridimensionnel alors les coordonnées 
+obtenues sont celles obtenues sur MASQU2 défini par PRSPCT, celui-ci étant placé sur le
+plan Z = -1. Autrement dit, les vraies coordonnées obtenues sont (X, Y, -1.) exprimées
+dans le système d'unités de l'objet.
+On aura les relations suivantes :
+<P>
+<b>   -TAN(</b><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img2.gif"><b>) </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"><b>  X </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"><b>  TAN(</b><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img2.gif"><b>)  </b>
+<b>   -TAN(</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"><b>)  </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"><b>  Y </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"><b>  TAN(</b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"><b>)   </b>
+<P>
+<PRE>      SUBROUTINE GETXYC(X, Y, IC)
+      REAL X, Y
+      CHARACTER*1 IC
+</PRE>
+<P>
+ Ce sous-programme est identique au<A NAME=3055>&#160;</A> précédent à cette différence près que IC contient le
+caractère correspondant à la touche utilisée pour faire la saisie.
+ En cas de changement de taille de la fenêtre graphique, on reçoit le caractère &quot;resize&quot; 
+( Généralement = char(255)  C.f. key_board.ins )
+ Si une autre fenêtre cache la fenêtre graphique, on reçoit le caractère &quot;redraw&quot; 
+( Généralement = char(254)  C.f. key_board.ins)
+Si le terminal est bien implémenté, on aura généralement la relation suivante :    <P>
+<P>
+  <b>    0 </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"><b> ICHAR(IC) </b><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"><b> 256   </b>
+<P>
+<PRE>      SUBROUTINE STROKE(NMAX, NB, X, Y)
+      INTEGER NMAX, NB
+      REAL X(NMAX), Y(NMAX)
+</PRE>
+<P>
+ Retourne dans les<A NAME=3056>&#160;</A> tableaux X et Y  au maximum NMAX couples de coordonnées définies dans 
+l'espace utilisateur. Le nombre effectif de points entrés est indiqué dans NB. <P>
+<P>
+ Cette fonction correspond à l'entrée d'une courbe point par point (relevé de carte ou
+de schéma).  <P>
+<P>
+<PRE>      SUBROUTINE CSTROK(NMAX, NB, X, Y, DELMIN, DELMAX)
+      INTEGER NMAX, NB
+      REAL X(NMAX), Y(NMAX), DELMIN, DELMAX
+</PRE>
+<P>
+ Retourne dans les<A NAME=3057>&#160;</A> tableaux X et Y  au maximum NMAX couples de coordonnées définies dans 
+l'espace utilisateur. Le nombre effectif de points entrés est indiqué dans NB.  <P>
+<P>
+  DELMIN et DELMAX indiquent respectivement les distances minimum (élimination du bruit)
+et maximum (élimination des erreurs de codage) entre deux points consécutifs.  <P>
+<P>
+ Cette fonction correspond à l'entrée d'une courbe à main levée.  <P>
+<P>
+<PRE>      SUBROUTINE GETEXT(OUTEXT, X, Y, NBCMAX, INTEXT, NBCIN)
+      CHARACTER*(*) OUTEXT, INTEXT
+      INTEGER NBCMAX, NBCIN
+      REAL X, Y
+</PRE>
+<P>
+ Retourne une<A NAME=3058>&#160;</A> chaîne de NBCMAX caractères maximum dans le tableau INTEXT. Le nombre
+effectif de caractères entrés est indiqué dans NBCIN. Un texte initial contenu dans le 
+tableau OUTEXT est préalablement affiché à la position (X, Y) définie sur la surface de 
+visualisation. Le texte initial n'est pas éditable. Si à l'appel NBCIN n'est pas nul,
+on affiche les NBCIN caractères de INTEXT et ceux-ci sont éditables. <P>
+<P>
+ En sortie, (X, Y) est la position du caractère qui suit le dernier caractère imprimé. <P>
+<P>
+<PRE>      SUBROUTINE GETNUM(OUTEXT,X,Y,R,I,B,ITYP,ICONT,MINI,MAXI,MINR,MAXR)
+      CHARACTER*(*)OUTEXT
+      INTEGER I, ITYP, ICONT, MINI, MAXI
+      REAL X, Y, R, MINR, MAXR
+      LOGICAL B
+</PRE>
+<P>
+ Retourne suivant la<A NAME=3059>&#160;</A> valeur de ITYP, soit dans I un nombre entier (ITYP = 0), soit 
+dans R un nombre réel (ITYP = 1), soit dans B une entité logique (ITYP = 2). <P>
+ Eventuellement le texte contenu dans la chaîne de caractères OUTEXT est affiché 
+préalablement à la position (X, Y)  de la surface de visualisation (nom de variable, commentaire...)
+ainsi que la valeur actuelle du nombre. <P>
+ Enfin si ICONT est différent de 0, le nombre entré peut être contraint entre deux 
+limites indiquées suivant le cas par MINI et MAXI pour un nombre entier, et entre MINR 
+et MAXR pour un nombre réel. <P>
+<P>
+<PRE>      SUBROUTINE GETHIT(HITSEG, HITNAM)
+      INTEGER HITSEG, HITNAM
+</PRE>
+<P>
+ Retourne dans HITSEG le<A NAME=3060>&#160;</A> nom  d'un  segment  identifié  à  l'aide  d'un  dispositif  de 
+désignation.                                         
+Dans HITNAM on a le nom de l'élément désigné (voir BGNAS et ENDAS).
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1584 HREF="node86.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1590 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1592 HREF="node88.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1594 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1595 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node87.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node87.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node87.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1593 HREF="node88.html"> Entrée d'une position dans l'espace</A>
+<B>Sup.: </B> <A NAME=tex2html1591 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B> Préc.: </B> <A NAME=tex2html1585 HREF="node86.html"> Définition du terminal et de </A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

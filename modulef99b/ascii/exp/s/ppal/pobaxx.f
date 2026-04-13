@@ -1,0 +1,7 @@
+      PROGRAM POBAXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('POBAXX')
+      CALL INITIS(M,LM,0,0)
+      CALL POBA(M,M,M,NFPOBA)
+      END

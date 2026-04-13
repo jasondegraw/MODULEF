@@ -1,0 +1,59 @@
+      real function randm(seed)
+      integer seed
+c     si seed <0 init sinon renvoie un nombre entre 0 et 1.
+c     fonctionement garanti que pour les machines ayant des entiers
+c       de 32 bits
+      integer prec
+      parameter(prec=64)
+      double precision dm,grand,rdm(0:prec)
+      integer k
+      save grand,rdm,k
+      integer iinfo
+      external iinfo
+      data k /-1/
+      data rdm/591599773,1943131421,1173234223,
+     .985756773,1554281477,1503137291,650397619,1618395655,
+     .639939067,1448259547,279813371,
+     .1909733845,845531267,
+     .292262469,299413367,1005803337,1161028423,
+     .334070487,565633315,124796253,
+     .1999687407,83223028,1591935362333,795013136,
+     .680356918,1771711842,1324935502,1869840308,356745634,1061920662,
+     .614951490,261876461,703987800,797463948,178239686,1641708282,
+     .1539695556,1334926802,940547749,1957646566,1878491364,2033904942,
+     .1711106005,2138438575,647734238,1555990485,1210108489,1793192836,
+     .1819829578,751843064,345621400,575445974,1640918761,1379191461,
+     .1617832156,542966103,1305854952,1476721677,1466811698,1842260101,
+     .1666639833,217007402,685228354,902087789,32432242,789712994,
+     .702791444,1081111755,1572116899,321512624,644413114,863989644,
+     .1348681739,84379947,1955819746,941474606,984690559,1794209263,
+     .1704575856,1253913135/
+
+      if(seed.lt.0 .or. k.eq.-1)then
+c       initialisation
+        grand=iinfo('GRAND')
+        do k=0,prec
+          rdm(k)= 2.d0*k**3+1.d0
+        enddo
+        rdm(0)=abs(seed)
+        do k=1,prec
+c         initialisation de rdm par des nombres impaires
+          rdm(k)=mod(2.d0*rdm(k-1)+1.d0,grand)
+ 2        if(mod(rdm(k),2.d0).eq.0)then
+            rdm(k)=mod(rdm(k)+rdm(mod(k+prec-22,prec)),grand)
+            goto 2
+          endif
+        enddo
+        k=55
+      endif
+c     x(n)= x(n-24) * x(n-55)   [mod 2**32]
+      dm=mod(rdm(mod(k+prec-24,prec)) * rdm(mod(k+prec-55,prec)),grand)
+ 1    if(dm.eq.0.d0)then
+        dm=mod(3.d0*rdm(mod(k+31,prec))/2.d0+1.d0,grand)
+        goto 1
+      endif
+      rdm(k)=dm
+      k=mod(k+1,prec)
+      randm=dm/grand  ! pour mettre entre 0 et 1.
+      end
+

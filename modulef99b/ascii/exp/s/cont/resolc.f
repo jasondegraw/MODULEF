@@ -1,0 +1,135 @@
+      SUBROUTINE RESOLC (M)
+C
+C***********************************************************************
+C     BUT : RESOLUTION PAR LA METHODE DE GAUSS-SEIDEL SURRELAXEE
+C           CONDENSEE POUR LES PROBLEMES DE CONTACT ET FROTTEMENT.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, JUIN 1990                    :
+C-----------------------------------------------------------------------
+C
+      LOGICAL          ACTGFR,AITKEN,CDFROT,CDUNS,ETURES,GSSUR,PROF
+      INTEGER          CTFRE1,M(*)
+      COMMON /ALMUA /  NEMUA , NMUA0,IAMUA0,LMUA0, NMUA1,IAMUA1,LMUA1,
+     .                         NMUA2,IAMUA2,LMUA2, NMUA3,IAMUA3,LMUA3,
+     .                         NMUA4,IAMUA4,LMUA4, NMUA5,IAMUA5,LMUA5
+      COMMON /ALB   /  NEB   , NB__0,IAB__0,LB__0, NB__1,IAB__1,LB__1,
+     .                         NB__2,IAB  2,LB__2, NB__3,IAB__3,LB__3,
+     .                         NB__4,IAB__4,LB__4
+      COMMON /ALCTFR/  NECTFR, NCTF0,IACTF0,LCTF0, NCTF1,IACTF1,LCTF1,
+     .                         NCTF2,IACTF2,LCTF2, NCTF3,IACTF3,LCTF3,
+     .                         NCTF4,IACTF4,LCTF4, NCTF5,IACTF5,LCTF5,
+     .                         NCTF6,IACTF6,LCTF6, NCTF7,IACTF7,LCTF7,
+     .                         NCTF8,IACTF8,LCTF8, NCTF9,IACTF9,LCTF9,
+     .                         NCTFA,IACTFA,LCTFA, NCTFB,IACTFB,LCTFB,
+     .                         NCTFC,IACTFC,LCTFC, NCTFD,IACTFD,LCTFD
+      COMMON /CTFPAR/  NTDL,CTFPA1(6),NBNC,NBNF,CTFPA2,NBNS,CTFPA3(4)
+      COMMON /CTFLOG/  PROF,CTFLO1,CDUNS,CTFLO2,CDFROT,ACTGFR,CTFLO3(2),
+     .                 GSSUR,CTFLO4,AITKEN,CTFLO5(4)
+      COMMON /CTFRES/  IBID0,CTFRE1(20)
+      COMMON /CTFINT/  IBID1,CTFIN1(2),NBELA1,CTFIN2(5),ETURES,CTFIN3
+C
+      CTFRE1(20) = -1
+      IMPRE      = IINFO ('BAVARD')
+      IW         = IINFO ('I')
+      IF (IMPRE.GT.0)  WRITE (IW,'(1X,72(''&'')/'' MODULE RESOLC : RESOL
+     .UTION PAR LA METHODE G.-S. CONDENSEE''///)')
+C
+      NDTDL = 2*NTDL
+C
+C - - DONNEES DE LA RESOLUTION
+C
+      CALL DORESC
+C
+C - - RECUPERATION DE LA MATRICE A POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,11)
+      IF (PROF)  THEN
+         CALL TROUVE (NTY,'*LR0',IALIGN,LLIG,NUMC,M)
+         CALL TROUVE (NTY,'*CR0',IACOLN,LCOL,NUMC,M)
+      ELSE
+         WRITE (IW,'(///''  %% ERREUR RESOLC : AMAT NON PREVUE...'')')
+         CALL ARRET (303)
+      END IF
+C
+C - - RECUPERATION DU SECOND MEMBRE SM (B-D) POUR LES RESIDUS
+C
+      CALL ANEMZO (M, 8)
+      IASM   = IAB__4
+C
+C - - RECUPERATION DU SECOND MEMBRE SMCL (B-R) POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,10)
+      IASMCL = IAB__4
+C
+C - - RECUPERATION DU VECTEUR DEPLACEMENTS UNT (B-S) POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,12)
+      IAUNT  = IAB__4
+C
+C - - RECUPERATION DES TABLEAUX DE LA S.D CTFR DU CONTACT/FROTTEMENT
+C
+      CALL ANEMZO (M,6)
+C
+C - - TABLEAUX RES ET EVENTUELLEMENT GI ET DEL
+C
+      CALL READRE (5,'*RE0',IARES ,NDTDL,M,NSS)
+      IF (CDFROT)  CALL READRE (  5,'*GI0',IAGI  ,2*NBNF,M,NSS)
+      IF (AITKEN)  CALL TROUVE (NTY,'*DL0',IADEL ,  LDEL,NSS,M)
+C
+C - - ADRESSAGES COMPLEMENTAIRES
+C
+      LU3   = NBNS
+      LIC   = 2*LU3
+      LG1   = NBNS*NBNS
+      LB1   = NDTDL*NBNS
+*
+      CALL READRE (2,'*A_1',IAA1  ,NBELA1,M,NSS)
+      CALL READRE (2,'*F_1',IAF1  ,  NBNS,M,NSS)
+      CALL READRE (5,'*U_2',IAU2  , NDTDL,M,NSS)
+      CALL READRE (2,'*U_3',IAU3  ,   LU3,M,NSS)
+      CALL READRE (2,'*TU3',IATU3 ,   LU3,M,NSS)
+      CALL READRE (1,'*IC_',IAIC  ,   LIC,M,NSS)
+      CALL READRE (2,'*G_1',IAG1  ,   LG1,M,NSS)
+      CALL READRE (5,'*B_1',IAB1  ,   LB1,M,NSS)
+      CALL READRE (5,'*C_1',IAC1  ,   LB1,M,NSS)
+      CALL READRE (5,'**TR',IATRAV, NDTDL,M,NSS)
+C
+C - - RESOLUTION G.-S. SURRELAXEE CONDENSEE
+C
+      CALL GSSRPC (M,M(IAMUA5),M(IAMUA4),M(IALIGN),M(IACOLN),M(IAUNT ),
+     .               M(IASMCL),M(IASM  ),M(IARES ),M(IACTFD),M(IACTF7),
+     .               M(IACTFA),M(IACTFB),M(IACTFC),M(IAGI  ),M(IAA1  ),
+     .               M(IAF1  ),M(IAU2  ),M(IAU3  ),M(IATU3 ),M(IAIC  ),
+     .               M(IAG1  ),M(IAB1  ),M(IAC1  ),M(IADEL ),M(IATRAV))
+C
+C - - TERMINAISON DU TRAVAIL
+C
+      CALL TUER ('*A_1',M)
+      CALL TUER ('*F_1',M)
+      CALL TUER ('*U_2',M)
+      CALL TUER ('*U_3',M)
+      CALL TUER ('*TU3',M)
+      CALL TUER ('*IC_',M)
+      CALL TUER ('*G_1',M)
+      CALL TUER ('*B_1',M)
+      CALL TUER ('*C_1',M)
+C
+      CALL TUER   ('*RE0',M)
+      IF (CDFROT)  CALL TUER ('*GI0',M)
+      IF (AITKEN)  CALL TUER ('*DL0',M)
+      CALL TUER   ('**TR',M)
+      CALL ACABAM (M, 6,1)
+      CALL ACABAM (M, 8,0)
+      CALL ACABAM (M,10,0)
+      CALL ACABAM (M,11,0)
+      CALL ACABAM (M,12,1)
+C
+      IF (IMPRE.GT.0)  WRITE (IW,'(//'' FIN DU MODULE RESOLC''/1X,72(''&
+     .'')/)')
+C
+      IF (GSSUR)  THEN
+         CALL DETTXP (M)
+         STOP
+      END IF
+C
+      END

@@ -1,0 +1,10 @@
+      SUBROUTINE DRECT2(X,Y,DX,DY)
+      REAL X,Y,DX,DY
+C     TRACE UN RECTANGLE
+
+      CALL MOV2TO(X,Y)
+      CALL LIN2OF(DX,0.)
+      CALL LIN2OF(0.,DY)
+      CALL LIN2OF(-DX,0.)
+      CALL LIN2OF(0.,-DY)
+      END

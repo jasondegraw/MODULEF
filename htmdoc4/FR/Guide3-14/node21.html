@@ -1,0 +1,624 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.5.3 L'application construction</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.5.3 L'application construction">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1108 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1114 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1116 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1118 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1119 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node21.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node21.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node21.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1117 HREF="node22.html"> L'application PREP_MESH</A>
+<B>Sup.: </B> <A NAME=tex2html1115 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1109 HREF="node20.html">1.5.2 Les menus globaux</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00353000000000000000>1.5.3 L'application construction</A></H2>
+<P>
+<H3><A NAME=SECTION00353100000000000000> Présentation</A></H3>
+<P>
+
+<A NAME=1573>&#160;</A><A NAME=1574>&#160;</A>
+Cette application est dirigée par le menu de l'application (figure
+<A HREF="node21.html#menucons">1.24</A>) en haut de l'écran et le menu de désignation
+ (figure <A HREF="node20.html#menudesigncons">1.18</A>) en bas de l'écran.
+Elle  permet de construire des objets 2D définis
+à partir des  points, segments, arcs et splines; les cerles et
+les droites ne servant que d'artifices de construction.
+Elle permet de construire et manipuler ces objets:
+<UL><LI> en utilisant la géométrie élémentaire pour définir les points,
+droites, cercles, segments, arcs (exemple: en utilisant la propriété de tangence,
+on peut définir un cercle tangent à 3 droites,
+ou bien une droite tangente à 2 cercles).
+<LI> en utilisant  des splines (une suite de points) pour définir
+des courbes fermées ou non;
+<LI> en  coupant les objets entre eux (excepté les droites et les
+cercles qui sont seulement des objets de construction). On peut par exemple, couper par une droite mais
+celle-ci ne sera pas affectée;
+<LI> en arrondissant des angles;
+<LI> en dupliquant  n fois ces objets à l'aide des transformations
+affines classique: symétrie, rotation, homothétie;
+<LI> en faisant des <i> &quot;contourages&quot;</i> de figures;
+<LI> en inversant  des arcs ou des segments;
+<LI> etc
+</UL>
+
+<P>
+<P><A NAME=2976>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img41.gif">
+<BR><STRONG>Figure 1.24:</STRONG> Le menu de l'application CONSTRUCTION<A NAME=menucons>&#160;</A><BR>
+<P>
+<P>
+<H3><A NAME=SECTION00353200000000000000> Utilisation</A></H3>
+<P>
+
+<P>
+Nous rappelons que grâce aux menus de désignation on peut désigner
+des points, droites, cercles, arcs, segments, splines, coordonnées
+(points immédiats, extrémités, etc...). Donc nous noterons par
+<tt> &lt;POINT&gt;</tt><A NAME=2978>&#160;</A>
+, <tt> &lt;DROITE&gt;</tt><A NAME=2980>&#160;</A>
+, <tt> &lt;CERCLE&gt;</tt><A NAME=2982>&#160;</A>
+, <tt> &lt;SEGMENT&gt;</tt><A NAME=2984>&#160;</A>
+, <tt> &lt;ARC&gt;</tt><A NAME=2986>&#160;</A>
+, <tt> &lt;SPLINE&gt;</tt><A NAME=2988>&#160;</A>
+, <tt> &lt;COORD&gt;</tt><A NAME=2990>&#160;</A>
+ le fait de
+désigner un de ces éléments ou une partie de ceux-ci,
+ de plus on crée une  <tt> &lt;VALEUR&gt;</tt><A NAME=2992>&#160;</A>
+ en utilisant la calculette ou ses raccourcis
+(voir les sections <A HREF="node20.html#designation">1.5.2</A>,<A HREF="node20.html#calculette">1.5.2</A> pour plus de détails).
+<P>
+<H4><A NAME=SECTION00353210000000000000> Méta syntaxe de description des actions</A></H4>
+<P>
+<A NAME=meta>&#160;</A><A NAME=1607>&#160;</A>
+Nous utiliserons, dans la méta syntaxe de description du langage de construction,
+les symboles suivants:   <P>
+<P>
+Nous appellerons xxx <A NAME=1609>&#160;</A>une suite d'actions qui seront définies par <code> &lt;xxx&gt; = ... . ;</code> <P>
+<P>
+<UL><LI> <tt> A B</tt> pour définir la concaténation de <tt> A</tt> et <tt> B</tt> 
+(et) &quot;<i> on attend <tt> A</tt> puis <tt> B</tt></i>&quot;.
+<LI> <tt> A|B</tt> pour définir une alternative (ou) &quot;<i> on attend A ou B</i>&quot; <A NAME=1618>&#160;</A>
+(action moins prioritaire que la concaténation).
+<LI> <tt> *</tt> pour la répétition de l'expression qui suit (0 ou plusieurs fois) <A NAME=1620>&#160;</A>.
+<LI> <tt> &quot;</tt> pour rien (ce qui permet de faire quelque chose dans tous les cas) <A NAME=1622>&#160;</A>
+<LI> les parenthèses <tt> ( )</tt> pour changer les priorités  <A NAME=1624>&#160;</A>
+</UL>
+<P>
+Exemple :
+ L'expression :  <tt> &lt;xxx&gt; = ( A | &quot;) *(B|C) E ;</tt> nous permet d'entrer des suites de
+lettres (chaîne) commençant ou non par <tt> A</tt> formé de <tt> B</tt> ou de <tt> C</tt>
+ en suite et ce terminant par <tt> E</tt>.
+<P>
+Exemple de chaînes admissibles :
+<PRE>  ABBCCCCE               E      AE      CBCBCBCBCBCBCBE
+  ABBBBBBBE              BE     ABE     BCBCBCBCBCBCBCE
+  BBBBBBBBBE             CE     ACE     CCCCCCCCCCCCCCE
+</PRE>
+<P>
+Nous appellerons
+<UL><LI> point_coor  la désignation de  POINT ou  COORD;
+<LI> contrainte  la désignation de  POINT,  COORD, 
+    DROITE,  CERCLE,<BR>[4]  SEGMENT ou  ARC;
+<LI> elements  la désignation de  POINT,   COORD, 
+   DROITE,  CERCLE,<BR>[4]  SEGMENT,  ARC ou SPLINE.
+<LI> etc...
+</UL>
+<P>
+ou encore, dans la méta syntaxe :
+<A NAME=1652>&#160;</A> <A NAME=1653>&#160;</A> <A NAME=1654>&#160;</A>
+<PRE>   &lt;point_coor&gt; = &lt;POINT&gt;      | &lt;COORD&gt;;
+   &lt;contrainte&gt; = &lt;point_coor&gt; | &lt;DROIT&gt; | &lt;CERCLE&gt; | &lt;ARC&gt; 
+                               | &lt;SEGMENT&gt;;
+   &lt;element&gt;    = &lt;contrainte&gt; | &lt;SPLINE&gt;;
+</PRE>
+ Dans la définition de contrainte,  l'ARC est assimilé au cercle qui le supporte, de même que
+SEGMENT est assimilé à la droite qui le supporte.
+<P>
+<b> Remarque:</b>
+      En base de données les éléments sont décrits par:<BR> 
+<DIV ALIGN=center><TABLE COLS=2 RULES=NONE>
+<COL ALIGN=JUSTIFY WIDTH="4cm"><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113">
+ POINT   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> (a,b)  avec: x=a; y=b </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113"> 
+ DROITE  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> (a,b,c) tels que ax+by+c=0  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113"> 
+ CERCLE  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> centre(a,b) et rayon r      </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113"> 
+ SEGMENT </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> (P1,P2) avec P1=(x1,y1) et P2=(x2,y2)   </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113"> 
+ ARC     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> centre en P1 passant par P2 et d'angle <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif">, </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113"> 
+         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> avec P1=(x1,y1) et P2=(x2,y2) </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="113"> 
+ SPLINE  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> (nombre de points, tête de la liste des points)     </TD></TR>
+</TABLE>
+</DIV>
+<P>
+Au niveau de l'application CONSTRUCTION  tous les  menus autres que le menu de CONSTRUCTION
+sont filtrés par les applications DESIGNATION, CALCULETTE, GENERALITE, GESTION DE L'ECRAN GRAPHIQUE.
+Donc le fait de cliquer dans ces menus n'a aucune action directe sur l'application (excepté le
+changement de type de désignation ou l'entrée d'une valeur).
+ Les cases du menu de l'application et les désignations gouvernent l'application CONSTRUCTION.
+ Par la même nous noterons
+<tt> XXXX</tt> : le fait de cliquer dans la case XXXX du menu de l'application courante (en haut).
+Il n'y aura aucune confusion avec des cases de même nom d'un autre menu.
+<P>
+exemple:
+<UL><LI>  le fait de désigner un cercle est noté CERCLE
+<LI>  le fait de cliquer dans l'item CERCLE du menu CONSTRUCTION est noté <tt> CERCLE</tt>
+</UL>
+il ne faut pas confondre ces deux &quot;cercles&quot;, de même si l'on clique dans l'item CENTRE du menu désignation
+ on désignera des centres d'arcs ou de cercles ce qui donnera des COOR
+ par contre si l'on clique dans l'item CENTRE du menu CONSTRUCTION (en haut)  on obtient <tt> CENTRE</tt>.
+
+<H4><A NAME=SECTION00353220000000000000> Modification de l'état du système</A></H4>
+<P>
+
+L' état du système<A NAME=1670>&#160;</A> est un ensemble de variables qui sont utilisées par l'application,
+ces variables globales à l'application sont :
+<UL><LI> %DISTANCE<A NAME=1672>&#160;</A> permet définir une distance<A NAME=1673>&#160;</A> signée qui est utile pour des constructions de point, droite, segment, etc...
+<LI> %RAYON<A NAME=1674>&#160;</A> permet de définir le rayon<A NAME=1675>&#160;</A> d'un arc ou cercle, etc...
+<LI> %ANGLE<A NAME=1676>&#160;</A> permet de définir l'angle<A NAME=1677>&#160;</A> 
+d'arcs ou de 2 droites, etc...
+<LI> %RAPPORT<A NAME=1678>&#160;</A> permet de définir le rapport<A NAME=1679>&#160;</A> d'une homothétie, etc...
+<LI> %NOMBRE<A NAME=1680>&#160;</A>  permet de définir le nombre<A NAME=1681>&#160;</A> de duplications lors des transformations.
+</UL>
+Ces variables sont modifiables presque à tout moment.
+<P>
+Nous appellerons <tt> &lt;modif etat&gt;</tt><A NAME=2994>&#160;</A>
+ une modification de l'état du système , c'est à dire une modification
+de la valeur affectée à l'une des variables
+<P>
+
+<PRE> &lt;modif etat&gt;  = *( &lt;distance&gt; | &lt;rayon&gt; | &lt;angle&gt; | &lt;rapport&gt; | &lt;nombre&gt; )
+</PRE> 
+<UL><LI> Modification de %DISTANCE:  <tt> <tt> &lt;distance&gt;</tt><A NAME=2996>&#160;</A>
+=  DISTANCE  (<tt> &lt;VALEUR&gt;</tt><A NAME=2998>&#160;</A>
+ <b>|</b> IDEM)</tt>
+    <LI> Modification de %RAYON:     <tt> <tt> &lt;rayon&gt;</tt><A NAME=3000>&#160;</A>
+   =  RAYON     (VALEUR <b>|</b> IDEM)</tt>
+    <LI> Modification de %ANGLE:     <tt> <tt> &lt;angle&gt;</tt><A NAME=3002>&#160;</A>
+   =  ANGLE     (VALEUR <b>|</b> IDEM)</tt>
+    <LI> Modification de %RAPPORT:   <tt> <tt> &lt;rapport&gt;</tt><A NAME=3004>&#160;</A>
+ =  RAPPORT   (VALEUR <b>|</b> IDEM)</tt>
+    <LI> Modification de %NOMBRE:    <tt> <tt> &lt;nombre&gt;</tt><A NAME=3006>&#160;</A>
+  =  NOMBRE    (VALEUR <b>|</b> IDEM)</tt>
+<P>
+</UL>
+IDEM   Permet de garder la valeur précédente de la variable d'état.
+<P>
+
+<H4><A NAME=SECTION00353230000000000000> Construction de points</A></H4>
+<P>
+<A NAME=1698>&#160;</A><A NAME=2806>&#160;</A>
+
+<P>
+
+<PRE> POINT
+       *(  &lt;COORD&gt;
+         | &lt;POINT&gt;  (  &lt;CERCLE&gt; | &lt;DROITE&gt;
+                     | &lt;ARC&gt;    | &lt;SEGMENT&gt; | &lt;SPLINE&gt; )
+         | &lt;DROITE&gt;   &lt;element&gt;
+         | &lt;CERCLE&gt;   &lt;element&gt;
+         | &lt;SPLINE&gt;   &lt;element&gt;
+        );
+</PRE> 
+<P>
+<UL><LI> Première alternative, COORD: Création du point de coordonnées immédiates par action des menus
+de désignation:
+ <tt> P_TABL</tt>, <tt> PT_XY</tt>, <tt> FI_XY</tt>, <tt> INTERS</tt>, <tt> EXTREM</tt>, <tt> MILIEU</tt>, <tt> CENTRE</tt>. <P>
+<LI> Autres alternatives: On construit un point après avoir désigné deux éléments.
+<UL><LI> Si l'un des élément  est un point soit P le point projection de ce point sur l'autre élément
+<UL><LI> si cet autre élément est une droite alors on crée un point à une distance %DISTANCE de P sur la droite dans la
+direction de la droite
+<LI> sinon on crée le point P.
+</UL>
+<LI> Si aucun des deux éléments n'est un point, on crée le point d'intersection de ces deux éléments.
+Comme il y a  en général deux intersections entre une droite et un cercle ou entre deux cercles, le choix
+du <i> bon point</i>  d'intersection est fait en choisissant le plus proche des points ayant servis à désigner les
+éléments.
+</UL></UL>
+<P>
+<b> Exemple de construction de points</b>
+<P>
+On commence par cliquer dans la case POINT du menu construction pour se mettre en mode de construction de
+points puis
+<UL><LI> en cliquant dans la case <tt> PT_TABL<A NAME=1727>&#160;</A></tt> du menu désignation, et puis pour chaque clique dans la fenêtre
+       graphique on construit un point
+<LI> en cliquant dans la case <tt> PT_XY<A NAME=1728>&#160;</A></tt> du menu désignation ont construit un point pour chaque couple de nombres
+        entrés avec la calculette <i> (tapés au clavier et suivis de = ou <tt>(CR)</tt>
+ )</i>
+<LI> en cliquant dans la case <tt> FI_XY<A NAME=1730>&#160;</A></tt> et en entrant un nom de fichier, on construit un point par
+       couple de nombres qu' il y a dans le fichier formaté.
+<LI> on construit des points intersection de deux éléments (droite, segment, cercle, arc, spline) en désignant un
+       couple de ces éléments.
+</UL>
+
+<H4><A NAME=SECTION00353240000000000000> Construction de droites</A></H4>
+<P>
+
+<A NAME=2810>&#160;</A><A NAME=1734>&#160;</A>
+
+<PRE> DROITE  *(  &lt;contrainte&gt; &lt;contrainte&gt;
+            | IDEM *&lt;SEGMENT&gt;
+          );
+</PRE> 
+<P>
+Si on a comme contraintes (indépendamment de tout ordre) :
+<P>
+<UL><LI> CercleOuPoint := cercle | point; 
+<LI> CercleOuPoint   CercleOuPoint: la droite créée est tangente aux deux cercle 
+(aux points les plus    proches des points ayant servi à désigner les deux cercle)
+<LI> droite   droite:
+ <UL><LI>  si elles s'intersectent: la droite créée est bissectrice des autres droite.
+   <LI> si elles sont confondues:   on crée une droite parallèle à une distance %DISTANCE
+                   du coté du point de désignation.
+   <LI> sinon: on crée la droite parallèle aux deux droite, à égale distance de celles-ci.
+   </UL>
+<LI> droite  cercle: la droite créée est parallèle à la droite  et est tangente au cercle
+                          en un point le plus proche de celui ayant servi à désigner le cercle.
+<LI> droite  Point: la droite créée fait un angle  %ANGLE  avec la droite  
+                    et passe par le point.
+</UL>
+Dans l'autre alternative (IDEM), on construit la droite s'appuyant sur
+les * segment.
+
+<P>
+<H4><A NAME=SECTION00353250000000000000> Construction de cercles</A></H4>
+<P>
+<A NAME=1762>&#160;</A><A NAME=2811>&#160;</A>
+
+
+<PRE> CERCLE
+   *(  &lt;rayon&gt; *( CENTRE &lt;point_coor&gt; | &lt;contrainte&gt; &lt;contrainte&gt;)
+     | &lt;contrainte&gt; (  &lt;rayon&gt;  &lt;contrainte&gt;
+                     | &lt;contrainte&gt; ( &lt;rayon&gt; | &lt;contrainte&gt; ))
+     | CENTRE &lt;point&gt; *(&lt;rayon&gt; | &lt;contrainte&gt;)
+     | IDEM *&lt;ARC&gt;
+    );
+</PRE>
+<A NAME=2812>&#160;</A><A NAME=2813>&#160;</A>
+Explication des différents cas (indépendamment de l'ordre)
+<UL><LI> rayon <tt> CENTRE </tt> point: cercle de centre le point
+      point et de rayon <BR>[4] %RAYON.
+<P>
+<LI> rayon     contrainte  contrainte: cercle de rayon
+      donné par %RAYON et ayant deux 
+      contrainte de tangence par rapport aux deux éléments désignés.
+<P>
+<LI> contrainte  contrainte  contrainte:
+                 cercle ayant trois contraintes de tangence par rapport
+                  aux trois éléments désignés.
+<P>
+<LI> <tt> CENTRE</tt>  point contrainte: cercle de centre donné tangent à la contrainte désignée.
+<P>
+<LI> <tt> IDEM</tt>    * arc: cercle s'appuyant sur les * arc
+            (même centre, même rayon que les * arc).
+</UL>
+
+<H4><A NAME=SECTION00353260000000000000> Construction d'arcs</A></H4>
+<A NAME=1787>&#160;</A>
+
+<A NAME=2814>&#160;</A>
+
+<PRE> ARC *(  CENTRE &lt;point&gt; *(   &lt;angle&gt; &lt;contrainte&gt;
+                           | &lt;rayon&gt;
+                           | &lt;contrainte&gt; (&lt;angle&gt; | &lt;contrainte&gt;))
+        | &lt;rayon&gt; *(  CENTRE &lt;point&gt;
+                    | &lt;contrainte&gt; &lt;contrainte&gt; )
+        | &lt;contrainte&gt; (   &lt;rayon&gt; &lt;contrainte&gt;
+                         | &lt;contrainte&gt; (&lt;rayon&gt; | &lt;contrainte&gt;))
+        | IDEM *&lt;CERCLE&gt;
+      );
+</PRE> 
+Explication des différents cas (indépendamment de l'ordre).
+Pour la construction des ARCS, on crée d'abord le cercle ayant les mêmes contrainte et on prend
+un arc sur ce cercle.
+<UL><LI> <tt> CENTRE<A NAME=2815>&#160;</A></tt>  point  angle  contrainte:
+           arc de centre donné commençant au point de tangence avec la contrainte et
+           faisant un angle à partir de ce point.
+<P>
+<LI>  <tt> CENTRE</tt>  point  rayon:
+           arc de centre donné de rayon donné %RAYON d'angle 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif">
+<P>
+<LI> <tt> CENTRE</tt>   point  contrainte contrainte:
+           arc de centre donné commençant au point de tangence avec la première
+           contrainte et finissant à l'aplomb du point de tangence d'avec la
+            deuxième contrainte (en tournant dans le sens positif).
+<P>
+<LI> rayon  contrainte  contrainte:
+            arc de rayon donné %RAYON commençant au point de tangence avec
+            la première contrainte et finissant au point de tangence d'avec
+            la deuxième contrainte.
+<P>
+<LI>  contrainte  contrainte  contrainte:
+             arc tangent aux trois <BR>[4] contrainte reliant les trois points de tangence aux
+             contrainte  dans l'ordre des contrainte.
+<P>
+<LI> <tt> IDEM</tt>  * cercle:
+          crée un arc d'angle 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif"> sur chaque cercle désigné.
+</UL>
+
+<H4><A NAME=SECTION00353270000000000000> Construction de segments</A></H4>
+<P>
+<A NAME=1823>&#160;</A>
+
+<A NAME=2816>&#160;</A>
+
+<PRE> SEGMENT *( &lt;contrainte&gt; &lt;contrainte&gt; );
+</PRE> 
+
+Explication des différents cas (indépendamment de l'ordre). <P>
+Pour la construction des SEGMENTS, on commence par créer la DROITE ayant les mêmes contraintes puis on prend
+un segment de cette droite reliant les deux points de tangence aux deux containtes si ils existent,
+sinon on ce sert de la variable d'état 
+<P>
+ Par exemple :
+<UL><LI>  cercle  cercle:
+              Le segment est tangent aux deux cercle (aux points les plus proches des
+              points ayant servis à désigner les deux cercle).
+<P>
+<LI>  droite  droite:
+        <UL><LI> si elles s'intersectent:  Le segment est sur la bissectrice des deux droite
+               et est longueur %DISTANCE.
+             <LI> si les deux droite sont confondues: on crée un segment parallèle à
+              une distance %DISTANCE du coté du point de désignation (Il est de longueur
+               %DISTANCE ou de même longueur que droite selon que droite
+               est une DROITE ou un SEGMENT.
+             <LI> sinon:  Le segment est  entre les deux droite parallèles, à égale distance
+              (il est de longueur %DISTANCE).
+        </UL>
+<P>
+<LI>  droite  cercle:
+              Le segment est parallèle à la droite désignée et est tangent au cercle
+              en un point le plus proche de celui ayant servi à désigner le cercle
+             (il est de longueur %DISTANCE  et commence au point de tangence avec le
+              cercle).
+</UL>
+
+<H4><A NAME=SECTION00353280000000000000> Construction de splines</A></H4>
+<P>
+<A NAME=1848>&#160;</A>
+
+
+<PRE> SPLINE &lt;point&gt; *&lt;point&gt;;
+</PRE> 
+Construit la spline<A NAME=2817>&#160;</A> (cubique par morceaux) passant par les points.
+ On peut faire une spline fermée en définissant le dernier point
+identique au premier (en le désignant).
+
+<H4><A NAME=SECTION00353290000000000000> Transformations géométriques</A></H4>
+<P>
+<A NAME=1853>&#160;</A>
+
+ ROTATION<A NAME=2818>&#160;</A>, TRANSLAT<A NAME=2819>&#160;</A>,
+ HOMOTHETIE<A NAME=2820>&#160;</A>, SYMETRIE<A NAME=2821>&#160;</A> 
+ définissent des transformations que l'on va appliquer sur les éléments désignés.
+<P>
+
+<PRE> ROTATION    &lt;modif etat&gt; ( CENTRE | &quot; ) &lt;point_coor&gt; &lt;modif etat&gt;  *&lt;element&gt;
+ TRANSLAT    &lt;point_coor&gt; &lt;point_coor&gt;    *&lt;element&gt;
+ HOMOTHETIE  &lt;modif etat&gt; CENTRE (&lt;point_coor&gt; | &quot; ) &lt;modif etat&gt;   *&lt;element&gt;
+ SYMETRIE   (&lt;point_coor&gt; | &lt;DROITE&gt;| &lt;SEGMENT&gt;)   *&lt;element&gt;
+</PRE>
+<DL COMPACT><DT>ROTATION
+<DD>  on applique la rotation de centre point d'angle %ANGLE sur <BR>[4]elements.
+ Si %NOMBRE <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif"> 1, on déplace elements sinon on crée <BR>[4] 
+%NOMBRE-1 nouvelles occurences de elements.
+(Donc il y a %NOMBRE fois elements sur l'écran après la transformation). <P>
+<DT>TRANSLAT
+<DD>  on applique la translation d'un vecteur allant du premier point au deuxième point sur elements.
+Si %NOMBRE <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif">  1, on déplace <BR>[4]elements, sinon on crée %NOMBRE-1 nouvelles occurences de elements.
+(Donc il y a %NOMBRE fois elements sur l'écran après la transformation). <P>
+<DT>HOMOTHETIE
+<DD> on applique l'homothétie de centre point de rapport %RAPPORT sur elements.
+Si %NOMBRE <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif"> 1, on déplace elements sinon on crée %NOMBRE-1 nouvelles occurences de elements.
+(Donc le nombre d'occurences de elements  sur l'écran après la transformation est %NOMBRE). <P>
+<DT>SYMETRIE
+<DD> on applique la symétrie par rapport à point ou à droite sur tous les elements
+que l'on désignera. Attention si %NOMBRE est plus grand que 2, il y aura des superpositions d'éléments.
+<P>
+ </DL>
+
+<H4><A NAME=SECTION003532100000000000000> Arrondir un angle</A></H4>
+<P>
+
+Cette commande permet de faire des arrondis<A NAME=1881>&#160;</A> entre SEGMENTS et ARCS. <P>
+
+<PRE>   ARRONDI  *( &lt;contrainte&gt; &lt;contrainte&gt; )
+</PRE>
+ On crée un arrondi de rayon %RAYON entre les deux contrainte, <i> l'arrondi tourne toujours dans le sens positif</i>.
+ L'arrondi est un arc dont le cercle qui le supporte est tangent aux deux contrainte, l'arc va du premier point
+ de tangence au deuxième point de tangence en tournant dans le sens positif.
+ Si une contrainte est un ARC ou un SEGMENT, on modifie cette contrainte de façon à ce que cet élément se termine
+ au point de tangence avec l'arrondi.
+
+<H4><A NAME=SECTION003532110000000000000> Définir un Contour</A></H4>
+<P>
+
+
+<PRE> CONTOURAGE   (&lt;DROITE&gt; | &lt;CERCLE&gt;)  (&lt;DROITE&gt; | &lt;CERCLE&gt;)
+              (&lt;DROITE&gt; | &lt;CERCLE&gt;) (COMPLE_ARC | &quot;)
+           *( (&lt;DROITE&gt; | &lt;CERCLE&gt;) (COMPLE_ARC | &quot;)      )
+</PRE>
+ Permet de définir un contour<A NAME=1890>&#160;</A> formé de SEGMENTS et d'ARCS s'appuyant sur un ensemble de  droites et de cercles.
+ Le programme fonctionne en calculant l'intersection de la contrainte <i> i</i> avec la contrainte <i> i+1</i> ce qui donne le point I
+ puis  la contrainte <i> i+1</i> avec la <i> i+2</i> ce qui donne le point I+1, I et I+1 forment un nouveau morceau du contour
+et ainsi de suite. <P>
+<P>
+Par exemple avec des droites (figure <A HREF="node21.html#figcoutourage">1.25</A>) : <P>
+    Supposons que nous avons les 5 droites <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"> s'intersectant
+    en <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img51.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif">  et que nous voulons définir le
+    contour formé des segments <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img53.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img54.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img57.gif">. 
+    On désigne par +i le ième point de désignation.
+<P><A NAME=3009>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img58.gif">
+<BR><STRONG>Figure 1.25:</STRONG> Exemple de contourage<A NAME=figcoutourage>&#160;</A><BR>
+<P>
+     On désigne <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif"> en +2  puis <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"> en +1 ce qui défini <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif">  <P>
+     Puis on désigne <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> en +4 ce qui définit <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"> (ici le programme trace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img53.gif"> <P>
+     Puis on désigne <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif"> en +3 ce qui définit <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif"> (ici le programme trace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img54.gif">  <P>
+     Puis on désigne <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"> en +5 ce qui définit <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img51.gif"> (ici le programme trace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif">  <P>
+     Puis on désigne <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif"> en +2 ce qui définit <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif"> (ici le programme trace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif">  <P>
+     Puis on désigne <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif"> en +1 ce qui définit <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif"> (ici le programme trace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img57.gif">  <P>
+<P>
+ Dans le cas de cercles il faut faire attention car les points de désignation
+servent à lever les ambiguïtés d'intersections  multiples (le point de
+ désignation de la contrainte i sert à lever l'ambiguïté de désignation entre les contraintes i et i+1).
+
+<H4><A NAME=SECTION003532120000000000000> Retourner des segments ou arcs</A></H4>
+<P>
+
+
+<PRE>  RETOURNE *( &lt;ARC&gt; | &lt;SEGMENT&gt; )
+</PRE>
+<P>
+  Retourne<A NAME=2823>&#160;</A> un SEGMENT ou un ARC
+<UL><LI>           ARC    : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif">
+    <LI>           SEGMENT: <b> (P1,P2)</b><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> <b> (P1,2*P1-P2)</b>  (Symétrie / P1)
+</UL>
+
+<H4><A NAME=SECTION003532130000000000000> Complémenter des arcs</A></H4>
+<P>
+
+
+<PRE> COMPLE_ARC *ARC
+</PRE>
+ Change un ARC en son complément<A NAME=1912>&#160;</A>
+   si <b> (</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> <b> &lt;0)</b> alors <b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> = <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> +2
+   <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif"></b>   sinon <b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> = <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> - 2 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img38.gif"></b>
+
+<H4><A NAME=SECTION003532140000000000000> Inverser des éléments </A></H4>
+<P>
+
+
+<PRE>  INVERSER *(&lt;ARC&gt; | &lt;SEGMENT&gt; | &lt;SPLINE&gt;)
+</PRE>
+<P>
+  Inverse<A NAME=1919>&#160;</A> un ARC, SEGMENT ou une SPLINE
+<UL><LI>               ARC    :  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img60.gif">
+<LI>               SEGMENT:  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img61.gif">
+<LI>               SPLINE : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img62.gif"></UL>
+
+<H4><A NAME=SECTION003532150000000000000> Couper 2 à 2 des éléments</A></H4>
+<P>
+
+
+<PRE>  COUPER  * (  &lt;point_coor&gt; *(&lt;ARC&gt; | &lt;SEGMENT&gt; | &lt;SPLINE&gt;)
+             | (&lt;DROITE&gt; | &lt;CERCLE&gt; | &lt;ARC&gt; | &lt;SEGMENT&gt; | &lt;SPLINE&gt;)
+               (&lt;DROITE&gt; | &lt;CERCLE&gt; | &lt;ARC&gt; | &lt;SEGMENT&gt; | &lt;SPLINE&gt;)
+           )
+</PRE>
+Si on désigne  point en premier on
+coupe<A NAME=1926>&#160;</A> en deux un ARC ou un SEGMENT ou une SPLINE 
+par la projection de point sur l'élément. <BR> 
+Pour la SPLINE on coupe au point de
+  définition le plus proche du point point.<BR> 
+Sinon on coupe 2 à deux les éléments désignés si ceux-ci
+sont sécables (les éléments non sécables sont les DROITE et
+les  CERCLE.
+
+<H4><A NAME=SECTION003532160000000000000> Changer une partie d'un élément</A></H4>
+<P>
+
+
+<PRE> CHANGER *(  ANGLE &lt;ARC&gt; (&lt;VALEUR&gt; | IDEM)
+           | RAYON &lt;CERCLE&gt; (&lt;VALEUR&gt; | IDEM)
+           | &lt;POINT&gt; &lt;point_coor&gt;)
+</PRE>
+  Permet donc de changer<A NAME=1931>&#160;</A> :
+<UL><LI> l'angle d'un ARC  désigné
+     <LI> le rayon d'un CERCLE
+     <LI> la position d'un point   (on change le premier en le second, ce premier point peut être
+le centre d'un arc ou d'un cercle)
+     <LI> l'extremité d'un SEGMENT ou d'un ARC.
+     <LI> un point de définition d'une SPLINE, donc la forme d'une SPLINE.
+<P>
+</UL><H4><A NAME=SECTION003532170000000000000> Ajouter des éléments</A></H4>
+<P>
+
+
+<PRE> AJOUTER *(  POINT   *( &lt;ARC&gt; | &lt;SEGMENT&gt; | &lt;SPLINE&gt; | &lt;POINT&gt; &lt;POINT&gt; )
+           | SEGMENT *( &lt;SEGMENT&gt; &lt;SEGMENT&gt; )
+           | SPLINE  *( &lt;SPLINE&gt; (   &lt;SPLINE&gt; | *&lt;POINT&gt;  ) ) 
+           | ARC     *( &lt;ARC&gt; &lt;ARC&gt;  )
+</PRE>
+<P>
+<UL><LI> Si POINT : on rajoute<A NAME=2824>&#160;</A> %NOMBRE points avec une raison %RAPPORT sur ARC ou SEGMENT ou SPLINE ou entre
+les 2 POINTS.
+<LI> Si SEGMENT : on rajoute %NOMBRE segments par interpolation linéaire de raison %RAPPORT entre les 2 SEGMENTS.
+<LI> Si SPLINE :
+  <UL><LI>  suivi de la désignation de 2 SPLINES alors :
+                 on rajoute %NOMBRE splines par interpolation linéaire de raison
+                 %RAPPORT entre les 2 SPLINES.
+         <LI>  suivi de la désignation d'une spline et d'un point
+                 on ajoute à la SPLINE désignée de nouveaux POINTS de définition donnés par
+                 *point.
+<P>
+  </UL>
+<LI> Si ARC :on rajoute %NOMBRE arcs définis par 3 points (2 extremités, et le milieu) 
+qui sont les interpolations linéaires de raison %RAPPORT entre 
+  les extrémités et les milieux des 2 arcs désignés
+</UL>
+
+<H4><A NAME=SECTION003532180000000000000> Fondre deux éléments en un</A></H4>
+<P>
+
+
+<PRE> FONDRE *( &lt;segment&gt; &lt;segment&gt; | &lt;arc&gt; &lt;arc&gt; | &lt;spline&gt; &lt;spline&gt; )
+</PRE>
+<P>
+ Permet de fondre<A NAME=1946>&#160;</A> 2 SEGMENTS ou 2 ARCS ou 2 SPLINES ayant une extrémité commune en un seul élément de même type.
+ L'élément résultant est dans le sens du premier désigné.
+ Pour que cette instruction puisse s'effectuer, il faut:
+<P>
+<UL><LI>  dans le cas de 2 segments, que les 2 segments soient colinéaires.
+  <LI>   dans le cas de 2 arcs,    que les 2 arcs aient même centre et même rayon.
+</UL>
+<P>
+ <P>
+<P>
+
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1108 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1114 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1116 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1118 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1119 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node21.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node21.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node21.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1117 HREF="node22.html"> L'application PREP_MESH</A>
+<B>Sup.: </B> <A NAME=tex2html1115 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1109 HREF="node20.html">1.5.2 Les menus globaux</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

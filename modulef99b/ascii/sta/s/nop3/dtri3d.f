@@ -1,0 +1,58 @@
+      SUBROUTINE DTRI3D (M,NFNOPE,NINOPE,NFNOPS,NINOPS,OPTION)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : DECOUPER UNE MAILLAGE ELEMENTS 3D TETRAEDRES , PENTAEDRES,
+C  ---   HEXAEDRES EN TETRAEDRES SANS AJOUTER DE POINT AU MAILLAGE
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  IN :
+C  --
+C  M       : LE SUPER TABLEAU
+C  NF(NI)NOPE : FICHIER ET NIVEAU DE LA S.D.E. NOPO (NOEUDS=POINTS)
+C  NF(NI)NOPS : FICHIER ET NIVEAU DE LA S.D.S. NOPO
+C  OPTION     : SI = 5 ON ESSAYE DE DECOUPER EN 5 LES HEXAEDRES
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : F. HECHT INRIA
+C  .....................................................................
+      INTEGER M(*),OPTION
+      INTEGER NCNOPS(1:3,0:5)
+      CHARACTER*1 C(0:5),CHAR4*4
+      COMMON /ALNOPO/ NC1NOP(1),NCNOPC(1:3,0:5)
+      COMMON/TRAVA1/NTITRE(20),NDAT(2),NOMCRE(6),LONREE,IMPRE,IMPLEC,
+     +              IFILL(2)
+      DATA C/'0','1','2','3','4','5'/
+ 1000 FORMAT(1X,78('&')/,' MODULE DTRI3D : ',20A4,/1X,78('&')/)
+ 1018 FORMAT(/T20,' ** FIN NORMALE DU MODULE DTRI3D'/)
+      IMPRIM = IINFO('I')
+      IF ( IMPRE .GT. 0 ) WRITE (IMPRIM,1000) NTITRE
+      IF(NINOPE.NE.NINOPS) CALL TUERSD (M,'NOPO',NINOPS,0)
+      DO 10 I=0,5
+       NCNOPS(1,I)=ICHAR4(':NO'//C(I))
+       NCNOPS(2,I)=0
+       NCNOPS(3,I)=0
+   10 CONTINUE
+      CALL SDREST (M,'NOPO',NFNOPE,NINOPE,NC1NOP,19,
+     +             NCNOPO,IANOPO)
+      CALL DTR13D (M,NCNOPC,NCNOPS,OPTION)
+      IF(NINOPE.EQ.NINOPS) THEN
+        CALL TUERSD (M,'NOPO',NINOPE,0)
+      ENDIF
+      CALL INICSD (M,'NOPO',NINOPS,NC1NOP,19,NCSD,IACSD)
+      IF( IACSD.EQ.0) THEN
+       CALL ALLOUE(M,CHAR4(NCSD),19,1,IACSD)
+      END IF
+      ICC=IACSD+1
+      DO 20 I=0,5
+       NCNOPC(2,I)=NCNOPS(2,I)
+       NCNOPC(3,I)=NCNOPS(3,I)
+       M(ICC  )=NCNOPS(1,I)
+       M(ICC+1)=NCNOPS(2,I)
+       M(ICC+2)=NCNOPS(3,I)
+       ICC=ICC+3
+       CALL RENOMM(CHAR4(NCNOPS(1,I)),CHAR4(NCNOPC(1,I)),IA,L,M)
+   20 CONTINUE
+      CALL IMNOPO (M,0,NINOPS,IMPRE)
+C      PRINT '(A4,1X,I12,1X,I12)',NCNOPC
+      IF(NFNOPS.GT.0) THEN
+        CALL SDSAUV(M,'NOPO',NFNOPS,NINOPS,NC1NOP,19,NCSD,IACSD,NME)
+      END IF
+      IF ( IMPRE .GT. 0 ) WRITE (IMPRIM,1018)
+      END

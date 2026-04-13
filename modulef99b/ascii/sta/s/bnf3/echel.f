@@ -1,0 +1,5 @@
+      SUBROUTINE ECHEL(EX,EY,XO,YO)
+      CALL MASQU2(0.,1.,0.,1.)
+      CALL FENTR2(XO,XO+EX,YO,YO+EY)
+      CALL CLIP(.FALSE.)
+      END

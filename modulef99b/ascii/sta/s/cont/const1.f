@@ -1,0 +1,95 @@
+      SUBROUTINE CONST1 (M)
+C
+C***********************************************************************
+C     BUT : CALCUL DES CONTRAINTES ELEMENTAIRES : S.D. TAE-S.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, JUILLET 1990                 :
+C-----------------------------------------------------------------------
+C
+      LOGICAL         AXISYM,IMPCON,SDEX
+      INTEGER         M(*),INDIC(1)
+      COMMON /ALCTFR/ NECTF1(11),IACTF3,NECTF2(2),IACTF4,NECTF3(2),
+     .                IACTF5,NECTF4(25)
+      COMMON /CTFPAR/ CTFPA1(2),NE,CTFPA2(9),NOPTIO,CTFPA3(2)
+      COMMON /CTFLOG/ CTFLO1,AXISYM,CTFLO2(13)
+C
+C - - CALCUL DES CONTRAINTES
+C
+      CALL ANEMZO (M, 3)
+      CALL RETORN (M, 3,NFMAIL,NIMAIL,SDEX)
+      CALL ANEMZO (M, 7)
+      CALL RETORN (M, 7,NFTAEE,NITAEE,SDEX)
+      CALL RETORN (M,12,NFBS  ,NIBS  ,SDEX)
+      CALL RETORN (M,13,NFTAES,NITAES,SDEX)
+C
+      ISTRES   = 400
+      LINDIC   = 1
+      INDIC(1) = 0
+      NFMAIL = 0
+      NFBS   = 0
+      NFBT   = 0
+      NIBT   = 0
+      NFNDL1 = 0
+      NINDL1 = 0
+      NTTAES = 0
+C
+      IMPRE = IINFO ('BAVARD')
+      CALL BAVARD (0)
+C
+      CALL STRESS (M,M,ISTRES,LINDIC,INDIC,NFBS,NIBS,NFBT,NIBT,
+     .             NFTAEE,NITAEE,NFNDL1,NINDL1,NFNDL1,NINDL1,
+     .             NFMAIL,NIMAIL,NFTAES,NITAES,NTTAES)
+C
+      CALL BAVARD (IMPRE)
+      CALL ACABAM (M, 3,0)
+      CALL ACABAM (M, 7,0)
+      CALL ACABAM (M,13,0)
+C
+C - - CALCULS COMPLEMENTAIRES SUR LES CONTRAINTES
+C
+      CALL READRE (2,'*SIG',IASIGM,4*NE,M,NSS)
+      CALL VTZERO (4*NE,M(IASIGM))
+      IF (.NOT.AXISYM .AND. NOPTIO.EQ.2)  THEN
+         CALL TROUVE (NTY,'*ENU',IAENU , LENU,NUMC,M)
+         CALL RECTXN (M,6,6)
+         CALL TROUVE (NTY,'*X60',IAIMAT,LIMAT,NUMC,M)
+      END IF
+C
+      CALL RSIGMA (M,M(IAENU ),M(IAIMAT),M(IASIGM))
+C
+C - - IMPRESSIONS
+C
+      CALL LIBLOG (IMPCON)
+C
+      CALL READRE (1,'**TT',IAINDC,NE,M,NSS)
+      IF (.NOT.IMPCON)  THEN
+         LINDIC = -1
+         IF (IMPRE.GE.10)  LINDIC = 0
+      ELSE
+         CALL LIBENT (LINDIC)
+      END IF
+      IF (LINDIC.GT.0)  THEN
+         CALL READRE (1,'**TT',IAINDC,LINDIC,M,NSS)
+         DO 1 L=1,LINDIC
+         CALL LIBENT (M(IAINDC-1+L))
+    1    CONTINUE
+      ELSE IF (LINDIC.EQ.0)  THEN
+         LINDIC = NE
+         DO 2 L=1,LINDIC
+    2    M(IAINDC-1+L) = L
+      END IF
+C
+      CALL RECTXN (M,2,5)
+      CALL TROUVE (NTY,'*X20',IANOP ,LNOP,NUMC,M)
+      CALL TROUVE (NTY,'*X40',IANELR,LNEL,NUMC,M)
+      CALL TROUVE (NTY,'*X50',IANPAR,LNPA,NUMC,M)
+*
+      CALL IMPSIG (LINDIC,M(IAINDC),M(IASIGM),M(IANOP ),M(IANELR),
+     .                    M(IANPAR),M(IACTF3),M(IACTF4),M(IACTF5))
+C
+      IF (IMPCON)  CALL TUER ('**TT',M)
+      CALL TUER ('*SIG',M)
+      CALL TUER ('*ENU',M)
+      CALL SUPTXN (M)
+C
+      END

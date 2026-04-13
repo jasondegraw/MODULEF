@@ -1,0 +1,143 @@
+      SUBROUTINE PD3Q1D(M)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                    S.P. PD3Q1D
+C                    -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : DESCRIPTION DES CARACTERISTIQUES DE L ELEMENT HEXA PQ1D 
+C -----
+C INITIALISATION DES TABLEAUX MD ET XDP
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR    TECHSONIC     1994   TEL : 93 74 94 71
+C ......................................................................
+      DIMENSION M(*),MD(60),XX(3,16),XD(49)
+      EQUIVALENCE (LXD,XD(1)),(XD(2),XX(1,1))
+C====TABLEAU MD
+C--- LONGUEUR DU TABLEAU MD
+      MD(1) = 59
+C--- NOM DE L'ELEMENT, CODE ET CODE GEOMETRIQUE
+      MD(2) = ICHAR4('ELAS')
+      MD(3) = ICHAR4('HEXA')
+      MD(4) = ICHAR4('PQ1D')
+      MD(5) = 200116
+      MD(6) = 7
+C--- SON NBRE DE NOEUDS ET DE POINTS
+      MD(7) = 8
+      MD(8) = 8
+C--- NBRE DE TABLEAUX LIES A L'ELEMENT
+      MD(9) = 0
+C--- DIMENSION DE L'ESPACE ET NBRE D'INCONNUES VARIATIONNELLES.
+      MD(10) = 3
+      MD(11) = 4
+C--- NBRE DE TYPES DE NOEUDS ET DE POINTS
+      MD(12) = 1
+      MD(13) = 1
+C--- CODES NCACAR ET NCOPNP
+      MD(14) = 0
+      MD(15) = 1
+C--- SIGNIFICATION DES INCONNUES VARIATIONNELLES: MD(16;17;18;19)
+      CALL TRCHTA('DEPLACEMENT EN XDEPLACEMENT EN YDEPLACEMENT EN Z'//
+     +            'POTENTIEL ELECTR', MD(16), 16)
+C--- NBRE D'INCONNUES VARIATIONNELLES DU 1ER TYPE DE NOEUD
+      MD(32) = 4
+C--- 1ER TYPE DE ND, 1ERE INC VAR: NUMERO ET NBRE DE DL DE L'INC VAR 
+      MD(33) = 1
+      MD(34) = 1
+C--- 1ER TYPE DE ND, 2EME INC VAR: NUMERO ET NBRE DE DL DE L'INC VAR 
+      MD(35) = 2
+      MD(36) = 1
+C--- 1ER TYPE DE ND, 3EME INC VAR: NUMERO ET NBRE DE DL DE L'INC VAR 
+      MD(37) = 3
+      MD(38) = 1
+C--- 1ER TYPE DE ND, 4EME INC VAR: NUMERO ET NBRE DE DL DE L'INC VAR 
+      MD(39) = 4
+      MD(40) = 1
+C--- 1ER TYPE DE ND, 1ERE INC VAR, 1ER DL: NUMERO DE MNEMO DU DL 
+C---  DE L'INC VAR
+      MD(41) = 1
+C--- 1ER TYPE DE ND, 2EME INC VAR, 1E DL: NUMERO DE MNEMO DU DL 
+C---  DE L'INC VAR
+      MD(42) = 1
+C--- 1ER TYPE DE ND, 3EME INC VAR, 1E DL: NUMERO DE MNEMO DU DL
+C---  DE L'INC VAR
+      MD(43) = 1
+C--- 1ER TYPE DE ND, 4EME INC VAR, 1ER DL: NUMERO DE MNEMO DU DL
+C---  DE L'INC VAR
+      MD(44) = 25
+C--- TYPE DES NOEUDS ET DES POINTS
+      DO 10 IN=1,8
+         MD(44+IN) = 1
+ 10   CONTINUE
+      DO 20 IP=1,8
+         MD(52+IP) = 1
+ 20   CONTINUE
+C====TABLEAU XD
+C--- LONGUEUR DU TABLEAU XD (XD(1))
+      LXD = 48
+C--- COORDONNEES NOEUD 1 SUR L'ELEMENT DE REFERENCE
+      XX(1,1) = 0.
+      XX(2,1) = 0.
+      XX(3,1) = 0.
+C--- COORDONNEES NOEUD 2 SUR L'ELEMENT DE REFERENCE
+      XX(1,2) = 1.
+      XX(2,2) = 0.
+      XX(3,2) = 0.
+C--- COORDONNEES NOEUD 3 SUR L'ELEMENT DE REFERENCE
+      XX(1,3) = 1.
+      XX(2,3) = 1.
+      XX(3,3) = 0.
+C--- COORDONNEES NOEUD 4 SUR L'ELEMENT DE REFERENCE
+      XX(1,4) = 0.
+      XX(2,4) = 1.
+      XX(3,4) = 0.
+C--- COORDONNEES NOEUD 5 SUR L'ELEMENT DE REFERENCE
+      XX(1,5) = 0. 
+      XX(2,5) = 0.
+      XX(3,5) = 1.
+C---COORDONNEES DU NOEUD 6 SUR L'ELEMENT DE REFERENCE
+      XX(1,6) = 1.
+      XX(2,6) = 0.
+      XX(3,6) = 1.
+C---COORDONNEES DU NOEUD 7 SUR L'ELEMENT DE REFERENCE
+      XX(1,7) = 1.
+      XX(2,7) = 1.
+      XX(3,7) = 1.
+C---COORDONNEES DU NOEUD 8 SUR L'ELEMENT DE REFERENCE
+      XX(1,8) = 0.
+      XX(2,8) = 1.
+      XX(3,8) = 1.
+C--- COORDONNEES POINT 1 SUR L'ELEMENT DE REFERENCE
+      XX(1,9) = 0.
+      XX(2,9) = 0.
+      XX(3,9) = 0.
+C--- COORDONNEES POINT 2 SUR L'ELEMENT DE REFERENCE
+      XX(1,10) = 1.
+      XX(2,10) = 0.
+      XX(3,10) = 0.
+C--- COORDONNEES POINT 3 SUR L'ELEMENT DE REFERENCE
+      XX(1,11) = 1.
+      XX(2,11) = 1.
+      XX(3,11) = 0.
+C--- COORDONNEES POINT 4 SUR L'ELEMENT DE REFERENCE
+      XX(1,12) = 0.
+      XX(2,12) = 1.
+      XX(3,12) = 0.
+C--- COORDONNEES POINT 5 SUR L'ELEMENT DE REFERNCE
+      XX(1,13) = 0.
+      XX(2,13) = 0.
+      XX(3,13) = 1.
+C--- COORDONNEES POINT 6 SUR L'ELEMENT DE REFERENCE
+      XX(1,14) = 1.
+      XX(2,14) = 0.
+      XX(3,14) = 1.
+C--- COORDONNEES POINT 7 SUR L'ELEMENT DE REFERENCE
+      XX(1,15) = 1.
+      XX(2,15) = 1.
+      XX(3,15) = 1.
+C--- COORDONNEES POINT 8 SUR L'ELEMENT DE REFERENCE
+      XX(1,16) = 0.
+      XX(2,16) = 1.
+      XX(3,16) = 1.
+ 
+      CALL DOMAIL(M,M,MD,XD)
+      RETURN
+      END

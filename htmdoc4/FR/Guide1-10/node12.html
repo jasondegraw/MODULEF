@@ -1,0 +1,254 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.2 Le code  MODULEF</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.2 Le code  MODULEF">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html347 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html351 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html353 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html355 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node12.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node12.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node12.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html354 HREF="node13.html">Partie II: Comment utiliser MODULEF?  (exemples </A>
+<B>Sup.: </B> <A NAME=tex2html352 HREF="node10.html"> La bibliothèque MODULEF</A>
+<B> Préc.: </B> <A NAME=tex2html348 HREF="node11.html"> Possibilités</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03220000000000000000>2.2 Le code  MODULEF</A></H1>
+<P>
+<P>
+<P>
+Le système MODULEF, comme illustré ci-dessous, consiste en entités logiques ordonnées suivant une
+hiérarchie telle que les bas niveaux ne référencent jamais les niveaux plus haut. De plus,
+chacune de ces entités abstraites est composée d'opérateurs et utilise des structures de données
+de manière transparente.
+<P>
+<P><A NAME=626>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img2.gif">
+<BR><STRONG>Figure 2.1:</STRONG> L'environnement MODULEF<A NAME=figpart1b>&#160;</A><BR>
+<P>
+<P>
+Le schéma montre que l'environnement  MODULEF comprend trois niveaux qui correspondent à trois
+niveaux d'utilisation du code :
+<UL><LI> Le cas le plus simple est celui pour lequel le problème mathématique est résolu en
+entier, i.e. a déjà été intégré dans le code. Dans ce cas, il existe dans MODULEF 
+un programme principal et l'utilisateur se contente de faire exécuter ce programme (ou &quot;boite noire&quot;) 
+en fournissant les données nécessaires.
+<LI> Si le programme principal n'existe pas dans le code  MODULEF, mais que tous les modules utiles 
+pour résoudre le problème considéré  existent, l'utilisateur doit écrire lui-même le programme principal qui appellera ces modules.
+<LI> Enfin, il peut s'avérer nécessaire que l'utilisateur doive écrire un module complet, c'est-à-dire 
+un programme appelant les algorithmes et utilitaires dont il a besoin. 
+</UL>
+Dans ces deux derniers cas, il est important que l'utilisateur respecte les normes de programmation MODULEF
+[<A HREF="node65.html#mod_1"><A NAME=tex2html36 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>].
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION03221000000000000000>2.2.1 Utilisation de  MODULEF</A></H2>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION03221100000000000000> Utilisation classique</A></H3>
+<P>
+Ceci correspond au niveau 3 de la figure <A HREF="node12.html#figpart1b">2.1</A>, l'utilisateur doit :
+<UL><LI> écrire un programme principal comprenant l'appel de toutes les subroutines Fortran, ouvrir (open) 
+les fichiers des S.D.E. d'accès séquentiel ou direct qu'il utilise et
+ouvrir ceux des S.D.S. qu'il désire garder,
+<LI> écrire une ou plusieurs subroutines Fortran pour définir l'expression analytique des frontières,
+efforts, caractéristiques des matériaux, etc., 
+<LI> compiler ces différents programmes,
+<LI> réaliser l'édition de liens du programme principal avec les références externes (modules,
+subroutines et éventuelles fonctions) (en
+utilisant, pour s'aider, la base des procédures qui lui indique les relations  entre bibliothèques,
+ subroutines, etc.),
+<LI> fournir les données en suivant les règles du format libre de MODULEF <BR> 
+([<A HREF="node65.html#mod_1"><A NAME=tex2html36 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>], le nombre des données
+est souvent très faible voire nul),
+<LI> lancer le programme principal.
+</UL>
+<P>
+A chaque appel d'un module, la S.D.S.  peut être sauvée sur mémoire secondaire. 
+Pour ce faire, il suffit de fournir un numéro de fichier non nul. Ceci est de la responsabilité de 
+l'utilisateur et peut être très utile lors de la résolution d'un problème non linéaire ou
+transitoire, en particulier pour minimiser le nombre d'entrées/sorties.
+<P>
+Si on désire utiliser souvent  une suite de  modules, on peut définir un exécutable et le conserver comme
+boite noire afin d'éviter les opérations de compilations et d'éditions de liens. 
+Dans le cas où certains modules sont à écrire, l'utilisateur sera amener à réaliser le
+même type d'opérations en prenant les modules qu'il aura écrit lui-même en se conformant
+aux normes de MODULEF.
+<P>
+La bibliothèque TEST traite des exemples complets pour lesquels les données sont fournies. Elle permet
+de tester l'implémentation de la version et, via quelques modifications ou par imitation, permet de trouver
+ la solution de certains nouveaux problèmes.
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION03221200000000000000> Utilisation conversationnelle</A></H3>
+<P>
+<P>
+<P>
+Les programmes conversationnels permettent, via des menus et des questions, d'exécuter un certain nombre de
+modules de la bibliothèque. 
+Généralement, ils commencent par remplir un fichier de données qui est ensuite utilisé comme
+entrée d'un processus conversationnel ou batch (dans le cas où le temps nécessaire à 
+l'exécution est grand).
+<P>
+Un grand nombre de modules peuvent être activés conversationnellement. Cette façon de procéder 
+permet de traiter des problèmes relativement simples ou de préparer les données utiles
+à un problème plus complexe. Il y a deux types de programmes conversationnels :
+<UL><LI> Les programmes de type 1 qui ne requièrent qu'un faible nombre de données et
+sont exécutés immédiatement. 
+<LI> Les programmes de type 2 qui requièrent un nombre de données plus important et procèdent en deux
+ temps. D'abord, on fournit les données qui sont stockées dans un fichier, puis
+l'exécution est demandée immédiatement avec comme données ce fichier ou lancée en batch
+avec ce même fichier comme données.
+</UL>
+<P>
+ Parmi les possibilités offertes, on trouve :
+<UL><LI> la génération des maillages 2D et 3D (cas simples),
+<LI> la modification des maillages 2D et 3D,
+<LI> l'appel des modules graphiques (tracé de maillages, contraintes, isovaleurs, etc.), et
+<LI> l'appel des modules généraux (entrant dans les étapes de la résolution des problèmes linéaires en thermique ou élasticité).
+</UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION03222000000000000000>2.2.2 Les modules</A></H2>
+<P>
+<P>
+<P>
+Les programmes principaux, vus ci-dessus, ne sont, en fait, qu'une succession d'appels aux différents modules. 
+Ceci assure une grande flexibilité au code MODULEF ce qui est précieux dans le cadre 
+d'une activité de recherche ou de développement. En particulier, c'est la base d'un
+code qui se veut aussi &quot;user-friendly&quot; et &quot;programmeur-friendly&quot; que possible.
+<P>
+Les avantages principaux d'un code modulaire sont sa  robustesse, sa simplicité et, ce qui est très 
+important,  sa possibilité d'être modifié. Ce dernier point est un aspect
+crucial du code  MODULEF au sens où, à un opérateur mathématique donné, peuvent souvent être 
+associés plusieurs algorithmes. Chacun sera  implémenté et donnera un module différent (les
+modules voisins ayant souvent les mêmes arguments). 
+Avec MODULEF, l'utilisateur peut généralement se contenter  de modifier le nom du
+module, en laissant les arguments, quand il choisit différentes méthodes. De plus, les nouvelles 
+méthodes sont faciles à incorporer dans le code.  Par exemple, les
+modules suivants correspondent aux différentes méthodes de factorisation d'une matrice :
+<P>
+<UL><LI> Factorisation de Cholesky d'une matrice profil : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img3.gif"> :
+<UL><LI> matrice dans la mémoire : module <b> CHOLPC</b>
+<LI> matrice en mémoire secondaire : module <b> CHOLPS</b>
+</UL>
+<LI> Factorisation de Crout d'une matrice profil : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img4.gif"> :
+<UL><LI> module <b> CROUPC</b>
+</UL>
+<LI> Factorisation de Gauss d'une matrice  non symétrique : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img5.gif"> :
+<UL><LI> module <b> DRGAPC</b>
+</UL></UL>
+<P>
+Tous ces modules ont les mêmes arguments.
+<P>
+Par ailleurs, grâce à la modularité du code, il est possible d'exécuter un module en simple ou
+en double précision. Le module appelle une ou deux subroutines similaires dont le nom diffère
+par sa dernière lettre, &quot;<b> R</b>&quot; et &quot;<b> D</b>&quot;, correspondant au cas <b> R</b>eal (simple précision) et
+<b> D</b>ouble précision, respectivement. Par exemple, le module <b> CHOLPC</b> appelle :
+<UL><LI> <b> CHMC1R</b> (<i> liste de paramètres</i>) : Cholesky en simple précision, et
+<LI> <b> CHMC1D</b> (<i> même liste de paramètres</i>) : Cholesky en double précision.
+</UL>
+<P>
+Les modules communiquent via des structures de données normalisées, ensembles de tableaux Fortran,
+dont la représentation interne est transparente.
+La gestion des structures est dissociée de l'algorithme numérique dans chaque module. 
+ Un algorithme n'est rien d'autre qu'une subroutine Fortran standard qui travaille sur les tableaux 
+nécessaires, sans tenir compte de la façon dont ils sont gérés. Ceci permet de :
+<UL><LI> réduire le nombre d'entrées/sorties dans une boucle d'un problème non linéaire ou transitoire, et
+<LI> d'utiliser un opérateur mathématique, inclus dans MODULEF, dans un contexte extérieur.
+</UL>
+<P>
+Comme déjà vu, si le module réalisant l'opération voulue n'existe pas dans le code MODULEF,
+l'utilisateur peut vouloir l'écrire par lui-même. Afin de maintenir la cohérence et l'homogénéité
+du code, la programmation devra se conformer aux normes du club MODULEF [<A HREF="node65.html#mod_1"><A NAME=tex2html36 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>].
+<P>
+Une liste de modules, actuellement offerts, et de leurs fonctions est donnée en appendice <A HREF="node49.html#apppart1">A</A>.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION03223000000000000000> Autres possibilités</A></H2>
+<P>
+<P>
+<P>
+Parmi les utilitaires destinés à aider à l'utilisation de la bibliothèque MODULEF figure un
+système expert, <b> DOMINO</b>, incorporant le savoir faire des spécialistes de MODULEF : 
+champ d'applications des algorithmes, choix de l'algorithme optimal,
+respect des  spécifications  de chaque module, etc. Ce système a pour but de libérer
+l'ingénieur de tout cet environnement algorithmique, numérique et informatique. <b> DOMINO</b> guide
+l'utilisateur pendant la spécification de son problème, génère la suite des appels et 
+contrôle l'exécution des modules.
+<P>
+Dans le cadre de l'enseignement, deux  logiciels ont été développés sur MacIntosh :
+<UL><LI> <b> FEMSOLID</b> : solution de problèmes d'élasticité linéaire plane avec l'élément
+ <b> TRIA 2P2D</b>, incluant le calcul des déplacements et des contraintes et le dessin 
+des déformations et des isocontraintes;
+<LI> <b> TREILLIL</b> : solution d'un problème de treillis de poutres  avec l'élément <b> SEGM 2POR</b>.
+</UL>
+<P>
+Un logiciel interactif graphique pour la génération de maillages 2D, <b> EMC2</b>, 
+est le résultat d'un travail commun à deux projets de l' INRIA (dont le projet MODULEF).
+Ce logiciel inclut les trois fonctions suivantes : 
+<UL><LI> édition interactive d'objets plans définis à l'aide de segments, arcs et splines,
+<LI> définition des références des points et lignes, des domaines, de la  
+discrétisation des lignes, du type du maillage, et génération d'un fichier de données pour le 
+module <b> APNOXX</b>, et/ou
+<LI> maillage des domaines en triangles, édition du résultat, et génération d'un fichier  au format 
+<b> NOPO</b>.
+</UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION03224000000000000000>2.2.4 Conclusion</A></H2>
+<P>
+<P>
+<P>
+La bibliothèque MODULEF, basée sur la méthode des éléments finis, permet
+à de nombreux chercheurs, tant à l'université que dans l'industrie,
+de résoudre leurs applications, par exemple :  la génération de maillages, la résolution de
+problèmes transitoires pour l'équation de la chaleur, la résolution de
+problèmes dynamiques, le calcul de valeurs propres,
+le calcul des écoulements incompressibles ou compressibles,
+le traitement de problèmes non linéaires, les problèmes de plaques, etc.
+<P>
+Si on considère le nombre croissant de membres  et l'intérêt porté au club MODULEF, 
+aussi bien en milieu industriel qu'en milieu universitaire, il apparaît  que la
+bibliothèque MODULEF devient rapidement un outil complet, fiable, facile à
+utiliser et permettant de résoudre des problèmes de plus en plus divers.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html347 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html351 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html353 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html355 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node12.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node12.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node12.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html354 HREF="node13.html">Partie II: Comment utiliser MODULEF?  (exemples </A>
+<B>Sup.: </B> <A NAME=tex2html352 HREF="node10.html"> La bibliothèque MODULEF</A>
+<B> Préc.: </B> <A NAME=tex2html348 HREF="node11.html"> Possibilités</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

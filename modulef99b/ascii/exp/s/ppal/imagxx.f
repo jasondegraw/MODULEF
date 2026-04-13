@@ -1,0 +1,7 @@
+      PROGRAM IMAGXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('IMAGXX')
+      CALL INITIS(M,LM,0,0)
+      CALL IMAGEW(M)
+      END

@@ -1,0 +1,63 @@
+      SUBROUTINE TM3P2C(M,NOCAL,NOTELM,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  NDSDE,X,NPO,VOLUM,LVOLUM,NFPOBA,LCPT,AE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DE LA MATRICE DE MASSE DE L ELEMENT TETR 3P2C
+C ---   TETRAEDRE LAGRANGE P2C THERMIQUE
+C PARAMETRES D''ENTREE : VOIR TM2P1D
+C --------------------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    PROGRAMMEUR :  A PERRONNET PARIS VI  D STEER INRIA 1987
+C ......................................................................
+      DIMENSION M(*),X(NPO,*),VOLUM(*),AE(*),NOTELM(*)
+      DOUBLE PRECISION BL,POIDEL
+      DIMENSION NADRES(4)
+        COMMON/THELA0/INDICV,INDIC(9),BL(3,27),POIDEL(27),NTAB(778),
+     +                NBPOLY,NPI,IAPOID,IAPOL,IADPOL,IAFT,IADFT,
+     +                IAU1,IAU2,IAU3,NBPOL1,NPI1,IAPOI1,IAPOL1,IADPO1,
+     +                IAFT1,IADFT1,IAU11,IAU21,IAU31
+      DATA IA3P25/0/
+      DATA IA5F25/0/
+      DATA IA2P25/0/
+C
+      NMMAST   = 55
+      NSTOC    = 1
+      NTYTA    = 2
+      N3P25 = ICHAR4('3P25')
+      N5F25 = ICHAR4('5F25')
+      N2P25 = ICHAR4('2P25')
+      IF ( NOCAL .LE. 1 ) THEN
+         NINDI    = 1
+         LVOLUM   = 1
+         CALL FINDEL(M,5,N3P25,IA3P25,NFPOBA)
+         CALL FINDEL(M,5,N2P25,IA2P25,NFPOBA)
+         CALL FINDEL(M,5,N5F25,IA5F25,NFPOBA)
+         RETURN
+      END IF
+C
+      CALL FINDIA(N3P25,IA3P25)
+      CALL FINDIA(N2P25,IA2P25)
+      CALL FINDIA(N5F25,IA5F25)
+      IF(IA3P25 .LE. 0.OR.IA5F25. LE.0 .OR .IA2P25 .LE.0) THEN
+         CALL FINDEL(M,5,N3P25,IA3P25,NFPOBA)
+         CALL FINDEL(M,5,N2P25,IA2P25,NFPOBA)
+         CALL FINDEL(M,5,N5F25,IA5F25,NFPOBA)
+      END IF
+C
+      NCOD1 = 13
+      IF ( INDICV .LE. 0 ) THEN
+         IAUX=0
+         LAUX=2700
+         CALL READRE(5,':AUX',IAUX,LAUX,M,I)
+C
+         NADRES(1)=IA2P25
+         NADRES(2)=IA3P25
+         NADRES(3)=IA5F25
+         CALL THEAUX(M,NCOD1,NADRES,IAUX,LAUX,X,NPO,NBPOLY,NPI,
+     +            IAPOID,IAPOL,IADPOL,IAFT,IADFT,IAU1,IAU2,IAU3,
+     +            NBPOL1,NPI1,IAPOI1,IAPOL1,IADPO1,IAFT1,IADFT1,
+     +            IAU11,IAU21,IAU31)
+         INDICV=1
+      END IF
+C
+      CALL TM3L2C(NDSDE,NBPOLY,NPI,M(IAPOL),VOLUM,NOTELM,AE)
+      END

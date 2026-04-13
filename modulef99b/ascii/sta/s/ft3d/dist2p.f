@@ -1,0 +1,10 @@
+      REAL FUNCTION DIST2P(P1,P2)
+      REAL P1(3),P2(3)
+C     DISTANCE   DIST2P=DISTANCE(P1,P2)
+      REAL DX,DY,DZ
+C
+      DX=P1(1)-P2(1)
+      DY=P1(2)-P2(2)
+      DZ=P1(3)-P2(3)
+      DIST2P=SQRT(DX*DX+DY*DY+DZ*DZ)
+      END

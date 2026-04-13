@@ -1,0 +1,307 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.5 Instructions graphiques 3D</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.5 Instructions graphiques 3D">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1523 HREF="node81.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1529 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1531 HREF="node83.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1533 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1534 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node82.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node82.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node82.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1532 HREF="node83.html">4.6 Textes</A>
+<B>Sup.: </B> <A NAME=tex2html1530 HREF="node77.html"> Création d'une image 3D</A>
+<B> Préc.: </B> <A NAME=tex2html1524 HREF="node81.html">4.4 Les transformations</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05450000000000000000>4.5 Instructions graphiques 3D</A></H1>
+<P>
+ Les composantes élémentaires sont supposées être créées à l'aide d'un curseur fictif indépendant 
+du curseur défini en 2D.      <P>
+<P>
+<PRE>      SUBROUTINE MOV3TO(X, Y, Z)
+      REAL X, Y, Z
+</PRE>
+<P>
+ Déplace le<A NAME=2967>&#160;</A> curseur au point de coordonnées (X, Y, Z).   <P>
+<P>
+<PRE>                                                            
+      SUBROUTINE MOV3OF(U, V, W)
+      REAL U, V, W
+</PRE>
+<P>
+ Déplace le<A NAME=2968>&#160;</A> curseur d'un vecteur (U, V, W).   <P>
+<P>
+<PRE>      SUBROUTINE LIN3TO(X, Y, Z)
+      REAL X, Y, Z
+</PRE>
+<P>
+ Crée un segment de<A NAME=2969>&#160;</A> droite<A NAME=2970>&#160;</A> depuis la position courante du curseur jusqu'au point de 
+coordonnées (X, Y, Z). Ce dernier point devient la position courante du curseur.   <P>
+<P>
+<PRE>      
+      SUBROUTINE LIN3OF(U, V, W)
+      REAL U, V, W
+</PRE>
+<P>
+  Crée un<A NAME=2971>&#160;</A> segment de droite de vecteur (U, V, W) depuis la position courante du curseur.
+L'extremité du segment devient la position courante du curseur.     <P>
+<P>
+<PRE>      SUBROUTINE POLY3F(X, Y, Z, NB, CFAC, CCONT, IFALG)
+      INTEGER NB, CFAC, CCONT, IFALG 
+      REAL X(NB), Y(NB), Z(NB)
+</PRE>
+<P>
+ Crée une<A NAME=2972>&#160;</A> facette de NB sommets (NB <b>&lt;</b> 50).  <P>
+<P>
+<P>
+      X(NB), Y(NB), Z(NB): Coordonnées des sommets de la facette. <P> 
+<P>
+      NB     : Nombre de sommets de la facette  <P>
+<P>
+      CFAC   : Couleur de la facette  <P>
+<P>
+      CCONT  : Couleur du contour  <P>
+<P>
+      IFLAG  : Option de tracé  <P>
+<DL COMPACT><DT>.
+<DD> 0 : Tracé de la facette seule
+<DT>.
+<DD> 1 : Tracé du contour seul
+<DT>.
+<DD> 2 : Tracé de la facette et du contour
+<P>
+ </DL>
+<P>
+ En fait ce sous-programme effectue le remplissage de la facette sur la surface delimitée
+par la projection du contour de la facette sur le masque 2D défini par l'appel de PRSPCT.
+ Si la facette est courbée dans l'espace et si une partie de sa surface est cachée par 
+une autre partie située plus près de l'observateur, elle risquera donc de ne pas être 
+complètement remplie.
+ Même remarque pour le clipping des facettes non convexe que POLY2F. <P>
+<P>
+<P>
+<P>
+ D'une manière générale, aussi bien en 2D qu'en 3D, on peut définir les facettes de la
+manière suivante:
+<P>
+<PRE>      SUBROUTINE DEBFAC(ITYP)
+      INTEGER ITYP
+</PRE>
+<P>
+ Indique le début de<A NAME=2975>&#160;</A> la description d'une facette. Cette description se fera par la 
+définition des segments de droite entrant dans la composition du contour polygonal de la 
+facette. <P>
+<P>
+ Si ITYP = 0 :  Définition du contour extérieur    <P>
+<P>
+ Si ITYP = 1 :  Définition d'un trou  <P>
+<P>
+<P>
+<PRE>      SUBROUTINE FINFAC
+</PRE>
+<P>
+ Indique la<A NAME=2976>&#160;</A> fin de la séquence de la description d'une facette.
+<P>
+<PRE>      SUBROUTINE CURVE3(TX, TY, TZ, NB)
+      REAL TX(NB), TY(NB), TZ(NB)
+      INTEGER NB
+</PRE>
+<P>
+ Trace la<A NAME=2977>&#160;</A> ligne brisée de NB sommets dont les coordonnées sont fournies par les tableaux
+TX, TY et TZ. A la fin du tracé la position courante du curseur devient celle du dernier sommet. <P>
+<P>
+<PRE>      SUBROUTINE CURVE(TX, TY, NB)
+      REAL TX(NB), TY(NB)
+      INTEGER NB
+</PRE>
+<P>
+ Trace dans le<A NAME=2978>&#160;</A> plan XOY la<A NAME=2979>&#160;</A> ligne brisée de NB sommets dont les coordonnées successives 
+sont fournies par les tableaux TX et TY.
+ A la fin du tracé la position courante du curseur est celle du dernier sommet, 
+i.e. (TX(NB), TY(NB), 0.).     <P>
+<P>
+<PRE>      SUBROUTINE POLGON(R, A, NB)
+      REAL R, A
+      INTEGER NB
+</PRE>
+<P>
+ Trace dans le<A NAME=2980>&#160;</A> plan XOY à partir de l'axe OX la polyligne régulière de NB arêtes qui 
+approche l'arc de cercle centré à l'origine et faisant un angle A (radians) compté 
+positivement dans le sens trigonométrique.
+ A la fin du tracé la position courante du curseur est l'extrémité de l'arc.  <P>
+<P>
+<PRE>      SUBROUTINE CIRCLE(R, NB)
+      REAL R
+      INTEGER NB
+</PRE>
+<P>
+ Trace dans le<A NAME=2981>&#160;</A> plan XOY le polygone régulier de NB cotés approchant le cercle de rayon R 
+ centré à l'origine.
+ A la fin du tracé la position courante du curseur est (R, 0., 0.).   <P>
+<P>
+<PRE>      SUBROUTINE CRCLCP(XC, YC, X, Y, NB)
+      REAL XC, YC, X, Y
+      INTEGER NB
+</PRE>
+<P>
+  Trace dans le<A NAME=2982>&#160;</A> plan XOY le polygone régulier de NB cotés approchant le cercle de 
+centre (XC, YC) et passant par le point (X, Y).
+ A la fin du tracé la position courante du curseur est (X, Y, 0.).   <P>
+<P>
+<PRE>      SUBROUTINE ARC(A, TC, TP, NB)
+      REAL A, TC(2), TP(2)
+      INTEGER NB
+</PRE>
+<P>
+ Trace dans le<A NAME=2983>&#160;</A> plan XOY le polygone régulier de NB cotés approchant l'arc de cercle 
+centré en (TC(1), TC(2), 0.), d'origine le point (TP(1), TP(2), 0.) et d'angle A radians
+compté positivement dans le sens trigonométrique.
+ A la fin du tracé la position courante du curseur est l'extrémité de l'arc. <P>
+<P>
+<PRE>      SUBROUTINE ARC2P(TC, TP, NB)
+      REAL TC(2), TP(4)
+      INTEGER NB
+</PRE>
+<P>
+ Trace dans le<A NAME=2984>&#160;</A> plan XOY le polygone régulier de NB cotés approchant l'arc de cercle 
+centré en (TC(1), TC(2), 0.), d'origine le point (TP(1), TP(2), 0.), d'extrémité le 
+point (TP(3), TP(4), 0.) et tracé dans le sens trigonométrique (en fait cette extrémité
+se trouve sur la droite passant par ce point et l'origine).
+ A la fin du tracé la position courante du curseur est l'extrémité de l'arc. <P>
+<P>
+<PRE>      SUBROUTINE PRISMM(H, TP, NB)
+      REAL H, TP(2, NB)
+      INTEGER NB
+</PRE>
+<P>
+ Trace les<A NAME=2985>&#160;</A> arêtes d'un prisme droit de hauteur H, dont la base située dans le plan XOY
+est définie par le  contour  polygonal  fermé dont les coordonnées successives des  NB
+sommets sont indiquées par le tableau TP.
+ A la fin du tracé la position courante du curseur est le point (TP(1, NB), TP(2, NB), H).
+<P>
+<PRE>      SUBROUTINE REVOL(C, NBCB, NC)
+      REAL C(2, NBCB)
+      INTEGER NBCB NC
+</PRE>
+<P>
+  Trace les<A NAME=2986>&#160;</A> arêtes d'un volume de révolution obtenu à partir d'une courbe définie dans 
+le plan XOY tournant autour de l'axe OY. Les NBCB sommets de la courbe sont contenus 
+dans le tableau C et les cercles comportent NC arêtes.
+ A la fin du tracé la position courante du curseur est le point (C(1, NBCB), C(2, NBCB), 0.). <P>
+<P>
+<PRE>      SUBROUTINE CARRE
+</PRE>
+<P>
+ Trace dans le<A NAME=2987>&#160;</A> premier cadran du plan XOY, un carré de coté 1., dont le sommet bas 
+gauche est situé à l'origine.
+ A la fin du tracé la position du curseur est l'origine.   <P>
+<P>
+<PRE>      SUBROUTINE CUBE
+</PRE>
+<P>
+ Trace les arêtes d'un cube de coté 1., s'appuyant sur les trois axes, situé dans le
+trièdre positif et dont l'un des sommets est l'origine.
+ A la fin du tracé la position courante du curseur est le point (0., 1., 1.).
+<P>
+<PRE>      SUBROUTINE TRIEDR
+</PRE>
+<P>
+ Trace un<A NAME=2988>&#160;</A> trièdre représentant les axes de coordonnées, dont les arêtes sont de 
+longueur unité et comportant les lettres X, Y et Z respectivement à l'extrémité de
+chacun des axes.
+ A la fin du tracé la position courante du curseur est indéterminée.   <P>
+<P>
+<PRE>      SUBROUTINE WPRISM(S, NB, D, H, BOUTS, DERFAC)
+      INTEGER BOUTS
+      REAL S(2, NB), D(3), H
+      LOGICAL DERFAC
+</PRE>
+<P>
+ Identique au<A NAME=2989>&#160;</A> sous-programme PRISMM mais avec remplissage des facettes :   <P>
+<P>
+    S : section du prisme dans le plan  XOY    <P>
+<P>
+    NB: nombre de sommets dans cette section   <P>
+<P>
+    D : vecteur, direction des génératrices    <P>
+<P>
+    H : hauteur en  Z  du prisme.         
+    Vecteur de translation entre les sections  Z = 0  et  Z = H   <P>
+<P>
+    BOUTS:  Option pour fermer les faces:
+<DL COMPACT><DT>.
+<DD> 0  ne pas fermer les faces extrêmes
+            <DT>.
+<DD> 1  fermer la face 1 (Z = 0)
+            <DT>.
+<DD> 2  fermer la face 2 (Z = H)
+            <DT>.
+<DD> 3  fermer les deux faces  <P>
+<P>
+ </DL>
+    DERFAC: Si .TRUE. fermer la dernière facette (polygone fermé).<P> 
+<P>
+            Si .FALSE. ne pas fermer la dernière facette (polygone ouvert).   <P>
+<P>
+<P>
+<PRE>      SUBROUTINE WCUBE(C)
+      REAL C
+</PRE>
+<P>
+Trace un<A NAME=2992>&#160;</A> cube d'arête C (voir CUBE).   <P>
+<P>
+<PRE>      SUBROUTINE WREVOL(C, NBCB, N, FONDS, ICOUL)
+      REAL C(2, NBCB)
+      LOGICAL FONDS
+</PRE>
+<P>
+ Identique au<A NAME=2993>&#160;</A> sous-programme REVOL mais avec remplissage des facettes:    <P>
+<P>
+<P>
+   NBCN:  Nombre de points sur la courbe  <P>
+<P>
+   N: Nombre de points sur les cercles    <P>
+<P>
+   FONDS=.TRUE. si on doit tracer les fonds (bases de l'objet). <P> 
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1523 HREF="node81.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1529 HREF="node77.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1531 HREF="node83.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1533 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1534 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node82.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node82.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node82.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1532 HREF="node83.html">4.6 Textes</A>
+<B>Sup.: </B> <A NAME=tex2html1530 HREF="node77.html"> Création d'une image 3D</A>
+<B> Préc.: </B> <A NAME=tex2html1524 HREF="node81.html">4.4 Les transformations</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

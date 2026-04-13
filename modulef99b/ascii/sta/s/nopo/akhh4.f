@@ -1,0 +1,48 @@
+      SUBROUTINE AKHH4(N,MUNE,NVOI,MAT1,MAT2,LABA,APPO,CAS,TEST)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :  RENUMEROTATION DES NOEUDS DE TELLE SORTE QUE
+C  ---    LA MOYENNE DES NUMEROS DES VOISINS SOIT CROISSANTE .
+C  APPO  :  CONTIENT LES POIDS DES NOEUDS
+C  PARAMETRES D'ENTREE :
+C                            MAT1 (=PE11) , MAT2 (=PE12)   INITIAUX .
+C                            N (=NOE) , MUNE , NVOI .
+C  PARAMETRES DE SORTIE :
+C                            MAT1 (=PE11) ET MAT2 (=PE12)  FINAUX .
+C                            APPO EST LE TABLEAU DE CET ALGORITHME
+C                            LABA
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : NGAMBY LEOPOLD ROGER ,LABO.ANA-NUMERIQUE PARIS 6
+C  ...................................................................
+      REAL SE,KKK,APPO
+      INTEGER L,N,MAT1,MAT2,MUNE,NVOI,TEST,CAS
+      DIMENSION MUNE(*),NVOI(*),MAT1(*),MAT2(*),APPO(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTITRE(20),NDATE(2),NOMCRE(6),LONREE,
+     +IMPRE,IMPLEC,INILEC,IFILL
+  100 FORMAT(' ',20X,'NOUVELLE NUMEROTATION APRES APPLICATION DU
+     +CRITERE POIDS')
+  102 FORMAT(' ','NOEUD',5X,'VOISINS')
+  200 FORMAT(' ',I5,5X,20I5)
+  300 FORMAT('0','*****ENTREE DE AKHH4')
+      DO 20 I=1,N
+      SE=0.
+      KKK=0.
+      K=MUNE(MAT1(I)+1)-MUNE(MAT1(I))
+      DO 10 J=1,K
+      L=MAT2(NVOI(MUNE(MAT1(I))+J-1))
+      SE=SE+L
+      KKK=KKK+1
+   10 CONTINUE
+      APPO(I)=SE/KKK
+   20 CONTINUE
+      CALL AKHH6(N,MAT1,MAT2,APPO)
+      CALL AKHH1(CAS,N,MUNE,NVOI,MAT1,MAT2,LABA,TEST)
+      IF(IMPRE.LT.10) GO TO 90
+      WRITE (IMPRIM,300)
+      WRITE (IMPRIM,100)
+      WRITE (IMPRIM,102)
+      DO 80 II=1,N
+      KK=MUNE(MAT1(II)+1)-MUNE(MAT1(II))
+   80 WRITE (IMPRIM,200) II,(MAT2(NVOI(MUNE(MAT1(II))+JJ-1)),JJ=1,KK)
+   90 RETURN
+      END

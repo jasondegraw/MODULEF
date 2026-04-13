@@ -1,0 +1,50 @@
+      SUBROUTINE TUERSD(M,NOMSD,NIVSD,NOPT)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : TUER LES TABLEAUX D'UNE S.D.
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C   NOMSD : NOM DE LA S.D. SUR 4 CARACTERES (CHARACTER*4)
+C   NIVSD : NIVEAU DE LA S.D.
+C   NOPT  : 0 : TOUS LES TABLEAUX ASSOCIES SONT GARDES
+C           1 : TOUS LES TABLEAUX ASSOCIES SONT TUES
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : LAUG PATRICK - IRIA - 21/10/77
+C  ...................................................................
+      CHARACTER*4 CHAR4,NOMSD
+      DIMENSION M(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVAI/IM,LM,NOMTAB,NNN,NFDSRW(1020)
+   27 FORMAT(/,1X,78('*'),/,'  DESTRUCTION EN MEMOIRE CENTRALE DE LA ',
+     +       'S.D. ',A4,' ( NIVEAU',I3,' OPTION',I3,' )',/,1X,78('*'))
+   28 FORMAT(1X,78('*'),/)
+C
+C RECHERCHE DU TABLEAU DE SAUVEGARDE
+C
+      IF(NNN.NE.0) WRITE (IMPRIM,27) NOMSD,NIVSD,NOPT
+      NSAUV = INCANO(NOMSD,NIVSD,3)
+      NSAUV = INCAPA(CHAR4(NSAUV),'%',4)
+      CALL TROUVE(NYP,CHAR4(NSAUV),IASAUV,LSAUV,NUMC,M)
+      IF (IASAUV.EQ.0) RETURN
+C
+C SI NOPT NON NUL, DESTRUCTION DES TABLEAUX ASSOCIES
+C
+      IF (NOPT.EQ.0) GOTO 100
+      IA0 = M(IASAUV+2)
+      IA1 = M(IASAUV+5)
+      CALL TUTASD(M,M(IA1),M(IA0+31))
+C
+C DESTRUCTION DES TABLEAUX DE LA S.D.
+C
+  100 I1 = IASAUV+1
+      I2 = IASAUV+LSAUV-1
+      DO 200 I = I1,I2,3
+      CALL TUER(CHAR4(M(I)),M)
+  200 CONTINUE
+C
+C DESTRUCTION DU TABLEAU DE SAUVEGARDE
+C
+      CALL TUER(CHAR4(NSAUV),M)
+      IF(NNN.NE.0) WRITE (IMPRIM,28)
+      END

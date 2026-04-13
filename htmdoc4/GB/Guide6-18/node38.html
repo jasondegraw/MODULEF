@@ -1,0 +1,1131 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.4 Three-dimensional meshes  REFEXX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.4 Three-dimensional meshes  REFEXX">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html928 HREF="node37.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html932 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html934 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html936 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node38.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node38.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node38.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html935 HREF="node39.html">3 Visualization of solutions</A>
+<B>Up: </B> <A NAME=tex2html933 HREF="node34.html">2 Visualization of meshes</A>
+<B> Prev: </B> <A NAME=tex2html929 HREF="node37.html">2.3 Three-dimensional meshes  TRNOXX</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04340000000000000000>2.4 Three-dimensional meshes  REFEXX</A></H1>
+ <A NAME=refexx>&#160;</A>
+<P>
+<P>
+<P>
+<b> REFEXX</b> is used to visualize three-dimensional or two-dimensional meshes (in the latter case, it adds a third
+null coordinate to each point). It also offers numerous mesh manipulation and checking possibilities.
+It can also be used for assigning reference or sub-domain numbers to mesh items.
+<P>
+Differing from other graphics modules, <b> REFEXX</b> uses the principle of
+ roll-down menus to define the numerous choices available.
+<P>
+The presentation of the screen, shown in figure <A HREF="#figecranrefe">2.14</A>, consists of several windows:
+<P>
+<UL><LI> the graphics window, F1, where the plot is displayed,
+<LI> the main menu, in F2, the window containing the application's menu or sub-menu,
+<LI> the secondary menu, in F3, i.e. the menu complementary to the menu appearing in F2,
+<LI> a input-output zone F4,
+<LI> a location for a keyword in F5,
+<LI> a general legend in F6.
+</UL>
+<P>
+<P><A NAME=1722>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img68.gif">
+<BR><STRONG>Figure 2.14:</STRONG> <i> Organization of the windows of <b> REFEXX</b></i><A NAME=1720iOrganizationofthewindowsof1716bREFEXXb1716i1720>&#160;</A><BR>
+<P>
+<P>
+The commands can be defined in two ways:
+<UL><LI> by clicking the line corresponding to the command chosen in the menu (window F2),
+<LI> by typing on the screen the equivalent keyword (which appears in F5).
+</UL>
+<P>
+In this manner, we move around in the tree until the desired action is selected.
+The inverse operation (return in reverse), is performed in the following manner:
+<UL><LI> click the corresponding line, i.e. the root of the tree, or
+<LI> click <b>&gt;&gt;</b> QUITTER in the secondary menu, or lastly
+<LI> type the keyword <b>Q</b> which is equivalent to the action <b>&gt;&gt;</b> QUITTER.
+</UL>
+<P>
+The menus consists of two types of action:
+<UL><LI> actions which produce sub-menus containing more actions. These actions end with '...' indicating
+the existence of a sub-menu.
+<LI> &quot;normal&quot; actions (affective action or assigning a status).
+</UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04341000000000000000>2.4.1 Aim and utilization limits</A></H2>
+<P>
+<P>
+<P>
+As briefly indicated above, the aim of <b> REFEXX</b> is to plot meshes and manipulate them. In more detail, we
+can:
+<P>
+<UL><LI> define the plot choice by entering the observation conditions, taking the notions of visibility
+(parts hidden or not) into account, plotting in solid line mode or with colored-in faces,
+<LI> select the items to plot (references and sub-domains),
+<LI> define and visualize cuts, by a plane, of the object displayed on the screen,
+<LI> check the quality of elements graphically, in particular by animating them,
+<LI> move points and assign linear transformations in a mesh and save the result,
+<LI> enrich a mesh (assign reference and sub-domain numbers),
+<LI> construct the data files by extracting all, or part, of the components from the object.
+</UL>
+<P>
+The element quality checking corresponds to tetrahedra only.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04342000000000000000>2.4.2 Utilization of  REFEXX</A></H2>
+<P>
+<P>
+<P>
+<OL><LI> Activate preprocessor <b> REFEXX</b>.
+<P>
+<LI> Choose the output terminal.
+<P>
+<LI> The main menu appears (see below) in window F2.
+<P>
+<LI> Enter, in window F4, the name of the file containing the mesh (validate by clicking on the return key).
+<P>
+<LI> The MODULEF main menu appears.
+<P>
+<LI> An automatic plot is obtained by refreshing the screen. To do this, we go to the sub-menu
+&quot;MODIFIER LA VISU...&quot; (by clicking on it in the main menu) and then click on &quot;RAFRAICHIR&quot;.
+More directly, the user can type &quot;RAF&quot;, the equivalent keyword (after typing RAF and returning, we note
+that window F2 is in the state it would have been if we proceeded as indicated initially).
+</OL>
+<P>
+<P>
+<H2><A NAME=SECTION04343000000000000000>2.4.3 Complete description of  REFEXX</A></H2>
+<P>
+<P>
+<P>
+The menus contain a certain number of choices, which are of two types:
+<P>
+<DL COMPACT><DT>Type 1:
+<DD> the choice corresponding to the definition of an action (example
+       &quot;SAUVER LA SD&quot;)
+or a state (for example, choose a &quot;COUPE OPAQUE&quot;),
+<DT>Type 2:
+<DD> the choice is itself a menu containing two types of choices.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+The main menu, &quot;MODULEF&quot;, gives access to the following sub-menus:
+<P>
+<P>
+<P>
+<PRE>      MODULEF
+         MODIFIER LA VISU
+            TOURNER AUTOUR
+            COUPER
+            REFERENCES TRACEES
+            ITEMS TRACES
+            NUMERO
+         INFO SUR OBJET
+            REFERENCE POINT
+         VERIF DU MAILLAGE
+         AFFECTER REFERENCE
+         REFERENCE PAR LOT
+         CHANGER REFERENCE
+         CONSTRUCTION DE BD
+         TRANSFORMATION
+</PRE>
+<P>
+<P>
+<P>
+<DL COMPACT><DT>Main menu: &quot;MODULEF&quot;
+<DD>   
+<P>
+<DL COMPACT><DT>Access:
+<DD> Basic menu, obtained at initialization. The user returns to it when quitting (keyword
+&quot;Q&quot; or &quot;<b>&gt;&gt;</b> QUITTER&quot;) the sub-menus.
+<P>
+ </DL>
+<P>
+This menu is used to select the following items (we indicate the names of the possible options,
+the option type <i> in italics</i>, the equivalent keyword in UPPERCASE, and the corresponding
+description):
+<P>
+<UL><LI> MODIFIER LA VISU...: <i> sub-menu</i> - MV - To modify the visualization
+   (observation conditions, selecting the parts to visualize, assigning numbers, defining cuts, etc.,
+   see this sub-menu).
+<LI> INFO SUR OBJE...: <i> sub-menu</i> - INFO - To obtain information about the displayed mesh
+   (array NOP2, numbers, references, coordinates, etc.).
+<LI> VERIF DU MAILLAGE...: <i> sub-menu</i> - VRF - To check the mesh by displaying the elements with
+   animation, pointing out the bad elements, plotting the quality isovalues, etc.
+<LI> AFFECTER REFERENCE...: <i> sub-menu</i> - AFRF - To assign sub-domain and reference numbers to
+   designated elements.
+<LI> REFERENCE PAR LOT...: <i> sub-menu</i> - RFLO - To enable the above assignment to a set of items.
+<LI> CHANGER REFERENCE...: <i> sub-menu</i> - CHRF - To modify the reference or sub-domain numbers of items
+   already referenced.
+<LI> SAUVER LA SD: <i> action</i> - SAUV - To save a D.S. <b> NOPO</b> containing the modifications performed
+   on the initial mesh input. The output file name will be requested: this name must be new, no
+   name annuls the action.
+<LI> ENREGISTRER LA SD: <i> action</i> - ENRG - To save the current state of the D.S.
+   (&quot;SAUVER&quot; also saves a D.S.).
+<LI> REVENIR A LA VERSION: <i> action</i> - REVV - To return to the last state saved.
+<LI> CONSTRUCTION DE BD...: <i> sub-menu</i> - COBD - To construct a data base of the object, its boundary
+   or the items with a particular reference or sub-domain number.
+<LI> TRANSFORMATION...: <i> sub-menu</i> - TRSF - To perform geometric transformations
+   (translation, symmetry, ...), or to move the boundary points.
+<LI> HARDCOPY: <i> action</i> - HARD - To activate a hardcopy of the screen.
+<LI> SOFTCOPY: <i> action</i> - SOFT - To activate a softcopy of the plot. The plot is reinterpreted
+   as a function of the terminal selected, and contains comments if desired (defined below). A plot
+   does not contain the screen menu part.
+</UL>
+<P>
+The secondary menu of menu &quot;MODULEF...&quot; is as follows:
+<UL><LI> PLACER COMMENTAIRE: <i> action</i> - COM - To place a comment line in window
+   F5. This line will appear on the hardcopies and softcopies.
+<LI> NOUVEL OBJET: <i> action</i> - NEW - To change the mesh.
+<LI> <b>&gt;&gt;</b> FINIR:  <i> action</i> - *FIN - To exit from <b> REFEXX</b>.
+</UL>
+<P>
+<P><A NAME=1735>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+<BR><STRONG>Figure 2.15:</STRONG> <i> Example <b> REFEXX</b>: automatic mode</i><A NAME=1732iExample1728bREFEXXb1728automaticmodei1732>&#160;</A><BR>
+<P>
+<P>
+<DT>Sub-menu &quot;MODIFIER LA VISU&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to select the following items:
+<P>
+<UL><LI> TOURNER AUTOUR...: <i> sub-menu</i> - TOUR - To define a rotation around the object.
+<LI> PLUS PRES: <i> action</i> - Z+ - To approach the object.
+<LI> PLUS LOIN: <i> action</i> - Z- - To move away from the object.
+<LI> ZOOM: <i> action</i> - Z - To zoom by assigning two points on the screen
+    (extrema of the zoom zone).
+<LI> COUPER...: <i> sub-menu</i> - COUP - To perform a cut by a plane.
+<LI> REFERENCES TRACEES...: <i> sub-menu</i> - RFTR - To select the items to plot by choosing a
+   reference or sub-domain number.
+<LI> <b>&gt;&gt;</b> RAFRAICHIR: <i> action</i> - RAF - To refresh the screen.
+<LI> ITEMS TRACES...: <i> sub-menu</i> - TRAC - To define the plot mode (solid line, shrink,
+   etc.) and the visibility notions (parts hidden).
+<LI> ARETES COPLANAIRES: <i> action</i> - COP - If this item is shown, the coplanar edges are plotted,
+    if not they are not displayed.
+<LI> REMPLISSAGE FACES: <i> action</i> - REMP - If this item is displayed, the faces are colored-in,
+   if not they are the same color as the background.
+<LI> NUMERO...: <i> sub-menu</i> - NUM - To request to plot the item numbers or the sub-domain or reference
+   numbers.
+<LI> CRITERE COPLANEARITE: <i> action</i> - CCOP - To modify the criteria for deciding if two adjacent faces
+   are coplanar (by default 0.0001).
+<LI> PREMIER PLAN: <i> action</i> - PRPL - To correct, in certain cases, the imperfections
+   at the computational level of the hidden faces.
+<LI> VUE STANDARD: <i> action</i> - STD - To return the observer to his/her original position.
+<LI> VUE PRECEDENTE: <i> action</i> - PRE - To display the previous view (there is a cyclic stack with 5
+   contexts).
+<LI> VUE SUIVANTE: <i> action</i> - SUI - To display the next view (in the stack above).
+<LI> RECALCULE TOUT: <i> action</i> - RCAL - To update the internal arrays (numerical refreshing).
+<LI> STEREOSCOPIE: <i> action</i> - STER - To display the plot in stereoscopy.
+</UL>
+<P>
+The secondary menu &quot;MODIFIER LA VISU...&quot; is the following:
+<UL><LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to the main menu.
+</UL>
+<P>
+<P><A NAME=1748>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+<BR><STRONG>Figure 2.16:</STRONG> <i> Example <b> REFEXX</b>: visible edges, coplanar edges eliminated</i><A NAME=1745iExample1741bREFEXXb1741visibleedgescoplanaredgeseliminatedi1745>&#160;</A><BR>
+<P>
+<P>
+<DT>Sub-menu &quot;TOURNER AUTOUR&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the sub-menu, &quot;MODIFIER LA VISU&quot; of the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to select the following items:
+<P>
+<UL><LI> VERS LA DROITE: <i> status</i> - D - Move the observer to the right by an angle of
+    30 degrees around the Z axis (value modifiable, see secondary menu).
+<LI> VERS LA GAUCHE: <i> status</i> - G - Move observer to the left by an angle of
+   30 degrees around the Z axis (value modifiable, see secondary menu).
+<LI> VERS LE HAUT: <i> status</i> - H - Move the observer to the top by an elevation angle of
+    30 degrees (value modifiable, see secondary menu).
+<LI> VERS LE BAS: <i> status</i> - B - Move the observer to the bottom by an elevation angle of
+    30 degrees (value modifiable, see secondary menu).
+</UL>
+<P>
+The actions are accumulated (if compatible, those actions taken into account
+are in evidence in the menu) and and executed by clicking on &quot;EXECUTION&quot; in the secondary menu.
+<P>
+<DL COMPACT><DT>Note:
+<DD> Once the action is evident in the menu, it will be executed at each screen refreshing
+(including in the case of a softcopy), thus, to delete it, it is necessary to re-click.
+<P>
+ </DL>
+<P>
+The secondary menu of the sub-menu &quot;TOURNER AUTOUR...&quot; is the following:
+<UL><LI> <b>&gt;&gt;</b> EXECUTION: <i> action</i> - X - Plot, taking the defined actions into account.
+<LI> ANGLE DE ROT HORIZON: <i> status</i> - AH - To redefine the rotational angle around the Z axis
+    (in degrees).
+<LI> ANGLE DE ROT VERTICA: <i> status</i> - AV - To redefine the rotational angle in elevation
+    (in degrees).
+<LI> RAPPEL DES ANGLES: <i> status</i> - RAP - To display the angles in window F4.
+<LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - To return to sub-menu &quot;MODIFIER LA VISU&quot;. The activated items in this menu
+   remain active.
+</UL>
+<P>
+<DT>Sub-menu &quot;COUPER:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the sub-menu &quot;MODIFIER LA VISU&quot; of the main menu.
+<P>
+ </DL>
+<P>
+The user can define:
+<UL><LI> an <b> opaque</b> cut: the part of the object situated behind the cut plane is displayed and
+the intersection of the cut plane with the elements is plotted.
+<LI> a <b> transparente</b> cut: the part of the object situated behind the cut plane is displayed and
+the intersection of the cut plane with the elements is not plotted.
+<LI> a section: only the intersection of the cut plane with the elements is plotted.
+</UL>
+<P>
+The cut plane is defined with the aid of three points (click on the screen or enter their coordinates) or
+via its equation. The equation of the cut plane will appear in window
+ F4. Otherwise, the points can be entered by mixing the two capturing methods possible in this case.
+<P>
+<P>
+<P>
+This sub-menu is used to select the following items:
+<P>
+<UL><LI> COUPE OPAQUE: <i> status</i> - CPO - To define an opaque cut.
+<LI> COUPE TRANSPARENTE: <i> status</i> - CPT - To define a transparent cut.
+<LI> SECTION: <i> status</i> - SEC - To indicate that a section of the object is desired.
+<LI> PAS DE COUPE: <i> status</i> - NCP - Remove the cut option.
+<LI> POINT ECRAN: <i> action</i> - PE - To define a point on the screen by clicking on it.
+<LI> NOEUD LE PLUS PROCHE: <i> action</i> - NP - To designate the point
+in the object closest to the point clicked on the screen.
+<LI> 3 COORDONNEES: <i> action</i> - 3C - To define a point by entering its three
+ coordinates.
+<LI> EQUATION LITTERALE: <i> action</i> - EQ - To define the cut plane via its equation. Enter the
+ coefficients <b>A, B, C</b> and <b>D</b> of the plane defined by <b>AX+BY+CZ+D = 0</b>.
+</UL>
+<P>
+The secondary menu of the sub-menu &quot;COUPER...&quot; is the following:
+<UL><LI> ANNULE TOUT: <i> action</i> - ANNT - To delete the set of points introduced previously.
+<LI> ANNULE DERNIER POINT: <i> action</i> - ANN - To delete the last point defined.
+<LI> <b>&gt;&gt;</b> EXECUTION: <i> action</i> - X - To calculate the cut plane and display the plot.
+<LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - To return to the sub-menu &quot;MODIFIER LA VISU&quot; with the present state.
+</UL>
+<P>
+<P><A NAME=1761>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+<BR><STRONG>Figure 2.17:</STRONG> <i> Example <b> REFEXX</b>: opaque cut</i><A NAME=1758iExample1754bREFEXXb1754opaquecuti1758>&#160;</A><BR>
+<P>
+<P>
+<DT>Sub-menu &quot;REFERENCES TRACEES&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the sub-menu &quot;MODIFIER LA VISU&quot; of the main menu.
+<P>
+ </DL>
+<P>
+In this sub-menu, the user selects those items to plot for which he/she enters the reference number
+(in the case of faces) and/or the sub-domain number (in the case of elements).
+It enables us to select the following items:
+<P>
+<UL><LI> TOUTES REFERENCES: <i> status</i> - TRF - All faces are selected (default option).
+<LI> FACES REFERENCEES: <i> status</i> - FRF - Only the faces with non-zero references are selected.
+<LI> FACES SANS REFERENCE: <i> status</i> - FNRF - Only the faces with zero reference are selected.
+<LI> REFERENCES DONNEES: <i> action</i> - DRF - To define the reference numbers of the faces to be selected.
+The user enters the total (maximum 10) of these numbers followed by the set of numbers.
+<LI> TOUS LES SD: <i> status</i> - TSD - All the elements are selected (default option).
+<LI> SD DONNES: <i> action</i> - DSD - To define the sub-domain numbers of the elements to select. The user
+enters the total (maximum 5) of these numbers followed be the set of numbers.
+</UL>
+<P>
+The secondary menu of sub-menu &quot;REFERENCES TRACEES...&quot; is given below:
+<UL><LI> <b>&gt;&gt;</b> EXECUTION: <i> action</i> - X - Plot the object with the items as specified above.
+<LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to sub-menu &quot;MODIFIER LA VISU&quot;.
+</UL>
+<P>
+<DT>Sub-menu &quot;ITEMS TRACES&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via sub-menu &quot;MODIFIER LA VISU&quot; of the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to define the plot type and to specify the visibility notions. It enables us to select
+the following items:
+<P>
+<UL><LI> PEAU VISIBLE: <i> status</i> - VIS - Only the visible faces (default option) are selected.
+<LI> SHRINK COTE VISIBLE: <i> status</i> - SHR - The visible faces are shrunken around their barycentre.
+<LI> PEAU NON VISIBLE: <i> status</i> - NVIS - Only the non-visible faces are selected.
+<LI> SHRINK COTE INVISIBL: <i> status</i> - NSHR - The non-visible are shrunken.
+<LI> ARETES DE LA PEAU: <i> status</i> - ARE - The edges of the outer surface are selected and plotted
+using solid line mode.
+<LI> TOUTES LES ARETES: <i> status</i> - TAR - All the edges are selected.
+<LI> NUAGE DE POINTS: <i> status</i> - NUAG - The outer surface is plotted in solid line mode and all the
+mesh points shown.
+<LI> SHRINK TOUS COTES: <i> status</i> - SHRT - The surface faces are plotted in solid line mode.
+<LI> SHRINK DE TOUT: <i> status</i> - TSHR - All the faces (surface and internal) are shrunken and
+plotted in solid line mode (plot not readable well).
+<LI> ARETES SUSPECTES: <i> status</i> - SUS - The suspect edges appear in bold. A boundary edge
+is called suspect if it does not belong exactly to two boundary faces (this
+can nevertheless be the case of correct edges belonging two &quot;internal boundaries&quot;).
+<LI> ARETES COPLANAIRES: <i> status</i> - COP - If this item is active, the coplanar edges are plotted.
+<LI> REMPLISSAGE FACES: <i> status</i> - REMP - If this item is active, the faces are colored-in, if not
+they are the same color as the background.
+<LI> PAS D'ORIENTATION: <i> status</i> - ORI - A correct and purely volumetric object
+has oriented faces. An object composed of triangles or quadrilaterals is not oriented. This option
+is used to avoid the bold lines indicating suspect zones in the plot.
+</UL>
+<P>
+The secondary menu of sub-menu &quot;ITEMS TRACES...&quot; is given below:
+<UL><LI> <b>&gt;&gt;</b> EXECUTION: <i> action</i> - X - Plot the object retaining the above selections.
+<LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to sub-menu &quot;MODIFIER LA VISU&quot;.
+</UL>
+<P>
+<P><A NAME=1774>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+<BR><STRONG>Figure 2.18:</STRONG> <i> Example <b> REFEXX</b>: solid line and elimination</i><A NAME=1771iExample1767bREFEXXb1767solidlineandeliminationi1771>&#160;</A><BR>
+<P>
+<P>
+<DT>Sub-menu &quot;NUMERO&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the sub-menu &quot;MODIFIER LA VISU&quot; of the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to display the number on the plot. The numbers may be item numbers (elements, points),
+or reference or sub-domain numbers.
+It enables us to select the following items:
+<P>
+<UL><LI> ELEMENTS: <i> status</i> - NGEL - To plot the element numbers (option active or not depending on the
+plot option).
+<LI> NOEUDS: <i> status</i> - NGNO - To plot the mesh point numbers (option active or not depending on the
+plot option).
+<LI> SOUS-DOMAINES: <i> status</i> - NRSD - To plot the element sub-domain numbers (option active or not depending on the
+plot option).
+<LI> TOUT: <i> status</i> - NRTT - To plot the point, edge and face reference numbers (option active or not depending on the
+plot option).
+<LI> NOEUDS: <i> status</i> - NRNO - To plot the point reference numbers (option active or not depending on the
+plot option).
+<LI> ARETES: <i> status</i> - NRAR - To plot the edge reference numbers (option active or not depending on the
+plot option).
+<LI> FACES: <i> status</i> - NRFA - To plot the face reference numbers (option active or not depending on the
+plot option).
+<LI> TOUTES REFERENCES: <i> status</i> - NRAL - To plot all the reference numbers (option active or not depending on the
+plot option).
+<LI> REFERENCE DONNEE: <i> status</i> - NRDO - To plot the reference numbers with a given value (option active or not depending on the
+plot option). The user enters the number to be considered.
+</UL>
+<P>
+The secondary menu of sub-menu &quot;ITEMS TRACES...&quot; is given below:
+<UL><LI> RAPPEL DU NUMERO: <i> action</i> - RN - Print the number selected in F4.
+<LI> CHANGER DE NUMERO: <i> action</i> - N - To change the number to be taken into account.
+<LI> <b>&gt;&gt;</b> EXECUTION: <i> action</i> - X - Plot the object retaining the above selections.
+<LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to sub-menu &quot;MODIFIER LA VISU&quot;.
+</UL>
+<P>
+<P><A NAME=1787>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+<BR><STRONG>Figure 2.19:</STRONG> <i> Example <b> REFEXX</b>: node numbers</i><A NAME=1784iExample1780bREFEXXb1780nodenumbersi1784>&#160;</A><BR>
+<P>
+<P>
+<DT>Sub-menu &quot;INFO SUR OBJE&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to obtain information pertaining to the mesh under consideration. It enables the user to
+select the following items:
+<P>
+<UL><LI> REFERENCE POINT...: <i> sub-menu</i> - INFP - Go to sub-menu to enquire about a point
+ (which will be designated).
+<LI> REFERENCE ARETE: <i> action</i> - INFA - Click on a (boundary) edge to obtain its number
+in D.S. <b> GEOM</b> and its reference number (in F4).
+<LI> REFERENCE FACETTE: <i> action </i> - INFF - Click on a (boundary) face to obtain its
+number in D.S. <b> GEOM</b> and its reference number (in F4). In the case of a cut,
+we click on a point in the cut plane to obtain its coordinates and the sub-domain number
+of the element to which it belongs.
+<LI> INFO GENERALE: <i> action</i> - INFG - Print array NOP2 of the mesh data structure.
+</UL>
+<P>
+The secondary menu of menu &quot;INFO SUR OBJE&quot; is given below:
+<UL><LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to the main menu.
+</UL>
+<P>
+<DT>Sub-menu &quot;VERIF DU MAILLAGE&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the main menu.
+<P>
+ </DL>
+<P>
+The module is used for certain mesh verifications. It can check that all elements have positive volumes.
+<P>
+It can also examine any element by animating it. To do this, we define a magnifying glass and designate an
+element in the cut plane
+ (it is thus necessary to define an <b> opaque cut</b>, or a
+<b> section</b> beforehand). The element chosen is then visualized in the magnifying glass in
+animated mode.
+<P>
+It can also be used to plot the quality isovalues for elements in the cut plane. The color blue indicates
+good quality elements, whereas red is used for bad quality elements
+(option valid only on color screens).
+<P>
+The quality of a tetrahedron is defined by:
+<P>
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img70.gif"></DIV>
+<P>
+where <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img2.gif"> is a normalization factor, <b>h</b> is the element diameter and
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img4.gif"> is the radius of the inscribed sphere. An element with quality close to 1 is very good, whereas
+the more <b>Q</b> increases the more the element is degenerate.
+<P>
+The quality measurement is only valid for meshes composed of tetrahedra. For the others elements, it is necessary
+to complete function CRIQUA.
+<P>
+<P>
+<P>
+The sub-menu is used to select the following items:
+<P>
+<UL><LI> ISO DE QUALITE: <i> status</i> - ISOQ - To plot the quality isovalues on a cut plane or a section.
+<LI> DEFINIR LA LOUPE: <i> action</i> - DEFL - To define a magnifying glass, i.e. a small window in
+the screen, by clicking on two points, in which the selected element is then be displayed.
+Several magnifying glasses can be defined.
+<LI> ELEMENT POINTE: <i> action</i> - LOUP - To define the element to plot in the last magnifying glass
+defined beforehand. The element in the cut plane is selected by clicking on top of it.
+All types of elements are possible. The quality (if it corresponds to a tetrahedron) and the volume of
+the element are then displayed in the magnifying glass. The element pointer and its point coordinates
+are shown in F4 whereas the element, displayed in solid line mode, appears on the object.
+<LI> ELEMENT NUMERO: <i> action</i> - ELNO - The same as above by selecting the element
+by its number.
+<LI> POINT NUMERO: <i> action</i> - PONO - The same by selecting a point.
+<LI> VOLUMES NEGATIFS: <i> action</i> - VONE - To search for all elements with negative volumes
+(it corresponds to those who are behind the cut plane if there is one, or all if not). The list of elements
+found will appear. The negatives will be pointed out (dotted).
+<LI> ELEMENTS MAUVAIS: <i> action</i> - CRSU - To search , as above, for the elements for which
+the quality exceeds a given value (which will be requested) (option valid for tetrahedra).
+<LI> ANIMATION LENTE: <i> action</i> - ANL - The element displayed in the magnifying glass is animated by
+slow rotations.
+<LI> ANIMATION MOYENNE: <i> action</i> - ANM - The element displayed in the magnifying glass is animated by
+medium speed rotations.
+<LI> ANIMATION RAPIDE: <i> action</i> - ANR - The element displayed in the magnifying glass is animated by
+ fast rotations.
+</UL>
+<P>
+The secondary menu of menu &quot;VERIF DU MAILLAGE&quot; is given below:
+<UL><LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to sub-menu &quot;MODIFIER LA VISU&quot;.
+</UL>
+<P>
+<P><A NAME=1800>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+<BR><STRONG>Figure 2.20:</STRONG> <i> Example <b> REFEXX</b>: magnification and animation</i><A NAME=1797iExample1793bREFEXXb1793magnificationandanimationi1797>&#160;</A><BR>
+<P>
+<P>
+<DT>Sub-domain &quot;REFERENCE POINT&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the sub-menu &quot;INFO SUR OBJE&quot; of the main menu.
+<P>
+ </DL>
+<P>
+ This sub-menu is used to obtain information pertaining to a mesh point clicked on the
+screen. The following items can be selected.
+<P>
+<UL><LI> NOEUD LE PLUS PROCHE: <i> action</i> - NPP - Return the coordinates, the number and the
+reference number of the point which is closest to the point clicked on the screen (not
+possible in the case of a cut).
+<LI> COORDONNEES POINTAGE: <i> action</i> - PNT - Return the coordinates of a point
+(boundary or belonging to a cut plane) which is closest to the point clicked on the screen. The sub-domain
+number is also given for the element cut (case of a cut).
+</UL>
+<P>
+The secondary menu of sub-menu &quot;REFERENCE POINT...&quot; is given below:
+<UL><LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to sub-menu &quot;INFO SUR OBJET&quot;.
+</UL>
+<P>
+<DT>Sub-menu &quot;AFFECTER REFERENCE&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to assign reference or sub-domain numbers to clicked items
+individually (point, edge, face or element). The following items can be selected:
+<P>
+<UL><LI> REFERENCE POINT: <i> action</i> - RFPO - To reference the designated point, which appears in bold,
+to the number indicated in the secondary menu.
+<LI> REFERENCE ARETE : <i> action</i> - RFAR - To reference the designated edge, which appears in bold,
+to the number indicated in the secondary menu.
+<LI> REFERENCE FACETTE: <i> action</i> - RFFA - To reference the designated face, which appears in bold,
+to the number indicated in the secondary menu.
+<LI> POINT/ARETE/FACE:  <i> action</i> - RFT - To reference the designated points, edges and face,
+which changes color,
+to the number indicated in the secondary menu.
+<LI> REFERENCE S/DOMAINE: <i> action</i> - RFSD - To change the sub-domain number.
+<LI> RAFRAICHIR: <i> action</i> - RAF - To refresh the image.
+<LI> INFO SUR OBJET...: <i> sub-menu</i> - INFO - To go to the sub-menu.
+</UL>
+<P>
+The secondary menu of menu &quot;AFFECTER REFERENCE...&quot; is given below:
+<UL><LI> COMMANDE GROUPEE: <i> action</i> - GRP - To group together the searches. The clicked points
+are grouped together in one stack in order to perform the search at a later stage (maximum
+200 items can be stacked).
+<LI> CHANGER DE NUMERO: <i> action</i> - N - To change the number.
+<LI> RAPPEL DU NUMERO:<i> action</i> - RAPL - The number under consideration is written in F4.
+<LI> ANNULE DERNIERE COMM: <i> action</i> - ANN - Delete the last command.
+<LI> DETRUIT COMMANDE: <i> action</i> - DETC - To delete all the grouped commands.
+<LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to the main menu.
+<LI> <b>&gt;&gt;</b> EXECUTION: <i> action</i> - X - Initiate execution while retaining the above selections.
+</UL>
+<P>
+<DT>Sub-menu &quot;REFERENCE PAR LOT&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to assign reference or sub-domain numbers to a group of items
+ (point, edge, face or element). The following items can be selected:
+<P>
+<UL><LI> ENSEMBLE VISUALISE: <i> status</i> - EVI - Select the set of faces visualized. The selection
+menu of the item to be referenced is then called.
+<LI> DEVANT LE PLAN: <i> status</i> - DPL - Select the faces not visualized
+ (complementary to the previous). The selection
+menu of the item to be referenced is then called.
+<LI> TOUT L'OBJET: <i> status</i> - TOB - Select the entire object.
+ The selection menu of the item to be referenced is then called.
+<LI> ENSEMBLE REFERENCE: <i> status</i> - ERF - Select the set of faces with non-zero
+references. The selection menu of the item to be referenced is then called.
+<LI> ENSEMBLE SANS REF: <i> status</i> - ENRF - Select the set of faces with zero
+reference. The selection menu of the item to be referenced is then called.
+<LI> ENS DE REF DONNEE: <i> status</i> - EDRF - Select the set of faces with given reference
+(the user can choose up to 10 numbers). The selection menu of the item to be referenced is then called.
+<LI> SOUS-DOMAINS: <i> action</i> - SDRF - To assign a sub-domain number to all the elements in the mesh.
+</UL>
+<P>
+The secondary menu of menu &quot;REFERENCE PAR LOT...&quot; is given below:
+<UL><LI> <b>&gt;&gt;</b> QUITTER:<i> action</i> - Q - Return to the main menu.
+</UL>
+<P>
+<DT>Sub-menu &quot;CHANGER REFERENCE&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to change reference or sub-domain numbers of a group of items
+ (point, edge, face or element) by specifying the
+correspondence between the number to change and the new number to assign to these items.
+The following items can be selected:
+<P>
+<UL><LI> DES SOUS-DOMAINES: <i> status</i> - CHSD - To select the elements with a given sub-domain
+ number in order to change this number (see secondary menu).
+<LI> DES FACES: <i> status</i> - CHFA - To select the faces with a given reference
+ number in order to change this number (see secondary menu).
+<LI> DES ARETES: <i> status</i> - CHAR - To select the edges with a given reference
+ number in order to change this number (see secondary menu).
+<LI> DES POINTS: <i> status</i> - CHPO - To select the points with a given reference
+ number in order to change this number (see secondary menu).
+<LI> DE TOUT: <i> status</i> - CHTO - To select the faces, edges and points with a given reference
+ number in order to change this number (see secondary menu).
+</UL>
+<P>
+<P>
+<P>
+The secondary menu of menu &quot;CHANGER DE REFERENCE...&quot; is given below:
+<UL><LI> REF1 <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img71.gif"> REF2: <i> action</i> - RFRF - To indicate the transfer to perform. The number to be changed and
+the new value to assign to the items are requested.
+<LI> ETAT ACTUEL: <i> action</i> - RAP - Display the above correspondence in F4.
+<LI> <b>&gt;&gt;</b> EXECUTION: <i> action</i> - X - Execute the defined request.
+<LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to the main menu.
+</UL>
+<P>
+<DT>Sub-menu &quot;CONSTRUCTION DE BD&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to construct a <b> Data Base</b> containing a mesh, or a part of a mesh. Two Ascii files
+are created:
+<UL><LI> A file containing the point coordinates and references, which have the following form:
+<P>
+<PRE>      NP
+      Loop from 1 to NP
+         X   Y  Z  REFP
+      End of loop
+</PRE>
+<P>
+where  NP is the number of points, X, Y and Z are the coordinates and NREF is the reference of these points.
+<LI> A file containing the mesh connectivity, which has the following form;
+<P>
+<PRE>      NE
+      Loop from 1 to NE
+         NNO   NONO(1:NNO)   NDSD  NREFF(1:NBFA)   NREFA(1:NBAR)
+      End of loop
+</PRE>
+<P>
+where  NE is the number of elements, NNO is the number of points per element (4 for a tetrahedron, -4 for a
+quadrilateral), NONO is the array of the <b>|</b>NNO<b>|</b> element point numbers, NDSD is the element
+sub-domain number (the reference in the case of a face), NREFF and NREFA are the arrays containing the
+face and edge reference numbers of the element
+ (NREFF only exists for the case of a volume).
+</UL>
+<P>
+A prefix is requested to name the files (prefix.coor, prefix.vol , prefix.points or
+prefix.faces according to the case).
+<P>
+<P>
+<P>
+The element definitions are considered as in a D.S. <b> NOPO</b>.
+<P>
+<P>
+<P>
+The above sub-menu is used to select the following items:
+<P>
+<UL><LI> BD DE L'OBJET: <i> action</i> - BDOB - To create the DB of the object. The file
+prefix.vol will contain the element connectivity and the file prefix.coor the point coordinates.
+<LI> BD DE LA PEAU: <i> action</i> - BDPO - To create the DB for the object boundary. The elements to be  saved
+are triangles and quadrilaterals.
+The file prefix.faces will contain the element connectivity  and the file prefix.coor the point coordinates.
+<LI> BD PEAU TRIANGULEE: <i> action</i> - BDPT - To create the DB for the object boundary split into
+triangles. The elements to be saved are  triangles.
+The file prefix.faces will contain the element connectivity  and the file prefix.coor the point coordinates.
+<LI> TOUTE LA PEAU: <i> action</i> - PEAU - To create the DB for the outer surface of the object.
+The elements to be saved are  triangles and quadrilaterals.
+The file prefix.faces will contain the element connectivity  and the file prefix.coor the point coordinates.
+<LI> REFERENCE DONNEE: <i> action</i> - PEAU - To create the DB for items on the outer surface of the object
+with given reference numbers (the user inputs these numbers (10 maximum).
+The elements to be saved are  triangles and quadrilaterals.
+The file prefix.faces will contain the element connectivity  and the file prefix.coor the point coordinates.
+<LI> TOUS LES SD: <i> action</i> - BSD -  To create the DB of the object. The file
+prefix.vol will contain the element connectivity and the file prefix.coor the point coordinates.
+<LI> SD DONNEE: <i> action</i> - BRSD - To create the DB of the object's elements with given sub-domain
+number (the user inputs these numbers (5 maximum)).
+The file prefix.vol will contain the element connectivity and the file prefix.coor the point coordinates.
+<LI> INVERSION DE SENS: <i> status</i> - INV - The data is saved in the inverse order
+of that defined in D.S. <b> NOPO</b>.
+</UL>
+<P>
+The secondary menu of menu &quot;CONSTRUCTION DE BD...&quot; is given below:
+<UL><LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to the main menu.
+</UL>
+<P>
+<P>
+<DT>Sub-menu &quot;TRANSFORMATION&quot;:
+<DD>  
+<P>
+<DL COMPACT><DT>Access:
+<DD> Via the main menu.
+<P>
+ </DL>
+<P>
+This sub-menu is used to perform geometric transformations on a mesh: linear transformations or
+input via a matrix. Several transformations can be stacked. Furthermore, it is possible
+to move the boundary points. The transformed mesh can be saved. The following items can be selected;
+<P>
+<UL><LI> TRANSLATION: <i> status</i> - TRAN - To define a translation whose 3 components must be input.
+<LI> SYMETRIE: <i> status</i> - SYM - To define a symmetry with respect to a plane whose equation must be input.
+<LI> ROTATION: <i> status</i> - ROT - To define a rotation around an axis. The rotational axis
+is defined by a vector and a point; these 6 values must be input in addition to the angle in degrees.
+<LI> DILATATION: <i> status</i> - DIL - To define a anisotropic dilation whose 3 coefficients must be input
+ in addition to the coordinates of an invariant point.
+<LI> AUTRE: <i> status</i> - AUTR - To define a transformation via its <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img72.gif"> matrix and its
+right-hand-side (vector with 3 components). The new point is defined via <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img73.gif">.
+<LI> INVERSION DE SENS: <i> action</i> - INVS - To invert the direction.
+<LI> BOUGER POINT: <i> action</i> - BPO - To move the clicked point of a vector defined via the
+secondary menu (no verification).
+<LI> BOUGER LES X: <i> action</i> - BPX - To move points of given references by assigning a
+given value to their x coordinates (no verification).
+<LI> BOUGER LES Y: <i> action</i> - BPY - To move points of given references by assigning a given value to their
+y coordinates (no verification).
+<LI> BOUGER LES Z: <i> action</i> - BPZ - To move points of given references by assigning a given value to their
+z coordinates (no verification).
+<LI> RAFRAICHIR: <i> action</i> - RAF - To refresh the screen.
+<LI> PREMIER PLAN: <i> action</i> - PRPL - Bring the designated face to the foreground.
+</UL>
+<P>
+The secondary menu of menu &quot;TRANSFORMATION...&quot; is given below:
+<UL><LI> ANNULER TOUT: <i> action</i> - ANNT - Delete all the transformations defined.
+<LI> ANNULER DER TRANSFO: <i> action</i> - ANN - Delete the last transformation defined.
+<LI> DEFINIR UN VECTEUR: <i> action</i> - V - Define the vector used to move points.
+<LI> VOIR LE VECTEUR: <i> action</i> - VVEC - Display the vector in F4.
+<LI> <b>&gt;&gt;</b> EXECUTION: <i> action</i> - X - Execute the requests defined.
+<LI> <b>&gt;&gt;</b> QUITTER: <i> action</i> - Q - Return to the main menu.
+</UL>
+<P>
+<P>
+<P>
+An example of geometric transformations is given in figures <A HREF="#figrefetran1">2.21</A> and
+<A HREF="#figrefetran2">2.22</A>. The initial object, shown in the first figure, is dilated in the z-direction with a
+factor 1.5. The result is shown in the second figure (the two figures are softcopies).
+<P>
+ </DL>
+<P>
+<P><A NAME=1812>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+<BR><STRONG>Figure 2.21:</STRONG> <i> Example <b> REFEXX</b>: initial mesh in automatic mode</i><A NAME=1810iExample1806bREFEXXb1806initialmeshinautomaticmodei1810>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1825>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">
+<BR><STRONG>Figure 2.22:</STRONG> <i> Example <b> REFEXX</b>: mesh after dilation</i><A NAME=1823iExample1819bREFEXXb1819meshafterdilationi1823>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04344000000000000000>2.4.4 Keyword-Action correspondence</A></H2>
+<P>
+<P>
+<P>
+General keywords:
+<P>
+<P>
+<P>
+<UL><LI> X  Execution
+<LI> Q  Quit
+<LI> RAF  Refresh
+<LI> HARD  Hardcopy
+<LI> SOFT  Softcopy
+<LI> *FIN  End
+</UL>
+<P>
+<P>
+<P>
+For menu &quot;MODULEF&quot;:
+<P>
+<P>
+<P>
+<UL><LI> MV    Modify the visualization
+<LI> INFO  Information pertaining to the object
+<LI> VRF   Mesh verification
+<LI> AFRF  Assign references
+<LI> RFLO  References by group
+<LI> CHRF  Change a reference
+<LI> SAUV  Save the Data Structure
+<LI> ENRG  Write the Data Structure
+<LI> REVV  Return to the version
+<LI> COBD  Construct a Data Base
+<LI> TRSF  Transformations
+<LI> COM   Insert comments
+<LI> NEW   Change mesh
+</UL>
+<P>
+<P>
+<P>
+For sub-menu &quot;MODIFIER LA VISU&quot;:
+<P>
+<P>
+<P>
+<UL><LI> TOUR  Turn around
+<LI> Z+  Closer
+<LI> Z-  Further
+<LI> Z  Zoom
+<LI> COUP  Cut
+<LI> RFTR  Plot references
+<LI> TRAC  Plot items
+<LI> COP  Coplanar edges
+<LI> REMP  Color-in faces
+<LI> NUM  Number
+<LI> CCOP  Coplanarity criteria
+<LI> PRPL  Foreground
+<LI> STD  Standard view
+<LI> PRE  Preceding view
+<LI> SUI  Next view
+<LI> RCAL  Recalculate all
+<LI> STER  Stereoscopy
+</UL>
+<P>
+<P>
+<P>
+For sub-menu &quot;TOURNER AUTOUR&quot;:
+<P>
+<P>
+<P>
+<UL><LI> D  Towards the right
+<LI> G  Towards the left
+<LI> H  Towards the top
+<LI> B  Towards the bottom
+<LI> AH  Horizontal rotational angle
+<LI> AV  Vertical rotational angle
+<LI> RAP  Display the angles
+</UL>
+<P>
+<P>
+<P>
+For sub-menu &quot;COUPER&quot;:
+<P>
+<P>
+<P>
+<UL><LI> CPO  Opaque cut
+<LI> CPT  Transparent cut
+<LI> SEC  Section
+<LI> NCP  No cut
+<LI> PE  Screen point
+<LI> NP  Closest node
+<LI> 3C  3 coordinates
+<LI> EQ  Literal equation
+<LI> ANNT  Delete all
+<LI> ANN  Delete the last point
+</UL>
+<P>
+For sub-menu &quot;REFERENCES TRACEES&quot;:
+<P>
+<P>
+<P>
+<UL><LI> TRF  All references
+<LI> FRF  Referenced faces
+<LI> FNRF  Non-references faces
+<LI> DRF  Given references
+<LI> TSD  All sub-domains
+<LI> DSD  Given sub-domains
+</UL>
+<P>
+For sub-menu &quot;ITEMS TRACES&quot;:
+<P>
+<P>
+<P>
+<UL><LI> VIS  Visible outer-surface
+<LI> SHR  Shrink visible edges
+<LI> NVIS  Non-visible outer-surface
+<LI> NSHR  Shrink non-visible edges
+<LI> ARE  Surface edges
+<LI> TAR  All edges
+<LI> NUAG  Points
+<LI> SHRT  Shrink all edges
+<LI> TSHR  Shrink all
+<LI> SUS  Suspect edges
+<LI> COP  Coplanar edges
+<LI> REMP  Color-in faces
+<LI> ORI  No orientation
+</UL>
+<P>
+For sub-menu &quot;NUMERO&quot;:
+<P>
+<P>
+<P>
+<UL><LI> NGEL  Element numbers
+<LI> NGNO  Node numbers
+<LI> NRSD  Sub-domain numbers
+<LI> NRTT  All numbers
+<LI> NRNO  Node reference numbers
+<LI> NRAR  Edge reference numbers
+<LI> NRFA  Face reference numbers
+<LI> NRAL  All reference numbers
+<LI> NRDO  Given reference number
+<LI> RN    Display number
+<LI> N     Change number
+</UL>
+<P>
+For sub-menu &quot;INFO SUR OBJE&quot;:
+<P>
+<P>
+<P>
+<UL><LI> INFP  Node reference
+<LI> INFA  Edge reference
+<LI> INFF  Face reference
+<LI> INFG  General information
+</UL>
+<P>
+For sub-menu &quot;REFERENCE POINT&quot;:
+<P>
+<P>
+<P>
+<UL><LI> NPP  Closest point
+<LI> PNT  Point coordinates
+</UL>
+<P>
+For sub-menu &quot;VERIF DU MAILLAGE&quot;:
+<P>
+<P>
+<P>
+<UL><LI> ISOQ  Quality isovalues
+<LI> DEFL  Define a magnifying glass
+<LI> LOUP  Point to an element
+<LI> ELNO  Designate an element via its number
+<LI> PONO  Designate a point via its number
+<LI> VONE  Elements with negative volume
+<LI> CRSU  Elements of quality worse than...
+<LI> ANL  Slow animation
+<LI> ANM  Medium animation
+<LI> ANR  Fast animation
+</UL>
+<P>
+For sub-menu &quot;AFFECTER REFERENCE&quot;:
+<P>
+<P>
+<P>
+<UL><LI> RFPO  Node reference
+<LI> RFAR  Edge reference
+<LI> RFFA  Face reference
+<LI> RFT  Face, node and edge reference
+<LI> RFSD  Sub-domain
+<LI> INFO  Information
+<LI> RN   Display number
+<LI> N   Change number
+</UL>
+<P>
+For sub-menu &quot;REFERENCE PAR LOT&quot;:
+<P>
+<P>
+<P>
+<UL><LI> TOB  Entire mesh
+<LI> EVI  All visualized items
+<LI> DPL  In front of the plane
+<LI> ERF  All referenced items
+<LI> ENRF  All non-referenced items
+<LI> EDRF  All items with given reference
+<LI> SDRF  All items with given sub-domain
+</UL>
+<P>
+For sub-menu &quot;CHANGER REFERENCE&quot;:
+<P>
+<P>
+<P>
+<UL><LI> CHSD  Change a sub-domain number
+<LI> CHFA  Change a face reference
+<LI> CHAR  Change an edge reference
+<LI> CHPO  Change a node reference
+<LI> CHTO  Change a group reference
+<LI> RFRF  Old/new number correspondence
+<LI> RAP  Display numbers
+</UL>
+<P>
+For sub-menu &quot;CONSTRUCTION DE BD&quot;:
+<P>
+<P>
+<P>
+<UL><LI> BDOB  DB of object
+<LI> BDPO  DB of outer-surface
+<LI> BDPT  DB of triangulated surface
+<LI> PEAU  DB of entire surface
+<LI> BRFP  DB of items with a given reference
+<LI> BSD  DB of items of all sub-domains
+<LI> BRSD  DB of items with a given sub-domain
+<LI> INV  Invert direction
+</UL>
+<P>
+For sub-menu &quot;TRANSFORMATION&quot;:
+<P>
+<P>
+<P>
+<UL><LI> TRAN  Translation
+<LI> SYM  Symmetry w.r.t. a plane
+<LI> ROT  Rotation
+<LI> DIL  Anisotropic dilation
+<LI> INVS  Invert direction
+<LI> BPO  Move a point
+<LI> BPX  Move points by assigning the x value
+<LI> BPY  Move points by assigning the y value
+<LI> BPZ  Move points by assigning the z value
+<LI> PRPL  Foreground
+<LI> ANNT  Delete all transformations
+<LI> ANN  Delete last transformation
+<LI> V  Define a vector
+<LI> VVEC  Display this vector
+</UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04345000000000000000>2.4.5 Plot descriptions</A></H2>
+<P>
+<P>
+<P>
+The plots presented (figure <A HREF="#figrefexx1">2.15</A> to <A HREF="#figrefexx6">2.20</A>) were obtained by hardcopies:
+<P>
+
+<DL COMPACT><DT> Figure <A HREF="#figrefexx1">2.15</A>
+<DD>: Execute <b> REFEXX</b>, type -1 (selection of terminal), enter the file name,
+type
+keyword RAF to view plot, type keyword HARD.
+<P>
+<DT> Figure <A HREF="#figrefexx2">2.16</A>
+<DD>: Execute <b> REFEXX</b>, type -1 and enter the file name, go to menu
+&quot;MODIFIER LA VISU&quot; and deactivate the items
+&quot;REMPLISSAGE FACE&quot; and &quot;ARETES COPLANAIRES&quot;, type RAF and then keyword HARD.
+<P>
+<DT> Figure <A HREF="#figrefexx3">2.17</A>
+<DD>: Execute <b> REFEXX</b>, type -1 and enter the file name, go to menu
+&quot;MODIFIER LA VISU&quot; and deactivate &quot;REMPLISSAGE FACE&quot; and &quot;ARETES COPLANAIRES&quot;,
+ type RAF and then keyword HARD.
+<P>
+<DT> Figure <A HREF="#figrefexx4">2.18</A>
+<DD>: Execute <b> REFEXX</b>, type -1 and enter the file name, go to menu
+&quot;MODIFIER LA VISU&quot;  and choose &quot;COUPER&quot;, in the sub-menu click on items &quot;COUPE OPAQUE&quot; and
+then &quot;POINT ECRAN&quot;, designate three points on the object and click on item &quot;EXECUTION&quot;,
+lastly, type the keyword HARD.
+<P>
+<DT> Figure <A HREF="#figrefexx5">2.19</A>
+<DD>: Execute <b> REFEXX</b>, type -1 and enter the file name, go to menu
+&quot;MODIFIER LA VISU&quot; and deactivate &quot;REMPLISSAGE FACE&quot; and &quot;ARETES COPLANAIRES&quot; and click on
+&quot;NUMERO&quot;, in this sub-menu click on &quot;NOEUDS&quot; and then click &quot;EXECUTION&quot;, and lastly type HARD.
+<P>
+<DT> Figure <A HREF="#figrefexx6">2.20</A>
+<DD>: Execute <b> REFEXX</b>, type -1 and enter the file name, go to menu
+&quot;MODIFIER LA VISU&quot;  and choose &quot;COUPER&quot;, in the sub-menu click on items &quot;COUPE OPAQUE&quot; and
+then &quot;POINT ECRAN&quot;, designate three points on the object and click on item &quot;EXECUTION&quot;. Return to menu
+&quot;MODULEF&quot; and choose &quot;VERIF DU MAILLAGE&quot;. Define the display zone of the element(s) to examine by
+choosing &quot;DEFINIR LA LOUPE&quot;, after which, by clicking on two points on the screen, a window appears. Click
+on an element in the cut pane, which is then displayed in the window. By clicking on &quot;ANIMATION LENTE&quot;, for
+example, the current tetrahedron is animated, which can be viewed before going to another element.
+Lastly, type keyword &quot;HARD&quot;.
+<P>
+ </DL>
+<P>
+The plots in figures <A HREF="#figrefetran1">2.21</A> and <A HREF="#figrefetran2">2.22</A> result from softcopies.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html928 HREF="node37.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html932 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html934 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html936 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node38.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node38.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node38.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html935 HREF="node39.html">3 Visualization of solutions</A>
+<B>Up: </B> <A NAME=tex2html933 HREF="node34.html">2 Visualization of meshes</A>
+<B> Prev: </B> <A NAME=tex2html929 HREF="node37.html">2.3 Three-dimensional meshes  TRNOXX</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

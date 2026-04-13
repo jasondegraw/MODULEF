@@ -1,0 +1,4 @@
+      PROGRAM DECIEB
+      CALL ESPION('DECIEB')
+      CALL DECIEW
+      END

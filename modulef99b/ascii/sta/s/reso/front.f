@@ -1,0 +1,340 @@
+      SUBROUTINE FRONT(M,NFFRON,NFTAEM,NITAEM,NFTAES,NITAES,
+     +                 NFGAUS,NFBDCL,NIBDCL,NFB,NIB,NTB,NFNDL1,NINDL1,
+     +                 NF,LF,NUMMAT,NUMSEC,NSECM,EPS,COEF)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : ASSEMBLAGE ET RESOLUTION D'UN SYSTEME PAR LA METHODE FRONTALE
+C  ---   ( GAUSS ET OPTIMISATION DE LA TAILLE MEMOIRE )
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    NFFRON   : FICHIER DES ADRESSES DES NOEUDS DANS LA MATRICE FRONTALE
+C    NFTAEM   : FICHIER DES MATRICES ELEMENTAIRES
+C    NFTAES   : FICHIER DES SECONDS MEMBRES ELEMENTAIRES
+C    NFGAUS   : FICHIER STOCKANT LA MATRICE U DE LA FACTORISATION A=L.U
+C    NFBDCL   : FICHIER DES CONDITIONS DE DIRICHLET
+C    NFB      : FICHIER DE LA SOLUTION DU SYSTEME
+C    NF       : NOMBRE DE FRONTS
+C    LF(I)    : LONGUEUR REELLE DU IEME FRONT
+C    NUMMAT   : NUMERO DU TABLEAU MATRICE ELEMENTAIRE DANS LE
+C              RANGEMENT DES TABLEAUX SUR LA STRUCTURE TAE
+C    NUMSEC   : NUMERO DU TABLEAU SECOND MEMBRE ELEMENTAIRE
+C              DANS CE MEME RANGEMENT
+C    NSECM    : NOMBRE DE SECONDS MEMBRES DU SYSTEME
+C    EPS       : VALEUR MINIMALE SIGNIFICATIVE ADMISE POUR
+C               ELEMENT DE LA MATRICE FRONTALE
+C    COEF      : MULTIPLICATEUR DU PIVOT D UNE LIGNE BLOQUEE
+C
+C    *********************
+C    ***   ATTENTION   ***
+C    *********************
+C    NFFRON ET NFGAUS NE PEUVENT ETRE NULS
+C    LES FICHIERS NFTAEM ET NFTAES PEUVENT ETRE CONFONDUS
+C    LE FICHIER NFB NE DOIT PAS CONTENIR DE SECONDS MEMBRES
+C    LES PARAMETRES NF ET LF (TABLEAU DE LONGUEUR NF) DOIVENT
+C    ETRE INITIALISES PAR L UTILISATEUR SI LES MODULES
+C    PREPAF ET FRONT NE SONT PAS EXECUTES DANS LE MEME JOB
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : P. JOLY  LA189 PARIS6     TEL. 336.25.25 P 4410
+C ...................................................................
+      CHARACTER*4 CHAR4,KTITRE*80,KINFO*80
+      DOUBLE PRECISION DEBUT,FIN,TEMPS,DINFO
+      DIMENSION M(*),LF(*), NZTAE(22), NZBDCL(22),NZB(16)
+      COMMON/TRAVA1/NX(28),LONREE,IMPRE,IFILL(3)
+      COMMON/ALTAE/NETAE,NTAE0,IATAE0,LTAE0,NTAE1,IATAE1,LTAE1,
+     +   NTAE2,IATAE2,LTAE2,NTAE3,IATAE3,LTAE3,NTAE4,IATAE4,LTAE4,
+     +   NNONO,IANONO,LNONO,NTAE5,IATAE5,LTAE5
+      COMMON/ALBDCL/NEBDCL,NBCL0,IABCL0,LBCL0,NBCL1,IABCL1,LBCL1,
+     +   NBCL2,IABCL2,LBCL2,NBCL3,IABCL3,LBCL3,NBCL4,IABCL4,LBCL4,
+     +   NBCL5,IABCL5,LBCL5,NBCL6,IABCL6,LBCL6
+      COMMON/ALB/NEB,NB0,IAB0,LB0,NB1,IAB1,LB1,NB2,IAB2,LB2,
+     +   NB3,IAB3,LB3,NB ,IAB ,LB
+      EQUIVALENCE (NZTAE(1),NETAE),(NZBDCL(1),NEBDCL),(NZB(1),NEB)
+C
+      KTITRE = KINFO ('TITRE')
+C      IMPRE  = IINFO('BAVARD')
+      IMPRIM = IINFO ('I')
+C
+      IF (IMPRE.NE.0) WRITE (IMPRIM,5000) KTITRE
+      IF ( NFFRON .LE. 0 ) THEN
+         WRITE (IMPRIM,1000)
+         STOP
+       END IF
+      IF ( NFGAUS .LE. 0 ) THEN
+         WRITE (IMPRIM,2000)
+         STOP
+      END IF
+C
+      CALL SDREST(M,'TAE ',NFTAEM,NITAEM,NZTAE,22,
+     +            NCTAE,ICTAE)
+      IATAM4 = NZTAE(15)
+      IATAM2 = NZTAE(9)
+      IF ( NITAEM-NITAES)  12,11,12
+   12 CALL SDREST(M,'TAES',NFTAES,NITAES,NZTAE,22,
+     +            NCTAE,ICTAE)
+   11 IATAS4 = NZTAE(15)
+      IATAS2 = NZTAE(9)
+      CALL SDREST(M,'BDCL',NFBDCL,NIBDCL,NZBDCL,22,
+     +            NCBDCL,ICBDCL)
+      REWIND NFFRON
+      REWIND NFGAUS
+      LNY  = 29
+      IANY = 0
+      CALL READRE(1,':NY ',IANY,LNY,M,NRET)
+      READ(NFFRON) (M(IANY-1+I),I=1,28)
+      CALL TUER(':NY ',M)
+C ......................................................................
+C ..................     ADRESSAGE  DES  TABLEAUX      .................
+C ......................................................................
+      LNOET  = M(IATAE2+7)
+      NNOMAX = M(IATAE2+3)
+      NTYELM = M(IATAE2+6)
+      NTYPFR = NF
+      IAT    = IATAM4+4*NUMMAT
+      LML    = M(IAT-4)
+      NSYM   = M(IAT-1)
+      LR1    = M(IAT-3)
+      RL     = LML
+      IF (LR1.EQ.5) RL=LML*0.5
+      NRL    = SQRT(RL)
+      IAT    = IATAS4+4*NUMSEC
+      LR2    = M(IAT-3)
+      LSML0  = M(IAT-4)
+C
+      IF ( LR1 .NE. LR2 ) THEN
+         WRITE (IMPRIM,759) LR1,LR2
+         STOP
+      END IF
+C
+      LR = LR1
+      CALL TYPMOT(LR,LONREE)
+   15 IATYPE = 0
+      LONGT  = LNOET + NF + NTYELM + 3 * NNOMAX + 2 * NTYPFR
+      CALL READRE(1,':TYP',IATYPE,LONGT,M,NRET)
+      IALIBF = IATYPE + LNOET
+      IAADRS = IALIBF + NF
+      IAACTI = IAADRS + NTYELM
+      IAMORT = IAACTI + NNOMAX
+      IAFRO1 = IAMORT + NNOMAX
+      IAFRO2 = IAFRO1 + NTYPFR
+      IANEWS = IAFRO2 + NTYPFR
+   16 READ (NFFRON) LE,LNOET,(M(IATYPE-1+I),I=1,LNOET),
+     +                 NTYPFR,(M(IALIBF-1+I),I=1,NTYPFR),LFRO
+      IF ( NTYPFR .NE. NF)  THEN
+         WRITE (IMPRIM,3000) NF,NTYPFR
+         STOP
+      END IF
+      KF = 0
+      KM = 0
+      DO 18 I=1,NTYPFR
+         KF = KF+LF(I)
+   18 KM  = KM+LF(I)*M(IALIBF-1+I)
+      KM0 = KM * LONREE
+      NSE = NSECM * LONREE
+      LONGT  = 2 * KM0 + NSE
+      IALIGN = 0
+      CALL READRE(LR,':LIG',IALIGN,LONGT,M,NRET)
+      IABLOC = IALIGN + KM0
+      IASECO = IABLOC + KM0
+      LONGT  = 2 * KF + 2 * LNOET
+      IAFRON = 0
+      CALL READRE(1,':FRO',IAFRON,LONGT,M,NRET)
+      IAIND  = IAFRON + KF
+      IAINDL = IAIND  + KF
+      IAMOD  = IAINDL + LNOET
+      K = (KM*KM+KM)/2
+      IF (NSYM.GT.0)  GO TO 19
+      K     = KM*KM
+      LCOLN = KM0
+      IACOLN= 0
+      CALL READRE(LR,':CLN',IACOLN,LCOLN,M,NRET)
+   19 K0    = K*LONREE
+      KS    = KM*NSE
+      LONGT = K0 + KS
+      IAMATF= 0
+      CALL READRE(LR,':MTF',IAMATF,LONGT,M,NRET)
+      IASMF = IAMATF + K0
+      LMATL = LML
+      IAMATL = 0
+      CALL READRE(LR1,':MTL',IAMATL,LMATL,M,NRET)
+      LSML  = LSML0
+      IASML = 0
+      CALL READRE(LR2,':SML',IASML,LSML,M,NRET)
+C      NTYB  = M(IABCL2)     OPTIM
+      NCART = M(IABCL2+1)
+      NCLRL = M(IABCL2+2)
+      IF ( NCLRL .NE. 0 ) THEN
+         WRITE (IMPRIM,6000)
+         STOP
+      END IF
+      NOPTFI = M(IABCL2+3)
+C ###################   DETERMINATION DE L'ORDRE DE LECTURE   ##########
+C ###################   DES FICHIERS NFTAEM ET NFTAES            #######
+      IF (NUMMAT-NUMSEC)  50,50,51
+   50 NF1  = NFTAEM
+      NF2  = NFTAES
+      MINI = NUMMAT
+      MAXI = NUMSEC
+      NTA1 = M(IATAM2+2)
+      NTA2 = M(IATAS2+2)
+      NREAD = 0
+      GO TO 52
+   51 NF1  = NFTAES
+      NF2  = NFTAEM
+      MINI = NUMSEC
+      MAXI = NUMMAT
+      NTA2 = M(IATAM2+2)
+      NTA1 = M(IATAS2+2)
+      NREAD = 1
+   52 IF (NFTAEM-NFTAES)  53,54,53
+   53 N0 = MAXI
+      N1 = MINI-1
+      N2 = NTA1-MINI
+      N3 = NTA2
+      GO TO 55
+   54 N0 = 0
+      N1 = MINI-1
+      N2 = MAXI-MINI-1
+      N3 = NTA1-MAXI
+   55 NBINC=0
+      DEBUT = DINFO('CPU')
+      IF (LONREE.GT.1) GO TO 230
+      IF (NSYM)  23,23,22
+   22 CALL DFSR(M,NFFRON,NF1,NF2,NFGAUS,NFBDCL,NF,LF,KM,NOPTFI,
+     +          LFRO ,EPS,COEF,NSECM,N0,N1,N2,N3,NREAD,NBINC,
+     +         M(IATYPE),M(IALIBF),M(IAADRS),M(IANONO),M(IAACTI),
+     +         M(IAMORT),M(IAMOD),M(IAINDL),M(IANEWS),M(IAFRON),
+     +         M(IAIND),M(IAFRO1),M(IAFRO2),M(IAMATF),M(IASMF),
+     +         M(IALIGN)          ,M(IASECO),M(IAMATL),M(IASML),
+     +         NCART,M(IABCL3),M(IABCL4),M(IABLOC))
+      GO TO 24
+   23 CALL DFR(M,NFFRON,NF1,NF2,NFGAUS,NFBDCL,NF,LF,KM,NOPTFI,
+     +          LFRO ,EPS,COEF,NSECM,N0,N1,N2,N3,NREAD,NRL,NBINC,
+     +         M(IATYPE),M(IALIBF),M(IAADRS),M(IANONO),M(IAACTI),
+     +         M(IAMORT),M(IAMOD),M(IAINDL),M(IANEWS),M(IAFRON),
+     +         M(IAIND),M(IAFRO1),M(IAFRO2),M(IAMATF),M(IASMF),
+     +         M(IALIGN),M(IACOLN),M(IASECO),M(IAMATL),M(IASML),
+     +         NCART,M(IABCL3),M(IABCL4),M(IABLOC))
+         GO TO 24
+  230 IF (NSYM)  231,231,232
+  232 CALL DFSD(M,NFFRON,NF1,NF2,NFGAUS,NFBDCL,NF,LF,KM,NOPTFI,
+     +          LFRO ,EPS,COEF,NSECM,N0,N1,N2,N3,NREAD,NBINC,
+     +         M(IATYPE),M(IALIBF),M(IAADRS),M(IANONO),M(IAACTI),
+     +         M(IAMORT),M(IAMOD),M(IAINDL),M(IANEWS),M(IAFRON),
+     +         M(IAIND),M(IAFRO1),M(IAFRO2),M(IAMATF),M(IASMF),
+     +         M(IALIGN)          ,M(IASECO),M(IAMATL),M(IASML),
+     +         NCART,M(IABCL3),M(IABCL4),M(IABLOC))
+      GO TO 24
+  231 CALL DFD(M,NFFRON,NF1,NF2,NFGAUS,NFBDCL,NF,LF,KM,NOPTFI,
+     +          LFRO ,EPS,COEF,NSECM,N0,N1,N2,N3,NREAD,NRL,NBINC,
+     +         M(IATYPE),M(IALIBF),M(IAADRS),M(IANONO),M(IAACTI),
+     +         M(IAMORT),M(IAMOD),M(IAINDL),M(IANEWS),M(IAFRON),
+     +         M(IAIND),M(IAFRO1),M(IAFRO2),M(IAMATF),M(IASMF),
+     +         M(IALIGN),M(IACOLN),M(IASECO),M(IAMATL),M(IASML),
+     +         NCART,M(IABCL3),M(IABCL4),M(IABLOC))
+   24 CONTINUE
+      FIN = DINFO('CPU')
+      TEMPS=FIN-DEBUT
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,1234) TEMPS
+C
+      IF (NSYM.EQ.0) CALL TUER(':CLN',M)
+      CALL  TUER(':MTF',M)
+      CALL  TUER(':MTL',M)
+      CALL  TUER(':SML',M)
+      NT    = 2*NSECM
+      LTOTA = NT
+      IATOTA = 0
+      CALL READRE(5,':TOT',IATOTA,LTOTA,M,NRET)
+      NE   = M(IATAE2)
+      NOE = M(IATAE2+1)
+      LADRS = NOE
+      IAADRS= 0
+      CALL READRE(1,':ADR',IAADRS,LADRS,M,NRET)
+      LNDL  = NOE
+      IANDL = 0
+      CALL READRE(1,':NDL',IANDL,LNDL,M,NRET)
+C ......................................................................
+C ...................    STRUCTURE    B     ............................
+C ......................................................................
+      CALL INICSD(M,'B   ',NIB,NZB,16,NCB,ICB)
+      LB0 = 32
+      CALL ADRESS(1,CHAR4(NB0),IAB0,LB0,M)
+      LB2 = 11
+      CALL ADRESS(1,CHAR4(NB2),IAB2,LB2,M)
+      LB3 = 2
+      CALL ADRESS(1,CHAR4(NB3),IAB3,LB3,M)
+      CALL INTAB0('B   ',NIB,NTB,M(IAB0))
+      IF ( NTB .GT. 0 ) CALL COTASD(M,NTB,NIB,NB1,IAB1,LB1)
+      M(IAB2)   = LR
+      M(IAB2+1) = 2
+      M(IAB2+2) = NSECM
+      M(IAB2+3) = NBINC
+      M(IAB2+4) = 1
+      M(IAB2+5) = 1
+      M(IAB2+6) = NOE
+      M(IAB2+7) = 1
+      ND  = M(IALIBF)
+      IF(NTYPFR.GT.1) ND=0
+      M(IAB2+8) = ND
+      M(IAB2+9) = NBINC
+      M(IAB2+10) = -1
+      M(IAB3)   = 0
+      M(IAB3+1) = NBINC
+      LLB = NBINC * NSE
+      LB = LLB
+      CALL ADRESS(LR,CHAR4(NB),IAB,LB,M)
+      NOEP1 = NOE+1
+      NTDL  = LRNDL1(NOE,M,ND,NOEP1,NFNDL1)    
+      IABD=0
+      CALL READRE(LR,':BD ',IABD,LB,M,NRET)
+      IF (LONREE.GT.1) GO TO 320
+      CALL RFR(NFGAUS,NFB,NTYPFR,KM,KF,NSECM,NE,NOE,NENR,NMENR,LONREE,
+     +        LF,M(IALIBF),M(IAADRS),M(IALIGN),M(IASECO),M(IATOTA),
+     +        M(IAFRON),M(IAIND),M(IAMORT),M(IANEWS),M(IABD),M(IANDL))
+       CALL RENFRR(M(IABD),M(IAB),M(IAADRS),M(IANDL),NOE,NSECM)
+      GO TO 330
+  320 CALL RFD(NFGAUS,NFB,NTYPFR,KM,KF,NSECM,NE,NOE,NENR,NMENR,LONREE,
+     +        LF,M(IALIBF),M(IAADRS),M(IALIGN),M(IASECO),M(IATOTA),
+     +        M(IAFRON),M(IAIND),M(IAMORT),M(IANEWS),M(IABD),M(IANDL))
+       CALL RENFRD(M(IABD),M(IAB),M(IAADRS),M(IANDL),NOE,NSECM)
+  330 CONTINUE
+      CALL TUER(':TYP',M)
+      CALL TUER(':ADR',M)
+      CALL TUER(':LIG',M)
+      CALL TUER(':TOT',M)
+      CALL TUER(':FRO',M)
+      CALL TUER(':NDL',M)
+C
+C
+C      NNEB=0   OPTIM
+      NMEB=0
+      CALL SDSAUV(M,'B   ',NFB,NIB,NZB,16,NCB,ICB,NMEB)                 
+      NEB = NEB + 1                                                     
+      LE  = LLB                                                         
+      IF (NFB.NE.0) WRITE (NFB) LE,(M(IAB-1+I),I=1,LE)                  
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,5100)                           
+C                                                                       
+C1000 FORMAT(/' %% ERROR FRONT :  NFFRON CANNOT BE ZERO '/)             #GB
+C2000 FORMAT(/' %% ERROR FRONT :  NFGAUS CANNOT BE ZERO '/)             #GB
+C3000 FORMAT(/' %% ERROR FRONT :  NF',I4,'  MUST BE INITIALISED',       #GB
+C    +' TO THE VALUE',I4,/)                                             #GB
+C4000 FORMAT(/' %% ERROR FRONT : INCOMPATIBILITY , D.S. B IS ',         #GB
+C    +'ASSEMBLED AND MUST NOT BE ASSEMBLED ')                           #GB
+C5000 FORMAT(1X,78('&')/' MODULE FRONT  : ',20A4/1X,78('&'))            #GB
+C5100 FORMAT(1X,78('&')/' END OF MODULE FRONT  '/1X,78('&'))            #GB
+C6000 FORMAT(/' %% ERROR FRONT : NCLRL MUST BE ZERO ')                  #GB
+C 759 FORMAT(/' %% ERROR FRONT : TYPE OF MATRIX',I6,                    #GB
+C    +' RIGHT-HAND-SIDES',I6,' VALUES MUST BE EQUAL'/)                  #GB
+C1234 FORMAT(' ** RESOLUTION EXECUTION TIME ',T45,D15.6,' S **')        #GB
+C
+ 1000 FORMAT(/' %% ERREUR FRONT :  NFFRON NE PEUT ETRE NUL '/)          #F
+ 2000 FORMAT(/' %% ERREUR FRONT :  NFGAUS NE PEUT ETRE NUL '/)          #F
+ 3000 FORMAT(/' %% ERREUR FRONT :  NF',I4,'  DOIT ETRE INITIALISE',     #F
+     +' A LA VALEUR',I4,/)                                              #F
+ 4000 FORMAT(/' %% ERREUR FRONT : INCOMPATIBILITE , LA SD B EST ',      #F
+     +'ASSEMBLEE ET NE DOIT PAS ETRE ASSEMBLEE ')                       #F
+ 5000 FORMAT(1X,78('&')/' MODULE FRONT  : ',20A4/1X,78('&'))            #F
+ 5100 FORMAT(1X,78('&')/' FIN DU MODULE FRONT  '/1X,78('&'))            #F
+ 6000 FORMAT(/' %% ERREUR FRONT : NCLRL DOIT ETRE NUL ')                #F
+  759 FORMAT(/' %% ERREUR FRONT : TYPE DE LA MATRICE',I6,               #F
+     +' DES SECONDS MEMBRES',I6,' VALEURS EGALES OBLIGATOIREMENT'/)     #F
+ 1234 FORMAT(' ** TEMPS CALCUL RESOLUTION ',T45,D15.6,' S **')          #F
+C
+      END

@@ -1,0 +1,61 @@
+c----- expendue pour eviter plus pb de transformation --------
+c   F. Hecht le  10/89 ---------
+c------------------
+c     definition des structures des donnees
+c     point   p(0:3) : p(0)=0.  p(1)=x  p(2)=y
+c     droite  d(0:3) : d(0)=-1. d(1)=a  d(2)=b  d(3)=c
+c     cercle  c(0:3) : c(0)=r>0 c(1)=cx c(2)=cy
+c     arc     a(0:5) : a(0)=-2. a(1)=cx a(2)=cy a(3)=px a(4)=py a(5)=angle
+c     segment s(0:4) : s(0)=-3. s(1)=x1 s(2)=y1 s(3)=x2 s(4)=y2
+c     vide    v(0:3) : v(0)=-1000.
+c
+      real point,droite,arc,segmen,spline,vide
+      parameter(
+     +        point   =0.,
+     +        droite  =-1.,
+     +        arc     =-2.,
+     +        segmen =-3.,
+     +        spline  =-4.,
+     +        vide    =-1000.)
+                                                
+      real epsilo
+      parameter (epsilo=5.e-6)
+c          eps relatif a la boite de travail (calcule par qboite)
+      common/eps/eps
+      real eps
+
+      real pi
+      parameter(pi=3.141592653)
+
+      common/CTABCO/fond,pafond,rouge,vert,bleu,jaune,magen ,cyan 
+     +  ,rougec,vertc,bleuc,jaunec,magenc,cyanc,rouges,verts,bleus
+     +  ,jaunes,magens,cyans
+      integer rouge ,vert ,bleu ,jaune ,magen ,cyan ,fond,pafond
+      integer rougec,vertc,bleuc,jaunec,magenc,cyanc
+      integer jaunes,magens,cyans,rouges,verts,bleus
+      common/CTABC3/color(3,20)
+      real color
+
+      integer coulls(20)
+
+      equivalence(coulls(1) ,fond)
+      equivalence(coulls(2) ,pafond)
+      equivalence(coulls(3) ,rouge)
+      equivalence(coulls(4) ,vert)
+      equivalence(coulls(5) ,bleu)
+      equivalence(coulls(6) ,jaune)
+      equivalence(coulls(7) ,magen)
+      equivalence(coulls(8) ,cyan)
+      equivalence(coulls(9) ,rougec)
+      equivalence(coulls(10),vertc)
+      equivalence(coulls(11),bleuc)
+      equivalence(coulls(12),jaunec)
+      equivalence(coulls(13),magenc)
+      equivalence(coulls(14),cyanc)
+      equivalence(coulls(15),rouges)
+      equivalence(coulls(16),verts)
+      equivalence(coulls(17),bleus)
+      equivalence(coulls(18),jaunes)
+      equivalence(coulls(19),magens)
+      equivalence(coulls(20),cyans)
+   

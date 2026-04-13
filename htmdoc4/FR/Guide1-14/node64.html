@@ -1,0 +1,132 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>H Exemple de fichier d'environnement  </TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="H Exemple de fichier d'environnement  ">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html944 HREF="node63.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html948 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html950 HREF="node65.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html952 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node64.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node64.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node64.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html951 HREF="node65.html">Bibliographie</A>
+<B>Sup.: </B> <A NAME=tex2html949 HREF="node48.html">Partie IV: Annexes</A>
+<B> Préc.: </B> <A NAME=tex2html945 HREF="node63.html"> Commande d'impression prf_f3d</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION06800000000000000000>H Exemple de fichier d'environnement  </A></H1>
+ <A NAME=apppart4>&#160;</A>    
+<P>
+<BR><HR><P>
+<P>
+<P> Les fichiers <tt> .profile</tt> et <tt> .cshrc</tt> vous permettent de vous constituer
+votre propre environnement lorsque vous vous <i> logez </i> sur votre machine. <BR> 
+Le fichier <tt> modulef.csh</tt> sera utilisé dans un environnement <b> C Shell</b>,
+il peut être lu avec la commande <i> source</i> dans le fichier  <tt> .cshrc</tt> des utilisateurs Modulef,
+cela leur permet d'obtenir l'environnement Modulef.<BR>
+<P>
+<P> Exemple de fichier modulef.csh : <BR>
+<P>
+ <PRE># Environnent Csh
+# Exemple sur HP/apollo INRIA
+#
+# affectation des variables de base :
+setenv MM apollo
+setenv MR /udd2/modulef
+setenv MV sta  
+
+# affectation des autres variables pour abreviation
+setenv mb $MR/ascii/com.util
+setenv ms $MR/ascii/sta/s
+setenv mo $MR/$MM/$MV/lib
+
+set path = ($path $MR/ascii/com.util $MR/$MM/com.util $MR/$MM/$MV/bin)
+
+# affectation des variables pour les compilations et edition de liens
+# Il est possible d'avoir des references non satisfaites lors de
+# l'edition de lien :
+#
+# F77        : commande de compilation des programmes Fortran
+# OPTION_F77 : option de compilation pour le Fortran
+# CC         : commande de compilation des programmes C
+# OPTION_CC  : option de compilation pour le C
+# LINK       : commande d'edition de liens
+# LINKR      : commande d'edition de liens avec relocation de bits
+# STDLIB     : bibliotheques a inclure lors de l'edition de lien
+# DEST       : option pour rediriger le fichier de sortie lors
+#              de l'edition de lien
+#
+#
+setenv F77 f77
+setenv CC cc
+setenv OPTION_F77 &quot;-c -W0,-overlap,dd,dc,-indexl,-pic,-idir,$MR/ascii/$MV/s/include&quot;
+setenv OPTION_CC  '-c -W0,-indexl,-pic'
+setenv LINK   'ld -A noallres -A alllooks -A allmarks -a -r'
+setenv LINKR   'ld -r'
+setenv STDLIB ''
+setenv DEST   '-W0,-b,'
+
+# Proposition d'ordre de compilation et d'edition de lien pour d'autres
+# machines
+#  - RS6000  : 
+# setenv F77 xlf     ;   setenv CC cc
+# setenv OPTION_F77 &quot;-c -I$MR/ascii/sta/s/include&quot;
+# setenv OPTION_CC  &quot;-c -I$MR/ascii/sta/s/include&quot;
+# setenv LINK  'xlf'
+# setenv LINKR  'ld -r'
+# setenv STDLIB  '-lX11 -lXext'
+# setenv DEST  '-o '
+#
+#  - silicon : 
+# setenv F77 f77     ;   setenv CC cc
+# setenv OPTION_F77 &quot;-c -G 3 -col77 -I$MR/ascii/sta/s/include&quot;
+# setenv OPTION_CC  &quot;-c -G 3 -I$MR/ascii/sta/s/include&quot;
+# setenv LINK  'f77 -G 3'
+# setenv LINKR  'ld -r'
+# setenv STDLIB  '-lgl -lfgl -ldgl -lX11'
+# setenv DEST  '-o ' 
+#
+#  - sun     :
+# setenv F77 f77     ;    setenv CC cc   
+# setenv OPTION_F77 &quot;-c -ansi -i4 -I$MR/ascii/sta/s/include&quot;
+# setenv OPTION_CC  &quot;-c -I$MR/ascii/sta/s/include&quot;
+# setenv LINK  'f77 -Bstatic'
+# (ou)  setenv LINK  'f77 -Bdynamic'
+# setenv LINKR  'ld -r'
+# setenv STDLIB  '-lsuntool -lsunwindow -lpixrect -lX11 '
+# setenv DEST  '-o '
+</PRE>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html944 HREF="node63.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html948 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html950 HREF="node65.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html952 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node64.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node64.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node64.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html951 HREF="node65.html">Bibliographie</A>
+<B>Sup.: </B> <A NAME=tex2html949 HREF="node48.html">Partie IV: Annexes</A>
+<B> Préc.: </B> <A NAME=tex2html945 HREF="node63.html"> Commande d'impression prf_f3d</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

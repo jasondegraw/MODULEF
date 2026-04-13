@@ -1,0 +1,37 @@
+      integer lm
+      parameter(lm=134 000 000)   ! taille super tableau
+      common m(lm)                 ! super tableau  dans common blanc
+      integer m
+      real xm(lm)
+      double precision dm(lm/2)
+      equivalence(m(1),xm(1))
+      equivalence(m(1),dm(1))
+
+
+
+      integer mxpower
+      parameter(mxpower=8)
+      integer mxcluster
+      parameter(mxcluster=2**mxpower)
+      integer mxsdm
+      parameter(mxsdm=24)
+      integer mxpts,mxelm
+      parameter(mxpts=lm/70,mxelm=3*mxpts)
+      real infini
+      parameter(infini=1.e+30)
+      integer mxp
+      parameter(mxp=2048)
+
+c     types = nombre de sommets par elements
+      integer   quadrangle  ,tetraedre  ,triangle  ,segment    ! type des elements
+      integer point
+      parameter(quadrangle=5,tetraedre=4,triangle=3,segment=2)
+      parameter(point=1)
+      integer oui,non
+      parameter (oui=1,non=0)
+
+      integer barycentre,sommet
+      parameter(barycentre=0,sommet=1)
+      
+      integer mxiter
+      parameter(mxiter=64)

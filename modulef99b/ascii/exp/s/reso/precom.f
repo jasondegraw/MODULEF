@@ -1,0 +1,60 @@
+      SUBROUTINE PRECOM(M,RMUA5,X,B,PSI,IDISEG,LOST,NORD,NDIM)
+C **********************************************************************
+C
+C     COSTRUZIONE DEL VETTORE OSTACOLO CHE VIENE MESSO NELLA TABELLA
+C     PSI DI DIMENSIONI NORD.
+C     RICONDUCE I PROBLEMI X.GE .PSI ,(A X - B ) .GE.0 , ( X - PSI ).
+C     ( A X - B ) = 0  ; X .LE. PSI , ( A X - B) .LE.0 , ( A X - B ).
+C     ( X - PSI )= /  AD UN PROBLEMA DEL TIPO X .GE. 0, ( A X -B ) .GE.0
+C     X . ( A X- B ) .GE. 0
+C
+C **********************************************************************
+      DIMENSION X(*),B(*),PSI(*),RMUA5(*),M(*)
+      COMMON/ALMUA/NEMUA,NMUA0,IAMUA0,LMUA0,NMUA1,IAMUA1,LMUA1,
+     +NMUA2,IAMUA2,LMUA2,NMUA3,IAMUA3,LMUA3,NMUA4,IAMUA4,LMUA4,
+     +NMUA5,IAMUA5,LMUA5
+C
+C     COSTRUZIONE DELLA TABELLA PSI
+C
+      IF(LOST) 1,1,2
+C
+C     LO OSTACOLO VIENE LETTO DA SCHEDE
+C
+    1 CALL LECTUT(2,PSI,NORD)
+      GOTO 3
+C
+C     LO OSTACOLO VIENE COSTRUITO CON LA FUNCTION OST
+C
+    2 NN=NORD*NDIM
+      DO 4 K=1,NN,NDIM
+      IF(NDIM.GT.1) GOTO 6
+      PSI(K)=OSTO(X(K),X(K),X(K))
+      GOTO 4
+    6 IK=(K/NDIM)+1
+      IF(NDIM.EQ.3) GOTO 5
+      PSI(IK)=OSTO(X(K),X(K+1),X(K+1))
+      GOTO 4
+    5 PSI(IK)=OSTO(X(K),X(K+1),X(K+2))
+    4 CONTINUE
+C
+C     COSTRUZIONE DI A*PSI-B CHE VIENE MESSO IN B
+C
+    3 DO 10 K=1,NORD
+      NUMERO=M(IAMUA4+K)-M(IAMUA4+K-1)
+      SUM=0.
+      IND=K-NUMERO+1
+      DO 11 J=IND,K
+      JJ=M(IAMUA4+K-1)+J-IND+1
+   11 SUM=SUM+RMUA5(JJ)*PSI(J)
+      IF(K.EQ.NORD) GOTO 13
+      KP=K+1
+      DO 12 J=KP,NORD
+      IDIF=J-(M(IAMUA4+J)-M(IAMUA4+J-1))+1
+      IF(K.LT.IDIF) GOTO 12
+      IZ=M(IAMUA4+J-1)+K-IDIF+1
+      SUM=SUM+RMUA5(IZ)*PSI(J)
+   12 CONTINUE
+   13 B(K)=SUM-B(K)
+      IF(IDISEG.EQ.0) B(K)=-B(K)
+   10 CONTINUE
+      END

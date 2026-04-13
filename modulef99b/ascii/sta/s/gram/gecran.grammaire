@@ -1,0 +1,58 @@
+                 { | }   /*    GRAMMAIRE GESTION ECRAN   */
+
+#<G_ECRAN>=*(<SENTENCES> | [NIVEAU_SUP] # );
+<SENTENCES>=[INIT](
+  ZOOMP [MARK1]       (<POINT2># ( <POINT2>[ZOOMP;PUSH_MASQUE;REFRESH]#        | ") | ")
+| ZOOMM [MARK1]       (<POINT2># ( <POINT2>[ZOOMM;PUSH_MASQUE;REFRESH]#        | ") | ")
+| TRANSLATION [MARK1] (<POINT> # ( <POINT> [TRANSLATION;PUSH_MASQUE;REFRESH]#  | ") | ")
+| ECHELLE [MARK1]     ($NU [ECHELLE;PUSH_MASQUE;REFRESH]#                      | ")
+| C_MASQUE [MARK1]    (<POINT2> [C_MASQUE;PUSH_MASQUE;REFRESH]#                | ")
+| REFRESH   [MARK1;REFRESH]
+| PULL      [MARK1;PULL_MASQUE;REFRESH]
+| PUSH      [MARK1;PUSH;REFRESH]
+| VOIR_AUTO [MARK1;VOIR_AUTO;PUSH_MASQUE;REFRESH]
+                 );
+
+<POINT2>= ( $P | $COORD | $D | $C | $A | $S | $sommet | $triangle | $SPL | $ sous_dom) [PUSH_COORD] ;
+<POINT>=  $P[PUSH_P]  | ($COORD | $D | $C | $A | $S | $sommet | $triangle | $SPL | $ sous_dom) [PUSH_COORD] ;
+                           
+COORD= 300;
+P    = 301;
+D    = 302;
+C    = 303;
+A    = 304;
+S    = 305;
+NU   = 306;
+SPL  = 312;
+sommet         =308;
+triangle       =309;
+arete          =310;
+sous_dom       =311;
+
+ZOOMP       =401;
+ZOOMM       =402;
+TRANSLATION =403;
+ECHELLE     =404;
+REFRESH     =405;
+C_MASQUE    =406;
+PULL        =407;   
+PUSH        =408;
+VOIR_AUTO   =409;
+
+[ZOOMP]      =1;
+[ZOOMM]      =2;
+[TRANSLATION]=3;
+[ECHELLE]    =4; 
+[PUSH_P]     =5;
+[PUSH_COORD] =6;
+[C_MASQUE]   =7;
+[INIT]       =8;
+[REFRESH]    =9;
+[PUSH_MASQUE]=10;
+[PULL_MASQUE]=11;
+[VOIR_AUTO]  =12; 
+[PUSH]       =13;
+[MARK1]      =14;
+
+[NIVEAU_SUP]=999;
+.

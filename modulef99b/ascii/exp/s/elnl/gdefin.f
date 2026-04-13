@@ -1,0 +1,268 @@
+      SUBROUTINE GDEFIN(M,NFMATR,NIMATR,IMOD,ICODE,NFAMAT,NIAMAT,
+     +   NFB,NIB,NFAUX,NFREPR,NFBS,NIBS,
+     +   ICONT,NFBDCL,NIBDCL,FCOMPO,DERID1,IEAXI,FONPRE,PRESS,
+     +   FONDIR,DIRECT)
+C *********************************************************************
+C BUT :
+C ----  CALCUL DES DEFORMATIONS D UN CORPS HYPERELASTIQUE INCOMPRESSIBLE
+C
+C .....................................................................
+C PROGRAMMEUR : MARINA VIDRASCU INRIA  OCTOBRE 1981
+C ---------------------------------------------------------------------
+C LES PARAMETRES :
+C --------------
+C         M      : SUPER TABLEAU DE TRAVAIL
+C         IMOD   : 1 MATRICE DE PRECONDITIONNEMENT MUA
+C                  2   -'-        -' -             AMAT
+C                  3                               MUA EN M.S
+C         NFMATR : NUMERO DE SUPPORT DE LA  S.D AMAT(IMOD=2) OU DE
+C                  LA SD MUA (IMOD=1)
+C         NFB    : NUMERO DE SUPPORT DE LA S.D B
+C         NFAUX  : NUMERO DU FICHIER AUXILIAIRE
+C         NFREPR : NUMERO DES FICHIERS DE REPRISE
+C                  NFREPR(1) : EN ENTREE
+C                  NFREPR(2) : EN SORTIE
+C         NFBS   : NUMERO DE SUPP0RT DE LA S.D S B QUI CONTIENT LA
+C                  SOLUTION EN DEPLACEMENT
+C         FCOMPO : NOM DU SOUS-PROGRAMME QUI DECRIT LA LOI DE
+C                  COMPORTEMENT
+C ----------------------------------------------------------------------
+      LOGICAL FONPRE,FONDIR
+      CHARACTER*4 CHAR4
+      DOUBLE PRECISION RR,E1,PRESS,DERID1
+      EXTERNAL FCOMPO,DERID1,PRESS,DIRECT
+      DIMENSION M(*),NFREPR(2),NZMUA(19)
+      DIMENSION NZB(16),NZAMAT(22),NZBDCL(22),E1(24)
+      COMMON/ALAMAT/NEAMAT,NAMA0,IAAMA0,LAMA0,  NAMA1,IAAMA1,LAMA1,
+     +                     NAMA2,IAAMA2,LAMA2,  NAMA3,IAAMA3,LAMA3,
+     +                     NAMA4,IAAMA4,LAMA4,  NAMA5,IAAMA5,LAMA5,
+     +                     NAMA6,IAAMA6,LAMA6
+      COMMON /ALMUA /NEMUA,NMUA0,IAMUA0,LMUA0,  NMUA1,IAMUA1,LMUA1,
+     +                     NMUA2,IAMUA2,LMUA2,  NMUA3,IAMUA3,LMUA3,
+     +                     NMUA4,IAMUA4,LMUA4,  NMUA5,IAMUA5,LMUA5
+      COMMON/ALB/NEB,NB0,IAB0,LB0,  NB1,IAB1,LB1,
+     +               NB2,IAB2,LB2,  NB3,IAB3,LB3,
+     +               NB4,IAB4,LB4
+      COMMON /ALBDCL/ NEBDCL,NBDC0,IABDC0,LBDC0,  NBDC1,IABDC1,LBDC1,
+     +                       NBDC2,IABDC2,LBDC2,  NBDC3,IABDC3,LBDC3,
+     +                       NBDC4,IABDC4,LBDC4,  NBDC5,IABDC5,LBDC5,
+     +                       NBDC6,IABDC6,LBDC6
+      EQUIVALENCE (NEAMAT,NZAMAT(1)),(NEB,NZB(1)),
+     +            (NEBDCL,NZBDCL(1)),(NEMUA,NZMUA(1))
+C
+C     RESTAURATION DES SD AMAT
+C     -------------------------
+       CALL SDREST(M,'AMAT',NFAMAT,NIAMAT,NZAMAT,22,
+     +             NCAMAT,ICAMAT)
+       IF (NFAMAT .GT. 0) THEN
+          IF (IEAXI .NE. 0) THEN
+             LAMA6  = 2 * LAMA6
+             IAAMA6 = 0
+             NTY    = M(IAAMA2+1)
+             CALL READRE (NTY,CHAR4(NAMA6),IAAMA6,LAMA6,M,N)
+             CALL SAUCSD(M,'AMAT',NIAMAT,NZAMAT,22,NCAMAT,ICAMAT)
+          END IF
+          READ(NFAMAT) LE,(M(IAAMA6+K-1),K=1,LE)
+          ID = IAAMA6+LE
+          IF(IEAXI .NE. 0) READ (NFAMAT) LA,(M(ID+K-1),K=1,LA)
+       END IF
+       IF( IMOD .EQ. 1 .OR. IMOD. EQ. 3) THEN
+           CALL SDREST(M,'MUA ',NFMATR,NIMATR,NZMUA,19,
+     +                 NCMUA,ICMUA)
+           IF(NFMATR.GT.0)READ(NFMATR) LE,(M(IAMUA5+K-1),K=1,LE)
+           IAPOI1 = IAMUA4
+           IAPOI2 = IAMUA4
+           IAMATR = IAMUA5
+           IALOGU = M(IAMUA1+1)
+       ELSE
+           CALL SDREST(M,'AMAT',NFMATR,NIMATR,NZAMAT,22,
+     +                 NCPREP,ICPREP)
+           IF(NFMATR.GT.0)READ(NFMATR) LE,(M(IAAMA6+K-1),K=1,LE)
+           IAPOI1 = IAAMA4
+           IAPOI2 = IAAMA5
+           IAMATR = IAAMA6
+           IALOGU = M(IAAMA1+1)
+       END IF
+      CALL SDREST(M,'B   ',NFB,NIB,NZB,16,NCB,ICB)
+      IF(NFB.GT.0) READ(NFB) LE,(M(IAB4+K-1),K=1,LE)
+      IAB4P = IAB4
+C
+C     SI MUA EST EN M.S  CREER UN FICHIER ACCES DIRECT AUXILIAIRE
+C
+      IF (IMOD .EQ. 3) THEN
+         CALL TRUNIT(NFBA)
+         CALL OUVRIS(NFBA,' ','DIRECT,SCRATCH',LB4*IINFO('RECL'))
+         NFBA = -NFBA
+         CALL SDSAUV(M,'B   ',NFBA,NIB,NZB,16,NCB,ICB,I)
+         IAB4P = 0
+         CALL READRE(NTY,'BPER',IAB4P,LB4,M,N)
+         CALL TRTATA(M(IAB4),M(IAB4P),LB4)
+      END IF
+      IF (ICONT .NE. 0) THEN
+         CALL SDREST(M,'BDCL',NFBDCL,NIBDCL,NZBDCL,22,
+     +               NCBDCL,ICBDCL)
+         NCLRL = M(IABDC2+2)
+         IF (NCLRL .NE. 0) THEN
+            IALTER = M(IABDC1+1)
+         ELSE
+            IALTER = 0
+         END IF
+      ELSE
+         NCLRL  = 0
+         IALTER = 0
+      END IF
+C
+C     RESTAURATION DU FICHIER INTERMEDIAIRE
+C     -------------------------------------
+      REWIND NFAUX
+      READ(NFAUX) NDSD,RR,(E1(I),I=1,NDSD),NE,NNOD,NOE,NPOIN,NGAUSS,
+     +            NDIME,NTY
+      IF (IEAXI .NE. 0) THEN
+         NDIM = 3
+      ELSE
+         NDIM = NDIME
+      END IF
+      CALL TYPMOT(NTY,NBREMO)
+C     TABLEAUX DE TRAVAIL
+C     ---------------------
+      IANOSD = 0
+      CALL READRE(1,'NOSD',IANOSD,NE,M,N)
+      IAPHI = 0
+      LPHI  = NNOD*NE*NPOIN*NDIM*NBREMO
+      NPHI  = ICHAR4('PHI ')
+      CALL READRE(NTY,CHAR4(NPHI),IAPHI,LPHI,M,N)
+C
+      IACOO4 = 0
+      LCOO4 = NDIM*NOE
+      CALL READRE(2,'COO4',IACOO4,LCOO4,M,N)
+C
+      IANU = 0
+      LNU = NE*NNOD
+      NNU = ICHAR4('NU..')
+      CALL READRE(1,CHAR4(NNU),IANU,LNU,M,N)
+C
+      IADETC = 0
+      NDETC = ICHAR4('DETC')
+      LDETC = NBREMO*NE*NPOIN
+      CALL READRE(NTY,CHAR4(NDETC),IADETC,LDETC,M,N)
+C
+C     ADRESSER LES TABLEAUX FGRAD,POID
+C     --------------------------------
+      IAPOID = 0
+      LPOID  = NBREMO * NGAUSS
+      CALL READRE(NTY,'POID',IAPOID,LPOID,M,N)
+      IAFGRD = 0
+      LFGRD  = NDIM*NGAUSS*NNOD*NBREMO
+      CALL READRE(NTY,'FGRD',IAFGRD,LFGRD,M,N)
+C
+C     LIRE NU,DETC,PHI,COO4
+C     ---------------------------
+      NE2 = 2*NE
+      DO 2 I=1,NE2
+         READ(NFAUX)
+    2 CONTINUE
+      READ(NFAUX) LE,(M(IANU+I-1),I=1,LE)
+      READ(NFAUX) LE,(M(IADETC+I-1),I=1,LE)
+      READ(NFAUX) LE,(M(IAPHI+I-1),I=1,LE)
+      READ(NFAUX) LE,(M(IACOO4+I-1),I=1,LE)
+      READ(NFAUX) LE,(M(IANOSD+I-1),I=1,LE)
+C
+C     TABLEAU DES PRESSIONS
+C     ----------------------
+      LPRE  = 24*NE
+      IAPRE = 0
+      CALL READRE(1,'PRE ',IAPRE,LPRE,M,N)
+      READ (NFAUX) LPRE,(M(IAPRE+I-1),I=1,LPRE)
+      CALL READRE(1,'PRE ',IAPRE,LPRE,M,N)
+C
+C     LES AUTRES TABLEAUX DE TRAVAIL
+C     ------------------------------
+C     DEPLACEMENTS:U,V,W
+      LDEP = NOE*NBREMO
+      LDE3 = NDIM*LDEP
+C
+      NU = ICHAR4('U...')
+      IAU = 0
+      CALL READRE(NTY,CHAR4(NU),IAU,2*LDE3,M,N)
+C
+C     LES TABLEAUX F,G,ART
+C
+      LFG = NDIM*NDIM*NE*NPOIN*NBREMO
+      IAF = 0
+      NF = ICHAR4('F...')
+      CALL READRE(NTY,CHAR4(NF),IAF,LFG,M,N)
+C
+      NG = ICHAR4('G...')
+      IAG = 0
+      LG  = NE*NPOIN*NDIM*NBREMO
+      CALL READRE(NTY,CHAR4(NG),IAG,LG,M,N)
+C
+      NART = ICHAR4('ART ')
+      IAART = 0
+      CALL READRE(NTY,CHAR4(NART),IAART,LFG,M,N)
+C
+C
+C     VECTEURS AUXILIAIRES POUR LE GRADIENT
+C     ------------------------------------
+      NR = ICHAR4('R...')
+      IAR = 0
+      CALL READRE(NTY,CHAR4(NR),IAR,LDE3,M,N)
+C
+      NVAUX = ICHAR4('VAUX')
+      IAVAUX = 0
+      CALL READRE(NTY,CHAR4(NVAUX),IAVAUX,LDE3,M,N)
+C
+      NRAUX = ICHAR4('RAUX')
+      IARAUX = 0
+      CALL READRE(NTY,CHAR4(NRAUX),IARAUX,LDE3,M,N)
+C
+      NZAUX = ICHAR4('ZAUX')
+      IAZAUX = 0
+      CALL READRE(NTY,CHAR4(NZAUX),IAZAUX,LDE3,M,N)
+C
+      NXAUX = ICHAR4('XAUX')
+      IAXAUX = 0
+      CALL READRE(NTY,CHAR4(NXAUX),IAXAUX,LDE3,M,N)
+C
+      CALL CALCU(M,NDIM,RR,E1,NDSD,M(IANOSD),NNOD,NPOIN,NGAUSS,NOE,NE,
+     +     M(IAU),M(IAB4P),M(IALOGU),ICODE,
+     +     M(M(ICAMAT+14)),M(M(ICAMAT+17)),M(M(ICAMAT+20)),
+     +     M(IAPOI1),M(IAPOI2),M(IAMATR),
+     +     IMOD,M(IACOO4),NCLRL,M(IALTER),M(IABDC5),M(IABDC6),
+     +     M(IADETC),M(IAPHI),M(IANU),M(IAPOID),M(IAFGRD),M(IAPRE),
+     +     M(IAF),M(IAG),M(IAART),
+     +     M(IAR),M(IAVAUX),M(IARAUX),M(IAZAUX),M(IAXAUX),NFREPR,
+     +     NFAUX,FCOMPO,DERID1,IEAXI,NDIME,NFMATR,NIMATR,NFBA,NIB,
+     +     FONPRE,PRESS,FONDIR,DIRECT)
+      IF(NFBS.EQ.0)RETURN
+C
+C     ECRIRE LA S.D S B EN SORTIE
+C     ----------------------------
+C     MODIFIER A PARTIR DE LA SD B EN ENTREE
+C     NO DE NIVEAU
+      M(IAB0+29) = NIBS
+C     METTRE ART (CONTRAINTES DE CAUCHY) DANS UN TABLEAU ASSOCIE
+      M(IAB0+31) = 1
+      LB1 = 22
+      CALL READRE(NTY,CHAR4(NB1),IAB1,LB1,M,N)
+      M(IAB1)   = NART
+      M(IAB1+1) = IAART
+      M(IAB1+2) = LFG
+      M(IAB1+3) = NTY
+      CALL TRCHTA('CONTRAINTES DE CAUCHY PAR SOUS ELEMENT',M(IAB1+4),18)
+C
+C     DEUX TABLEAUX B4 : LES DEPLACEMENTS,LES EFFORTS NODAUX
+      M(IAB2+7) = 2
+C     NOMBRE DE D.L PAR NOEUD
+C     ECRIRE SUR FICHIER LA S.D
+C     -------------------------
+      N = 0
+      I = 0
+      CALL SDSAUV(M,'B   ',NFBS,NIBS,NZB,16,N1,I,N)
+      LE = NDIM*LDEP
+      WRITE(NFBS) LE,(((M(IAU+(K-1)*LDEP+NBREMO*(I-1)-1+J),J=1,NBREMO),
+     +                 K=1,NDIM),I=1,NOE)
+      IAUD = IAU+LE
+      WRITE(NFBS) LE,(((M(IAUD+(K-1)*LDEP+NBREMO*(I-1)-1+J),J=1,NBREMO),
+     +                 K=1,NDIM),I=1,NOE)
+      END

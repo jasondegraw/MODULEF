@@ -1,0 +1,288 @@
+      SUBROUTINE LA02A(N,M,C,IC,D,BDL,BDU,X,K,KE,H,IH,LT)
+C ......................................................................
+C             LA02A
+C ......................................................................
+C SOUS PROGRAMME APPELE PAR VE02A
+C PROJECTION SUR LIGNE SURFACE COURBE
+C APPEL AU SOUS PROGRAMME MC03AS (HARWELL) REMPLACE PAR PROSCA (FORTRAN)
+C ......................................................................
+C PROGRAMMEUR : MODIF D LEROY INRIA 954 90 20
+C ......................................................................
+C
+      DIMENSION C(IC,*),D(*),BDL(*),BDU(*),X(*),H(IH,*),LT(*)
+      DIMENSION TAB1(20),TAB2(20)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON /LA02B/LP
+ 1000 FORMAT('0NO FEASIBLE POINT')
+C
+      LP=6
+      NN=N+N
+      N3=NN+N
+      DO 1 I=1,M
+    1 LT(NN+I)=1
+C  CONSTRAINTS INDEXED AS
+C  -1=EQUALITY,  0=ACTIVE,  1=INACTIVE,  2=VIOLATED
+      IF(K.NE.0)GOTO10
+C  NO DESIGNATED CONSTRAINTS,  VERTEX CHOSEN FROM UPPER AND
+C  LOWER BOUNDS,  INVERSE MATRIX TRIVIAL
+      DO 4 I=1,N
+      DO 5 J=1,N
+    5 H(I,J)=0.
+      IF(X(I)-BDL(I).GT.BDU(I)-X(I))GOTO6
+      LT(I)=I
+      H(I,I)=1.
+      GOTO4
+    6 LT(I)=N+I
+      H(I,I)=-1.
+    4 LT(NN+LT(I))=0
+      K=N
+      GOTO40
+C  SET UP NORMALS V OF THE K DESIGNATED CONSTRAINTS IN BASIS
+   10 DO 11 I=1,K
+      J=0
+      IF(I.LE.KE)J=-1
+      LT(NN+LT(I))=J
+      LI=LT(I)
+      NI=N+I
+      IF(LI.GT.NN)GOTO14
+      DO 12 J=1,N
+   12 H(J,NI)=0.
+      IF(LI.GT.N)GOTO13
+      H(LI,NI)=1.
+      GOTO11
+   13 H(LI-N,NI)=-1.
+      GOTO11
+   14 LI=LI-NN
+      DO 15 J=1,N
+   15 H(J,NI)=C(J,LI)
+   11 CONTINUE
+      IF(K.NE.N)GOTO19
+      DO 16 J=1,N
+      NJ=N+J
+      DO 16 I=1,N
+   16 H(I,J)=H(I,NJ)
+      CALL MB01B(H,N,IH)
+      GOTO40
+   19 CONTINUE
+C  FORM M=(VTRANSPOSE.V)(-1)
+      DO 20 I=1,K
+      DO 20 J=I,K
+       DO 120 IPRO=1,N
+       TAB1(IPRO)=H(IPRO,N+I)
+       TAB2(IPRO)=H(IPRO,N+J)
+  120  CONTINUE
+       CALL PROSCA(TAB1,TAB2,0.,H(I,J),N,0)
+   20 H(J,I)=H(I,J)
+      IF(K.EQ.1)H(1,1)=1./H(1,1)
+      IF(K.NE.1)CALL MB01B(H,K,IH)
+C  CALCULATE GENERALIZED INVERSE OF V,  VPLUS=M.VTRANSPOSE
+      DO 21 I=1,K
+      DO 22 J=1,K
+   22 X(N+J)=H(I,J)
+      DO 21 J=1,N
+       DO 121 IPRO=1,K
+       TAB1(IPRO)=X(IPRO+N)
+       TAB2(IPRO)=H(J,N+IPRO)
+  121  CONTINUE
+   21  CALL PROSCA(TAB1,TAB2,0.,H(I,J),K,0)
+C  SET UP DIAGONAL ELEMENTS OF THE PROJECTION MATRIX  P=V.VPLUS
+      DO 23 I=1,N
+       DO 123 IPRO=1,K
+       TAB1(IPRO)=H(IPRO,I)
+       TAB2(IPRO)=H(I,N+IPRO)
+  123  CONTINUE
+   23  CALL PROSCA(TAB1,TAB2,0.,X(N+I),K,0)
+      DO 24 I=1,N
+   24 LT(N+I)=0
+      KV=K
+C  ADD BOUND E(I) CORRESPONDING TO THE SMALLEST DIAG(P)
+   29 Z=1.
+      DO 25 I=1,N
+      IF(LT(N+I).EQ.1)GOTO25
+      IF(X(N+I).GE.Z)GOTO25
+      Z=X(N+I)
+      II=I
+   25 CONTINUE
+      Y=1.
+      IF(X(II)-BDL(II).GT.BDU(II)-X(II))Y=-1.
+C  CALCULATE VECTORS VPLUS.E(I) AND  U=E(I)-V.VPLUS.E(I)
+      IF(Y.NE.1.)GOTO27
+      DO 26 I=1,K
+   26 X(NN+I)=H(I,II)
+      GOTO30
+   27 DO 28 I=1,K
+   28 X(NN+I)=-H(I,II)
+   30 CONTINUE
+      DO 31 I=1,N
+      IF(LT(N+I).EQ.1)GOTO31
+       DO 130 IPRO=1,KV
+       TAB1(IPRO)=H(I,N+IPRO)
+       TAB2(IPRO)=X(NN+IPRO)
+  130  CONTINUE
+       CALL PROSCA(TAB1,TAB2,0.,X(N3+I),KV,3)
+   31 CONTINUE
+      DO 32 I=1,N
+   32 H(I,II)=0.
+      LT(N+II)=1
+      Z=1.+X(N3+II)*Y
+C  UPDATE VPLUS AND DIAG(P)
+      DO 33 I=1,N
+      IF(LT(N+I).EQ.1)GOTO33
+      ALPHA=X(N3+I)/Z
+      H(K+1,I)=ALPHA
+      DO 34 J=1,K
+   34 H(J,I)=H(J,I)-X(NN+J)*ALPHA
+   33 CONTINUE
+      DO 35 I=1,N
+      IF(LT(N+I).EQ.1)GOTO35
+      X(N+I)=X(N+I)+X(N3+I)**2/Z
+   35 CONTINUE
+      K=K+1
+      H(K,II)=Y
+      IF(Y.NE.1.)II=II+N
+      LT(NN+II)=0.
+      LT(K)=II
+      IF(K.NE.N)GOTO29
+C  SET UP RHS OF CONSTRAINTS IN BASIS
+   40 DO 41 I=1,N
+      LI=LT(I)
+      IF(LI.GT.N)GOTO42
+      X(N+I)=BDL(LI)
+      GOTO41
+   42 IF(LI.GT.NN)GOTO43
+      X(N+I)=-BDU(LI-N)
+      GOTO41
+   43 X(N+I)=D(LI-NN)
+   41 CONTINUE
+C  CALCULATE POSITION OF VERTEX
+      DO 44 I=1,N
+      DO 144  IPRO=1,N
+      TAB1(IPRO)=H(IPRO,I)
+      TAB2(IPRO)=X(N+IPRO)
+  144 CONTINUE
+   44 CALL PROSCA(TAB1,TAB2,0.,X(I),N,0)
+C  CALCULATE THE CONSTRAINT RESIDUALS, THE NUMBER OF VIOLATED
+C  CONSTRAINTS, AND THE SUM OF THEIR NORMALS
+   50 KV=0
+      DO 51 I=1,N
+   51 X(N+I)=0.
+      DO 52 I=1,M
+      IF(LT(NN+I).LE.0)GOTO52
+      IF(I.GT.N)GOTO53
+      Z=X(I)-BDL(I)
+      GOTO55
+   53 IF(I.GT.NN)GOTO54
+      Z=BDU(I-N)-X(I-N)
+      GOTO55
+   54 J=I-NN
+       DO 154 IPRO=1,N
+        TAB1(IPRO)=C(IPRO,J)
+        TAB2(IPRO)=X(IPRO)
+  154   CONTINUE
+        CALL PROSCA(TAB1,TAB2,D(J),Z,N,2)
+   55 X(NN+I)=Z
+      IF(Z.GE.0.)GOTO52
+      KV=KV+1
+      LT(NN+I)=2
+      IF(I.GT.N)GOTO56
+      X(N+I)=X(N+I)+1.
+      GOTO52
+   56 IF(I.GT.NN)GOTO57
+      X(I)=X(I)-1.
+      GOTO52
+   57 DO 58 II=1,N
+   58 X(N+II)=X(N+II)+C(II,J)
+   52 CONTINUE
+      IF(KV.NE.0)GOTO63
+      RETURN
+C  POSSIBLE DIRECTIONS OF SEARCH OBTAINABLE BY REMOVING A
+C  CONSTRAINT ARE ROWS OF H,  CALCULATE THE OPTIMUM DIRECTION
+   63 Z=0.
+      DO 64 I=1,N
+      IF(LT(NN+LT(I)).EQ.-1)GOTO64
+       DO 164 IPRO=1,N
+       TAB1(IPRO)=H(I,IPRO)
+       TAB2(IPRO)=X(N+IPRO)
+  164  CONTINUE
+       CALL PROSCA(TAB1,TAB2,0.,Y,N,0)
+      IF(Y.LE.Z)GOTO64
+      Z=Y
+      II=I
+   64 CONTINUE
+      IF(Z.GT.0.)GOTO70
+      IF(LP .GT. 0)WRITE (IMPRIM,1000) LP
+      K=0
+      RETURN
+C  SEARCH FOR THE NEAREST OF THE FURTHEST VIOLATED CONSTRAINT
+C  AND THE NEAREST NONVIOLATED NONBASIC CONSTRAINT
+   70 ALPHA=1E38
+      BETA=0.
+      DO 71 I=1,N
+   71 X(N+I)=H(II,I)
+      DO 72 I=1,M
+      IF(LT(NN+I).LE.0)GOTO72
+      IF(I.GT.N)GOTO73
+      Z=-X(N+I)
+      GOTO75
+   73 IF(I.GT.NN)GOTO74
+      Z=X(I)
+      GOTO75
+   74 JJ=I-NN
+       DO 174 IPRO=1,N
+       TAB1(IPRO)=X(IPRO+N)
+       TAB2(IPRO)=C(IPRO,JJ)
+  174  CONTINUE
+       CALL PROSCA(TAB1,TAB2,0.,Z,N,3)
+   75 IF(LT(NN+I).EQ.2)GOTO76
+      IF(Z.LE.0.)GOTO72
+      Z=X(NN+I)/Z
+      IF(Z.GE.ALPHA)GOTO72
+      ALPHA=Z
+      IAL=I
+      GOTO72
+   76 LT(NN+I)=1
+      IF(Z.GE.0.)GOTO72
+      Z=X(NN+I)/Z
+      IF(Z.LE.BETA)GOTO72
+      BETA=Z
+      IB=I
+   72 CONTINUE
+      IF(ALPHA.GT.BETA)GOTO80
+      IB=IAL
+      BETA=ALPHA
+C  EXCHANGE WITH THE CONSTRAINT BEING REMOVED FROM THE BASIS,
+C  USING SIMPLEX FORMULA FOR NEW H
+   80 LT(NN+LT(II))=1
+      LT(NN+IB)=0
+      LT(II)=IB
+      IF(IB.GT.N)GOTO82
+      DO 81 I=1,N
+   81 X(NN+I)=H(I,IB)
+      GOTO90
+   82 IB=IB-N
+      IF(IB.GT.N)GOTO84
+      DO 83 I=1,N
+   83 X(NN+I)=-H(I,IB)
+      GOTO90
+   84 IB=IB-N
+      DO 85 I=1,N
+   85 X(N3+I)=C(I,IB)
+      DO 86 I=1,N
+       DO 186 IPRO=1,N
+       TAB1(IPRO)=H(I,IPRO)
+       TAB2(IPRO)=X(N3+IPRO)
+  186  CONTINUE
+   86  CALL PROSCA(TAB1,TAB2,0.,X(NN+I),N,0)
+   90 Z=1./X(NN+II)
+      DO 91 I=1,N
+      X(I)=X(I)+BETA*X(N+I)
+      IF(I.NE.II)GOTO92
+      DO 93 J=1,N
+   93 H(I,J)=H(I,J)*Z
+      GOTO91
+   92 ZZ=Z*X(NN+I)
+      DO 94 J=1,N
+   94 H(I,J)=H(I,J)-ZZ*X(N+J)
+   91 CONTINUE
+      GOTO50
+      END

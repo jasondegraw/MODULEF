@@ -1,0 +1,175 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Sélection des périphériques graphiques</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Sélection des périphériques graphiques">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html636 HREF="node36.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html642 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html644 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html646 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node37.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node37.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node37.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html645 HREF="node38.html"> Compilation et édition de liens</A>
+<B>Sup.: </B> <A NAME=tex2html643 HREF="node34.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html637 HREF="node36.html">9.2 Les subroutines non-portables</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05530000000000000000> Sélection des périphériques graphiques</A></H1>
+ <A NAME=secsel_graph>&#160;</A>
+<H2><A NAME=SECTION05531000000000000000> Généralités - Interface Fortran 3D Modulef</A></H2>
+<P>
+<P> Les sorties graphiques de Modulef sont réalisées à l'aide du
+logiciel graphique FORTRAN 3D.
+<P> Le lien entre Fortran 3D et les terminaux d'entrée et sortie
+s'effectue à l'aide des sous-programmes FORTRAN <b> perfgn</b> et 
+<b> itrctg</b> ;
+ces deux sous-programmes servent donc d'interface entre Fortran 3D et
+votre(vos) logiciel(s) graphique(s) de base.
+<P> Ces deux sous-programmes (itrctg et perfgn) contiennent la liste des
+périphériques graphiques disponibles (i.e. que vous pourrez
+sélectionner lors de vos sorties graphiques).
+Le choix de ces périphériques est laissé à l'installateur, en
+effet il est très fortement lié au site d'installation : machine
+hôte (Sun, HP/Apollo, VAX-VMS ...), terminaux graphiques
+(tektronix, imprimante laser ...), ...
+<P> Des périphériques graphiques peuvent utiliser des
+fonctions systèmes, il est donc nécessaire de sélectionner (en
+fonction des périphériques graphiques choisis) les bibliothèques
+systèmes à inclure lors de
+l'édition de lien. De même, un mauvais choix de
+périphériques graphiques entraîne une l'édition de liens incorrecte (références non
+satisfaites). 
+<P> Nous allons maintenant voir de quelle manière les fichiers sources des sous-programmes 
+<b> perfgn</b> et <b> itrctg</b> peuvent être créés.
+<P>
+<H2><A NAME=SECTION05532000000000000000> Création des sous-programmes FORTRAN itrctg et perfgn</A></H2>
+<P>
+<P> Si vous disposez d'une machine munie d'un compilateur C, ces deux
+sous-programmes pourront être créés de façon automatique ;
+c'est ce que nous allons expliquer au cours de ce paragraphe. 
+<P> Par contre, si votre machine n'est pas munie d'un compilateur C, vous
+devrez créer manuellement ces deux fichiers,
+pour cela vous pourrez vous inspirer des fichiers <b> itrctg</b> et <b> perfgn</b>
+
+<P>
+et de [<A HREF="node65.html#mod_96"><A NAME=tex2html44 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>]
+(partie 3) chapitre 8.
+<P>
+<P> Dans la suite de ce  paragraphe, tous les noms des fichiers contenant
+des programmes FORTRAN auront <b> .for</b> pour suffixe.
+<P> Les fichiers permettant de créer <b> itrctg</b> et <b> perfgn</b> se nomment :
+<b> periphin.in</b> et <b> periph.c</b>.
+Le premier contient la liste de tous les périphériques graphiques
+disponibles dans Modulef. Le second est un programme C qui permet de
+créer les sous-programmes FORTRAN <b> itrctg</b> et <b> perfgn</b>.<BR> 
+Les étapes à suivre pour créer ces deux sous-programmes
+FORTRAN sont les suivantes :
+<OL><LI> Sélection des périphériques graphiques :<BR> 
+Il faut éditer le fichier periphin.in, et dans la ligne prévue à
+cet effet donner la liste des périphériques que l'on désire
+utiliser.<BR> 
+En entête du fichier periphin.in, la liste et le <i> rôle</i> de
+tous les périphériques graphiques disponibles dans Modulef est
+donnée. Il suffit de faire un choix parmi les périphériques cités.
+  <LI> Compilation et édition de lien de periph.c (par la suite on
+supposera que le programme exécutable correspondant se nomme
+periph) ;
+  <LI> Création des sous-programmes <b> itrctg</b> et <b> perfgn</b> :<BR> 
+    Le fichier periphin.in doit être fourni en entrée standard de
+periph, des options permettent de sélectionner les sous-programmes
+FORTRAN à créer. L'exécutable periph redirige la sortie sur la sortie standard
+(l'écran). Il peut donc être intéressant lors de l'exécution de
+rediriger la sortie standard sur un fichier.<BR> 
+Exemple d'utilisation :<BR> 
+<UL><LI> <i> input</i>(periphin.in) <b> periph -itrctg</b> <i>
+output</i>(itrctg.for)  création du fichier itrctg.for
+  <LI> <i> input</i>(periphin.in) <b> periph -perfgn</b> <i>
+output</i>(perfgn.for)  création du fichier perfgn.for
+</UL> 
+(Remarque : input et output indique respectivement les fichiers
+d'entrée et sortie.) 
+  <LI> Stockage des fichiers résultants :<BR> 
+Les sous-programmes Fortran pourront être stockées dans le
+répertoire <BR>[4] <tt> p_l</tt><i> nom de la machine</i>. Il sera aussi
+nécessaire de recopier dans ce répertoire le fichier d'include
+<tt> data_f3d.ins</tt>.
+</OL> 
+Il vous reste alors à compiler cette bibliothèque (<tt> p_l</tt><i> nom de la machine</i>).
+<P>
+
+<P>
+<P> Pour plus de détails  sur le logiciel
+Fortran 3D, et les programmes d'interface,   consultez 
+[<A HREF="node65.html#mod_96"><A NAME=tex2html44 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>].
+<P> En dernier lieu, nous allons voir de quelle manière sont 
+effectuées les sorties Postscript ou les hardcopy.
+<P>
+<H2><A NAME=SECTION05533000000000000000> Le fichier de commande prf_f3d</A></H2>
+  <A NAME=prf_f3d>&#160;</A>
+<P> Ce fichier de commande est exécuté à partir de
+fortran 3D, et permet de lancer l'impression d'un dessin.
+<P> Si vous avez sélectionné des
+périphériques  graphiques tels
+qu'un traceur ou des sorties Postscript, ou encore X11 et que vous
+désirez faire des hardcopy, il est nécessaire que vous adaptiez cette commande  <b>
+prf_f3d</b>  à votre site.
+<P>
+<P> Cette commande est appelée avec quatre arguments :
+<OL><LI> type du fichier ou impression,<BR> 
+cet argument peut prendre les valeurs suivantes :
+<UL><LI> <b> ps</b> : laser noir et blanc 
+<LI> <b> ps_color</b> : laser couleur (sortie papier)
+<LI> <b> ps_colors</b> : laser couleur (sortie slide)
+<LI> <b> hardcopyX11</b> : laser noir et blanc,<BR> 
+</UL> 
+Les valeurs qui vont suivre ne seront jamais atteintes, excepté si les
+ périphériques graphiques apollo sont sélectionnés.
+<UL><LI> <b> bmf_bw</b> : laser noir et blanc 
+<LI> <b> bmf_color</b> : tektronix 4693 (hardcopy couleur seulement)
+<LI> g<b> mf</b> : laser noir et blanc   (dessin)  (hardcopy seulement)
+</UL> 
+<LI> option de copy <b> -nc</b> ou <b> -c</b>
+<LI> option de delete <b> -d</b> ou <b> -nd</b>
+<LI> le nom du fichier à imprimer excepté  lorsque l'on effectue une hardcopy  X11,
+ dans ce cas, cette variable contient l'identificateur de la fenêtre X à reproduire.
+</OL> 
+<P> Suivant la valeur des arguments, vous devez écrire la commande
+qui effectuera l'impression sur  traceur où sur imprimante.
+<P> Par défaut, et à titre d'exemple ce fichier de commande vous 
+sera fourni sous forme de shell script, suivant le type de bande que
+vous recevrez, multimachine ou backup VAX/VMS, il sera rangé dans le
+répertoire COMMANDE ou C, vous pourrez aussi le consulter en annexe <A HREF="node63.html#annprf_f3d">G</A>.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html636 HREF="node36.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html642 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html644 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html646 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node37.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node37.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node37.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html645 HREF="node38.html"> Compilation et édition de liens</A>
+<B>Sup.: </B> <A NAME=tex2html643 HREF="node34.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html637 HREF="node36.html">9.2 Les subroutines non-portables</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

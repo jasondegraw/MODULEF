@@ -1,0 +1,429 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>6.5 Divers</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="6.5 Divers">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1206 HREF="node56.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1210 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1212 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1214 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1215 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node57.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node57.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node57.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1213 HREF="node58.html"> Notes d'implémentation</A>
+<B>Sup.: </B> <A NAME=tex2html1211 HREF="node52.html">6 Visualisations diverses</A>
+<B> Préc.: </B> <A NAME=tex2html1207 HREF="node56.html"> Points et lignes caractéristiques  TRPOXX</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04750000000000000000>6.5 Divers</A></H1>
+<P>
+<H2><A NAME=SECTION04751000000000000000>6.5.1 Isovaleurs sur une coupe d'un maillage 3D</A></H2>
+<P>
+Dans le cas d'un problème 3D modélisé en utilisant des éléments Lagrange de degré 1 
+(tétraèdre, pentaèdre ou hexaèdre) pour
+lequel le  maillage est connu sous la forme d'une structure <b> NOPO</b> et la
+solution est une structure <b> B</b>, le préprocesseur <b> COUPXX</b> permet de dessiner sur un plan
+de coupe les isovaleurs de la solution. <P>
+<P>
+<P>
+<P>
+ On active le préprocesseur <b> COUPXX</b>. <P>
+<P>
+<P>
+ On choisit le  terminal de sortie. <P>
+<P>
+<P>
+On donne le nom des fichiers contenant le maillage (S.D. <b> NOPO</b>) et 
+la solution (S.D. <b> B</b>). On donne de plus
+les coefficients définissant le plan de coupe (équation de la forme <b>AX + BY + CX + D = 0.</b>)<P>
+<P>
+<P>
+<P>
+Apparaît alors le menu (cf. plus bas). <P>
+<P>
+<P>
+<P>
+Un tracé automatique (<b> maillage du plan de coupe et isovaleurs</b>) est alors obtenu en tapant 0. <P>
+<P>
+<P>
+<P>
+La valeur des paramètres de visualisation  est obtenue en tapant V. <P>
+<P>
+<P>
+<P>
+On modifie, si besoin est, ces valeurs en choisissant la clé correspondante et en donnant les
+informations demandées. Quand l'état désiré est atteint, on tape 0 et le tracé apparaît. <P>
+<P>
+<P>
+<P>
+<P>
+En pratique et en utilisant le préprocesseur <b> COUPXX</b>, on indiquera au module les
+différents choix retenus pour  les possibilités offertes. <P>
+<P>
+<P>
+<P>
+Le module calcule automatiquement les extrema associés au maillage et à la solution traitée qui permettent
+ de définir  les coins de la boîte dans laquelle sera affiché le dessin. <P>
+<P>
+<P>
+<P>
+Le menu de TRISO3 (module appelé dans ce cas) est indiqué ci-dessous.
+<P>
+<PRE> 
+ ------------------------------------------------------------
+ |    | TYPE DU DESSIN            |  MAILLAGE ET COUPES D'UNE S.D. B  3D  
+ ------------------------------------------------------------
+ | 20 | S.D. NOPO UTILISEE        |  levier.nopo                                                             
+ ------------------------------------------------------------
+ | 20 | S.D. B UTILISEE           |  levier.b                                                                
+ ------------------------------------------------------------
+ | 21 | PLAN : AX+BY+CZ+D=0.      |      1.0000             0.00000          
+ ------------------------------------------------------------
+ | 21 |                           |     0.00000             -1.0000          
+ ------------------------------------------------------------
+ | 24 | CAS DE CHARGE             |       1
+ ------------------------------------------------------------
+ | 27 | TABLEAU B4 SELECTIONNE    |       1
+ ------------------------------------------------------------
+ | 28 | PAS DE TEMPS A TRACER     |   INUTILISE                           
+ ------------------------------------------------------------
+ | 32 | DEGRE DE LIBERTE CHOISI   |       1
+ ------------------------------------------------------------
+ | 25 | NOMBRE D'ISOVALEURS       |      20
+ ------------------------------------------------------------
+ | 26 | CHOIX DES ISOVALEURS      |   MIN &lt; ** &lt; MAX                      
+ ------------------------------------------------------------
+ | 71 | MARQUAGE DES ISOVALEURS   |   NON                                 
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION                        
+ ------------------------------------------------------------
+ | 51 | SOUS-DOMAINES TRAITES     |  TOUS                                 
+ ------------------------------------------------------------
+ | 52 | SUPERPOSITION             |  OUI                                  
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  CONTINU                              
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (ISOVAL.) |  POINTILLE                            
+ ------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée.
+Le tableau ci-dessus liste les choix automatiques retenus. Pour obtenir un tracé, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE ET COUPES (valeur par défaut fixe).
+<LI> Clé 20 : le nom des FICHIERs contenant le maillage (S.D. <b> NOPO</b>) et la solution (S.D.
+<b> B</b>). Pour changer de fichiers, 
+on activera cette clé et on  donnera le nom des nouveaux fichiers à traiter.
+<LI> Clé 21 : le plan de coupe (les paramètres de son équation).
+<LI> Clé 24 : déjà vue.
+<LI> Clé 27 : déjà vue.
+<LI> Clé 28 : cas d'un problème d'évolution.
+<LI> Clé 32 : déjà vue.
+<LI> Clé 25 : déjà vue.
+<LI> Clé 26 : déjà vue.
+<LI> Clé 71 : déjà vue.
+<LI> Clé 31 : en activant cette clé, on pourra &quot;interroger&quot; les S.D. présentes et obtenir des
+ informations les concernant.
+<LI> Clé 30 : le dessin sera PLEIN écran ou on donne sa taille en cm.
+<LI> Clé 40 : le type des caractères tracés : HARDWARE (par défaut), software sinon. 
+<LI> Clé 50 : le choix des items à tracer: la TRIANGULATION (par défaut). En activant cette clé, on a le
+choix entre:
+<PRE>  -- MAILLAGE 
+     RIEN                    : 0            
+     TRIANGULATION           : 1            
+     CONTOUR GEOMETRIQUE     : 2
+</PRE>  
+<LI> Clé 51 : les sous-domaines à traiter (par défaut TOUS), en activant cette clé on donnera
+le nombre de sous-domaines à prendre en compte et leur numéro.
+<LI> Clé 52 : le maillage et les isovaleurs sont superposés sur le dessin (par défaut), en
+activant cette clé on obtiendra d'abord le maillage de la coupe puis, en répondant oui  à la
+question
+<PRE>  --  AUTRE VUE (OUI-NON) ?
+</PRE> 
+on obtiendra le tracé des isovaleurs sans celui de ce maillage.
+<LI> Clé 60 : la LEGENDE GENERALE (il y a une légende par défaut)  concerne les
+indications portées sur la partie droite du dessin (cf. exemples: titre, date, nom du fichier, ...).
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage: CONTINU (par défaut) ou, en activant cette clé, le
+choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE> 
+et pour la solution: POINTILLE (par défaut) ou, en activant la clé le choix ci-dessus. <P>
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose  d'un menu
+<i> graphique</i> permettant de :   <P>
+<P>
+<UL><LI>  FINIR (0), i.e. sortir de la session, 
+<LI>  CONTINUER (1), c'est-à-dire retourner au menu principal du module,
+<LI>  HARDCOPY (9), i.e. déclencher une hardcopie de l'écran. <P>
+</UL>
+<P>
+<H2><A NAME=SECTION04752000000000000000> Piézométrie</A></H2>
+<P>
+Dans le cas d'un problème 2D modélisé en utilisant des éléments Lagrange de degré 1 pour
+lequel le  maillage est connu sous la forme d'une structure <b> NOPO</b> et la
+solution est une structure <b> B</b>, le préprocesseur <b> ISOPXX</b> permet de dessiner les isovaleurs
+(il s'agit d'une version pauvre de <b> TRMCXX</b>). En réalité, ce préprocesseur a été écrit
+pour permettre la visualisation des solutions (pression et hauteur piézométrique) d'un problème
+d'écoulements en milieu poreux d'un fluide incompréssible. <P>
+<P>
+<P>
+<P>
+ On active le préprocesseur <b> ISOPXX</b>. <P>
+<P>
+<P>
+ On choisit le  terminal de sortie. <P>
+<P>
+<P>
+On donne le nom du fichier contenant le maillage (S.D. <b> NOPO</b>). <P>
+<P>
+<P>
+<P>
+Apparaît alors le menu (cf. plus bas). <P>
+<P>
+<P>
+<P>
+Un tracé automatique (<b> maillage seul</b>) est alors obtenu en tapant 0. <P>
+<P>
+<P>
+<P>
+La valeur des paramètres de visualisation  est obtenue en tapant V. <P>
+<P>
+<P>
+<P>
+On modifie, si besoin est, ces valeurs en choisissant la clé correspondante et en donnant les
+informations demandées. <b> En particulier</b>, le clé 10 permet de demander de prendre en compte une
+ solution. Quand l'état désiré est atteint, on tape 0 et le tracé apparaît. <P>
+<P>
+<P>
+<P>
+<P>
+Sur le tracé, existe un menu <i> graphique</i> permettant de modifier le dessin, de finir ou
+ de revenir  dans le menu évoqué ci-dessus. <P>
+<P>
+<P>
+<P>
+En pratique et en utilisant le préprocesseur <b> ISOPXX</b>, on indiquera au module les
+différents choix retenus pour  les possibilités offertes. <P>
+<P>
+<P>
+<P>
+Le module calcule automatiquement les extrema associés au maillage et à la solution traitée qui permettent
+ de définir  les coins de la boîte dans laquelle sera affiché le dessin. <P>
+<P>
+<P>
+<P>
+Le menu de ISOPIE (module appelé dans ce cas) est identique à celui obtenu via TRNOPO (module
+utilisé pour tracer un maillage 2D auquel nous renvoyons). En 
+activant la clé 10, on indique qu'il faut considérer une solution et on donne le nom
+du fichier la contenant. Le menu s'enrichit alors et devient:
+<P>
+<PRE> ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |  MAILLAGE ET ISOVALEURS               
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |       1
+ ------------------------------------------------------------
+ | 12 | TITRE DU DESSIN           |   piezo                                                                           
+ ------------------------------------------------------------
+ | 20 | S.D. NOPO A DESSINER      |  damian.nopo                                                             
+ ------------------------------------------------------------
+ | 21 | S.D. B UTILISEE           |  damian.b                                                                
+ ------------------------------------------------------------
+ | 24 | CAS DE CHARGE             |       1
+ ------------------------------------------------------------
+ | 27 | TABLEAU B4 SELECTIONNE    |       1
+ ------------------------------------------------------------
+ | 28 | PROBLEME CLASSIQUE        |  
+ ------------------------------------------------------------
+ | 32 | DEGRE DE LIBERTE CHOISI   |       1
+ ------------------------------------------------------------
+ | 25 | NOMBRE D'ISOVALEURS       |      20
+ ------------------------------------------------------------
+ | 26 | CHOIX DES ISOVALEURS      |   MIN &lt; ** &lt; MAX                      
+ ------------------------------------------------------------
+ | 72 | DESSIN DES ISOVALEURS     |   AU TRAIT COULEUR                    
+ ------------------------------------------------------------
+ | 45 | SPECTRE DE COULEURS       |   STANDARD : ROUGE -&gt; BLEU            
+ ------------------------------------------------------------
+ | 46 | SENS DU SPECTRE           |   DIRECTE                             
+ ------------------------------------------------------------
+ | 34 | COULEUR-VALEUR IMPOSE     |   NON                                 
+ ------------------------------------------------------------
+ | 71 | MARQUAGE DES ISOVALEURS   |   NON                                 
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ ------------------------------------------------------------
+ | 70 | NUMERO                    |  AUCUN                                
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  CONTINU                              
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (ISOVAL.) |  CONTINU                              
+ ------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée.
+Le tableau ci-dessus liste les choix automatiques retenus. Pour obtenir un tracé, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité.        
+Le menu général initial est identique à celui obtenu en utilisant <b> TRNOXX</b> en 2D.
+Choisissant, via la clé 10, de dessiner une solution, on obtient la liste de clés suivante:
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE  (valeur par défaut) ou en activant cette clé le choix entre:
+<PRE>  
+    MAILLAGE   : 0  --  ISOVALEURS : 1
+</PRE>  
+<LI> Clé 11 : déjà vue.
+<LI> Clé 12 : déjà vue.
+<LI> Clé 20 : le nom du FICHIER contenant le maillage (S.D. <b> NOPO</b>).
+On activera cette clé et on  donnera le nom des nouveaux fichiers à traiter.
+<LI> Clé 21 : le nom du FICHIER contenant la solution (S.D. <b> B</b>).
+on activera cette clé et on  donnera le nom des nouveaux fichiers à traiter.
+<LI> Clé 24 : déjà vue.
+<LI> Clé 27 : déjà vue.
+<LI> Clé 28 : problème classique (par défaut), on tracera les isovaleurs (pression ou champ analogue) de la solution, en
+activant cette clé on passe à une interprétation d'un problème de PIEZOMETRIE (défini via la 
+clé 29).
+<LI> Clé 29 : le type de tracé (par défaut les isovaleurs de la pression) et le choix entre:
+<PRE>    PRESSION              : 1           
+    HAUTEUR PIEZOMETRIQUE : 2
+</PRE>
+<LI> Clé 32 : déjà vue.
+<LI> Clé 25 : déjà vue.
+<LI> Clé 26 : déjà vue.
+<LI> Clé 72 : déjà vue. 
+<LI> Clé 45 : déjà vue.
+<LI> Clé 46 : déjà vue.
+<LI> Clé 71 : déjà vue.
+<LI> Clé 31 : en activant cette clé, on pourra &quot;interroger&quot; les S.D. présentes et obtenir des
+ informations les concernant.
+<LI> Clé 30 : le dessin sera PLEIN écran ou on donne sa taille en cm.
+<LI> Clé 40 : le type des caractères tracés : HARDWARE (par défaut), software sinon. 
+<LI> Clé 50 : le choix des items à tracer: la TRIANGULATION (par défaut). En activant cette clé, on a le
+choix entre:
+<PRE>  -- MAILLAGE 
+     RIEN                    : 0            
+     TRIANGULATION           : 1            
+     CONTOUR GEOMETRIQUE     : 2
+</PRE>  
+<LI> Clé 60 : la LEGENDE GENERALE (il y a une légende par défaut)  concerne les
+indications portées sur la partie droite du dessin (cf. exemples: titre, date, nom du fichier, ...). 
+<LI> Clé 70 : déjà vue.
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage: CONTINU (par défaut) ou, en activant cette clé, le
+choix entre:  <P>
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE> 
+et le même choix pour le tracé des isovaleurs.
+</UL>
+<P>
+Un dessin étant affiché à l'écran, on dispose, comme pour les autres modules,  d'un menu
+<i> graphique</i>. <P>
+<P>
+<P>
+<P>
+<b> Exemples</b> <P>
+<P>
+<P>
+Il s'agit d'un exemple pris dans [<A HREF="node106.html#damian">RM 110</A>].
+Les dessins ont été obtenus en tapant les séquences suivantes:
+<P>
+<UL><LI> figure <A HREF="#figtrisop1">6.4</A> :  -1  damian.nopo 10 1 damian.b 50 2 28 29 1 0  8 2 bw ncadre nlogo 
+x12 y12  fisop1 v                             
+<LI> figure <A HREF="#figtrisop2">6.5</A> :  (partant du précédent dessin) 1 29 2 71  0 8 2 bw ncadre nlogo 
+x12 y12  fisop2 v                             
+</UL>
+ En tapant 72 et en étant sur un terminal couleur, on obtient le dessin en remplissage couleur. <P>
+<P>
+<P><A NAME=2734>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img109.gif">
+<BR><STRONG>Figure 6.4:</STRONG> <i> Exemple ISOPXX: pression</i><A NAME=2730iExempleISOPXXpressioni2730>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2745>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img110.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple ISOPXX: hauteur piézométrique</i><A NAME=2741iExempleISOPXXhauteurpizomtriquei2741>&#160;</A><BR>
+<P>
+<P>
+<H2><A NAME=SECTION04753000000000000000>6.5.3 Valeurs et vecteurs propres</A></H2>
+<P>
+Pour tracer les valeurs propres d'un problème, on utilise le préprocesseur
+<b> CODEXX</b> qui construit à partir de la S.D. <b> VVPR</b> un fichier permettant
+ d'utiliser <b> TRACXX</b> pour visualiser ces valeurs propres. <P>
+<P>
+<P>
+<P>
+Pour tracer les vecteurs propres d'un problème, on utilise le préprocesseur
+<b> COBVXX</b> qui construit à partir de la S.D. <b> VVPR</b> une structure <b> B</b> contenant un ou
+plusieurs de ces vecteurs permettant d'utiliser <b> TRMCXX</b> pour
+visualiser ces vecteurs propres sous la forme de déformée ou vitesse. <P>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1206 HREF="node56.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1210 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1212 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1214 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1215 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node57.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node57.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node57.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1213 HREF="node58.html"> Notes d'implémentation</A>
+<B>Sup.: </B> <A NAME=tex2html1211 HREF="node52.html">6 Visualisations diverses</A>
+<B> Préc.: </B> <A NAME=tex2html1207 HREF="node56.html"> Points et lignes caractéristiques  TRPOXX</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,5 @@
+      SUBROUTINE FORMT1
+      CALL NOPERS(.TRUE.)
+      CALL CLIP3(.FALSE.,.FALSE.)
+      CALL CLIP(.TRUE.)
+      END

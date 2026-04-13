@@ -1,0 +1,239 @@
+      SUBROUTINE PRELA3(M,NFNOPO,NINOPO,NFMAIL,NIMAIL,NFCOOR,
+     +                 NICOOR,NFBDCE,NIBDCE,NFAUX,IEAXI,GRABA,SECON,
+     +                 NFTAE,NITAE,RR,PENAL,MODE,NFMATR,NIMATR,
+     +                 NFAMAT,NIAMAI,NFB,NIB,FONINT,EFFORT)
+C *******************************************************************
+C
+C           SUPER-MODULE PRELA3
+C          ---------------------
+C
+C *******************************************************************
+C BUT :
+C ---
+C       PREPARATION : CREATION DES TABLEAUX ELEMENTAIRES
+C                     PRISE EN COMPTE DES CONDITIONS AUX LIMITES
+C                     ASSEMBLAGE DES MATRICES ET DES SECONDS MEMBRES
+C                     CREATION DE LA MATRICE DE PRECONDITIONNEMENT
+C ....................................................................
+C PROGRAMMEUR : MARINA VIDRASCU   INRIA JANVIER 1982
+C --------------------------------------------------------------------
+C LES PARAMETRES :
+C --------------
+C         M      : SUPER TABLEAU DE TRAVAIL
+C         NFNOPO : NUMERO DE SUPPORT DE LA SD NOPO
+C         NINOPO : NUMERO DE NIVEAU DE LA SD NOPO
+C         NFMAIL : NUMERO DE SUPPORT DE LA SD MAIL
+C         NIMAIL : NUMERO DE NIVEAU DE LA SD MAIL
+C         NFCOOR : NUMERO DE SUPPORT DE LA S.D COOR
+C         NICOOR : NUMERO DE NIVEAU DE LA S.D COOR
+C         NFBDCE : SUPPORT DE LA S.D BDCL CONTACT
+C         NIBDCE : NIVEAU DE CETTE S.D
+C         NFAUX  : NUMERO DU FICHIER AUXILIAIRE CREE PAR COTAE
+C         IEAXI  : 1 AXISYMMETRIE SANS TORSION
+C                  2 AVEC TORSION
+C                  0 SINON
+C         GRABA  : NOM DU SOUS-PROGRAMME DE CALCUL DES GRADIENTS DES
+C                  FONCTIONS DE BASE
+C         SECON  : NOM DU SOUS-PROGRAMME DE CALCUL DU SECOND MEMBRE
+C                  ELEMENTAIRE
+C         NFTAE  : NUMERO DE SUPPORT DE LA S.D TAE
+C         NITAE  : NUMERO DE NIVEAU DE LA S.D TAE
+C         RR     : PARAMETRE DE REGULARISATION PAR LAGRANGIEN AUGMENTE
+C         PENAL  : (COEFFICIENT DE PENALISATION DU CONTACT)
+C         MODE   : 1 MATRICE DE PRECONDITIONNEMENT DE TYPE MUA
+C                  2 MATRICE AMAT
+C                  3 MATRICE MUA EN M.S
+C         AMAT   : MATRICE POUR LA CONSTRUCTION DU SECOND MEMBRE
+C                  DANS RESOLU
+C         MATR   : MATRICE DE PRECONDITIONNEMENT AVEC JLOG EN
+C                  TABLEAU ASSOCIE
+C         NFB    : NUMERO DE SUPPORT DE LA S.D B
+C DONNEES :
+C --------
+C         E1     : COEFFICIENT DU PREMIER INVARIANT DANS L EXPRESSION
+C                  DE L ENERGIE DE DEFORMATION ELASTIQUE D UN MATERIAU
+C                  DE MOONEY-RIVLIN
+C         NBPRE  : NOMBRE DE NUMEROS DE REFERENCE SOUMIS A PRESSION
+C         NOPRE  : NOPRE(NBPRE) LISTE DES REFERNCES
+C ------------------------------------------------------------------
+      LOGICAL FONINT
+      CHARACTER*4 CHAR4
+      DOUBLE PRECISION RR,PENAL,EFFORT
+      EXTERNAL GRABA,SECON,EFFORT
+      DIMENSION M(*)
+      DIMENSION NZBDCL(22),NZB(16),NZTAE(22)
+      COMMON/TRAVA1/NTITRE(20),NDATE(2),NOMCRE(6),LONREE,IMPRE,
+     +              IMPLEC,INILEC,IFILL
+      COMMON/ALB/NEB,NB0,IAB0,LB0, NB1,IAB1,LB1, NB2,IAB2,LB2,
+     +               NB3,IAB3,LB3, NB4,IAB4,LB4
+      COMMON/ALBDCL/NEBDCL,NBD(3),NBDC1,IABDC1,LBDC1,NBD2(15)
+      COMMON /ALMAIL/ NZMAIL(67)
+      COMMON /ALTAE/ NETAE,NTAE0,IATAE0,LTAE0, NTAE1,IATAE1,LTAE1,
+     +                     NTAE2,IATAE2,LTAE2, NTAE3,IATAE3,LTAE3,
+     +                     NTAE4,IATAE4,LTAE4, NTAE5,IATAE5,LTAE5,
+     +                     NTAE6,IATAE6,LTAE6
+      EQUIVALENCE (NEB,NZB(1)),(NEBDCL,NZBDCL(1)),
+     +            (NETAE,NZTAE(1))
+  180 FORMAT(' ASSEMBLAGE DU TABLEAU ELEMENTAIRE ',I4,' A ',I4,
+     +' INDICE(S),DE CODE DE STOCKAGE ',I4,//,
+     +' CODE DE STOCKAGE DU SECOND MEMBRE GLOBAL ',I6/)
+C
+C     APPEL DE COTAE ET COBDNO:CONDITIONS AUX LIMITES
+C     ---------------------------------------
+C
+      IMPRIM = IINFO('I')
+      CALL COTAE(M,M,M,NFMAIL,NIMAIL,NFCOOR,NICOOR,IEAXI,
+     +           GRABA,SECON,NFAUX,NFTAE,NITAE,RR,FONINT,EFFORT)
+      CALL IMTAE(M,NFTAE,NITAE,IMPRE)
+      IAMAI2 = NZMAIL(9)
+      NDIME  = M(IAMAI2)
+      NDIM   = NDIME
+      IF (IEAXI .NE. 0) NDIM = 3
+      IAMAI3 = NZMAIL(12)
+      NOE    = M(IAMAI3+1)
+      NTY    = M(IATAE4+1)
+C
+C     APPEL DE PREPGC
+C     ---------------
+      ND     = 1
+      NCODSA = 1
+      NCLRL  = 0
+      NFAMAE = 0
+      NIAMAT = 3
+      CALL PREPGC(M,ND,NCODSA,NTY,NCLRL,0,0,0,0,NFNOPO,NINOPO,NFAMAT,
+     +            NIAMAI,0,MCAMAT)
+      CALL SDREST(M,'TAE ',NFTAE,NITAE,NZTAE,22,            NCTAE,
+     +            ICTAE)
+C
+C     PRISE EN COMPTE DES C.L,PRECONDITIONNEMENT,SECOND MEMBRE
+C     --------------------------------------------------------
+      NIVO   = 1
+      VTG    = 1.
+      NDSM   = 1
+      NCODSB = -1
+      NFBE   = 0
+      IF (IEAXI.EQ.0) THEN
+         NOT    = 2
+      ELSE
+         NOT    = 3
+      END IF
+C     APPEL DE L'ALGORITHME D'ASSEMBLAGE
+C
+      NE     = M(IATAE2)
+      NOE1   = NOE + 1
+      NTACE  = M(IATAE2+2)
+      ND     = NDIM
+C
+C     INITIALISATION DE LA S.D.E NDL1
+C     -------------------------------
+      NTDL = LRNDL1(NOE1,M,ND,NOE1,0)
+C
+C     ADRESSAGE DE TAE6 SECONDS MEMBRES ELEMENTAIRES
+C     ----------------------------------------------
+      I      = IATAE4 + 4 * NOT - 4
+      NMNST  = M(I    )
+      NTYT   = M(I + 1)
+      CALL TYPMOT(NTYT,NBREMO)
+      NINDI  = M(I + 2)
+      NCODE  = M(I + 3)
+C
+      IF ( NTYT.GE.5 .AND. LTAE6.LT.NMNST+2) THEN
+         IATAE6 = 0
+         LTAE6  = LTAE6 + 2
+         CALL READRE(NTYT,CHAR4(NTAE6),IATAE6,LTAE6,M,I)
+      END IF
+C
+C     ADRESSAGE DE LA S.D.S B
+C     -----------------------
+      CALL INICSD(M,'B   ',NIB,NZB,16,NCB,ICB)
+      LB0 = MAX(LB0,32)
+      CALL READRE(1,CHAR4(NB0),IAB0,LB0,M,I)
+      CALL INTAB0('B   ',NIB,0,M(IAB0))
+C
+      LB2 = MAX(LB2,11)
+      CALL READRE(1,CHAR4(NB2),IAB2,LB2,M,I)
+      M(IAB2)   = NTYT
+      M(IAB2+1) = 2
+      M(IAB2+2) = NDSM
+      M(IAB2+3) = NTDL
+      M(IAB2+4) = 1
+      M(IAB2+5) = 1
+      M(IAB2+6) = NOE
+      M(IAB2+7) = 1
+      M(IAB2+8) = ND
+      M(IAB2+9) = NTDL
+      M(IAB2+10)= -1
+C
+      LB3 = MAX(LB3,2)
+      CALL READRE(1,CHAR4(NB3),IAB3,LB3,M,I)
+      M(IAB3)   = 0
+      M(IAB3+1) = NTDL
+C
+      K   = NTDL * NDSM * NBREMO
+      LB4 = MAX(LB4,K)
+      CALL READRE(NTYT,CHAR4(NB4),IAB4,LB4,M,I)
+C     INITIALISATION DU SECOND MEMBRE
+      IF(NTYT.EQ.2) THEN
+         CALL AZEROR(1,1,LB4,M(IAB4))
+      ELSE
+         CALL AZEROD(1,1,LB4/2,M(IAB4))
+      END IF
+C
+C     ASSEMBLAGE DES SECONDS MEMBRES B(NDSM,NTDL) EN MC
+C     --------------------------------------------------
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,180) NOT,NINDI,NCODE,NCODSB
+      IF ( NTYT .EQ. 2 ) THEN
+         CALL ASSEBR(M,NE,NOT,NFTAE,M(IATAE5),M(IATAE6),M(IATAE6),
+     +               NTACE,NDSM,NTDL,M(IAB4),NETAE)
+      ELSE
+         CALL ASSEBD(M,NE,NOT,NFTAE,M(IATAE5),M(IATAE6 + 2),M(IATAE6),
+     +               NTACE,NDSM,NTDL,M(IAB4),NETAE)
+      END IF
+C     SAUVEGARDE DU COMMON DE LA S.D.S. B
+C     -----------------------------------
+      CALL SAUCSD(M,'B   ',NIB,NZB,16,NCB,ICB)
+      NFBDC  = 0
+      CALL SDREST(M,'BDCL',NFBDCE,NIBDCE,NZBDCL,22,
+     +            NCBDCL,ICBDCL)
+      IABDC2 = NBD2(2)
+      NCLRL  = M(IABDC2 + 2)
+      M(IABDC2 + 2) = 0
+      CALL CLIMPC(M,NIVO,VTG,0,0,NFAMAE,NIAMAI,NFBE,NIB,NFBDC,NIBDCE,
+     +            NFAMAE,NIAMAT,NFB,NIB)
+      M(IABDC2 + 2) = NCLRL
+C     CONSTRUCTION DES MATRICES
+C     -------------------------
+      MODE1 = MIN(MODE,2)
+      CALL CLIMEL(M,NDIM,IEAXI,PENAL,VTG,NFTAE,NITAE,NFBDC,NIBDCE,
+     +            NFAMAT,NIAMAI,MODE1,NFAMAE,NIMATR)
+      IF (MODE .EQ. 2) THEN
+C          ---- MATRICE AMAT ----
+C
+C          FACTORISATION INCOMPLETE DE CROUT (MODE = 2)
+C          ---------------------------------------------
+           CALL FANIGC(M,0,2,NFAMAE,NIMATR,NFMATR,NIMATR+1,NBPIVO)
+c         CALL FAINGC(M,2,NFAMAE,NIMATR,NFMATR,NIMATR,NBPIVO)
+           IF (IMPRE .NE. 0 .AND. NBPIVO .NE. 0)
+     +         WRITE(IMPRIM,1000) NBPIVO
+ 1000      FORMAT(' PRELA3 : NOMBRE DE PIVOTS NEGATIFS DANS LA',
+     +            ' FACTORISATION DE CROUT INCOMPLETE : ',I6,
+     +            ' MATRICE DE PRECONDITIONNEMENT NON DEFINIE POSITIVE'
+     +            ,' ESSAYEZ DE RENUMEROTER LE MAILLAGE')
+      ELSE IF (MODE .EQ. 1) THEN
+C          ---- MATRICE MUA ----
+C
+C          FACTORISATION  DE CHOLESKY (MODE = 1)
+C          -------------------------------------
+           EPS = 1.E-12
+           CALL CHOLPC(M,EPS,1,0,0,NFAMAE,NIMATR,NFMATR,NIMATR,NRETOU)
+      ELSE IF (MODE .EQ.3) THEN
+C          ---- MATRICE MUA EN M.S----
+C
+C          FACTORISATION  DE CHOLESKY (MODE = 3)
+C          -------------------------------------
+           EPS = 1.E-12
+           CALL TAMMUA(M,NFAMAE,NIMATR,NFMATR,NIMATR)
+           CALL CHOLPS(M,EPS,1,0,0,NFMATR,NIMATR,NFMATR,NIMATR,NRETOU)
+C
+      END IF
+      END

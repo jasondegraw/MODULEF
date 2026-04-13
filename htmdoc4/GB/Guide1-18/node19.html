@@ -1,0 +1,931 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.3 Test 2: 2D Elasticity Problem with plane deformation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.3 Test 2: 2D Elasticity Problem with plane deformation">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html425 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html431 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html433 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html435 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html434 HREF="node20.html">2.4 Test 3: Plate problem</A>
+<B>Up: </B> <A NAME=tex2html432 HREF="node16.html">2 Conversational tests</A>
+<B> Prev: </B> <A NAME=tex2html426 HREF="node18.html">2.2 Test 1: Thermal Problem</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04230000000000000000>2.3 Test 2: 2D Elasticity Problem with plane deformation</A></H1>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04231000000000000000>2.3.1 Description</A></H2>
+<P>
+<P>
+<P>
+Calculate the displacements and the distribution of stresses for the lever, shown below in figure <A HREF="node19.html#fig4">2.8</A>, 
+submitted to a point force.
+<P>
+<P><A NAME=2274>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img174.gif">
+<BR><STRONG>Figure 2.8:</STRONG> <i> Lever</i><A NAME=fig4>&#160;</A><BR>
+<P>
+<P>
+Constraints:
+<UL><LI> All the nodes situated on the circle, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img133.gif">, of radius <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img175.gif"> have zero displacement in <b>y</b>.
+  <LI> All the nodes situated on the circle, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img134.gif">, of radius <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img176.gif"> have zero radial displacement.
+</UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04232000000000000000>2.3.2 The boundary value problem</A></H2>
+<P>
+<P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img177.gif"></DIV>
+<P>
+where
+<P>
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img178.gif">
+<DD>  are Lamé's coefficients, and  
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img179.gif">
+<DD> are respectively Young's modulus and Poisson's ratio.
+<P>
+ </DL>
+<P>
+<TABLE COLS=6 RULES=GROUPS>
+<COL ALIGN=RIGHT><COL ALIGN=LEFT><COL ALIGN=CENTER><COL ALIGN=CENTER><COL ALIGN=CENTER><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img180.gif"> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img181.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> if    </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img182.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img183.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> if    </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img184.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>           </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> where </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img185.gif"> are the coordinates at point <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img186.gif"> </TD></TR>
+</TABLE>
+<P>
+The type of finite element utilized: <b> QUAD 2Q1D</b>
+<P>
+<P>
+<P>
+We consider a unit system where the physical values are defined by:
+<P>
+<TABLE COLS=7 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=CENTER><COL ALIGN=RIGHT><COL ALIGN=CENTER><COL ALIGN=LEFT><COL ALIGN=CENTER><COL ALIGN=RIGHT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+ <b>l</b>   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 12.0 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=3> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img187.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 10.0 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img175.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  3.5 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img188.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 15.5 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img176.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  7.5 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img189.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  7.5 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img190.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  3.5 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img191.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 40.0 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img192.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 70.0 </TD></TR>
+</TABLE>
+<P>
+<TABLE COLS=5 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=RIGHT><COL ALIGN=CENTER><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+and, </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> Young's Modulus       </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <b>E</b>       </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img193.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> Poisson's coefficient </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img194.gif">     </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>   0.3 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> Point force           </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <b>P</b>       </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 100.0 </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=2283>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img195.gif">
+<BR><STRONG>Figure 2.9:</STRONG> <i> Suggested mesh</i><A NAME=fig5>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04233000000000000000>2.3.3 Execution of the test</A></H2>
+<P>
+<P>
+<P>
+<b> Step 1:</b> Mesh
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> APNOXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules used:      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> APNOPO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... 2D mesh generator [<A HREF="node65.html#mod_104"><A NAME=tex2html37 HREF="../Guide3/welcome.html">MODULEF User Guide - 3</A></A>] </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> QUACOO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... mesh utilizing quadrangles </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> RECOLC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... 'glue together' meshes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Libraries:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> <b> CONV</b>, <b> NOPO</b>, <b> NOP2</b>, <b> UTII</b>, <b> UTSD</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data file: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2NOPO.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structure:   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2NOPO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<b> REMARK:</b> The file <b> D2NOPO</b> was generated automatically by 
+EMC²
+ <BR>[4] [<A HREF="node65.html#mod_104"><A NAME=tex2html37 HREF="../Guide3/welcome.html">MODULEF User Guide - 3</A></A>].
+<P>
+
+<P>
+<b> Step 2:</b> Interpolation [<A HREF="node65.html#mod_13">13</A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMAXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Module used:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMACO</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Libraries:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> CONV</b>, <b> COSD</b>, <b> ELAS</b>, <b> ELA2</b>, <b> UTII</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Element type:      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> QUAD 2Q1D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                                   
+Specify input data file: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2COMA.D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structures:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2COOR</b> </TD></TR>
+</TABLE>
+<P>
+
+<P>
+<b> Step 3:</b> Description of data [<A HREF="node65.html#mod_14">14</A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> FOMIXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules used:      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COFORC</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMILI</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                                   
+Specify input data file: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2FOMI.D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structures:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2FORC</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2MILI</b> </TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Step 4:</b> Calculation of the element arrays (general case) [<A HREF="node65.html#mod_14">14</A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> THELXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Module used:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> THENEW</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data file: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2TAE.D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structure:   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2TAE</b> </TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Step 5:</b> Description of boundary conditions [<A HREF="node65.html#mod_18">18</A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COBDXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Module used:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COBDC1</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data file: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2BDCL.D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structures:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2BDCL</b> </TD></TR>
+</TABLE>
+<P>
+We consider boundary conditions of the following types:
+<P>
+<UL><LI> nodal values at the boundary <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img196.gif">, and
+  <LI> linear relationships at the boundary <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img197.gif">.
+</UL>
+<P>
+<P>
+<P>
+<b> Step 6:</b> Assembly and solution by an iterative method: conjugate gradient preconditioned by a incomplete 
+Cholesky factorization [<A HREF="node65.html#mod_5"><A NAME=tex2html39 HREF="../Guide5/welcome.html">MODULEF User Guide - 5</A></A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> GRADXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules used:      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> PREPGC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... allocation of pointers </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> ASSAMA</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... assembly of compact matrix </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> ASEMBV</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... assembly of RHS vector </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> CLIMGC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... incorporate boundary conditions </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> FANIGC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... incomplete factorization </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> ICHRGC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... solution </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data file:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2B.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structure:    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2B</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+The number of words necessary to assemble the matrix is 9184.
+<P>
+The number of words necessary to assemble the corresponding right-hand-side (RHS) vector is 785.
+<P>
+<P>
+<P>
+<b> Step 7:</b> Calculation of stresses [<A HREF="node65.html#mod_90">90</A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> STREXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data file: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> none </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Output data structures:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2TAES</b> </TD></TR>
+</TABLE>
+<P>
+An example of responses to the questions of program <b> STREXX</b> can be found in file <b> TEST.HELP</b> in
+library <b> TESD</b>.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04234000000000000000>2.3.4 Memory usage and execution time</A></H2>
+<P>
+<P>
+<P>
+The table below represents the approximate maxima of the values.
+<P>
+<P>
+<P>
+<TABLE COLS=3 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COL ALIGN=RIGHT><COLGROUP><COL ALIGN=RIGHT>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Step </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Dimension of </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Execution time </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+     </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> the super array </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> (DPS8 Multics) </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>Mesh </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 15 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 58.3 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Interpolation </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 9 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 6.1 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+Data </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 1 000  </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 5.0 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Element matrices </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 10 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 12.5 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Boundary conditions </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 6 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 11.0 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Solution </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 30 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 33.5 </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04235000000000000000>2.3.5 Results</A></H2>
+<P>
+<P>
+<P>
+The output of the D.S. <b> B</b>, containing the value of the displacement at each node in the mesh, 
+is found in the file <b> S2B.D</b> in library <b> TESD</b>. The output of the D.S. <b> TAE</b>, created by 
+<b> STREXX</b>, containing the stress values, is found in file <b> S2TAES.D</b> in library <b> TESD</b>.
+<P>
+The remainder of this section contains a partial or total printout of the output D.S. created in each step.
+ These data structures  can be viewed by calling preprocessor <b> IMAGXX</b> and
+specifying the names of the files containing the desired data structures.
+<P>
+<P>
+<P>
+<PRE>   
+ 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. MAIL OF LEVEL  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 16/11/90  dutoit                  
+ DATA STRUCTURE TYPE             : MAIL
+ LEVEL AND STATE NUMBER          :      1     0
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE  M A I 2 
+ --------------
+
+ SPACE DIMENSION                           (NDIM) :      2
+ NUMBER OF UNKNOWNS OF THE VARIATIONAL FORMULATION (NINCFV) :      2
+ NUMBER OF TYPES OF ELEMENTS             (NTYELM) :      1
+ NUMBER OF REFERENCES                       (NNR) :      7
+ NUMBER OF TYPES OF NODES                (NTYNOE) :      1
+ NUMBER OF TYPES OF POINTS               (NTYPOI) :      1
+ NUMBER OF WORDS OF TABLE MAI3            (LMAI3) :     36
+ POINTS ARE ONLY DEFINED BY COORDINATES
+ NODES AND POINTS ARE IDENTICAL          (NCOPNP) :      1
+ MAX NUMBER OF WORDS FOR AN ELEMENT      (NMMAEL) :     21
+ NUMBER OF WORDS OF THE TABLE MAIL        (LMAIL) :   2300
+ STORAGE OPTION                           (NOPFI) :      0
+
+ TABLE  M A I 3 
+ --------------
+
+ NUMBER OF ELEMENTS                          (NE) :    135
+ NUMBER OF NODES                            (NOE) :    185
+ NUMBER OF POINTS                            (NP) :    185
+ NUMBER OF SUB-DOMAINS                     (NDSD) :      1
+
+
+                     *** TABLE OF THE TYPES OF ELEMENTS ***
+
+--------------------------------------------------------------------------------
+|  S-D |      NODE       |    SEGMENT      |     TRIANGLE    |    QUADRANGLE   |     
+--------------------------------------------------------------------------------
+|      | STRAIGHT CURVED | STRAIGHT CURVED | STRAIGHT CURVED | STRAIGHT CURVED |
+--------------------------------------------------------------------------------
+|  1   |        |        |        |        |        |        |QUAD2Q1D|        |
+--------------------------------------------------------------------------------
+
+
+
+--------------------------------------------------------------------------------
+|  S-D |    TETRAEDRON   |    PENTAEDRON   |    HEXAEDRON    |   SUPER-ELEMENT |       
+--------------------------------------------------------------------------------
+|      | STRAIGHT CURVED | STRAIGHT CURVED | STRAIGHT CURVED | STRAIGHT CURVED |
+--------------------------------------------------------------------------------
+|  1   |        |        |        |        |        |        |        |        |
+--------------------------------------------------------------------------------
+
+
+
+
+ TABLES   M A I 5   TO   M A I 8 
+ -------------------------------
+   DESCRIPTOR OF THE TYPES OF NODES
+
+ NUMBER OF VARIATIONAL UNKNOWNS OF EACH TYPE OF NODE 
+ -----------------------------------------------------
+
+  TYPE  1 :   2
+
+ TYPE OF NODE      1 : 
+ --------------------
+          DISPLACEMENT IN X (UNKNOWN  :  1) : VN  
+          DISPLACEMENT IN Y (UNKNOWN  :  2) : VN  
+
+ TABLES    M A I B  TO   M A I K 
+ -------------------------------
+   DESCRIPTOR OF THE TYPES OF ELEMENTS
+
+  ELEMENT OF TYPE   1   : 
+  -------------------
+  NAME OF THE ELEMENT          : ELASQUAD2Q1D
+  CODE OF THE ELEMENT          : 200006
+  THE ELEMENT IS A             : QUADRANGLE  
+  NUMBER OF NODES              :      4
+  NUMBER OF POINTS             :      4
+  NUMBER OF ASSOCIATED TABLES  :      1
+ -------------------------------------------------------------------------------
+ | NODE  | TYPE  |    COORDINATES ON THE UNIT ELEMENT                          |
+ -------------------------------------------------------------------------------
+ |     1 |     1 |   0.0000000      0.0000000    
+ |     2 |     1 |    1.000000      0.0000000    
+ |     3 |     1 |    1.000000       1.000000    
+ |     4 |     1 |   0.0000000       1.000000    
+ -------------------------------------------------------------------------------
+ -------------------------------------------------------------------------------
+ | POINT | TYPE  |    COORDINATES ON THE UNIT ELEMENT                          |
+ -------------------------------------------------------------------------------
+ |     1 |     1 |   0.0000000      0.0000000    
+ |     2 |     1 |    1.000000      0.0000000    
+ |     3 |     1 |    1.000000       1.000000    
+ |     4 |     1 |   0.0000000       1.000000    
+ -------------------------------------------------------------------------------
+  TABLE        1 ( TYPE ENTIER   ) :   1  MAX VALUE OF INDEX(ES) :     9
+
+ TABLE  M A I L 
+ --------------
+ DESCRIPTOR OF ELEMENTS IF NOPTFI = 0
+
+-------------------------------------------------------------------
+| ELEMENT | TYPE | NBER OF WORDS| S-D | TABLES   | NBER OF NODES  | 
+-------------------------------------------------------------------
+|     1   |  1   |     9        |   1 |     1    |     4          |
+ LIST OF NODES   :     1     6     7     2
+ REFERENCE (EDGES VERTICES) :      4     0     0     0     0     4
+                 0     0
+-------------------------------------------------------------------
+|     2   |  1   |     0        |   1 |     0    |     4          |
+ LIST OF NODES   :     2     7     8     3
+-------------------------------------------------------------------
+|     3   |  1   |     0        |   1 |     0    |     4          |
+ LIST OF NODES   :     3     8     9     4
+-------------------------------------------------------------------
+|     4   |  1   |     9        |   1 |     1    |     4          |
+ LIST OF NODES   :     4     9    10     5
+ REFERENCE (EDGES VERTICES) :      0     0     2     0     0     0
+                 2     2
+
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. COOR OF LEVEL  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 16/11/90  dutoit                  
+ DATA STRUCTURE TYPE             : COOR
+ LEVEL AND STATE NUMBER          :      1     0
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE C O O 2 
+ -------------
+ TYPE OF THE TABLE COO4               (NTYT) :     2
+ NUMBER OF ITS INDEX                 (NINDI) :     2
+ SPACE DIMENSION                      (NDIM) :     2
+ MAX VALUE OF THE SECOND INDEX          (M2) :   185
+ SEGMENTATION CODE                   (NCODS) :     1
+ NUMBER OF BLOCS                     (NBLOC) :     1
+ TYPE OF THE COORDINATE AXIS        (NTACOO) :     1
+
+ TABLE C O O 3 
+ -------------
+  TABLE OF THE LAST COLUMN NUMBER OF EACH PAGE
+
+ ----------------------------------------------
+ PAGE     1 :    185   PAGE 
+
+ ----------------------------------------------
+
+
+ TABLE C O O 4 
+ -------------
+ -------------------------------------------------------------------------------
+ | POINT |     X        |     Y       |   | POINT |     X        |     Y       |  
+ -------------------------------------------------------------------------------
+ |     1 |   12.5491    |  9.09783    |   |     2 |   18.6212    |  6.00000    |
+ |     3 |   23.7429    |  6.00000    |   |     4 |   28.8645    |  6.00000    |
+ |     5 |   33.6368    |  7.71429    |   |     6 |   14.7438    |  4.78222    |
+ |     7 |   19.3138    |  3.28685    |   |     8 |   23.3069    |  3.32708    |
+ |     9 |   27.2999    |  3.36731    |   |    10 |   30.9548    |  4.26429    |
+ --------------------------------------- ---------------------------------------
+
+
+  &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. FORC OF LEVEL  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 16/11/90  dutoit                  
+ DATA STRUCTURE TYPE             : FORC
+ LEVEL AND STATE NUMBER          :      1     0
+ NUMBER OF ASSOCIATED TABLES     :      1
+
+
+ TABLE  F O R 2
+ --------------
+  INFORMATION ( NUMBER OF SETS ) OR NOT ( 0 )
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |   SUB-DOMAINS   |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          0      |          0      |
+               |  LINES     |          0      |          0      |
+               |  POINTS    |          1      |          0      |
+               --------------------------------------------------
+
+ TABLE  F O R 6
+ --------------
+  DESCRIPTION OF REFERENCES FOR POINTS
+
+
+ REFERENCE  ( OR SUB-DOMAIN ) NUMBER :      7
+ TYPE OF THE ELEMENT ( &gt; 0 : ISOTROPIC, &lt; 0 : ANISOTROPIC ) :      2
+ USE OF A  TABLE              
+ NAME OF THE TABLE : :PON
+ ADRESS IN IT :      1
+
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. MILI OF LEVEL  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 16/11/90  dutoit                  
+ DATA STRUCTURE TYPE             : MILI
+ LEVEL AND STATE NUMBER          :      1     0
+ NUMBER OF ASSOCIATED TABLES     :      1
+
+
+ TABLE  M I L 2
+ --------------
+  INFORMATION ( NUMBER OF SETS ) OR NOT ( 0 )
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |   SUB-DOMAINS   |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          1      |          0      |
+               |  LINES     |          0      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+ TABLE  M I L 4
+ --------------
+  DESCRIPTION OF REFERENCES FOR SURFACES
+
+
+ REFERENCE  ( OR SUB-DOMAIN ) NUMBER :      1
+ TYPE OF THE ELEMENT ( &gt; 0 : ISOTROPIC, &lt; 0 : ANISOTROPIC ) :      2
+ USE OF A  TABLE              
+ NAME OF THE TABLE : :MIL
+ ADRESS IN IT :      1
+
+ 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. TAE  OF LEVEL  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 16/11/90  dutoit                  
+ DATA STRUCTURE TYPE             : TAE 
+ LEVEL AND STATE NUMBER          :      1     0
+ NUMBER OF ASSOCIATED TABLES     :      1
+
+
+ TABLE  T A E 2 
+ --------------
+
+ NUMBER OF ELEMENTS                                (NE) :   135
+ NUMBER OF NODES                                  (NOE) :   185
+ NUMBER OF ARRAYS CORRESPONDING TO EACH ELEMENT (NTACE) :     3
+ MAX NUMBER OF NODES PER ELEMENT               (NNOMAX) :     4
+ CONSTANT NUMBER OF D.O.F. PER NODE ( 0 IF NOT )   (ND) :     2
+ MAXIMUM NUMBER OF D.O.F. PER NODE             (NDLMAX) :     2
+ NUMBER OF TYPES OF ELEMENTS                   (NTYELM) :     1
+ SUM OF THE NUMBER OF NODES OF THESE ELEMENT TYPES  (LNOET) :     4
+
+ PROBLEM  : 1 THERMAL, 2 ELASTIC, 3 OTHER       (NPROV) :     2
+ REQUESTED OPTION                              (NOPTNT) :   0
+
+
+ NUMBER OF THE ASSOCIATED ARRAY CONTAINING :
+ THE MASS MATRIX                           :     0
+ THE STIFFNESS MATRIX                      :     1
+ THE FIRST LINEAR COMBINATION              :     0
+ THE LAST ONE                              :     0
+ THE RIGHT HAND SIDE(S)                    :     2
+ THE STRESSES OR THE FLUX                  :     3
+
+
+ TABLE  T A E 3 
+ --------------
+
+ NUMBER OF NODES BY TYPE OF ELEMENT        :     4
+ NUMBER OF D.O.F. AT EACH NODE             :     2     2     2     2
+
+ TABLE  T A E 4
+ --------------
+ ASSOCIATED ARRAY NUMBER               ------------  :     1
+ MAX NUMBER OF WORDS NECESSARY FOR STORAGE  (NMMAST) :    72
+ TYPE OF THE ARRAY                           (NTYTA) :     5
+ NUMBER OF INDICES                           (NINDI) :     1
+ STORAGE OPTION                              (NSTOC) :     1
+
+ TABLE  T A E 4
+ --------------
+ ASSOCIATED ARRAY NUMBER               ------------  :     2
+ MAX NUMBER OF WORDS NECESSARY FOR STORAGE  (NMMAST) :    16
+ TYPE OF THE ARRAY                           (NTYTA) :     5
+ NUMBER OF INDICES                           (NINDI) :     2
+ STORAGE OPTION                              (NSTOC) :    -1
+
+ TABLE  T A E 4
+ --------------
+ ASSOCIATED ARRAY NUMBER               ------------  :     3
+ MAX NUMBER OF WORDS NECESSARY FOR STORAGE  (NMMAST) :    60
+ TYPE OF THE ARRAY                           (NTYTA) :     5
+ NUMBER OF INDICES                           (NINDI) :     1
+ STORAGE OPTION                              (NSTOC) :    -1
+ END OF MODULE THELAS 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. BDCL OF LEVEL  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 16/11/90  dutoit                  
+ DATA STRUCTURE TYPE             : BDCL
+ LEVEL AND STATE NUMBER          :      1     0
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE  B D C 2 
+ --------------
+ TYPE OF CONSTRAINED VALUES                (NTYB) :      5
+ NUMBER OF CARDS DESCRIBING CONSTRAINTS   (NCART) :     14
+ NUMBER OF LINEAR RELATIONS BETWEEN CONSTRAINTS  (NCLRL) :     18
+ STORAGE OPTION                          (NOPTFI) :      0
+ NUMBER OF WORDS OF TABLE BDC3           (NMMAT3) :     42
+ NUMBER OF WORDS OF TABLE BDC4           (NMMAT4) :     28
+ NUMBER OF WORDS OF TABLE BDC5           (NMMAT5) :     90
+ NUMBER OF WORDS OF TABLE BDC6           (NMMAT6) :    108
+
+ TABLE       B D C 3  B D C 4
+ -----------------------------
+   CLAMPING TYPE :  1 : NODE :    26 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    27 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    28 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    29 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    30 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    31 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    32 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    33 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    57 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+   CLAMPING TYPE :  1 : NODE :    58 , D.O.F. :  2
+         AT VALUE    :   0.00000000000000000E+00
+
+ TABLE       B D C 5  B D C 6
+ -----------------------------
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    63 D.O.F.  1 COEFFICIENT  -0.75000000000000010E+01
+ TERM      2 NODE    63 D.O.F.  2 COEFFICIENT  -0.24438100000000000E-05
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    64 D.O.F.  1 COEFFICIENT  -0.70476900000000010E+01
+ TERM      2 NODE    64 D.O.F.  2 COEFFICIENT  -0.25651500000000000E+01
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    65 D.O.F.  1 COEFFICIENT  -0.57453299999999980E+01
+ TERM      2 NODE    65 D.O.F.  2 COEFFICIENT  -0.48209100000000000E+01
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    66 D.O.F.  1 COEFFICIENT  -0.37500000000000000E+01
+ TERM      2 NODE    66 D.O.F.  2 COEFFICIENT  -0.64951900000000010E+01
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    67 D.O.F.  1 COEFFICIENT  -0.13023600000000000E+01
+ TERM      2 NODE    67 D.O.F.  2 COEFFICIENT  -0.73860600000000010E+01
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    68 D.O.F.  1 COEFFICIENT   0.13023600000000000E+01
+ TERM      2 NODE    68 D.O.F.  2 COEFFICIENT  -0.73860600000000010E+01
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    69 D.O.F.  1 COEFFICIENT   0.37500000000000000E+01
+ TERM      2 NODE    69 D.O.F.  2 COEFFICIENT  -0.64951900000000010E+01
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    70 D.O.F.  1 COEFFICIENT   0.57453299999999980E+01
+ TERM      2 NODE    70 D.O.F.  2 COEFFICIENT  -0.48209100000000000E+01
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    71 D.O.F.  1 COEFFICIENT   0.70476900000000010E+01
+ TERM      2 NODE    71 D.O.F.  2 COEFFICIENT  -0.25651500000000000E+01
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+ NUMBER OF TERMS  :     2
+ TERM      1 NODE    72 D.O.F.  1 COEFFICIENT   0.75000000000000010E+01
+ TERM      2 NODE    72 D.O.F.  2 COEFFICIENT  -0.22737400000000000E-12
+   RIGHT HAND SIDE OF THE COMBINATION :  0.00000000000000000E+00
+
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. B    OF LEVEL  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 19/11/90  dutoit                  
+ DATA STRUCTURE TYPE             : B   
+ LEVEL AND STATE NUMBER          :      1     1
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE  B 2
+ ----------
+ TYPE OF THE TABLE                           (NTYT) :      5
+ NUMBER OF INDICES AND THEIR MAX VALUES    (NIND..) :      2     1   370
+ OPTION (1: PAGES OF SAME SIZE , 0: IF NOT)  (NCOD) :      1
+ NUMBER OF PAGES OF THE TABLE B4            (NBLOC) :      1
+ NUMBER OF NODES                              (NOE) :    185
+ NUMBER OF TABLES B4 IN THIS D.S.          (NBBLOC) :      1
+ CONSTANT NUMBER OF D.O.F. AT EACH NODE OR 0   (ND) :      2
+ NUMBER OF D.O.F. OR LENGHT OF A B4 PAGE     (NTDL) :    370
+ STORAGE OPTION FOR B4                     (NCODSB) :     -1
+
+ TABLE  B 3 
+ ----------
+  POINTER ON THE LAST ROW OF EACH PAGE OF B4
+
+
+     1           0     2         370
+
+ TABLE B4(NDSM,NTDL) NUMBER :      1
+ -----------------------------------
+
+  TABLE B4(NDSM,NTDL) PAGINATED IN 1 OR MORE PAGES
+  ------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NODE   | DOF | GLOBAL DOF|  LOAD CASE(S)           |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |   -0.993942E-01
+          |   2 |        2  |    0.140176    
+ |      2 |   1 |        3  |   -0.366348E-01
+          |   2 |        4  |    0.146115    
+ |      3 |   1 |        5  |    0.367940E-02
+          |   2 |        6  |    0.126644    
+ |      4 |   1 |        7  |    0.238493E-01
+          |   2 |        8  |    0.833960E-01
+ |      5 |   1 |        9  |    0.381753E-01
+          |   2 |       10  |    0.334481E-01
+
+  
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     PRINT OUT OF D.S. TAE  OF LEVEL  2
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITLE                           :                                                                                 
+ DATE AND USER'S NAME            : 16/11/90  dutoit                  
+ DATA STRUCTURE TYPE             : TAE 
+ LEVEL AND STATE NUMBER          :      2   0
+ NUMBER OF ASSOCIATED TABLES     :      0
+
+
+ TABLE  T A E 2 
+ --------------
+
+ NUMBER OF ELEMENTS                                (NE) :   135
+ NUMBER OF NODES                                  (NOE) :   185
+ NUMBER OF ARRAYS CORRESPONDING TO EACH ELEMENT (NTACE) :     1
+ MAX NUMBER OF NODES PER ELEMENT               (NNOMAX) :     4
+ CONSTANT NUMBER OF D.O.F. PER NODE ( 0 IF NOT )   (ND) :     2
+ MAXIMUM NUMBER OF D.O.F. PER NODE             (NDLMAX) :     2
+ NUMBER OF TYPES OF ELEMENTS                   (NTYELM) :     1
+ SUM OF THE NUMBER OF NODES OF THESE ELEMENT TYPES  (LNOET) :     4
+
+ PROBLEM  : 1 THERMAL, 2 ELASTIC, 3 OTHER       (NPROV) :     2
+ REQUESTED OPTION                              (NOPTNT) :     -2
+
+
+ NUMBER OF THE ASSOCIATED ARRAY CONTAINING :
+ THE MASS MATRIX                           :     0
+ THE STIFFNESS MATRIX                      :     0
+ THE FIRST LINEAR COMBINATION              :     0
+ THE LAST ONE                              :     0
+ THE RIGHT HAND SIDE(S)                    :     0
+ THE STRESSES OR THE FLUX                  :     1
+
+
+ TABLE  T A E 3 
+ --------------
+
+ NUMBER OF NODES BY TYPE OF ELEMENT        :     4
+ NUMBER OF D.O.F. AT EACH NODE             :     2     2     2     2
+
+ TABLE  T A E 4
+ --------------
+ ASSOCIATED ARRAY NUMBER               ------------  :     1
+ MAX NUMBER OF WORDS NECESSARY FOR STORAGE  (NMMAST) :    60
+ TYPE OF THE ARRAY                           (NTYTA) :     5
+ NUMBER OF INDICES                           (NINDI) :     1
+ STORAGE OPTION                              (NSTOC) :    -1
+</PRE>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04236000000000000000>2.3.6 Post-processing</A></H2>
+<P>
+<P>
+<P>
+A plot of the deformation is generated by the preprocessor <b> TRNOXX</b> as follows:
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor:             </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRNOXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data structures: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T12NOPO</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2B</b> </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=2441>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img198.gif">
+<BR><STRONG>Figure 2.10:</STRONG> <i> The deformation (<b> TRNOXX</b>)</i><A NAME=figtes2def>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+A plot of the stresses is generated by the preprocessor <b> TRSTXX</b><BR>[4]
+[<A HREF="node65.html#mod_96"><A NAME=tex2html41 HREF="../Guide6/welcome.html">MODULEF User Guide - 6</A></A>] as follows:
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Call preprocessor:             </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRSTXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Specify input data structures: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2COOR</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                               </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2TAES</b> </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=2451>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img199.gif">
+<BR><STRONG>Figure 2.11:</STRONG> <i> The stresses according to Tresca's criterion (<b> TRSTXX</b>)</i><A NAME=figtes2con>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html425 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html431 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html433 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html435 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html434 HREF="node20.html">2.4 Test 3: Plate problem</A>
+<B>Up: </B> <A NAME=tex2html432 HREF="node16.html">2 Conversational tests</A>
+<B> Prev: </B> <A NAME=tex2html426 HREF="node18.html">2.2 Test 1: Thermal Problem</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

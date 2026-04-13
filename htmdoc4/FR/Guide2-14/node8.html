@@ -1,0 +1,171 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.3 Format libre</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.3 Format libre">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html515 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html521 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html523 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html525 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html526 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node8.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node8.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node8.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html524 HREF="node9.html"> Fonctions interprétées</A>
+<B>Sup.: </B> <A NAME=tex2html522 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html516 HREF="node7.html">1.2 Les niveaux d'utilisation</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03130000000000000000>1.3 Format libre</A></H1>
+
+<A NAME=493>&#160;</A>
+<A NAME=part1lib>&#160;</A>
+<P>
+En Fortran 66, seules des données ``formatées'' sont admises.
+Par exemple, le format d'entrée
+<tt> (3I6,2X,F15.7)</tt> demande trois
+``entiers'' cadrés à droite en colonnes 1 à 6, 7 à 12, 13
+à 18, puis un ``réel'' en colonnes 21 à 35.
+Ce mode de lecture est plutôt rigide et fastidieux.
+<P>
+Fortran 77 a apporté une première amélioration avec les
+``lectures dirigées par liste'' de la forme
+<tt> READ (UNIT,*)</tt>. Les données sont fournies
+de manière plus naturelle, les unes à la suite des autres.
+<P>
+Modulef, avec le <em> format libre</em>, permet en outre
+d'inclure des commentaires, des expressions arithmétiques,
+des variables et des commandes.
+L'exemple suivant suggère la forme des
+données pour un programme interactif ou non.
+<P>
+<H3><A NAME=SECTION03130100000000000000> Exemple</A></H3>
+<P>
+Tout d'abord, le programme <tt> cholxx</tt>
+est appelé sous sa forme interactive
+(section <A HREF="node7.html#part1actiproc">1.2.2</A>),
+c'est-à-dire qu'il crée un fichier réutilisé par la suite
+(réponse <tt> C</tt> à la première question). Chaque
+donnée peut débuter sur une colonne quelconque :
+<P>
+<PRE>% cholxx
+******************************************
+APPEL DE LA RESOLUTION METHODE DE CHOLESKY
+******************************************
+
+-- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+   -                      -                                      -
+   C                                     -- PREMIERE DONNEE
+-- NOM DU FICHIER DE DONNEES A CREER ?
+      cholxx.data                           -- DEUXIEME DONNEE
+-- NOM DU FICHIER DE LA S.D.E. MAIL ?
+         x.mail                          -- TROISIEME DONNEE
+-- NOMBRE DE CAS DE CHARGE      (NDSM) ?
+         1
+-- TYPE DES VALEURS DU PROBLEME (NTYP) ?
+       2
+-- LE NOMBRE DE DL PAR NOEUD EST IL CONSTANT (OUI-NON) ?
+            OUI
+...
+</PRE>
+<P>
+
+<P>
+L'appel précédent crée un fichier éditable :
+<P>
+<PRE>% cat cholxx.data
+x.mail 1   -- NOM ET NIVEAU DE LA SDE MAIL
+1  2  3    -- NDSM NTYP ND
+x.tae  1   -- NOM ET NIVEAU DE LA SDE TAE
+1          -- 1 SI BDCL EST UTILISE, 0 SINON
+x.bdcl 1   -- NOM ET NIVEAU DE LA SDE BDCL
+0          -- 1 SI PRESENCE DE C.L.R.L., 0 SINON
+x.b    1   -- NOM ET NIVEAU DE LA SDS B
+5          -- IMPRESSION SOLUTION
+</PRE>
+<P>
+Ce fichier éditable est ensuite lu par <tt> cholxx</tt> sous sa forme
+non interactive (réponse <tt> E</tt> à la première question) :
+<P>
+<PRE>% cholxx
+******************************************
+APPEL DE LA RESOLUTION METHODE DE CHOLESKY
+******************************************
+
+-- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+   -                      -                                      -
+E
+-- NOM DU FICHIER CONTENANT LES DONNEES ?
+cholxx.data
+...
+</PRE><H3><A NAME=SECTION03130200000000000000> Description rapide</A></H3>
+<P>
+Les nombreuses possibilités du format libre sont détaillées
+dans le chapitre <A HREF="node14.html#part2lib">1</A> de ce guide.
+Pour un utilisateur ou un programmeur débutant, il suffit de
+connaître les quelques notions suivantes :
+<P>
+<DL COMPACT><DT>S'il s'agit de fournir des données à un programme :
+<DD>
+         
+<P>
+  <UL><LI> Les données sont séparées entre elles par un ou
+          plusieurs blancs.
+    <LI> La longueur maximale d'une ligne est de
+          72 caractères.
+    <LI> Si une chaîne de caractères contient un ou plusieurs
+          blancs, elle doit être délimitée par des apostrophes
+          simples, comme en Fortran.<BR> 
+          Exemple :
+          <tt> 'CETTE CHAINE CONTIENT QUATRE BLANCS'</tt>
+    <LI> Toute zone située après deux tirets consécutifs
+          (<tt> --</tt>)
+          est considérée comme une zone de commentaires.
+  </UL>
+  <DT>S'il s'agit d'écrire un programme de lecture :
+<DD>
+         
+<P>
+        Il suffit d'appeler un certain nombre d'utilitaires de base
+        (figure <A HREF="node16.html#part2libfl">1.1</A>).
+        Par exemple,
+        <tt> CALL LIBENT(I)</tt> lit l'entier <tt> I</tt> et
+        <tt> CALL LIBRSP(R)</tt> lit le réel simple précision <tt> R</tt>.
+<P>
+ </DL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html515 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html521 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html523 HREF="node9.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html525 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html526 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node8.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node8.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node8.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html524 HREF="node9.html"> Fonctions interprétées</A>
+<B>Sup.: </B> <A NAME=tex2html522 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html516 HREF="node7.html">1.2 Les niveaux d'utilisation</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

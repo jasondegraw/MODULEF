@@ -1,0 +1,109 @@
+      SUBROUTINE CALCSI(U,F,CSI,S,NU,LL,ITM,IRA,VA,PNTR,
+     +NS,NT,NM,MT)
+C                         S.P. CALCSI
+C                         -----------
+C BUT DU S.P. :
+C -------------
+C CALCULER L ' ''ETAT'' ASSOCIE A UN CONTROLE DONNE
+C (NAVIER-STOKES PAR CONTROLE OPTIMAL,BASE A DIVERGENCE NULLE)
+C PARAMETRES D'ENTREE:
+C --------------------
+C U=TABLEAU DES DEGRES DE LIBERTE DU ''CONTROLE''
+C F=SECOND MEMBRE
+C S,NU,LL,IRA,ITM,NS,NT,NM
+C VISCOS=VISCOSITE
+C ALFA
+C PARAMETRES DE SORTIE :
+C ----------------------
+C CSI=TABLEAU DES DEGRES DE LIBERTE DE L ' ''ETAT''
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : FRANCOIS THOMASSET . LABORIA SEPTEMBRE 1979 .
+C MODIFICATION : R. TOUZANI , EPFL  ,  MARS 1985.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      INTEGER PNTR
+      DOUBLE PRECISION AH1,AL2,BUJT,AIRE,ANX,ANY,ATX,ATY,USCOT2,
+     +TX,TY,SCATN,SQATN,SCANN,SQANN,US,UM,USM,EPS,DELTAT,THETA,VISCOS,
+     +ALFA,USA,Z
+      LOGICAL LOGIRA
+      DIMENSION U(*),CSI(*),S(*),NU(6,*),LL(*),ITM(*),IRA(*),VA(*),
+     +PNTR(*),F(*),
+     +X(3),Y(3),NUT(6),AH1(6,6),AL2(6,6),SCANN(3,3),SQANN(3,3),
+     +SCATN(3,3),SQATN(3,3),ANX(3),ANY(3),EPS(3),ATX(3),ATY(3),
+     +IP(3),USCOT2(3),US(3),UM(3),USM(3),BUJT(6,6)
+      COMMON/COMPAR/DELTAT,THETA,VISCOS
+      COMMON/COMSTO/ALFA
+      COMMON/COMBU/US,UM,USM
+      COMMON /COMARR/ RIEN(3),ISEM,IUPW
+      COMMON/COMCSI/ITCSI,ITOCSI
+      COMMON/COMMAT/SCANN,SQANN,SCATN,SQATN,AIRE,USA,USCOT2,
+     +ANX,ANY,ATX,ATY,EPS,X,Y
+      DATA IP/2,3,1/
+C
+      ITCSI=ITCSI+1
+      ITOCSI=ITOCSI+1
+      DO 15 K = 1 , 6
+      DO 15 L = 1 , 6
+   15 AL2(K,L)=0.D0
+      DO 1 K = 1 , MT
+    1 CSI(K)=F(K)
+C
+C    DEBUT DE LA BOUCLE SUR LES TRIANGLES
+C
+      DO 14 JT = 1 , NT
+      CALL CALAUX(S,NU,LL,ITM,NUT,JT)
+      LOGIRA=.TRUE.
+      DO 3 K = 1 , 3
+      I=NUT(K)
+      I2=2*I
+      IEQ=IRA(I)
+      IF(LOGIRA)LOGIRA=IEQ.GT.0
+      US(K)=U(I)
+      X(K)=S(I2-1)
+      Y(K)=S(I2  )
+      I=NUT(K+3)
+      IEQ=IRA(I)
+      IF(LOGIRA)LOGIRA=IEQ.GT.0
+    3 UM(K)=U(I)
+      IF (IUPW .GT. 0) CALL CALUPW (US,UM,VISCOS)
+      DO 5 K = 1 , 3
+      KP=IP(K)
+      ZZ=USCOT2(K)
+      UM(K)=ZZ*UM(K)
+    5 USM(K)=ZZ*(US(KP)-US(K))
+      IF(LOGIRA) GO TO 13
+      CALL CALMAT(AH1,AL2)
+C
+C  CALCUL DU TERME NON-LINEAIRE
+   13 CONTINUE
+      IF (IUPW .LE. 0) THEN
+        CALL CALBU (BUJT)
+      ELSE
+        CALL CALBU1 (BUJT)
+      ENDIF
+C
+C FIN DU CALCUL DES SOUS-MATRICES.
+C --------------------------------
+C ASSEMBLAGE
+C ----------
+C
+      DO 12 L = 1 , 6
+      J=NUT(L)
+      JEQ=IRA(J)
+      IF(JEQ.LE.0) GO TO 12
+C     JEQ=NUMERO D'EQUATION
+      DO 11 K = 1 , 6
+      I=NUT(K)
+      IEQ=IRA(I)
+      IF(IEQ.LE.0) GO TO 16
+      CSI(JEQ)=CSI(JEQ)-U(I)*BUJT(K,L)
+      GO TO 11
+   16 CSI(JEQ)=CSI(JEQ)-U(I)*(ALFA*AL2(K,L)+VISCOS*AH1(K,L)+BUJT(K,L))
+   11 CONTINUE
+   12 CONTINUE
+C
+   14 CONTINUE
+C FIN DE LA BOUCLE SUR LES TRIANGLES
+C
+      CALL DRCH1R(PNTR,VA,CSI,MT,1,3,CSI)
+C
+      END

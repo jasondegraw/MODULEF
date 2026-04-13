@@ -1,0 +1,294 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.6 Fiches techniques</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.6 Fiches techniques">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html918 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html922 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html924 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html926 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html927 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node44.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node44.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node44.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html925 HREF="node45.html">A Notations</A>
+<B>Sup.: </B> <A NAME=tex2html923 HREF="node38.html"> Les éléments finis thermiques </A>
+<B> Préc.: </B> <A NAME=tex2html919 HREF="node43.html"> Liste des éléments finis thermiques</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05360000000000000000>3.6 Fiches techniques</A></H1>
+<P>
+Pour chaque élément, la fiche technique indique le nombre, l'ordre et la
+signification de chaque valeur à fournir aux sous-programmes de la bibliothèque
+&quot;Eléments Finis de Thermique&quot; afin de calculer la matrice de masse, celle de rigidité, les
+seconds membres et les flux élémentaires.  <P> 
+<P>
+Ces calculs seront effectués par le module <b>THENEW</b> dans le cas général et par le module
+<b>THERCT</b> dans le cas où les données sont constantes par numéro de référence et
+ de sous-domaine.  <P> 
+<P>
+Dans le premier cas, l'utilisateur construit les S.D. <b>MILI</b> et <b>FORC</b> qui décrivent la manière
+dont seront fournies les données. Ensuite il crée les éventuels tableaux nécessaires, les
+sous-programmes <b>MILIEU</b> et <b>FORCE</b> et les sous-programme utilisateur tels que la
+description précédente soit satisfaite. <P>
+Dans le second cas, les données sont des arguments d'entrée du module et par suite il n'est pas
+utile de construire les S.D. <b>MILI</b> et <b>FORC</b>.  <P>
+<P>
+<P>
+<P>
+<b> Vocabulaire</b> <P>
+<P>
+<P>
+<P>
+Sont rappelées ci-dessous, quelques définitions constamment employées dans les fiches. <P>
+<P>
+<P>
+<P>
+<UL><LI>  <i> Sommet</i> : sens usuel,
+<LI> <i> Point</i> d'un élément : point servant à la définition de sa géométrie,
+<LI> <i> Noeud</i> d'un élément : point support d'un ou de plusieurs degrés de liberté,
+<LI> <i> Mnémonique</i> d'un degré de liberté : définition du type de ce degré, par exemple <b>VN</b> 
+pour une valeur au noeud, <b>DX</b> pour une dérivée en <b>X</b>, ...
+</UL>
+<P>
+<P>
+<P>
+
+<P>
+A titre d'exemple, nous donnons ci-après les fiches techniques des éléments finis
+<b>TRIA 2P1D</b> et <b>TRIA 2P2D</b>.<P> 
+
+<P>
+Les fiches techniques des éléments finis sont données dans [<A HREF="node49.html#bibguide7"><A NAME=tex2html136 HREF="../Guide7/welcome.html">Guide Modulef - 7</A></A>].
+<P>
+
+<P>
+<DIV ALIGN=center>Bibliothèque '<b> Thermique</b>' -
+Elément fini: <b> TRIA 2P1D</b><A NAME=7532>&#160;</A> <BR> 
+D. Leroy, INRIA
+ </DIV>
+<P>
+<P>
+<P>
+<b> DESCRIPTION DE L'ELEMENT</b> <P>
+<P>
+<UL><LI> Dimension de l'espace :  2, élément bidimensionnel
+<LI> Inconnues :  <b>u</b> la température 
+<LI> Formulation variationnelle :  en 'température'
+<LI> Numéro de code :  <b>100 001</b> 
+<LI> numéro de code géométrique :  3  (triangle)
+<LI> Interpolation :  <b>P1</b>-Lagrange
+<LI> Nombre de points :  3 
+<LI> Nombre de types de points :  1
+<LI> Les points sont définis par leurs seules coordonnées :  <b>NCACAR=0</b>
+<LI> Nombre de noeuds :  3
+<LI> Nombre de types de noeuds :  1
+<LI> Type des noeuds :  les sommets, 1 d.l. par noeud, 'VN' pour <b>u</b>
+<LI> Points et noeuds coïncident partout :  <b>NCOPNP=1</b>
+<LI> Fichier POBA :  non nécessaire
+<LI> Blocage (S.D. BDCL) :  <b>u</b>(noeud) <b>=</b> valeur 
+<LI> Sous-programmes utilisateurs :  oui
+</UL>
+<P>
+<P><A NAME=7594>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img605.gif">
+<BR><STRONG>Figure:</STRONG> <i> Elément TRIA 2P1D</i><A NAME=7590iElmentTRIA2P1Di7590>&#160;</A><BR>
+<P>
+<P>
+Coordonnées sur l'élément de référence: <P> 
+<P>
+<P>
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img487.gif"> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img488.gif"> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img489.gif">   <P>
+<P>
+<b> INTEGRATION NUMERIQUE</b> <P>
+<P>
+<DL COMPACT><DT>-
+<DD> Intégration de surface: Intégration numérique aux 3 sommets. <P> 
+<UL><LI> <b>npis=3</b>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img490.gif"> pour <b>i=1,npis</b>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img491.gif">    le sommet <b>i</b> de l'élément
+</UL>
+<DT>-
+<DD> Intégration de bord: Intégration numérique aux 2 extrémités de l'arête. <P> 
+<UL><LI> <b>npil=2</b>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img492.gif"> pour <b>i=1,npil</b>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img491.gif">     l'extrémité <b>i</b> de l'arête concernée
+</UL> 
+ </DL>
+<P>
+<P>
+<P>
+<b> LES DONNEES A FOURNIR</b> (en simple précision) <P>
+<P>
+<DL COMPACT><DT>-
+<DD> S.D. MILI: <P> 
+  <UL><LI> la matrice de masse <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img493.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> <P> 
+    matrice pleine si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img606.gif">, diagonale si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img607.gif">.
+    <UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> la chaleur massique supposée constante par élément.
+    </UL>
+    <LI> la matrice de rigidité <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img461.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> <P>
+    le paramètre <b>NOTEL</b> permet de spécifier la nature du problème: isotrope (<b>&gt; 0</b>), anisotrope (<b>&lt; 0</b>).
+    <UL><LI> matériau homogène isotrope :   <b>k</b> 
+      <LI> matériau anisotrope :  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img608.gif"></UL> 
+    <LI> la matrice de rigidité <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img461.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> <P>
+    <UL><LI> <b>g</b> le coefficient de transfert supposé constant par arête.
+    </UL>
+    <LI> le tableau des flux : comme pour <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img461.gif"> pour <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> si elle n'est pas calculée, rien sinon.
+  </UL>
+  <DT>-
+<DD> S.D. FORC: <b>NDSM</b> seconds membres. <P>
+  <UL><LI> terme de surface <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img463.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> 
+    <UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img609.gif">  <b>i=1,NDSM</b>; <b>k=1,npis</b>; le cas de charge <b>i</b> au point
+      d'intégration <b>k</b>.
+    </UL>
+    <LI> terme de bord <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img463.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">
+    <UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img610.gif"> <b>i=1,NDSM</b>; <b>k=1,npil</b>; le cas de charge <b>i</b> au point
+      d'intégration <b>k</b>.
+    </UL></UL> 
+ </DL>
+<P>
+<P>
+<P>
+<b> Remarques</b> <P> 
+<UL><LI> 
+ Pour utiliser les sous-programmes utilisateurs, on fixera la valeur de <b>NOTEL</b> à la valeur ci-dessus en
+ajoutant 20 en isotrope (en retranchant 20 en anisotrope). Cette valeur est demandée lors de la
+ construction des S.D. MILI ou FORC (cf chapitre <A HREF="node16.html#chpthenew">3</A> partie <A HREF="node5.html#part1"> i</A>).   
+</UL>
+<P>
+<DIV ALIGN=center>Bibliothèque '<b> Thermique</b>' -
+Elément fini: <b> TRIA 2P2D</b><A NAME=7598>&#160;</A> <BR> 
+A. Perronnet, LAN 189 Paris 6 et INRIA
+ </DIV>
+<P>
+<P>
+<P>
+<b> DESCRIPTION DE L'ELEMENT</b> <P>
+<P>
+<UL><LI> Dimension de l'espace :  2, élément bidimensionnel
+<LI> Inconnues :  <b>u</b>, la température
+<LI> Formulation variationnelle :  en 'température'
+<LI> Numéro de code :  <b>100 002</b> 
+<LI> numéro de code géométrique :  3  (triangle)
+<LI> Interpolation :  <b>P2</b>-Lagrange droit
+<LI> Nombre de points :  3 
+<LI> Nombre de types de points :  1
+<LI> Les points sont définis par leurs seules coordonnées :  <b>NCACAR=0</b>
+<LI> Nombre de noeuds :  6
+<LI> Nombre de types de noeuds :  1
+<LI> Type des noeuds :  les sommets et les milieux des arêtes, 1 d.l.
+ par noeud, 'VN' pour <b>u</b>
+<LI> Points et noeuds sont distincts :  <b>NCOPNP=0</b>
+<LI> Fichier POBA :  non nécessaire
+<LI> Blocage (S.D. BDCL) :  <b>u</b>(noeud) <b>=</b> valeur 
+<LI> Sous-programmes utilisateurs :  oui
+</UL>
+<P>
+<P><A NAME=7663>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img611.gif">
+<BR><STRONG>Figure:</STRONG> <i> Elément TRIA 2P2D</i><A NAME=7659iElmentTRIA2P2Di7659>&#160;</A><BR>
+<P>
+<P>
+Coordonnées sur l'élément de référence: <P> 
+<P>
+<P>
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img487.gif"> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img488.gif"> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img489.gif">  
+
+<P>
+<b> INTEGRATION NUMERIQUE</b> <P>
+<P>
+<DL COMPACT><DT>-
+<DD> Intégration de surface: Intégration numérique aux 3 milieux des arêtes. <P> 
+<UL><LI> <b>npis=3</b>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img490.gif"> pour <b>i=1,npis</b>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img503.gif">    le milieu de l'arête <b>i</b> de l'élément
+</UL>
+<DT>-
+<DD> Intégration de bord: Intégration numérique de Simpson. <P> 
+<UL><LI> <b>npil=3</b>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img504.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img505.gif">
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img506.gif">  l'extrémité <b>i</b> de l'arête concernée et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img507.gif"> son milieu
+</UL> 
+ </DL>
+<P>
+<P>
+<P>
+<b> LES DONNEES A FOURNIR</b> (en simple précision) <P>
+<P>
+<DL COMPACT><DT>-
+<DD> S.D. MILI: <P> 
+  <UL><LI> la matrice de masse <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img493.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> <P>
+    <UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> la chaleur massique supposée constante par élément.
+    </UL>
+    <LI> la matrice de rigidité <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img461.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> <P>
+    le paramètre <b>NOTEL</b> permet de spécifier la nature du problème: isotrope (<b>&gt; 0</b>), 
+    anisotrope (<b>&lt; 0</b>)
+    <UL><LI> matériau homogène isotrope :   <b>k</b> 
+      <LI> matériau anisotrope :  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img608.gif"></UL> 
+    <LI> la matrice de rigidité <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img461.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif"> <P>
+    <UL><LI> <b>g</b> le coefficient de transfert supposé constant par arête.
+    </UL>
+    <LI> le tableau des flux : comme pour <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img461.gif"> pour <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> si elle n'est pas calculée, rien sinon.
+  </UL>
+  <DT>-
+<DD> S.D. FORC: <b>NDSM</b> seconds membres. <P>
+  <UL><LI> terme de surface <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img463.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"> 
+    <UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img609.gif"> <b>i=1,NDSM</b>; <b>k=1,npis</b>; le cas de charge <b>i</b> au point
+      d'intégration <b>k</b>.
+    </UL>
+    <LI> terme de bord <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img463.gif">, partie <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">
+    <UL><LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img612.gif"> <b>i=1,NDSM</b>; le flux pour chaque cas de
+charge, supposé constant par arête. 
+    </UL></UL> 
+ </DL>
+<P>
+<P>
+<P>
+<b> Remarques</b> <P> 
+<UL><LI> 
+ Pour utiliser les sous-programmes utilisateurs, on fixera la valeur de <b>NOTEL</b> à la valeur ci-dessus en
+ajoutant 20 en isotrope (en retranchant 20 en anisotrope). Cette valeur est demandée lors de la
+ construction des S.D. MILI ou FORC (cf chapitre <A HREF="node16.html#chpthenew">3</A> partie <A HREF="node5.html#part1"> i</A>).   
+</UL>
+<P>
+
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html918 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html922 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html924 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html926 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html927 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node44.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node44.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node44.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html925 HREF="node45.html">A Notations</A>
+<B>Sup.: </B> <A NAME=tex2html923 HREF="node38.html"> Les éléments finis thermiques </A>
+<B> Préc.: </B> <A NAME=tex2html919 HREF="node43.html"> Liste des éléments finis thermiques</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

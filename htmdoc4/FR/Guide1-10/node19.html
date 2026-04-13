@@ -1,0 +1,951 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Test 2: Elasticité 2D en déformations planes</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Test 2: Elasticité 2D en déformations planes">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html428 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html434 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html436 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html438 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html437 HREF="node20.html"> Test 3: Problème de plaque</A>
+<B>Sup.: </B> <A NAME=tex2html435 HREF="node16.html">4 Tests conversationnels</A>
+<B> Préc.: </B> <A NAME=tex2html429 HREF="node18.html"> Test 1: Problème thermique</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04230000000000000000> Test 2: Elasticité 2D en déformations planes</A></H1>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04231000000000000000>4.3.1 Description</A></H2>
+<P>
+<P>
+<P>
+Calculer les déplacements et la distribution des contraintes dans le levier, montré sur la figure <A HREF="node19.html#fig4">4.8</A>, 
+qui est soumis à une force ponctuelle.
+<P>
+<P><A NAME=2303>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img166.gif">
+<BR><STRONG>Figure 4.8:</STRONG> <i> Le levier</i><A NAME=fig4>&#160;</A><BR>
+<P>
+<P>
+Contraintes:
+<UL><LI> Tous les noeuds situés sur le cercle, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img129.gif">, de  rayon <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img167.gif"> ont un déplacement nul en <b>y</b>.
+  <LI> Tous les noeuds situés sur le cercle, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img130.gif">, de  rayon <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img168.gif"> ont un déplacement radial nul.
+</UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04232000000000000000> Le problème</A></H2>
+<P>
+<P>
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img169.gif"></DIV>
+<P>
+avec
+<P>
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img170.gif">
+<DD>  les coefficients de Lamé, et  
+  <DT><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img171.gif">
+<DD> le module de Young et le coefficient de Poisson.
+<P>
+ </DL>
+<P>
+<TABLE COLS=6 RULES=GROUPS>
+<COL ALIGN=RIGHT><COL ALIGN=LEFT><COL ALIGN=CENTER><COL ALIGN=CENTER><COL ALIGN=CENTER><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img172.gif"> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  = 0  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> si </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img173.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  = 1  </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> si </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img174.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 
+                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>       </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> où </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img175.gif"> sont les coordonnées du point <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img176.gif"> </TD></TR>
+</TABLE>
+<P>
+L'élément fini utilisé est  <b> QUAD 2Q1D</b>
+<P>
+<P>
+<P>
+On se place dans un système d'unités où les valeurs physiques sont définies par:
+<P>
+<TABLE COLS=7 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=CENTER><COL ALIGN=RIGHT><COL ALIGN=CENTER><COL ALIGN=LEFT><COL ALIGN=CENTER><COL ALIGN=RIGHT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+ <b>l</b>   </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 12.0 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP COLSPAN=3> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img177.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 10.0 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img167.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  3.5 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img178.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 15.5 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img168.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  7.5 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img179.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  7.5 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img180.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  3.5 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img181.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 40.0 </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP>        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img182.gif"> </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 70.0 </TD></TR>
+</TABLE>
+<P>
+<TABLE COLS=5 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=RIGHT><COL ALIGN=CENTER><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+et,  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> Le module de Young        </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <b>E</b>      </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img183.gif"> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> Le coefficient de Poisson </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img184.gif"></TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 0.3 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> La force ponctuelle       </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> <b>P</b>      </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> = </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 100.0 </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=2312>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img185.gif">
+<BR><STRONG>Figure:</STRONG> <i> Maillage suggéré</i><A NAME=fig5>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04233000000000000000> Exécution du test</A></H2>
+<P>
+<P>
+<P>
+<b> Etape 1:</b> Maillage
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> APNOXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules utilisés:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> APNOPO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... mailleur 2D [<A HREF="node65.html#mod_104"><A NAME=tex2html38 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>] </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> QUACOO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... maillage en quadrangles </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> RECOLC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... recollement de maillages </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Bibliothèques:            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=2> <b> CONV</b>, <b> NOPO</b>, <b> NOP2</b>, <b> UTII</b>, <b> UTSD</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Fichier de données:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2NOPO.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2NOPO</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+<b> REMARQUE:</b> Le fichier <b> D2NOPO.D</b> a été créé automatiquement par <b> EMC2</b><BR>[4][<A HREF="node65.html#mod_104"><A NAME=tex2html38 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>].
+<P>
+<P>
+<P>
+<b> Etape 2:</b> Interpolation [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMAXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Module utilisé:           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMACO</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Bibliothèques:            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> CONV</b>, <b> COSD</b>, <b> ELAS</b>, <b> ELA2</b>, <b> UTII</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Type de l'élément:        </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> QUAD 2Q1D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                                   
+Fichier de données:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2COMA.D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie:   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2COOR</b> </TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Etape 3:</b> Description des données [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> FOMIXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules utilisés:         </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COFORC</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                          </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COMILI</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>                                 
+Fichier de données:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2FOMI.D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2FORC</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2MILI</b> </TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Etape 4:</b> Calcul des tableaux élémentaires (cas général) [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> THELXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Module utilisé:                      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> THENEW</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Fichier de données:                  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2TAE.D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie:      </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2TAE</b> </TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+<b> Etape 5:</b> Description des conditions limites imposées [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COBDXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Module utilisé:           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> COBDC1</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Fichier de données:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2BDCL.D</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2BDCL</b> </TD></TR>
+</TABLE>
+<P>
+Les conditions aux limites forcées sont des deux types suivants:
+<P>
+<UL><LI> valeurs aux noeuds bloquées sur la frontière <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img186.gif">, et
+  <LI> relations linéaires entre valeurs sur la  frontière <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img187.gif">.
+</UL>
+<P>
+<P>
+<P>
+<b> Etape 6:</b> Assemblage et résolution par une méthode itérative: gradient conjugué préconditionné
+ avec une factorisation incomplète de Cholesky [<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:           </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> GRADXX</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Modules utilisés:                   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> PREPGC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... allocation des pointeurs </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> ASSAMA</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... assemblage compact de la matrice </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> ASEMBV</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... assemblage du second membre </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> CLIMGC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ...  conditions  aux limites  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> FANIGC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... factorisation incomplète </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                                    </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> ICHRGC</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> ... solution    </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Fichier de données:                 </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> D2B.D</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie:     </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2B</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+</TABLE>
+<P>
+Le nombre de mots nécessaires pour assembler la matrice est 9184.
+<P>
+Le nombre de mots nécessaires pour assembler le second membre est 785.
+<P>
+<P>
+<P>
+<b> Etape 7:</b> Calcul des contraintes [<A HREF="node65.html#mod_90">90</A>]
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:       </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> STREXX</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Fichier de données:             </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> rien </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Structure de données de sortie: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2TAES</b> </TD></TR>
+</TABLE>
+<P>
+Un exemple de  réponses aux questions posés par le programme <b> STREXX</b> se trouve dans le fichier
+ <b> TEST.HELP</b> de la bibliothèque <b> TESD</b>.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04234000000000000000> Place mémoire et temps calcul</A></H2>
+<P>
+<P>
+<P>
+Le tableau donne des valeurs maximales.
+<P>
+<P>
+<P>
+<TABLE COLS=3 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=LEFT><COLGROUP><COL ALIGN=RIGHT><COLGROUP><COL ALIGN=RIGHT>
+<TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+      </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Dimension du  </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> Temps </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Etape </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP>  super-tableau </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> (DPS8 Multics) </TD></TR>
+</TBODY><TBODY>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>Maillage </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 15 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 58.3 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Interpolation </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 9 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 6.1 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+Données </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 1 000  </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 5.0 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Matrices </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 10 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 12.5 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Conditions limites</TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 6 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 11.0 </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Solution </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 30 000 </TD><TD VALIGN=BASELINE ALIGN=RIGHT NOWRAP> 33.5 </TD></TR>
+</TBODY>
+</TABLE>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04235000000000000000> Résultats</A></H2>
+<P>
+La S.D. <b> B</b>, contenant les déplacements des noeuds du maillage, 
+est dans le fichier <b> S2B.D</b> de la bibliothèque <b> TESD</b>. La S.D. <b> TAE</b>, créée par
+<b> STREXX</b>, contenant les contraintes, est dans le fichier <b> S2TAES.D</b> de cette même bibliothèque.
+<P>
+On donne maintenant l'impression partielle ou complète  des S.D. créées à chaque étape.
+<P>
+<P>
+<P>
+<PRE>   
+ 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. MAIL DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 05/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : MAIL
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  M A I 2 
+ ----------------
+
+ DIMENSION DE L'ESPACE                     (NDIM) :      2
+ NOMBRE D'INCONNUES DE LA FORMULATION VARIATIONNELLE (NINCFV) :      2
+ NOMBRE DE TYPES D'ELEMENTS              (NTYELM) :      1
+ NOMBRE DE NUMEROS DE REFERENCES            (NNR) :      7
+ NOMBRE DE TYPES DE NOEUDS               (NTYNOE) :      1
+ NOMBRE DE TYPES DE POINTS               (NTYPOI) :      1
+ NOMBRE DE MOTS DU TABLEAU MAI3           (LMAI3) :     36
+ LES POINTS NE SONT DEFINIS QUE PAR LEURS COORDONNEES
+ NOEUDS ET POINTS COINCIDENT PARTOUT     (NCOPNP) :      1
+ NOMBRE MAXIMUM DE MOTS POUR UN ELEMENT  (NMMAEL) :     21
+ NOMBRE DE MOTS DU TABLEAU MAIL           (LMAIL) :   2300
+ OPTION DE STOCKAGE                       (NOPFI) :      0
+
+ TABLEAU  M A I 3 
+ ----------------
+
+ NOMBRE D'ELEMENTS                           (NE) :    135
+ NOMBRE DE NOEUDS                           (NOE) :    185
+ NOMBRE DE POINTS                            (NP) :    185
+ NOMBRE DE SOUS-DOMAINES                   (NDSD) :      1
+
+
+                     *** TABLEAU DES TYPES D'ELEMENTS ***
+
+--------------------------------------------------------------------------------
+|  S-D |      NOEUD      |    SEGMENT      |     TRIANGLE    |    QUADRANGLE   |     
+--------------------------------------------------------------------------------
+|      |  DROIT   COURBE |  DROIT   COURBE |  DROIT   COURBE |  DROIT   COURBE |
+--------------------------------------------------------------------------------
+|  1   |        |        |        |        |        |        |QUAD2Q1D|        |
+--------------------------------------------------------------------------------
+
+
+
+--------------------------------------------------------------------------------
+|  S-D |    TETRAEDRE    |    PENTAEDRE    |    HEXAEDRE     |   SUPER-ELEMENT |         
+--------------------------------------------------------------------------------
+|      |  DROIT   COURBE |  DROIT   COURBE |  DROIT   COURBE |  DROIT   COURBE |
+--------------------------------------------------------------------------------
+|  1   |        |        |        |        |        |        |        |        |
+--------------------------------------------------------------------------------
+
+
+
+
+ TABLEAUX  M A I 5   A   M A I 8 
+ -------------------------------
+   DESCRIPTION DES TYPES DE NOEUDS
+
+ NOMBRE D'INCONNUES VARIATIONNELLES DE CHAQUE TYPE DE NOEUD
+ ----------------------------------------------------------
+
+  TYPE  1 :   2
+
+ TYPE DE NOEUD     1 : 
+ --------------------
+          DEPLACEMENT EN X (INCONNUE :  1) : VN  
+          DEPLACEMENT EN Y (INCONNUE :  2) : VN  
+
+ TABLEAUX  M A I B   A   M A I K 
+ -------------------------------
+   DESCRIPTION DES TYPES D'ELEMENTS
+
+ TYPE D'ELEMENT    1     : 
+  -------------------
+  NOM DE L'ELEMENT            : ELASQUAD2Q1D
+  CODE DE L'ELEMENT           : 200006
+  L'ELEMENT EST UN            : QUADRANGLE  
+  NOMBRE DE NOEUDS            :      4
+  NOMBRE DE POINTS            :      4
+  NOMBRE DE TABLEAUX ASSOCIES :      1
+ -------------------------------------------------------------------------------
+ | NOEUD | TYPE  |    COORDONNEES SUR L'ELEMENT UNITE                          |
+ -------------------------------------------------------------------------------
+ |     1 |     1 |   0.0000000      0.0000000    
+ |     2 |     1 |    1.000000      0.0000000    
+ |     3 |     1 |    1.000000       1.000000    
+ |     4 |     1 |   0.0000000       1.000000    
+ -------------------------------------------------------------------------------
+ -------------------------------------------------------------------------------
+ | POINT | TYPE  |    COORDONNEES SUR L'ELEMENT UNITE                          |
+ -------------------------------------------------------------------------------
+ |     1 |     1 |   0.0000000      0.0000000    
+ |     2 |     1 |    1.000000      0.0000000    
+ |     3 |     1 |    1.000000       1.000000    
+ |     4 |     1 |   0.0000000       1.000000    
+ -------------------------------------------------------------------------------
+  TABLEAU      1 ( TYPE ENTIER   ) :   1  INDICE(S) DE VALEUR MAXI :     9
+
+ TABLEAU  M A I L 
+ ----------------
+ DESCRIPTION DES ELEMENTS SI NOPTFI = 0
+
+-------------------------------------------------------------------
+| ELEMENT | TYPE | NBRE DE MOTS | S-D | TABLEAUX | NBRE DE NOEUDS | 
+-------------------------------------------------------------------
+|     1   |  1   |     9        |   1 |     1    |     4          |
+ NUMERO DES NOEUDS :     1     6     7     2
+ REFERENCE (ARETES SOMMETS) :      4     0     0     0     0     4
+                 0     0
+-------------------------------------------------------------------
+|     2   |  1   |     0        |   1 |     0    |     4          |
+ NUMERO DES NOEUDS :     2     7     8     3
+-------------------------------------------------------------------
+|     3   |  1   |     0        |   1 |     0    |     4          |
+ NUMERO DES NOEUDS :     3     8     9     4
+-------------------------------------------------------------------
+|     4   |  1   |     9        |   1 |     1    |     4          |
+ NUMERO DES NOEUDS :     4     9    10     5
+ REFERENCE (ARETES SOMMETS) :      0     0     2     0     0     0
+                 2     2
+
+.
+.
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. COOR DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 05/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : COOR
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU C O O 2 
+ ---------------
+ TYPE DU TABLEAU COO4                 (NTYT) :     2
+ NOMBRE DE SES INDICES               (NINDI) :     2
+ DIMENSION DU DOMAINE                 (NDIM) :     2
+ VALEUR MAXIMALE DU DEUXIEME INDICE     (M2) :   185
+ CODE DE LA SEGMENTATION             (NCODS) :     1
+ NOMBRE DE BLOCS                     (NBLOC) :     1
+ TYPE DES AXES DES COORDONNEES      (NTACOO) :     1
+
+ TABLEAU C O O 3 
+ ---------------
+  LISTE DES NUMERO DES COLONNES DE FIN DES PAGES
+
+ ----------------------------------------------
+ PAGE     1 :    185   PAGE 
+
+ ----------------------------------------------
+
+
+ TABLEAU C O O 4 
+ ---------------
+ -------------------------------------------------------------------------------
+ | POINT |     X        |     Y       |   | POINT |     X        |     Y       |  
+ -------------------------------------------------------------------------------
+ |     1 |   12.5491    |  9.09783    |   |     2 |   18.6212    |  6.00000    |
+ |     3 |   23.7429    |  6.00000    |   |     4 |   28.8645    |  6.00000    |
+ |     5 |   33.6368    |  7.71429    |   |     6 |   14.7438    |  4.78222    |
+ |     7 |   19.3138    |  3.28685    |   |     8 |   23.3069    |  3.32708    |
+ |     9 |   27.2999    |  3.36731    |   |    10 |   30.9548    |  4.26429    |
+ --------------------------------------- ---------------------------------------
+  
+.
+.
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. FORC DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 05/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : FORC
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      1
+
+ LE  TABLEAU  1 : :PON DE TYPE REEL2MOT    A      4 MOTS
+ CONTENU DE CE TABLEAU  :    FORCE_PONCTUELLE_REFERENCE_7                                           
+ NOM  :   :PON TYPE :  5 VALEURS : 
+   -0.10000000000000000E+03  0.00000000000000000E+00
+
+ TABLEAU  F O R 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSE IGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          0      |          0      |
+               |  LIGNES    |          0      |          0      |
+               |  POINTS    |          1      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  F O R 6
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES POINTS
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      7
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      2
+ TRAITEMENT PAR  TABLEAU            
+ NOM DU TABLEAU : :PON
+ ADRESSE DANS CELUI-CI :      1
+                   
+.
+.
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. MILI DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 05/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : MILI
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      1
+
+ LE  TABLEAU  1 : :MIL DE TYPE REEL2MOT    A      4 MOTS
+ CONTENU DE CE TABLEAU  :    YOUNG_POISSON                                                          
+ NOM  :   :MIL TYPE :  5 VALEURS : 
+    0.10000000000000000E+05  0.30000000000000010E+00
+
+ TABLEAU  M I L 2
+ ----------------
+   PRESENCE ( NOMBRE DE GROUPES ) OU ABSENCE ( 0 ) DE RENSEIGNEMENT
+
+               --------------------------------------------------
+               |            |                 |                 |
+               |            |  SOUS-DOMAINES  |     ELEMENTS    |
+               |            |                 |                 |
+               --------------------------------------------------
+               |  VOLUMES   |          0      |          0      |
+               |  SURFACES  |          1      |          0      |
+               |  LIGNES    |          0      |          0      |
+               |  POINTS    |          0      |          0      |
+               --------------------------------------------------
+
+
+ TABLEAU  M I L 4
+ ----------------
+  DESCRIPTION DES NUMEROS DE REFERENCE DES SURFACES
+
+
+ NUMERO DE REFERENCE ( OU DE SOUS-DOMAINE ) :      1
+ TYPE DE L'ELEMENT ( &gt; 0 : ISOTROPE, &lt; 0 : ANISOTROPE ) :      2
+ TRAITEMENT PAR  TABLEAU            
+ NOM DU TABLEAU : :MIL
+ ADRESSE DANS CELUI-CI :      1
+
+.
+.
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. TAE  DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 05/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : TAE 
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      1
+
+
+ TABLEAU  T A E 2 
+ ----------------
+
+ NOMBRE D'ELEMENTS                                 (NE) :   135
+ NOMBRE DE NOEUDS                                 (NOE) :   185
+ NOMBRE DE TABLEAUX ASSOCIES A CHAQUE ELEMENT   (NTACE) :     3
+ NOMBRE MAXIMUM DE NOEUDS D'UN ELEMENT         (NNOMAX) :     4
+ NOMBRE CONSTANT DE D.L. PAR NOEUD ( 0 SI NON )    (ND) :     2
+ NOMBRE MAXIMUM DE D.L. PAR NOEUD              (NDLMAX) :     2
+ NOMBRE DE TYPE D'ELEMENTS                     (NTYELM) :     1
+ SOMME DU NOMBRE DE NOEUDS DES TYPES D'ELEMENTS (LNOET) :     4
+
+ PROBLEME : 1 THERMIQUE, 2 ELASTIQUE, 3 AUTRE       (NPROV) :     2
+ LES OPTIONS CHOISIES                          (NOPTNT) :   111
+
+
+ NUMERO DU TABLEAU ASSOCIE QUI REPRESENTE :
+ LA MASSE                                 :     0
+ LA RAIDEUR                               :     1
+ LA PREMIERE COMBINAISON LINEAIRE         :     0
+ LA DERNIERE                              :     0
+ LE(S) SECOND(S) MEMBRE(S)                :     2
+ LES CONTRAINTES OU LE FLUX               :     3
+
+
+ TABLEAU  T A E 3 
+ ----------------
+
+ NOMBRE DE NOEUDS PAR TYPE D'ELEMENT      :     4
+ NOMBRE DE D.L. EN CHAQUE NOEUD            :     2     2     2     2
+
+ TABLEAU  T A E 4
+ ----------------
+ TABLEAU ASSOCIE NUMERO     ------------  :      1
+ NOMBRE MAX DE MOTS NECESSAIRES AU STOCKAGE (NMMAST) :    72
+ TYPE DU TABLEAU                             (NTYTA) :     5
+ NOMBRE D'INDICES                            (NINDI) :     1
+ CODE DE STOCKAGE                            (NSTOC) :     1
+
+ TABLEAU  T A E 4
+ ----------------
+ TABLEAU ASSOCIE NUMERO     ------------  :      2
+ NOMBRE MAX DE MOTS NECESSAIRES AU STOCKAGE (NMMAST) :    16
+ TYPE DU TABLEAU                             (NTYTA) :     5
+ NOMBRE D'INDICES                            (NINDI) :     2
+ CODE DE STOCKAGE                            (NSTOC) :    -1
+
+ TABLEAU  T A E 4
+ ----------------
+ TABLEAU ASSOCIE NUMERO     ------------  :      3
+ NOMBRE MAX DE MOTS NECESSAIRES AU STOCKAGE (NMMAST) :    60
+ TYPE DU TABLEAU                             (NTYTA) :     5
+ NOMBRE D'INDICES                            (NINDI) :     1
+ CODE DE STOCKAGE                            (NSTOC) :    -1
+   
+.
+.
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. BDCL DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 05/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : BDCL
+ NIVEAU ET NUMERO D'ETAT         :      1     0
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B D C 2 
+ ----------------
+ TYPE DES VALEURS DE BLOCAGE               (NTYB) :      5
+ NOMBRE DE CARTES DECRIVANT LES BLOCAGES  (NCART) :     14
+ NOMBRE DE RELATIONS LINEAIRES DE BLOCAGE (NCLRL) :     18
+ NUMERO D'OPTION DE STOCKAGE             (NOPTFI) :      0
+ NOMBRE DE MOTS DU TABLEAU BDC3          (NMMAT3) :     42
+ NOMBRE DE MOTS DU TABLEAU BDC4          (NMMAT4) :     28
+ NOMBRE DE MOTS DU TABLEAU BDC5          (NMMAT5) :     90
+ NOMBRE DE MOTS DU TABLEAU BDC6          (NMMAT6) :    108
+
+ TABLEAUX    B D C 3  B D C 4
+ -----------------------------
+   BLOCAGE TYPE :  1 : NOEUD :    26 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    27 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    28 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    29 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    30 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    31 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    32 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    33 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    57 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+   BLOCAGE TYPE :  1 : NOEUD :    58 , D.L. :  2
+         A LA VALEUR :   0.00000000000000000E+00
+
+  etc.
+
+
+ TABLEAUX    B D C 5  B D C 6
+ -----------------------------
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    63 D.L.  1 COEFFICIENT  -0.75000000000000000E+01
+ TERME      2 NOEUD    63 D.L.  2 COEFFICIENT  -0.24438100000000000E-05
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    64 D.L.  1 COEFFICIENT  -0.70476900000000000E+01
+ TERME      2 NOEUD    64 D.L.  2 COEFFICIENT  -0.25651500000000000E+01
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    65 D.L.  1 COEFFICIENT  -0.57453300000000000E+01
+ TERME      2 NOEUD    65 D.L.  2 COEFFICIENT  -0.48209100000000010E+01
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    66 D.L.  1 COEFFICIENT  -0.37500000000000000E+01
+ TERME      2 NOEUD    66 D.L.  2 COEFFICIENT  -0.64951900000000000E+01
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    67 D.L.  1 COEFFICIENT  -0.13023600000000000E+01
+ TERME      2 NOEUD    67 D.L.  2 COEFFICIENT  -0.73860600000000010E+01
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    68 D.L.  1 COEFFICIENT   0.13023600000000000E+01
+ TERME      2 NOEUD    68 D.L.  2 COEFFICIENT  -0.73860600000000010E+01
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    69 D.L.  1 COEFFICIENT   0.37500000000000000E+01
+ TERME      2 NOEUD    69 D.L.  2 COEFFICIENT  -0.64951900000000000E+01
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    70 D.L.  1 COEFFICIENT   0.57453300000000000E+01
+ TERME      2 NOEUD    70 D.L.  2 COEFFICIENT  -0.48209100000000010E+01
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    71 D.L.  1 COEFFICIENT   0.70476900000000000E+01
+ TERME      2 NOEUD    71 D.L.  2 COEFFICIENT  -0.25651500000000000E+01
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00
+ NOMBRE DE TERMES :     2
+ TERME      1 NOEUD    72 D.L.  1 COEFFICIENT   0.75000000000000000E+01
+ TERME      2 NOEUD    72 D.L.  2 COEFFICIENT  -0.22737400000000000E-12
+   SECOND MEMBRE DE LA COMBINAISON :  0.00000000000000000E+00  
+
+etc.
+
+.
+.
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. B    DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 05/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : B   
+ NIVEAU ET NUMERO D'ETAT         :      1     1
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  B 2
+ ------------
+ TYPE DU TABLEAU                             (NTYT) :      5
+ NOMBRE DE SES INDICES ET LEURS MAXI       (NIND..) :      2     1   370
+ TRAITEMENT (1:PAGES DE MEME TAILLE,0:SINON) (NCOD) :      1
+ NOMBRE DE PAGES DU TABLEAU B4              (NBLOC) :      1
+ NOMBRE DE NOEUDS                             (NOE) :    185
+ NOMBRE DE TABLEAUX B4 DANS CETTE S.D.     (NBBLOC) :      1
+ NOMBRE CONSTANT DE D.L. PAR NOEUD OU 0        (ND) :      2
+ NOMBRE DE D.L. OU LONGUEUR D'UNE PAGE DE B4 (NTDL) :    370
+ CODE DE STOCKAGE DE B                     (NCODSB) :     -1
+
+ TABLEAU  B 3 
+ ------------
+  POINTEUR SUR LA DERNIERE LIGNE DE CHAQUE PAGE DE B
+
+
+     1           0     2         370
+
+ TABLEAU B4(NDSM,NTDL) NUMERO :      1
+ -------------------------------------
+
+  TABLEAU B4(NDSM,NTDL) PAGINE EN 1 OU PLUSIEURS PAGES
+  ----------------------------------------------------
+  PAGE     1
+  ----------
+ ------------------------------------------------------
+ | NOEUD  | DL  | DL GLOBAL |  LE (LES) CAS DE CHARGE |
+ ------------------------------------------------------
+ |      1 |   1 |        1  |   -0.993942E-01
+          |   2 |        2  |    0.140176    
+ |      2 |   1 |        3  |   -0.366348E-01
+          |   2 |        4  |    0.146115    
+ |      3 |   1 |        5  |    0.367940E-02
+          |   2 |        6  |    0.126644    
+ |      4 |   1 |        7  |    0.238493E-01
+          |   2 |        8  |    0.833960E-01
+ |      5 |   1 |        9  |    0.381753E-01
+          |   2 |       10  |    0.334481E-01
+                 
+.
+.
+
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+     IMPRESSION DE LA S.D. TAE  DE NIVEAU  1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ TITRE                           :                                                                                 
+ DATE ET NOM UTILISATEUR         : 05/04/91  george                  
+ TYPE DE LA STRUCTURE DE DONNEES : TAE 
+ NIVEAU ET NUMERO D'ETAT         :      1    -1
+ NOMBRE DE TABLEAUX ASSOCIES     :      0
+
+
+ TABLEAU  T A E 2 
+ ----------------
+
+ NOMBRE D'ELEMENTS                                 (NE) :   135
+ NOMBRE DE NOEUDS                                 (NOE) :   185
+ NOMBRE DE TABLEAUX ASSOCIES A CHAQUE ELEMENT   (NTACE) :     1
+ NOMBRE MAXIMUM DE NOEUDS D'UN ELEMENT         (NNOMAX) :     4
+ NOMBRE CONSTANT DE D.L. PAR NOEUD ( 0 SI NON )    (ND) :     2
+ NOMBRE MAXIMUM DE D.L. PAR NOEUD              (NDLMAX) :     2
+ NOMBRE DE TYPE D'ELEMENTS                     (NTYELM) :     1
+ SOMME DU NOMBRE DE NOEUDS DES TYPES D'ELEMENTS (LNOET) :     4
+
+ PROBLEME : 1 THERMIQUE, 2 ELASTIQUE, 3 AUTRE   (NPROV) :     2
+ LES OPTIONS CHOISIES                          (NOPTNT) :     0
+
+
+ NUMERO DU TABLEAU ASSOCIE QUI REPRESENTE :
+ LA MASSE                                 :     0
+ LA RAIDEUR                               :     0
+ LA PREMIERE COMBINAISON LINEAIRE         :     0
+ LA DERNIERE                              :     0
+ LE(S) SECOND(S) MEMBRE(S)                :     0
+ LES CONTRAINTES OU LE FLUX               :     1
+
+
+ TABLEAU  T A E 3 
+ ----------------
+
+ NOMBRE DE NOEUDS PAR TYPE D'ELEMENT      :     4
+ NOMBRE DE D.L. EN CHAQUE NOEUD           :     2     2     2     2
+
+ TABLEAU  T A E 4
+ ----------------
+ TABLEAU ASSOCIE NUMERO     ------------  :      1
+ NOMBRE MAX DE MOTS NECESSAIRES AU STOCKAGE (NMMAST) :    60
+ TYPE DU TABLEAU                             (NTYTA) :     5
+ NOMBRE D'INDICES                            (NINDI) :     1
+ CODE DE STOCKAGE                            (NSTOC) :    -1
+</PRE>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04236000000000000000>4.3.6 Post-traitement</A></H2>
+<P>
+Le dessin de l'état déformé du domaine est produit par le préprocesseur <b> TRNOXX</b>:
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur:   </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRNOXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Les structures de données:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T12NOPO</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2B</b> </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=2474>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img188.gif">
+<BR><STRONG>Figure:</STRONG> <i> Maillage avec déformations. (Dessin dû à <b> TRNOXX</b>)</i><A NAME=figtes2def>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+Le dessin des contraintes est produit par le préprocesseur <b>
+TRSTXX</b><BR>[4] [<A HREF="node65.html#mod_96"><A NAME=tex2html44 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>]:
+<P>
+<TABLE COLS=2 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+Appeler le préprocesseur: </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> TRSTXX</b>  </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Les structures de données:  </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2MAIL</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+                            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2COOR</b> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+                            </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> T2TAES</b> </TD></TR>
+</TABLE>
+<P>
+<P><A NAME=2484>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img189.gif">
+<BR><STRONG>Figure:</STRONG> <i> Les contraintes selon le critère de Tresca (Dessin dû à <b> TRSTXX</b>)</i><A NAME=figtes2con>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html428 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html434 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html436 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html438 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html437 HREF="node20.html"> Test 3: Problème de plaque</A>
+<B>Sup.: </B> <A NAME=tex2html435 HREF="node16.html">4 Tests conversationnels</A>
+<B> Préc.: </B> <A NAME=tex2html429 HREF="node18.html"> Test 1: Problème thermique</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

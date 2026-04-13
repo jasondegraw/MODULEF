@@ -1,0 +1,131 @@
+      SUBROUTINE CLBD1C(M,CM,NFBDCL,MBCL2,MBCL3,BCL4,MUDL,A,B,IMPRE,
+     +                  IABCL4,VTG,NDSM,NIVO,NTDL,LBDPDL,NCODST)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : BLOQUER LES D.L DES CONDITIONS AUX LIMITES DU TYPE U(I)=ALPHA
+C  ---   LES POINTEURS SUR A ET B SONT PAR D.L
+C        VERSION COMPLEXE SIMPLE PRECISION
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PARAMETRES D'ENTREE:
+C  -------------------
+C  NOEUD1 : VALEUR INITIALE DE L'INDEX DE LA BOUCLE SUR LES NOEUDS
+C  NOEUD2 : VALEUR FINALE DE L'INDEX DE LA BOUCLE SUR LES NOEUDS
+C  NOEUD3 : PAS DE L'INDEX DE LA BOUCLE SUR LES NOEUDS
+C  ND1    : VALEUR INITIALE  DE L'INDEX DE LA BOUCLE SUR LES D.L
+C  ND2    : VALEUR FINALE   DE L'INDEX DE LA BOUCLE SUR LE D.L
+C  ND3    : PAS DE L'INDEX DE LA BOUCLE SUR LES D.L
+C  V      : DU NOEUD NOEUD1 AU NOEUD NOEUD2 PAR PAS DE NOEUD3
+C           LES D.L ND1 AU D.L ND2 PAR PAS DE ND3 SONT BLOQUES A LA
+C           VALEUR  V ( COMPLEXE SP) 
+C  NIVO   : SOIT A(IA) COEFFICIENT DIAGONAL DU D.LA BLOQUER
+C           B1(I) COEFFICIENT DU SECOND MEMBRE A BLOQUER
+C          =0  A1(IA)=VTG . B1 NON MODIFIE
+C          =1  B1(IB)=VTG*V  . A1 NON MODIFIEE B1(IB)=COEFS DE B1 DU D.L
+C          =2  A1(IA)=A(IA)*VTG  .B1(IB)=A(IA)*VTG*V
+C          =3  B1(J)=B(J)-A(I,J)*V  POUR I D.L A BLOQUER A V
+C              A1(I,I)=VTG  A1(I,J)=0. B1(I)=V*VTG
+C          =4  A1(I,I)=VTG  A1(I,J)=0. B1 NON MODIFIE
+C  VTG   : SON EMPLOI EST CARACTERISE AU DESSUS
+C  IMPRE : PARAMETRE D'IMPRESSION <3 RIEN ,>3 LES 7-ERS PARAMETRES DE
+C          CHAQUE BLOCAGE SONT LISTES
+C  NTDL  : ORDRE DE LA MATRICE A ET NBRE DES COLONNES DE B
+C  LBDPDL: LARGEUR DE LA BANDE DE A OU PLUS GRANDE DIFFERENCE ENTRE 2
+C          D.L D'UN MEME ELEMENT
+C  NCODST: CODE DE STOCKAGE DE LA MATRICE A (1 SYMETRIQUE)
+C          MUDL  POINTEUR PAR D.L           (-1 NON SYMETRIQUE)
+C                                           (0 DIAGONALE)
+C  MUDL  : MUDL(1)=0  MUDL(I+1) = ADRESSE DU I-EME COEF DIAGONAL
+C  A     : MATRICE DE MUDL(NTDL+1) VARIABLES (COMPLEXE SP)
+C  B     : SECONDS MEMBRES B(NDSM,NTDL) PRESENTEE AVEC 1 SEUL INDICE
+C          (COMPLEXE SP)
+C
+C PARAMETRES DE SORTIE :
+C  ---------------------
+C  A1     : DOIT ETRE UNE COPIE DE A. SEULS CERTAINS COEF SONT MODIFIES
+C           ( COMPLEXE SIMPLE PRECISION )
+C  B1     : DOIT ETRE UNE COPIE DE B. SEULS CERTAINS COEF SONT MODIFIES
+C           ( COMPLEXE SIMPLE PRECISION )
+C           A1 ET B1 NE SONT PAS RECOPIES EN FIN D EXECUTION
+C  ATTENTION :
+C  ----------
+C  LA FONCTION LRNDL1 A ETE EXECUTEE AU MOINS UNE FOIS AVANT L'ENTREE
+C  DANS CETTE SUBROUTINE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : TECHSONIC               93 74 94 71 
+C  D'APRES     : CLBD1D 
+C  ...................................................................
+      COMPLEX V,CM,BCL4,A,B
+      DIMENSION CM(*),MBCL2(*),MBCL3(*),BCL4(*),M(*),MUDL(*),A(*),B(*)
+C  6  FORMAT(' %% ERROR CLBD1C : BLOCK TYPE :',I3,' INSTEAD OF 6')      #GB
+C1000 FORMAT(' %% ERROR CLBD1C : NTCART = ',I3 , ' IS IMPOSSIBLE ')     #GB
+    6 FORMAT(' %% ERREUR CLBD1C : TYPE DE BLOCAGE :',I3,' AU LIEU DE 6')#F
+ 1000 FORMAT(' %% ERREUR CLBD1C : NTCART = ',I3 , '  IMPOSSIBLE ')      #F
+C
+      IMPRIM = IINFO('I')
+      NTYB = MBCL2(1)
+      IF ( NTYB .NE. 6 ) THEN
+         WRITE (IMPRIM,6) NTYB
+         CALL ARRET(6)  
+      END IF
+      NCART = MBCL2(2)
+      NOPFI = MBCL2(4)
+      IF ( NCART .LE. 0 ) RETURN
+C
+      IA = 1
+      LL = 1
+C      IA4=(IABCL4-1)/2     OPTIM
+      DO 2 I = 1,NCART
+         IF (NOPFI.EQ.1) READ (NFBDCL) LE,L3,(MBCL3(J),J=1,L3),
+     +                                    L4,(M(IABCL4-1+J),J=1,L4)
+         NTCART = MBCL3(IA)
+         V = BCL4(LL)
+         NOEUD1 = MBCL3(IA+1)
+C
+C        AIGUILLAGE SUIVANT LE TYPE DE LA CARTE
+C
+         IF ( NTCART .EQ. 1 ) THEN
+            NOEUD2=NOEUD1
+            NOEUD3=1
+            ND1=MBCL3(IA+2)
+            ND2=ND1
+            ND3=1
+            L=3
+         ELSE IF ( NTCART .EQ. 2 ) THEN
+            NOEUD2=MBCL3(IA+2)
+            NOEUD3=MBCL3(IA+3)
+            ND1=MBCL3(IA+4)
+            ND2=ND1
+            ND3=1
+            L=5
+         ELSE IF ( NTCART .EQ. 3 ) THEN
+            NOEUD2=NOEUD1
+            NOEUD3=1
+            ND1=MBCL3(IA+2)
+            ND2=MBCL3(IA+3)
+            ND3=MBCL3(IA+4)
+            L=5
+         ELSE IF ( NTCART .EQ. 4 ) THEN
+            NOEUD2=MBCL3(IA+2)
+            NOEUD3=MBCL3(IA+3)
+            ND1=MBCL3(IA+4)
+            ND2=MBCL3(IA+5)
+            ND3=MBCL3(IA+6)
+            L=7
+         ELSE
+            WRITE(IMPRIM,1000) NTCART
+            CALL ARRET(1000) 
+         END IF
+C
+         CALL BLOQ1C(NOEUD1,NOEUD2,NOEUD3,ND1,ND2,ND3,V,NIVO,
+     +               VTG,IMPRE,NTDL,LBDPDL,NCODST,MUDL,A,NDSM,B,A,B)
+C
+         IF (NOPFI.EQ.1) GOTO 2
+         IA = IA+L
+         LL = LL+1
+    2 CONTINUE
+      IF ( IABS(IMPRE) .LE. 5 ) RETURN
+      NLI = NTDL
+      IF ( IABS(IMPRE) .LT. 8 ) NLI = MIN(10,NTDL)
+      IF (NIVO.NE.1) CALL ECRIA1(1,NLI,NTYB,MUDL,A)
+      IF (NIVO.EQ.1 .OR. NIVO.EQ.2 .OR. NIVO.EQ.3)
+     +                  CALL ECRIBC(NDSM,NTDL,B)
+      END

@@ -1,0 +1,101 @@
+      SUBROUTINE EC3Q2D(M,NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,Z,
+     +                  VOL,LVOL,NFPOBA,LCPT,NSIGMA,SIGMAE,DSIGMA)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                      S.P. EC3Q2D
+C                      -----------
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   BUT : CALCUL DE LA MATRICE ELEMENTAIRE DES CONTRAINTES
+C   ---   DE L ELEMENT HEXA3Q2D ELASTIQUE AUX NBPCC POINTS
+C         DE CALCUL.
+C   PARAMETRES D ENTREE :
+C   ---------------------
+C   M      : SUPER-TABLEAU
+C   NOCAL  : 1 POUR LE PREMIER PASSAGE , 2 ENSUITE
+C   NOTEL  : OPTION DE TRAITEMENT DE L ELEMENT > 0 ISOTROPE
+C                                              < 0 ANISOTROPE
+C   NMMAST : NOMBRE DE MOTS DU TABLEAU
+C   NTYTA  : TYPE DU TABLEAU (5:REEL DOUBLE PRECISION)
+C   NINDI  : NOMBRE D INDICE
+C   NSTOC  : CODE DE STOCKAGE
+C   X,Y,Z  : COORDONNEES DES POINTS DE L ELEMENT
+C   VOL    : MATRICE DE L ELASTICITE  DE L ELEMENT
+C            CAS ISOTROPE   VOL(1) = MODULE YOUNG
+C                           VOL(2) = COEFFICIENT DE POISSON
+C            CAS ANISOTROPE LES 6 VALEURS
+C   LVOL   : NOMBRE DE MOTS DU TABLEAU VOL
+C   NFPOBA : NO FICHIER DIRECT DES TABLEAUX AUXILIAIRES A RECUPERER
+C   LCPT   : POUR NOCAL = 2 NOMBRE D APPELS DE CE SOUS PROGRAMME
+C
+C   PARAMETRES RESULTATS :
+C   ----------------------
+C   NSIGMA : TABLEAU DESCRIPTIF DE SIGMAE ET DSIGMA  . TYPE ENTIER .
+C   SIGMAE : COORDONNEES DES POINTS DE CALCUL        .      REEL   .
+C   DSIGMA : LE TABLEAU DES CONTRAINTES              .      D.P.   .
+C            A L APPEL CES 3 TABLEAUX SONT EN EQUIVALENCE AVEC SIGMAE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR : A.PERRONNET  PL.GEORGE
+C  .....................................................................
+C ......................................................................
+      REAL X(*),Y(*),Z(*)
+      DOUBLE PRECISION VOL(*),DSIGMA(*),ELAS(6,6)
+      DIMENSION M(*),NSIGMA(*),SIGMAE(*),NOTEL(*)
+      DATA IAPOID,IAVDP,IVDPQ1,IAVPQ1  / 0, 0, 0, 0/
+C
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+      NPOID  = ICHAR4('3Q2I')
+      NVDP   = ICHAR4('3Q2D')
+      NVDPQ1 = ICHAR4('3Q1D')
+      NVPQ1  = ICHAR4('3Q1V')
+C      NMMAST = 6518
+      NMMAST = 32 + 3480*NBREMO
+      NSTOC  = -1
+      IF(NOCAL-1) 1,1,2
+    1 NINDI  = 1
+      LVOL   = 21*NBREMO
+      RETURN
+C
+    2 IF ( LCPT-1 ) 3,3,4
+C
+    3 CALL FINDEL(M,NTYTA,NPOID,IAPOID,NFPOBA)
+      CALL FINDEL(M,NTYTA,NVDP,IAVDP,NFPOBA)
+      CALL FINDEL(M,NTYTA,NVDPQ1,IVDPQ1,NFPOBA)
+      CALL FINDEL(M,NTYTA,NVPQ1,IAVPQ1,NFPOBA)
+      GO TO 5
+C
+    4 CALL FINDIA(NPOID,IAPOID)
+      CALL FINDIA(NVDP ,IAVDP )
+      CALL FINDIA(NVDPQ1,IVDPQ1)
+      CALL FINDIA(NVPQ1,IAVPQ1)
+      IF( IAPOID .LE. 0  .OR.  IAVDP .LE. 0  .OR.  IVDPQ1 .LE. 0
+     +    .OR.  IAVPQ1 .LE. 0 ) GO TO 3
+C
+    5 CONTINUE
+C
+C   CALCUL DE LA MATRICE D ELASTICITE
+C
+      CALL E73ELA(VOL,NOTEL,ELAS)
+C
+      NTYP = 0
+      NPE  = 8
+      NOPTIO = 0
+      NBPCC = 9
+      NPI = M(IAPOID+60)
+C  -----  LE PREMIER TABLEAU  ----
+      NSIGMA(1) = 1
+      NSIGMA(2) = 10
+      NSIGMA(3) = 10 + 3*NBPCC + 1
+      NSIGMA(4) = 2
+      NSIGMA(5) = 3
+      NSIGMA(6) = NBPCC
+      NSIGMA(7) = NTYTA
+      NSIGMA(8) = 6
+      NSIGMA(9) = 60
+      NSIGMA(10)= NOPTIO
+C
+C   CALCUL DES TABLEAUX SIGMAE ET DSIGMA DE L ELEMENT
+C
+      CALL EC3Q2X(NTYP,NPE,M(IAPOID),NPI,M(IAPOID+62),X,Y,Z,ELAS,
+     +           M(IAVDP),M(IVDPQ1),M,M(IAVPQ1),SIGMAE,DSIGMA)
+C     +           M(IAVDP),M(IVDPQ1),M,M(IAVPQ1),SIGMAE(11),DSIGMA(20))
+      END

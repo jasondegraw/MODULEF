@@ -1,0 +1,222 @@
+      SUBROUTINE MODNOW(M)
+      CHARACTER*4 OUINON,NOMFIC*72,NOMT*12
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMME D'APPEL DE MODNOP ( MODIFIER UN NOPO 2 OU 3D )
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      LOGICAL ITEST,ISORT
+      DIMENSION NNF(200),NNDSD(20),TRANS(12,10),ITYPE(10),M(*)
+  100 FORMAT(1X,15('*')/' APPEL DE MODNOP : ( TRANSFORMATIONS ',
+     +       'GEOMETRIQUES ) '/1X,15('*')/)
+  110 FORMAT(
+     +' -- IDENTITE  TRANSLATION  SYMETRIE  ROTATION  DILATATION ',
+     +' AUTRE ?'/
+     +'       0          1           2         3         4         10')
+  140 FORMAT(' -- EQUATION DE LA DROITE : A B ET C ? '/
+     +       ' **  A*X + B*Y + C = 0. ')
+  150 FORMAT(' -- NOMBRE DE NUMEROS DE FRONTIERES A CHANGER ? ')
+  160 FORMAT(' -- ANCIEN ET NOUVEAU NUMERO ? ')
+  170 FORMAT(' -- NOMBRE DE NUMEROS DE SOUS DOMAINES A CHANGER ? ')
+  190 FORMAT(' -- EQUATION DU PLAN : A B C ET D ? '/
+     +       ' **  A*X + B*Y + C*Z + D = 0.')
+  200 FORMAT(' -- NOM DU FICHIER DE LA S.D.E. NOPO ? ')
+  210 FORMAT(' -- NOM DU FICHIER ET NIVEAU DE LA S.D.S. NOPO ? '/
+     +       ' ** NIVEAU DIFFERENT DE : ',I6)
+  220 FORMAT(' -- LES',I2,' COMPOSANTES DU VECTEUR DE TRANSLATION ? ')
+  240 FORMAT(' -- LES 3 COMPOSANTES DU VECTEUR DIRECTEUR DE L''AXE DE',
+     +       ' ROTATION ? ')
+  250 FORMAT(' -- COORDONNEES D''UN POINT DE L''AXE DE ROTATION ? ')
+  260 FORMAT(' -- ANGLE DE ROTATION ( EN DEGRES ) ? ')
+  270 FORMAT(' -- LES',I2,' VALEURS DE LA MATRICE DE TRANSFORMATION ',
+     +       '( LIGNE PAR LIGNE ) ? '/
+     +       ' **  A(NDIM,NDIM) * X + B(NDIM) ')
+  280 FORMAT(' -- LES',I2,' COMPOSANTES DE B ? ')
+  290 FORMAT(' -- INVERSION DES ELEMENTS (OUI-NON) ? ')
+  295 FORMAT(' -- PARAMETRE D''IMPRESSION ? ')
+  300 FORMAT(' -- LES',I2,' COEFFICIENTS DE LA DILATATION  ? ')
+  310 FORMAT(' -- LES',I2,' COORDONNEES DU POINT FIXE  ? ')
+  320 FORMAT(' -- VOULEZ VOUS UNE AUTRE TRANSFORMATION (OUI-NON) ? ')
+  330 FORMAT(' %% ERREUR MODNOW : 10 TRANSFORMATIONS AU MAXIMUM ',
+     +      /' ** CHANGEZ LA DIMENSION DE',A,' DANS MODNXX ! ')
+  340 FORMAT(' %% ERREUR MODNOW : 100 NUMEROS AU MAXIMUM ',
+     +      /' ** CHANGEZ LA DIMENSION DE',A,' DANS MODNXX ! ')
+  350 FORMAT(' %% ERREUR MODNOW : 10 NUMEROS AU MAXIMUM ',
+     +      /' ** CHANGEZ LA DIMENSION DE',A,' DANS MODNOW ! ')
+  360 FORMAT(' %% ERREUR MODNOW : TRANSFORMATION DE TYPE NON CONNU')
+C
+      IMPRIM = IINFO('I')
+      WRITE (IMPRIM,100)
+      INVER  = 0
+C
+C    AFFECTATIONS DES FICHIERS
+C    -------------------------
+   11 WRITE (IMPRIM,200)
+      CALL LIBCAR(NOMFIC)
+      NFNOPE = 10
+      CALL TRUNIT (NFNOPE)
+      CALL OUVRIR(NFNOPE,NOMFIC,'OLD,UNFORMATTED',0,IOSTAT)
+      IF (IOSTAT.NE.0) GOTO 11
+      CALL SDLEC2(M,NFNOPE,':XTB',IATAB2,LONG2,OUINON,NBTA1,NINOPE)
+C
+      WRITE (IMPRIM,210) NINOPE
+      CALL LIBCAR(NOMFIC)
+      CALL LIBENT(NINOPS)
+      NFNOPS = 11
+      CALL TRUNIT (NFNOPS)
+      CALL OUVRIS(NFNOPS,NOMFIC,'UNFORMATTED',0)
+C
+      NDIM = M(IATAB2)
+      CALL TUER(':XTB',M)
+C
+C    DONNEES POUR LES NUMEROS DE REFERENCE ET DE SOUS-DOMAINE
+C    --------------------------------------------------------
+      WRITE (IMPRIM,150)
+      CALL LIBENT(LREF)
+      IF ( LREF .GT. 100 )  THEN
+         NOMT = '  NNF  '
+         WRITE (IMPRIM,340) NOMT
+         STOP
+      ELSE IF ( LREF .GT. 0 ) THEN
+         DO 1 J=1,LREF
+            WRITE (IMPRIM,160)
+            CALL LIBENT(NNF(2*J-1))
+            CALL LIBENT(NNF(2*J))
+    1    CONTINUE
+      END IF
+C
+      WRITE (IMPRIM,170)
+      CALL LIBENT(LSD)
+      IF ( LSD .GT. 10 ) THEN
+         NOMT = ' NNDSD '
+         WRITE (IMPRIM,350) NOMT
+         STOP
+      ELSE IF ( LSD .GT. 0 ) THEN
+         DO 2 J=1,LSD
+            WRITE (IMPRIM,160)
+            CALL LIBENT(NNDSD(2*J-1))
+            CALL LIBENT(NNDSD(2*J))
+    2    CONTINUE
+      END IF
+C
+      ITRANS = 1
+   10 CONTINUE
+      WRITE (IMPRIM,110)
+      CALL LIBMAJ(NOMT)
+      ITY = - 100
+      IF ( NOMT(1:2) .EQ. 'ID'  .OR.  NOMT(1:1) .EQ. '0' ) ITY = 0
+      IF ( NOMT(1:2) .EQ. 'TR'  .OR.  NOMT(1:1) .EQ. '1' ) ITY = 1
+      IF ( NOMT(1:2) .EQ. 'SY'  .OR.  NOMT(1:1) .EQ. '2' ) ITY = 2
+      IF ( NOMT(1:2) .EQ. 'RO'  .OR.  NOMT(1:1) .EQ. '3' ) ITY = 3
+      IF ( NOMT(1:2) .EQ. 'DI'  .OR.  NOMT(1:1) .EQ. '4' ) ITY = 4
+      IF ( NOMT(1:2) .EQ. 'AU'  .OR.  NOMT(1:2) .EQ. '10' ) ITY = 10
+      IF (ITY.GE.0 .AND. ITY.LE.4) GO TO 15
+      IF (ITY.EQ.10) GO TO 15
+      GO TO 10
+   15 CONTINUE
+      ITYPE(ITRANS) = ITY
+C     ------  TRANSLATION  ------
+      IF ( ITY .EQ. 1 ) THEN
+         WRITE (IMPRIM,220) NDIM
+         IF ( NDIM .EQ. 3 ) THEN
+          CALL LECTU3(2,TRANS(1,ITRANS),TRANS(2,ITRANS),TRANS(3,ITRANS))
+         ELSE IF ( NDIM .EQ. 2 ) THEN
+            TRANS(3,ITRANS) = 0.
+            CALL LECTU2(2,TRANS(1,ITRANS),TRANS(2,ITRANS))
+         END IF
+C    ------  SYMETRIE  ------
+      ELSE IF ( ITY .EQ. 2 ) THEN
+         IF ( NDIM .EQ. 3 ) THEN
+            WRITE (IMPRIM,190)
+            CALL LECTU4(2,TRANS(1,ITRANS),TRANS(2,ITRANS),
+     +                 TRANS(3,ITRANS),TRANS(4,ITRANS))
+         ELSE IF ( NDIM .EQ. 2 ) THEN
+            WRITE (IMPRIM,140)
+         CALL LECTU3(2,TRANS(1,ITRANS),TRANS(2,ITRANS),TRANS(3,ITRANS))
+         END IF
+         INVER = -INVER + 1
+C     ------  ROTATION  ------
+      ELSE IF ( ITY .EQ. 3 ) THEN
+         IF ( NDIM .EQ. 3 ) THEN
+            WRITE (IMPRIM,240)
+          CALL LECTU3(2,TRANS(1,ITRANS),TRANS(2,ITRANS),TRANS(3,ITRANS))
+            WRITE (IMPRIM,250)
+          CALL LECTU3(2,TRANS(4,ITRANS),TRANS(5,ITRANS),TRANS(6,ITRANS))
+            WRITE (IMPRIM,260)
+            CALL LIBRSP(TRANS(7,ITRANS))
+         ELSE IF ( NDIM .EQ. 2 ) THEN
+            TRANS(1,ITRANS) = 0.
+            TRANS(2,ITRANS) = 0.
+            TRANS(3,ITRANS) = 1.
+            TRANS(6,ITRANS) = 0.
+            WRITE (IMPRIM,310) NDIM
+            CALL LECTU2(2,TRANS(4,ITRANS),TRANS(5,ITRANS))
+            WRITE (IMPRIM,260)
+            CALL LIBRSP(TRANS(7,ITRANS))
+         END IF
+C     ------  DILATATION  ------
+      ELSE IF ( ITY .EQ. 4 ) THEN
+         WRITE (IMPRIM,300) NDIM
+         IF ( NDIM .EQ. 3 ) THEN
+         CALL LECTU3(2,TRANS(1,ITRANS),TRANS(2,ITRANS),TRANS(3,ITRANS))
+            WRITE (IMPRIM,310) NDIM
+         CALL LECTU3(2,TRANS(4,ITRANS),TRANS(5,ITRANS),TRANS(6,ITRANS))
+         ELSE IF ( NDIM .EQ. 2 ) THEN
+            TRANS(3,ITRANS) = 0.
+            TRANS(6,ITRANS) = 0.
+            CALL LECTU2(2,TRANS(1,ITRANS),TRANS(2,ITRANS))
+            WRITE (IMPRIM,310) NDIM
+            CALL LECTU2(2,TRANS(4,ITRANS),TRANS(5,ITRANS))
+         END IF
+C     ------ TRANSFORMATION 3D-->3D  ------
+      ELSE IF ( ITY .EQ. 10 ) THEN
+          WRITE (IMPRIM,270) NDIM*NDIM
+          IF ( NDIM .EQ. 3 ) THEN
+      CALL LECTU3(2,TRANS(1,ITRANS),TRANS(2,ITRANS),TRANS(3,ITRANS))
+      CALL LECTU3(2,TRANS(4,ITRANS),TRANS(5,ITRANS),TRANS(6,ITRANS))
+      CALL LECTU3(2,TRANS(7,ITRANS),TRANS(8,ITRANS),TRANS(9,ITRANS))
+             WRITE (IMPRIM,280) NDIM
+      CALL LECTU3(2,TRANS(10,ITRANS),TRANS(11,ITRANS),TRANS(12,ITRANS))
+C     ------  TRANSFORMATION 2D-->2D  ------
+          ELSE IF ( NDIM .EQ. 2 ) THEN
+            TRANS(3,ITRANS) = 0.
+            TRANS(6,ITRANS) = 0.
+            TRANS(7,ITRANS) = 0.
+            TRANS(8,ITRANS) = 0.
+            TRANS(9,ITRANS) = 0.
+            TRANS(12,ITRANS) = 0.
+            CALL LECTU2(2,TRANS(1,ITRANS),TRANS(2,ITRANS))
+            CALL LECTU2(2,TRANS(4,ITRANS),TRANS(5,ITRANS))
+            WRITE (IMPRIM,280) NDIM
+            CALL LECTU2(2,TRANS(10,ITRANS),TRANS(11,ITRANS))
+         END IF
+    3    WRITE (IMPRIM,290)
+         CALL LIBMAJ(OUINON)
+         CALL REPONS(OUINON,ITEST,ISORT)
+         IF ( ISORT ) GO TO 3
+         INVER = 0
+         IF ( ITEST ) INVER = 1
+      ELSE IF ( ITY .NE. 0 ) THEN
+         WRITE (IMPRIM,360)
+         STOP
+      END IF
+C
+C    NOUVELLE TRANSFORMATION
+C    -----------------------
+    4 WRITE (IMPRIM,320)
+      CALL LIBMAJ(OUINON)
+      CALL REPONS(OUINON,ITEST,ISORT)
+      IF ( ISORT ) GO TO 4
+      IF ( .NOT. ITEST) GO TO 5
+      ITRANS = ITRANS + 1
+      IF (ITRANS .LE. 10) GO TO 10
+      NOMT = ' TRANS '
+      WRITE (IMPRIM,330) NOMT
+      ITRANS = ITRANS - 1
+    5 CONTINUE
+      WRITE (IMPRIM,295)
+      CALL LIBENT(IMPRE)
+      CALL BAVARD(IMPRE)
+      CALL MODNOP(M,NFNOPE,NINOPE,NFNOPS,NINOPS,ITRANS,ITYPE,
+     +            TRANS,INVER,LREF,NNF,LSD,NNDSD)
+      CLOSE(NFNOPE)
+      CLOSE(NFNOPS)
+      END

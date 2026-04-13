@@ -1,0 +1,7 @@
+      PROGRAM INFOXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('INFOXX')
+      CALL INITIS(M,LM,0,0)
+      CALL INFOSW(M)
+      END

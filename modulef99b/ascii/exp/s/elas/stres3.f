@@ -1,0 +1,230 @@
+      SUBROUTINE STRES3(XM,DM,NOEUD,NONEU,NC,NDLI,NDSM,NP,MP,NDLPNE,
+     +                   NOAPAE,NOPAGE,LPAGEE,NEL,IAPAGE,NOPTIO,
+     +                   NOAPAT,NOPAGT,LPAGET,NTH,IAPAGT,
+     +                   NFBE,NEBE,NBLOCE,MB3E,NDLEL,NTYBE,
+     +                   NFBT,NEBT,NBLOCT,MB3T,NDLTH,NTYBT,
+     +                   NTYSIG,SIGMAE,DSIGME,SIGMAS,DSIGMS)
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*
+C  BUT : CALCUL DES CONTRAINTES DANS LA BOUCLE SUR LES ELEMENTS
+C  ---
+C  LES PARAMETRES :
+C  ---------------
+C     REMARQUE  : POUR LES PARAMETRES DEDOUBLES ( EX NFBE,NFBT ...)
+C                 LE SECOND NE SERT QU EN TRAITEMENT THERMOELASTIQUE
+C   NOEUD   : NOMBRE DE NOEUDS DE L'ELEMENT COURANT
+C   NONEU   : LISTE DES NOEUDS
+C   NC      : NOMBRE DE COMPOSANTES DES CONTRAINTES
+C   NDLI    : NOMBRE TOTAL DE DEGRES DE LIBERTE DE L'ELEMENT COURANT
+C   NDSM    : NOMBRE DE SECONDS MEMBRES (CAS DE CHARGE)
+C   NP      : NOMBRE DE POINTS OU ON CALCULE LES CONTRAINTES
+C   MP      : TABLEAU DES NO LOCAUX DES D.L DANS L ORDRE CROISSANT
+C   NDLPNE  : POINTEUR SUR LE NO DU D.L AVANT CHAQUE NOEUD DE L ELEMENT
+C   NOAPAE(T)  : NUMERO PROBABLE DE LA PAGE CHERCHEE
+C   NOPAGE(T)  : NO DES PAGES DE LA M.S DE B ACTUELLEMENT EN M.C
+C   LPAGEE(T)  : NOMBRE DE MOTS D UNE PAGE
+C   NEL(TH)    : NOMBRE DE PAGES DE B ACTUELLEMENT EN M.C
+C   IAPAGE(T)  : ADRESSE DES NEL PAGES EN M.C
+C   NOPTIO     : OPTION DE CALCUL
+C   NFBE(T)    : FICHIER S.D. B  ( ELASTIQUE  PUIS THERMIQUE )
+C   NEBE(T)    : NOMBRE D ENREGISTREMENT LU
+C   NBLOCE(T)  : NOMBRE DE PAGES
+C   MB3E(T)    : POINTEUR SUR LE DERNIER D.L DE CHAQUE PAGE DECALE DE 1
+C   NDLEL(TH)  : POINTEUR ELASTIQUE  THERMIQUE
+C   NTYBE(T)   : TYPE DU TABLEAU BE(T)
+C   NTYSIG     : TYPE DU TABLEAU DES CONTRAINTES
+C   SIGMAE,DSIGME : CONTRAINTES ELEMENTAIRES EN ENTREE
+C   SIGMAS,DSIGMS : CONTRAINTES PAR ELEMENT EN SORTIE
+C +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PROGRAMMEUR : MARINA VIDRASCU         ** INRIA **  1982
+C ......................................................................
+      DOUBLE PRECISION DM,DSIGME,DSIGMS
+      DIMENSION XM(*),DM(*),NONEU(*),MP(*),NDLPNE(*),SIGMAE(*),
+     +         DSIGME(*),SIGMAS(NDSM,NC,*),DSIGMS(NDSM,NC,*),
+     +         MB3E(*),MB3T(*),NOPAGE(*),NOPAGT(*),IAPAGE(*),IAPAGT(*),
+     +         NDLEL(*),NDLTH(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/COMNDL/NDL12(6)
+  100 FORMAT(1X,131('%')/,5X,'ERREUR:LE TYPE DE B EST:',I3,' CELUI',
+     +      ' DES CONTRAINTES:',I3/1X,131('%'))
+C
+      IF(NTYBE.NE.NTYSIG) GO TO 14
+C
+C  -----    INITIALISATIONS       ----
+C
+       IGRAND = 0
+C
+C  CALCUL DES POINTEURS SUR LE DL QUI PRECEDE CHAQUE NOEUD
+C  -----       ON CHARGE LE POINTEUR ELASTIQUE       -----
+      CALL TRTATA(NDLEL,NDL12,6)
+      JJ     = 0
+      DO 1  J=1,NOEUD
+         NDLPNE(J) = JJ
+         JNUM      = NONEU(J)
+         JJ        = JJ + NDL(JNUM+1)-NDL(JNUM)
+    1 CONTINUE
+      NDLPNE(NOEUD+1) = JJ
+C
+C  CALCUL DE MP(I) ADRESSE DS NUMEROTATION LOCALE DU I EME NOEUD
+C  PAR ORDRE CROISSANT
+C
+C   EXEMPLE : NONEU 15 7 13  MP(1)=2 MP(2)=3 MP(3)=1
+      CALL RACRNO(NOEUD,NONEU,MP)
+C
+      IF(NTYSIG.EQ.5) GO TO 8
+C
+C     SIMPLE PRECISION
+C     ----------------
+      DO 3 I=1,NOEUD
+         J1 = MP(I)
+         I1 = NDL(NONEU(J1)) + 1
+         I2 = NDL(NONEU(J1)+1)
+         NN = NDLPNE(J1)
+         DO 3 J=I1,I2
+            NN = NN + 1
+            CALL NUPAGE(XM,NBLOCE,MB3E,NEL,NOPAGE,IAPAGE,LPAGEE,NFBE,
+     +                  NEBE,IGRAND,J,NOAPAE,NPMC,IB,LDECAL)
+            IB = IB - 1 + (LDECAL-1)*NDSM
+            DO 3 K=1,NC
+            DO 3 KK=1,NP
+            DO 3 NDC=1,NDSM
+               KNKK = K + NC*(NN-1) + NC*NDLI*(KK-1)
+               SIGMAS(NDC,K,KK) = SIGMAS(NDC,K,KK) + SIGMAE(KNKK)
+     +                           *XM(IB+NDC)
+    3 CONTINUE
+C
+C  ----   CONTRAINTES INITIALES  ----
+C
+      IF ( NOPTIO .EQ. 0 ) RETURN
+      IF ( NOPTIO .NE. 3  .AND.  NOPTIO .NE. 4 ) GO TO 5
+      DO 4 K=1,NC
+         DO 4 KK=1,NP
+            DO 4 NDC=1,NDSM
+               IND = KNKK + NDC + NDSM*(K-1) + NDSM*NC*(KK-1)
+               SIGMAS(NDC,K,KK) = SIGMAS(NDC,K,KK) + SIGMAE(IND)
+    4 CONTINUE
+      KNKK  = IND
+    5 CONTINUE
+C
+C   ----  CONTRAINTES THERMIQUES  ----
+C
+      IF ( NOPTIO .NE. 2  .AND.  NOPTIO .NE. 3 ) RETURN
+C
+       IGRAND = 0
+C
+C  CALCUL DES POINTEURS SUR LE DL QUI PRECEDE CHAQUE NOEUD
+C  -----       ON CHARGE LE POINTEUR THERMIQUE       -----
+      CALL TRTATA(NDLTH,NDL12,6)
+      JJ     = 0
+      DO 6 J=1,NOEUD
+         NDLPNE(J) = JJ
+         JNUM      = NONEU(J)
+         JJ        = JJ + NDL(JNUM+1)-NDL(JNUM)
+    6 CONTINUE
+      NDLPNE(NOEUD+1) = JJ
+C
+C  CALCUL DE MP(I) ADRESSE DS NUMEROTATION LOCALE DU I EME NOEUD
+C  PAR ORDRE CROISSANT
+C
+C   EXEMPLE : NONEU 15 7 13  MP(1)=2 MP(2)=3 MP(3)=1
+      CALL RACRNO(NOEUD,NONEU,MP)
+      NDIM  = ( NC + 1 ) / 2
+      NDLIT = NDLI / NDIM
+      DO 7 I=1,NOEUD
+         J1 = MP(I)
+         I1 = NDL(NONEU(J1)) + 1
+         I2 = NDL(NONEU(J1)+1)
+         NN = NDLPNE(J1)
+         DO 7 J=I1,I2
+            NN = NN + 1
+            CALL NUPAGE(XM,NBLOCT,MB3T,NTH,NOPAGT,IAPAGT,LPAGET,NFBT,
+     +                  NEBT,IGRAND,J,NOAPAT,NPMC,IB,LDECAL)
+            IB = IB - 1 + (LDECAL-1)*NDSM
+            DO 7 K=1,NC
+            DO 7 KK=1,NP
+            DO 7 NDC=1,NDSM
+               IND = KNKK + K + NC*(NN-1) + NC*NDLIT*(KK-1)
+               SIGMAS(NDC,K,KK) = SIGMAS(NDC,K,KK) + SIGMAE(IND)
+     +                           *XM(IB+NDC)
+    7 CONTINUE
+      RETURN
+    8 CONTINUE
+C
+C     DOUBLE PRECISION
+C     ----------------
+      DO 9 I=1,NOEUD
+         J1 = MP(I)
+         I1 = NDL(NONEU(J1))+1
+         I2 = NDL(NONEU(J1)+1)
+         NN = NDLPNE(J1)
+         DO 9 J=I1,I2
+            NN = NN + 1
+            CALL NUPAGE(DM,NBLOCE,MB3E,NEL,NOPAGE,IAPAGE,LPAGEE,NFBE,
+     +                  NEBE,IGRAND,J,NOAPAE,NPMC,IB,LDECAL)
+            IB = (IB-1)/2 + (LDECAL-1)*NDSM
+            DO 9 K=1,NC
+            DO 9 KK=1,NP
+            DO 9 NDC=1,NDSM
+               KNKK = K + NC*(NN-1) + NC*NDLI*(KK-1)
+               DSIGMS(NDC,K,KK) = DSIGMS(NDC,K,KK) + DSIGME(KNKK)
+     +                          *DM(IB+NDC)
+    9 CONTINUE
+C
+C  ----   CONTRAINTES INITIALES  ----
+C
+      IF ( NOPTIO .EQ. 0 ) RETURN
+      IF ( NOPTIO .NE. 3  .AND.  NOPTIO .NE. 4 ) GO TO 11
+      DO 10 K=1,NC
+         DO 10 KK=1,NP
+            DO 10 NDC=1,NDSM
+               IND = KNKK + NDC + NDSM*(K-1) + NDSM*NC*(KK-1)
+               DSIGMS(NDC,K,KK) = DSIGMS(NDC,K,KK) + DSIGME(IND)
+   10 CONTINUE
+      KNKK  = IND
+   11 CONTINUE
+C
+C   ----  CONTRAINTES THERMIQUES  ----
+C
+      IF ( NOPTIO .NE. 2  .AND.  NOPTIO .NE. 3 ) RETURN
+C
+       IGRAND = 0
+C
+C  CALCUL DES POINTEURS SUR LE DL QUI PRECEDE CHAQUE NOEUD
+C  -----       ON CHARGE LE POINTEUR THERMIQUE       -----
+      CALL TRTATA(NDLTH,NDL12,6)
+      JJ     = 0
+      DO 12  J=1,NOEUD
+         NDLPNE(J) = JJ
+         JNUM      = NONEU(J)
+         JJ        = JJ + NDL(JNUM+1)-NDL(JNUM)
+   12 CONTINUE
+      NDLPNE(NOEUD+1) = JJ
+C
+C  CALCUL DE MP(I) ADRESSE DS NUMEROTATION LOCALE DU I EME NOEUD
+C  PAR ORDRE CROISSANT
+C
+C   EXEMPLE : NONEU 15 7 13  MP(1)=2 MP(2)=3 MP(3)=1
+      CALL RACRNO(NOEUD,NONEU,MP)
+      NDIM = ( NC + 1 ) / 2
+      NDLIT = NDLI / NDIM
+      DO 13 I=1,NOEUD
+         J1 = MP(I)
+         I1 = NDL(NONEU(J1)) + 1
+         I2 = NDL(NONEU(J1)+1)
+         NN = NDLPNE(J1)
+         DO 13 J=I1,I2
+            NN = NN + 1
+            CALL NUPAGE(XM,NBLOCT,MB3T,NTH,NOPAGT,IAPAGT,LPAGET,NFBT,
+     +                  NEBT,IGRAND,J,NOAPAT,NPMC,IB,LDECAL)
+            IB = IB - 1 + (LDECAL-1)*NDSM
+            DO 13 K=1,NC
+            DO 13 KK=1,NP
+            DO 13 NDC=1,NDSM
+               IND = KNKK + K + NC*(NN-1) + NC*NDLIT*(KK-1)
+               DSIGMS(NDC,K,KK) = DSIGMS(NDC,K,KK) + DSIGME(IND)
+     +                           *XM(IB+NDC)
+   13 CONTINUE
+      RETURN
+C
+   14 WRITE (IMPRIM,100) NTYBE,NTYSIG
+      STOP
+      END

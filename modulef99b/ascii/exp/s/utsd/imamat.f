@@ -1,0 +1,186 @@
+      SUBROUTINE IMAMAT(M,NFAMAT,NIAMAT,IMPR)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :  IMRESSION DES TABLEAUX DE LA SD AMAT , CROISSANTE AVEC IMPR
+C  ---    FICHIER NFAMAT ( OU MC SI 0 ) , NIVEAU NIAMAT
+C  ...................................................................
+      DIMENSION M(*),NZAMAT(22)
+      COMMON/ALAMAT/NEAMAT,NAMAT0,IAMAT0,LMAT0,NAMAT1,IAMAT1,LMAT1,
+     + NAMAT2,IAMAT2,LMAT2,NAMAT3,IAMAT3,LMAT3,NAMAT4,IAMAT4,LMAT4,
+     + NAMAT5,IAMAT5,LMAT5,NAMAT6,IAMAT6,LMAT6
+      EQUIVALENCE (NEAMAT,NZAMAT(1))
+  110 FORMAT(/' TABLEAU  A M A T 2 '/1X,18('-')/
+     + ' ORDRE DE LA MATRICE                         (NTDL) : ',I6/
+     + ' TYPE DE LA MATRICE                         (NTYTA) : ',I6/
+     + ' NOMBRE DE COEFFICIENTS NON NULS           (NTCOEF) : ',I6/
+     + ' NOMBRE DE MOTS EN M.C. NECESSAIRES        (NMOA56) : ',I6/
+     + ' NOMBRE DE PAGES DE LA MATRICE              (NPAGE) : ',I6/
+     + ' CODE DE STOCKAGE DE LA MATRICE            (NCODSA) : ',I6/
+     + ' NOMBRE DE D.L. EN CHAQUE NOEUD                (ND) : ',I6/
+     + ' NOMBRE DE NOEUDS                             (NOE) : ',I6/
+     + ' NOMBRE DE MATRICES ASSEMBLEES ET STOCKEES (NMASMS) : ',I6)
+  111 FORMAT(/' TABLE  A M A T 2 '/1X,16('-')/
+     + ' SIZE OF THE MATRIX                        (NTDL) : ',I6/
+     + ' TYPE OF IT                               (NTYTA) : ',I6/
+     + ' NUMBER OF NON ZERO COEFFICIENTS         (NTCOEF) : ',I6/
+     + ' NUMBER OF NECESSARY WORDS IN THE CORE   (NMOA56) : ',I6/
+     + ' NUMBER OF PAGES OF THE MATRIX            (NPAGE) : ',I6/
+     + ' STORAGE OPTION                          (NCODSA) : ',I6/
+     + ' NUMBER OF D.O.F. IN EACH NODE               (ND) : ',I6/
+     + ' NUMBER OF NODES                            (NOE) : ',I6/
+     + ' NUMBER OF ASSEMBLED AND STORED MATRICES (NMASMS) : ',I6)
+  115 FORMAT(' MATRICE NON FACTORISEE                  (NFACTO) : ',I6)
+  125 FORMAT(' UNFACTORIZED MATRIX                     (NFACTO) : ',I6)
+  116 FORMAT(' MATRICE FACTORISEE PAR CHOLESKY         (NFACTO) : ',I6)
+  126 FORMAT(' FACTORIZED MATRIX IN CHOLESKY TYPE      (NFACTO) : ',I6)
+  117 FORMAT(' MATRICE FACTORISEE PAR CROUT            (NFACTO) : ',I6)
+  127 FORMAT(' FACTORIZED MATRIX IN CROUT TYPE         (NFACTO) : ',I6)
+  120 FORMAT(/' TABLEAU  A M A T 3 '/1X,18('-')/
+     +       2X,'POINTEUR DE LA DERNIERE LIGNE DE CHAQUE PAGE'/)
+  121 FORMAT(/' TABLE A M A T 3 '/1X,16('-')/
+     +       2X,'POINTER ON THE LAST ROW OF EACH PAGE'/)
+  130 FORMAT(/' TABLEAU  A M A T 4 '/1X,18('-')/
+     +       2X,'POINTEUR DES COEFFICIENTS DIAGONAUX'/)
+  131 FORMAT(/' TABLE A M A T 4 '/1X,16('-')/
+     +       2X,'POINTER ON DIAGONAL COEFFICIENTS'/)
+  140 FORMAT(/' TABLEAU  A M A T 5 '/1X,18('-')/
+     +       2X,'NUMERO DE COLONNE DES COEFFICIENTS NON NULS'/)
+  141 FORMAT(/' TABLE A M A T 5 '/1X,16('-')/
+     +       2X,'NUMBER OF THE COLUMN OF NON ZERO COEFFICIENTS'/)
+  180 FORMAT(/' LA MATRICE EST DIAGONALE : PAS DE TABLEAU AMAT5'/)
+  181 FORMAT(/' MATRIX IS DIAGONAL : NO TABLE AMAT5'/)
+  150 FORMAT(/' TABLEAU  A M A T 6 '/1X,18('-')/
+     +       2X,'LES COEFFICIENTS NON NULS DE LA MATRICE'/)
+  151 FORMAT(/' TABLE A M A T 6 '/1X,16('-')/
+     +       2X,'NON ZERO COEFFICIENTS OF THE MATRIX'/)
+  200 FORMAT(/' NFAMAT < 0 : STOP ')
+C
+      IMPRIM = IINFO('I')
+      IF ( NFAMAT .LT. 0 ) THEN
+         WRITE (IMPRIM,200)
+         RETURN
+      END IF
+      IMPR1 = IABS(IMPR)
+      IF(IMPR1.LE.0) RETURN
+      ILANG  = IINFO('LANGUE')
+C
+C    RESTAURATION DE LA S.D.E. AMAT
+C    ------------------------------
+      CALL SDREST(M,'AMAT',NFAMAT,NIAMAT,NZAMAT,22,NCAMAT,ICAMAT)
+      NTY   = M(IAMAT2+1)
+      NPAGE = M(IAMAT2+4)
+      IF ( NPAGE .GT. 1 ) GOTO 15
+      IF ( NFAMAT .GT. 0  .AND.  M(IAMAT2+8) .GT. 0 )
+     +         READ(NFAMAT) LE,(M(IAMAT6-1+I),I=1,LE)
+C
+C    IMPRESSION DES 2 PREMIERS TABLEAUX
+C    ----------------------------------
+   15 IF(IMPR1.GE.2) CALL IMTA01(M,M(IAMAT0),M(IAMAT1),IMPR1)
+C
+C    TABLEAU AMAT2
+C    -------------
+      CALL TYPMOT(M(IAMAT2+1),NBREMO)
+      IF ( ILANG.EQ.1 ) THEN
+         IAMA21=IAMAT2+1
+         WRITE (IMPRIM,111) M(IAMAT2),M(IAMA21),(M(IAMAT2+I),I=2,8)
+         NFACTO = M( IAMAT2+9 )
+         IF ( NFACTO .EQ. 0 ) WRITE (IMPRIM,125) NFACTO
+         IF ( NFACTO .EQ. 1 ) WRITE (IMPRIM,126) NFACTO
+         IF ( NFACTO .EQ. 2 ) WRITE (IMPRIM,127) NFACTO
+      ELSE
+         IAMA21=IAMAT2+1
+         WRITE (IMPRIM,110) M(IAMAT2),M(IAMA21),(M(IAMAT2+I),I=2,8)
+         NFACTO = M( IAMAT2+9 )
+         IF ( NFACTO .EQ. 0 ) WRITE (IMPRIM,115) NFACTO
+         IF ( NFACTO .EQ. 1 ) WRITE (IMPRIM,116) NFACTO
+         IF ( NFACTO .EQ. 2 ) WRITE (IMPRIM,117) NFACTO
+      END IF
+C
+C    TABLEAU AMAT3
+C    -------------
+      IF(IMPR1.LE.2) RETURN
+      LE = M(IAMAT2+4)+1
+      IF ( ILANG.EQ.1 ) THEN
+         WRITE (IMPRIM,121)
+      ELSE
+         WRITE (IMPRIM,120)
+      END IF
+      CALL IMPRIA('    ',1,1,LE,M(IAMAT3),M(IAMAT3),M(IAMAT3),M(IAMAT3))
+C
+C    TABLEAU AMAT4
+C    -------------
+      NTDL   = M(IAMAT2)
+      NCODST = M(IAMAT2+5)
+      IF ( NCODST.EQ. 0) THEN
+C        MATRICE DIAGONALE
+         NLIG = 1
+      ELSE IF (NCODST .LT. -1) THEN
+         NLIG = -NCODST
+      ELSE
+         NLIG = NTDL
+      END IF
+      IF ( ILANG.EQ.1 ) THEN
+         WRITE (IMPRIM,131)
+      ELSE
+         WRITE (IMPRIM,130)
+      END IF
+      CALL IMPRIA('    ',1,1,NLIG+1,M(IAMAT4),M(IAMAT4),M(IAMAT4),
+     &             M(IAMAT4))
+C
+C    TABLEAU  AMAT5
+C    --------------
+      IF(IMPR1 .LE. 4 )  RETURN
+      IF(NCODST.EQ.0) GO TO 22
+      IF ( NPAGE .GT. 1 ) GOTO 50
+       IPAS = 1
+      LE = M(IAMAT4+NLIG)
+      IF(IMPR1.LT.10) LE = MIN(LE,48)
+      IF ( ILANG.EQ.1 ) THEN
+         WRITE (IMPRIM,141)
+      ELSE
+         WRITE (IMPRIM,140)
+      END IF
+      CALL IMPRIA('    ',1,1,LE,M(IAMAT5),M(IAMAT5),M(IAMAT5),M(IAMAT5))
+      GO TO 23
+C
+   22 IF ( ILANG.EQ.1 ) THEN
+         WRITE (IMPRIM,181)
+      ELSE
+         WRITE (IMPRIM,180)
+      END IF
+C
+C    TABLEAU AMAT6
+C    -------------
+   23 IF(IMPR1 .LE. 4 .OR. M(IAMAT2+8).EQ.0) RETURN
+  164 LE = NLIG
+      IF(IMPR1 .LT. 10) LE = MIN(10,NLIG)
+      IF(NCODST .EQ. 0)  GO TO 24
+      IF ( ILANG.EQ.1 ) THEN
+         WRITE (IMPRIM,151)
+      ELSE
+         WRITE (IMPRIM,150)
+      END IF
+      DO 10 I=1,LE
+         J1=M(IAMAT4+I-1)+1
+         J2=M(IAMAT4+I)
+         CALL IMAMA1(NTY,I,J1,J2,M(IAMAT5),M(IAMAT6),M(IAMAT6))
+   10 CONTINUE
+      IPAS = IPAS+1
+      IF(IPAS .LE. M(IAMAT2+8).AND. NFAMAT.GT.0) THEN
+        READ(NFAMAT) LE,(M(IAMAT6+I-1),I=1,LE)
+        GO TO 164
+      ELSE
+        RETURN
+      END IF
+   24 CALL IMAMA2(NTY,LE,M(IAMAT6),M(IAMAT6))
+      RETURN
+C
+C    AMAT SUR FICHIER SEQUENTIEL EN PLUSIEURS PAGES
+C    ----------------------------------------------
+   50 LE = NTDL
+      IF ( IMPR1 .LT. 9 ) LE=10
+      DO 90 I = 1,LE
+         READ(NFAMAT) J1,(M(IAMAT5+JK-1),JK=1,J1),
+     +                J2,(M(IAMAT6+JK-1),JK=1,J2)
+         CALL IMAMA1(NTY,I,1,J1,M(IAMAT5),M(IAMAT6),M(IAMAT6))
+   90 CONTINUE
+      END

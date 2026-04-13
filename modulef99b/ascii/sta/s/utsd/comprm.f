@@ -1,0 +1,114 @@
+      SUBROUTINE COMPRM(M,NIMAIE,NFMAIE,NIMAIS,NFMAIS,NELE)
+C **********************************************************************
+C    BUT : COMPRESSER UNE S.D MAIO DONT LES NOEUDS ET LES POINTS NE
+C          COINCIDENT PAS (NCOPNP = 0) EN UNE S.D MAIO DONT NCOPNP = 1
+C **********************************************************************
+C    EN ENTREE :
+C    NIMAIE,NFMAIE : NIVEAU ET ETIQUETTE DE LA S.D D'ENTREE
+C    NIMAIS,NFMAIS : NIVEAU ET ETIQUETTE DE LA S.D DE SORTIE
+C                M : SUPER TABLEAU DE TRAVAIL
+C    EN SORTIE
+C      NELE        : TABLEAU CONTENANT LES INFORMATIONS SUR LE TYPE
+C                    DES ELEMENTS : NOMBRE DE TRIANGLES , DE QUADRANGLES
+C                    ,ETC ....
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C    PROGRAMMEUR : B.MULLER INRIA JUILLET 87
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*4 CHAR4,NOMT
+      DIMENSION M(*),NZMAIL(67),NELE(9)
+  100 FORMAT('  %% ERREUR COMPR1 : TAILLE MEMOIRE INSUFFISANTE ')
+  101 FORMAT('  %% ERREUR COMPR1 : LE CAS NTALIR > 1 N''EST PAS PREVU')
+C
+C     RESTITUTION DE LA S.D.E ET RECOPIE DES 20 PREMIERS TABLEAUX DANS L
+C     S.D.S
+C
+      DO 10 I=1,9
+         NELE(I) = 0
+   10 CONTINUE
+      CALL SDREST(M,'MAIL',NFMAIE,NIMAIE,NZMAIL,67,NCMAIE,ICMAIE)
+      NCOPNP = M(NZMAIL(9) + 7)
+      IF (NCOPNP .EQ. 1) THEN
+C  IL NI A RIEN A FAIRE
+       CALL COPISD(M,'MAIL',21,NIMAIE,NCMAIE,ICMAIE,NIMAIS,NCMAIS,
+     +            ICMAIS)
+       CALL SDSAUV(M,'MAIL',NFMAIS,NIMAIS,NZMAIL,19,NCMAIS,ICMAIS,NMOSD)
+       RETURN
+      ENDIF
+      CALL COPISD(M,'MAIL',21,NIMAIE,NCMAIE,ICMAIE,NIMAIS,NCMAIS,ICMAIS)
+      IAMALE = NZMAIL(66)
+C
+C     INITIALISATION DE LA S.D.S
+C
+      CALL INICSD(M,'MAIL',NIMAIS,NZMAIL,66,NCMAIS,ICMAIS)
+C     MODIFICATION DU TABLEAU 2 ET  3 DE LA S.D.S
+      IAMA2S  = NZMAIL(9)
+      IAMA3S  = NZMAIL(12)
+      M(IAMA2S + 7) = 1
+      M(IAMA3S + 1) = M(IAMA3S + 2)
+C
+C     RECOPIE ET MODIFICATION DU TABLEAU MAIL
+C
+      CALL MAXTAM(M,IA,LMAX)
+      NOMT = CHAR4(NZMAIL(65))
+      CALL READRE(1,NOMT,IAMALS,LMAX,M,NRET)
+      NZMAIL(66) = IAMALS
+      INDICE  = 0
+      INDICS  = 0
+      NE = M(IAMA3S)
+      NCACAR =M(NZMAIL(9) + 6)
+      DO 20 J = 1 , NE
+        IPOSE = IAMALE + INDICE
+        IPOSS = IAMALS + INDICS
+        M(IPOSS) = M(IPOSE)
+        M(IPOSS + 1) = M(IPOSE + 1)
+C
+C        NTYT = M(IPOSE + 1) TYPE DE L'ELEMENT POINTE SUR MAIC SON
+C           ADRESSE ET NZMAIL(39)
+C
+        NTYT = M(IPOSE + 1)
+        NCGE = M(NZMAIL(39) + NTYT - 1 )
+        NELE( NCGE ) = NELE( NCGE ) + 1
+        NMAE = M(IPOSE + 2)
+        M(IPOSS + 2) = M(IPOSE + 2)
+        M(IPOSS + 3) = M(IPOSE + 3)
+        M(IPOSS + 4) = M(IPOSE + 4)
+C
+C     TEST SUR NTALIR
+C
+        IF (M(IPOSS + 4) .GT. 1) THEN
+           WRITE(IMPRIM,101)
+           STOP
+        ENDIF
+        IF (NCACAR .EQ.0) THEN
+          NBNOEU = M(IPOSE + 5)
+          IAPOIN = IPOSE + 6 + NBNOEU
+          I11 = 5
+        ELSE
+          M(IPOSS + 5) = M(IPOSE + 5)
+          NBNOEU = M(IPOSE + 6)
+          IAPOIN = IPOSE + 7 + NBNOEU
+          I11 = 6
+        ENDIF
+        NBPOIN = M(IAPOIN)
+        M(IPOSS + I11) = NBPOIN
+        DO 30  K = 1 , NBPOIN
+   30     M(IPOSS + I11 + K) = M(IAPOIN + K)
+        INDICE = INDICE + I11 + 1 + NBNOEU + NBPOIN
+        INDICS = INDICS + I11 + NBPOIN
+        IF ( NMAE .NE. 0) THEN
+          DO 40 K = 1 , NMAE
+   40       M(IAMALS + INDICS +K ) = M(IAMALE + INDICE + K)
+          INDICS = INDICS + NMAE + 1
+          INDICE = INDICE + NMAE + 1
+        ENDIF
+        IF (INDICS .GT. LMAX) THEN
+           IMPRIM = IINFO('I')
+           WRITE(IMPRIM,100)
+           CALL ARRET(87)
+        ENDIF
+   20 CONTINUE
+      NZMAIL(67) = INDICS
+      M(IAMA2S + 10) = INDICS
+      CALL READRE(1,NOMT,IAMAIS,INDICS,M,NRET)
+      CALL SDSAUV(M,'MAIL',NFMAIS,NIMAIS,NZMAIL,67,NCMAIS,ICMAIS,NMOSD)
+      END

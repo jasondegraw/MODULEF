@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.2 Programming</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.2 Programming">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html612 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html616 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html618 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html620 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html621 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node16.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node16.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node16.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html619 HREF="node17.html">2 Function interpreter</A>
+<B>Up: </B> <A NAME=tex2html617 HREF="node14.html">1 Free format</A>
+<B> Prev: </B> <A NAME=tex2html613 HREF="node15.html">1.1 Utilization</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04120000000000000000>1.2 Programming</A></H1>
+
+<A NAME=978>&#160;</A>
+<P>
+<P>
+<P>
+A program can read a scalar, an array, or initiate a command.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04121000000000000000>1.2.1 Reading a scalar</A></H2>
+
+<A NAME=980>&#160;</A>
+<A NAME=981>&#160;</A>
+<P>
+<P>
+<P>
+There are several utilities at the programmer's disposal, depending on the type
+of input data.
+These utilities are described in 
+ figure <A HREF="node16.html#part2libfl">1.1</A>.
+<P>
+<P><A NAME=1032>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img13.gif">
+<BR><STRONG>Figure 1.1:</STRONG> The free format utilities<A NAME=part2libfl>&#160;</A><BR>
+<P>
+<P>
+For example, the instruction:
+<P>
+<blockquote> CALL LIBENT(N)
+</blockquote>
+<P>
+reads the integer, N, in free format.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04122000000000000000>1.2.2 Reading an array</A></H2>
+<P>
+<P>
+<P>
+In order to read an array, it suffices to perform a loop.
+An array  of 10 reals is read in the example below:
+<P>
+<blockquote>       REAL T(10)
+<P>
+      ...
+<P>
+      DO 100 I = 1, 10
+<P>
+      CALL LIBRSP(T(I))
+<P>
+100   CONTINUE
+</blockquote>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04123000000000000000>1.2.3 Initiating a command</A></H2>
+<P>
+<A NAME=part2liblibset>&#160;</A>
+<P>
+<P>
+<P>
+Instead of activating  commands via the input data
+(section <A HREF="node15.html#part2libcom">1.1.5</A>),
+it is possible to activate them using a program, by means of utility
+<b> LIBSET</b>.
+<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Utility <b> LIBCOM</b>, corresponding to the old commands, 
+is not documented here.)</I></FONT>
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+The <b> notation</b> used for the utilities below</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+is the usual notation (see  Appendix <A HREF="node54.html#notations">A</A>).</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04123100000000000000> Utility LIBSET</A></H3>
+<P>
+<P>
+<P>
+<blockquote> SUBROUTINE LIBSET(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img14.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img15.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img16.gif">
+)
+<P>
+CHARACTER*(*) COM
+<P>
+INTEGER N, ICODE
+<P>
+</blockquote>
+<P>
+This utility activates a command, <b> COM</b>, which has a numeric argument N (if it exists).
+The list of commands available is found in             
+section <A HREF="node15.html#part2libcom">1.1.5</A>.
+On exit, ICODE=0 if no error occurred.
+<P>
+For example:  <BR>
+<P>
+
+C     COMMANDS WITHOUT NUMERIC ARGUMENT: <BR>
+<P>
+       CALL LIBSET('ADRESSAGE', 0, ICODE) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img17.gif"> <b> !ADRESSAGE</b>
+<P>
+       CALL LIBSET('ECRIRE *',  0, ICODE) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img17.gif"> <b> !ECRIRE <b>*</b></b>
+<P>
+C     COMMAND WITH NUMERIC ARGUMENT:<BR>
+<P>
+       CALL LIBSET('BAVARDAGE', 5, ICODE) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img17.gif"> <b> !BAVARDAGE 5</b>
+
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html612 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html616 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html618 HREF="node17.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html620 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html621 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node16.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node16.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node16.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html619 HREF="node17.html">2 Function interpreter</A>
+<B>Up: </B> <A NAME=tex2html617 HREF="node14.html">1 Free format</A>
+<B> Prev: </B> <A NAME=tex2html613 HREF="node15.html">1.1 Utilization</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

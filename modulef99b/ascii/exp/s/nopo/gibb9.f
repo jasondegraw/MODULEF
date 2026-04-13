@@ -1,0 +1,112 @@
+      SUBROUTINE GIBB9(M,NOE,SND,NUM,IVOIS,MUNE,IRENU,ILVL2,NDEG,
+     +IPFA,ISTP,IVLS,ISTKA,ISTKB,ISTKC,ISTKD,NFLG,IBW2,IPF2,IS
+     +DIR)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :  RENUMEROTE LES NOEUDS SUIVANT LA STRUCTURE DE NIVEAU LVL2
+C  ---
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C  NOE  : NOMBRE DE NOEUDS.
+C  SND  : EXTREMITE DE PSEUDO-DIAMETRE DE PLUS BAS DEGRE TROUVEE DANS GI
+C  NVOI,MUNE : DEJA VUS.
+C  LVL2 : STRUCTURE DE NIVEAU TROUVEE DANS GIBB8.
+C  NDEG : TABLEAU DES DEGRES.
+C  PARAMETRES DE SORTIE :
+C  --------------------
+C  RENU : TABLEAU CONTENANT LES NOUVEAUX NUMEROS DES NOEUDS.
+C  IBW2 : LA NOUVELLE LARGEUR DE BANDE.
+C  IPF2 : LE NOUVEAU PROFIL.
+C  ...................................................................
+      INTEGER STKA,STKB,STKC,STKD,XA,XB,XC,XD,RENU,TEST,SND,CX
+      DIMENSION M(*),IVOIS(*),MUNE(NOE+1),IRENU(NOE+1),ILVL2(NOE),
+     +        NDEG(NOE),IPFA(NOE+1),ISTP(NOE+1),IVLS(NOE+1),
+     +        ISTKA(NOE+1),ISTKB(NOE+1),ISTKC(NOE+1),ISTKD(NOE+1)
+      COMMON/GIBBCC/ IDPTH,IDEG,XC1
+C
+      DO 10 I=1,NOE
+         IPFA(I) = 0
+   10 CONTINUE
+      NSTPT = 1
+      DO 30 I=1,IDPTH
+         ISTP(I) = NSTPT
+         DO 20 J=1,NOE
+            IF ( ILVL2(J) .NE. I ) GO TO 20
+            IVLS(NSTPT) = J
+            NSTPT = NSTPT+1
+   20    CONTINUE
+   30 CONTINUE
+      ISTP(IDPTH+1) = NSTPT
+      LVLN = 0
+      IF(NFLG.LT.0) LVLN = IDPTH+1
+      XC = 1
+      ISTKC(XC) = SND
+   40 CX = 1
+      XD = 0
+      LVLN = LVLN+NFLG
+      LST = ISTP(LVLN)
+      LND = ISTP(LVLN+1)-1
+   50 IPRO = ISTKC(CX)
+      IRENU(IPRO) = NUM
+      NUM = NUM+ISDIR
+      XA = 0
+      XB = 0
+      MU1 = MUNE(IPRO)
+      MU2 = MUNE(IPRO+1)-1
+      DO 80 J=MU1,MU2
+         TEST = IVOIS(J)
+         INX = IRENU(TEST)
+         IF(INX.EQ.0) GO TO 60
+         IF(INX.LT.0)GO TO  80
+         NBW = (IRENU(IPRO)-INX)*ISDIR+1
+         IF(ISDIR.GT.0) INX = IRENU(IPRO)
+         IF( IPFA(INX) .LT. NBW ) IPFA(INX) = NBW
+         GO TO 80
+   60    IRENU(TEST) = -1
+         IF(ILVL2(TEST).EQ.ILVL2(IPRO)) GO TO 70
+         XB = XB+1
+         ISTKB(XB) = TEST
+         GO TO 80
+   70    XA = XA+1
+         ISTKA(XA) = TEST
+   80 CONTINUE
+      IF(XA.EQ.0)GO TO 100
+      IF(XA.EQ.1)GO TO 90
+      CALL GIBB5(ISTKC,ISTKA,XC,XA,NDEG)
+      GO TO 100
+   90 XC = XC+1
+      ISTKC(XC) = ISTKA(XA)
+  100 IF(XB.EQ.0) GO TO 120
+      IF(XB.EQ.1)GO TO 110
+      CALL GIBB5(ISTKD,ISTKB,XD,XB,NDEG)
+      GO TO 120
+  110 XD = XD+1
+      ISTKD(XD) = ISTKB(XB)
+  120 CX = CX+1
+      IF(XC.GE.CX)GO TO 50
+      MAX = IDEG+1
+      SND = NOE+1
+      DO 130 I=LST,LND
+         TEST =  IVLS(I)
+         IF ( IRENU(TEST).NE.0) GO TO 130
+         IF( NDEG(TEST).GE.MAX) GO TO 130
+         IRENU(SND) = 0
+         IRENU(TEST) = -1
+         MAX = NDEG(TEST)
+         SND = TEST
+  130 CONTINUE
+      L = NOE+1
+      IF(SND.EQ.L) GO TO 140
+      XC = XC+1
+      ISTKC(XC) = SND
+      GOTO 50
+  140 IF(XD.EQ.0) GO TO 160
+      DO 150 I = 1,XD
+         ISTKC(I) =  ISTKD(I)
+  150 CONTINUE
+      XC = XD
+      GO TO 40
+  160 DO 170 I=1,NOE
+         IF ( IPFA(I) .GT. IBW2 ) IBW2 = IPFA(I)
+         IPF2 = IPF2+ IPFA(I)
+  170 CONTINUE
+      END

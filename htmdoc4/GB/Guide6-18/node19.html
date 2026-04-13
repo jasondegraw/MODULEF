@@ -1,0 +1,96 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.8 Inquiring about D.S.</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.8 Inquiring about D.S.">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html705 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html711 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html713 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html715 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html714 HREF="node20.html">2.9 Extrema of a D.S.  B</A>
+<B>Up: </B> <A NAME=tex2html712 HREF="node11.html">2 Manipulation of solutions</A>
+<B> Prev: </B> <A NAME=tex2html706 HREF="node18.html">2.7 Computing the flux and temperature </A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03380000000000000000>2.8 Inquiring about D.S.</A></H1>
+<P>
+<P>
+<P>
+Preprocessor  <b> IMAGXX</b> lists the contents of an arbitrary D.S.
+Preprocessor <b> INFOXX</b> is used to obtain information on any object stored in  D.S. <b> B</b>,
+<b> NOPO</b>, <b> TAE</b>, <b> COOR</b>, <b> MAIL</b> or <b> GEOM</b>.
+<P>
+The modules called are  respectively INFOBB, INFONO, INFOTA, INFOCO, INFOMA  or INFONO 
+(after conversion to <b> NOPO</b>).
+<P>
+For other types of structures, only <b> IMAGXX</b> can be used,  as the specific 
+program has not yet been developed to this date.
+<P>
+Regarding the processing of D.S. <b> B</b>, we have modules IMB, IMBND0 and PRINTB.
+The first two are called via <b> IMAGXX</b> depending on ND. The last is used to
+obtain a printout of the structure, including the variational unknowns, the number
+of degrees of freedom per node, as well as their  mnemonics.
+<P>
+<PRE> 
+
+      SUBROUTINE PRINTB(M,NFB,NIB,NFTYNO,NITYNO,TSIFO,IND1,ITAB,IND2,
+     +              NFNDL1,NINDL1,IMPR)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  AIM :   PRINT A D.S. B
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+</PRE>
+<P>
+where
+<P>
+<UL><LI> M is the super array,
+<LI> NFB, NIB are the file number and level of D.S. <b> B</b>,
+<LI> NFTYNO, NITYNO are the file number and level of D.S. <b> TYNO</b>
+used here (it can be constructed by using module COTYNO), 
+<LI> TSIFO is the array indicating clearly (4 times 4 characters) the names of the variational 
+unknowns if they differ from those in arrays containing D.S. <b> MAIL</b> or <b> TYNO</b>,
+<LI> IND1  is set to 1 is we consider the array above, and 0 if not,
+<LI> ITAB is the title if desired,
+<LI> IND2 is set to 1 if we consider the array above, and 0 if not,
+<LI> NFNDL1, NINDL1 are the file number and level of structure <b> NDL1</b>, 
+used if  ND is zero,
+<LI> IMPR is the print parameter.
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html705 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html711 HREF="node11.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html713 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html715 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node19.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node19.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node19.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html714 HREF="node20.html">2.9 Extrema of a D.S.  B</A>
+<B>Up: </B> <A NAME=tex2html712 HREF="node11.html">2 Manipulation of solutions</A>
+<B> Prev: </B> <A NAME=tex2html706 HREF="node18.html">2.7 Computing the flux and temperature </A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

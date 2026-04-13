@@ -1,0 +1,161 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.1 Exemple</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.1 Exemple">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html679 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html685 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html687 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html689 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html690 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node21.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node21.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node21.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html688 HREF="node22.html"> Déclaration du super-tableau</A>
+<B>Sup.: </B> <A NAME=tex2html686 HREF="node20.html">3 Tableaux dynamiques</A>
+<B> Préc.: </B> <A NAME=tex2html680 HREF="node20.html">3 Tableaux dynamiques</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04310000000000000000>3.1 Exemple</A></H1>
+<P>
+<A NAME=part2dynex>&#160;</A>
+<P>
+Dans cet exemple, un programme complet est présenté.
+Il comprend essentiellement trois parties :
+<P>
+<DL COMPACT><DT>Le programme principal <tt> MODUXX</tt>
+<DD>
+appelle deux modules
+<tt> MODUL1</tt> et <tt> MODUL2</tt>, puis imprime la liste des tableaux
+dynamiques alloués.
+<P>
+<DT>Le module <tt> MODUL1</tt>
+<DD>
+alloue trois tableaux <tt> T1</tt>, <tt> T2</tt>, <tt> T3</tt>,
+puis appelle l'<em> algorithme</em> <tt> ALGO</tt> qui utilise ces trois
+tableaux.
+<P>
+<DT>Le module <tt> MODUL2</tt>
+<DD>
+alloue trois tableaux <tt> T4</tt>, <tt> T5</tt>, <tt> T6</tt>
+et les utilise directement
+(ce type de programmation est néanmoins déconseillé,
+cf. section <A HREF="node24.html#part2dynut">3.4</A>).
+<P>
+ </DL><H3><A NAME=SECTION04310100000000000000> Programme principal  MODUXX</A></H3>
+<P>
+<PRE>      PROGRAM MODUXX
+      PARAMETER (LM = 2 000 000)
+      COMMON M(LM)
+      CALL INITIS(M, LM, 0, 0)
+      CALL MODUL1(M)
+      CALL MODUL2(M, M, M)
+      CALL IMATAB(M)
+      END
+</PRE><H3><A NAME=SECTION04310200000000000000> Module  MODUL1 et algorithme  ALGO</A></H3>
+<P>
+<PRE>      SUBROUTINE MODUL1(M)
+      INTEGER M(*)
+      CALL READRE(1, 'T1', IAT1, 100, M, ICODE)
+      CALL READRE(2, 'T2', IAT2, 100, M, ICODE)
+      NTYTAB = IINFO('REEL2')
+      CALL TYPMOT(NTYTAB, NBREMO)
+      CALL READRE(NTYTAB, 'T3', IAT3, 100*NBREMO, M, ICODE)
+      CALL ALGO(M(IAT1), M(IAT2), M(IAT3))
+      END
+
+      SUBROUTINE ALGO(T1, T2, T3)
+      INTEGER          T1(100)
+      REAL             T2(100)
+      DOUBLE PRECISION T3(100)
+      DO 100 I = 1, 100
+         T1(I) = 1
+         T2(I) = 2.
+         T3(I) = 3.D0
+  100 CONTINUE
+      END
+</PRE><H3><A NAME=SECTION04310300000000000000> Module  MODUL2 (programmation déconseillée)</A></H3>
+<P>
+<PRE>      SUBROUTINE MODUL2(M, XM, DM)
+      INTEGER           M(*)
+      REAL             XM(*)
+      DOUBLE PRECISION DM(*)
+      CALL READRE(1, 'T4', IAT4, 100, M, ICODE)
+      CALL READRE(2, 'T5', IAT5, 100, M, ICODE)
+      NTYTAB = IINFO('REEL2')
+      CALL TYPMOT(NTYTAB, NBREMO)
+      CALL READRE(NTYTAB, 'T6', IAT6, 100*NBREMO, M, ICODE)
+      DO 100 I = 1, 100
+          M( IAT4-1         + I) = 4
+         XM( IAT5-1         + I) = 5.
+         DM((IAT6-1)/NBREMO + I) = 6.D0
+  100 CONTINUE
+      END
+</PRE><H3><A NAME=SECTION04310400000000000000> Exécution</A></H3>
+<P>
+<PRE>+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++        IMPRESSION ALLOCATION DYNAMIQUE        ++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+LONGUEUR EST LE NOMBRE DE MOTS DEMANDES
+ADRESSE  EST L'ADRESSE RETOURNEE
+IAMARQUE EST L'ADRESSE DU DESCRIPTEUR DE TABLEAU
+NB  MOTS EST LE NOMBRE DE MOTS REELLEMENT UTILISES
+LE DERNIER MOT UTILISE DANS LE SUPER-TABLEAU EST :         829
+
+--------------------------------------------------------------------
+| ESPACE | TYPE | LONGUEUR | ADRESSE  | IAMARQUE | NB  MOTS | NOM
+--------------------------------------------------------------------
+| OCCUPE |    1 |      100 |        9 |        5 |      103 | T1
+| OCCUPE |    2 |      100 |      113 |      109 |      103 | T2
+| OCCUPE |    5 |      200 |      217 |      213 |      203 | T3
+| OCCUPE |    1 |      100 |      421 |      417 |      103 | T4
+| OCCUPE |    2 |      100 |      525 |      521 |      103 | T5
+| OCCUPE |    5 |      200 |      629 |      625 |      203 | T6
+| LIBRE  | .... | ........ | ........ |      829 |  1999171 |  ....
+--------------------------------------------------------------------
+</PRE>
+<P>
+Cet exemple met en évidence un certain nombre de points :
+la déclaration du super-tableau,
+les utilitaires de gestion des tableaux dynamiques,
+la programmation avec ces tableaux,
+et les problèmes dus aux réels double précision.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html679 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html685 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html687 HREF="node22.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html689 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html690 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node21.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node21.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node21.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html688 HREF="node22.html"> Déclaration du super-tableau</A>
+<B>Sup.: </B> <A NAME=tex2html686 HREF="node20.html">3 Tableaux dynamiques</A>
+<B> Préc.: </B> <A NAME=tex2html680 HREF="node20.html">3 Tableaux dynamiques</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

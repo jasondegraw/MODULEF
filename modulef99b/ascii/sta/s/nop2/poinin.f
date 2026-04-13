@@ -1,0 +1,34 @@
+C/MEMBR ADD NAME=POININ,SSI=0
+         SUBROUTINE POININ(NP,NOPOI,NREF,NBRINT,NOPFIX,FIXE)
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : DETERMINER LES NUMEROS DES POINTS INTERNES REFERENCES ET LES 
+C ---   MARQUER. (LE MAILLAGE ETANT UNIQUEMENT CONSTITUE DE TRIANGLES.)
+C
+C IN :
+C --
+C NP     : NOMBRE DE POINTS DU MAILLAGE.
+C NOPOI  : NUMEROS DES SOMMETS D'UN ELEMENT QUELCONQUE.
+C NREF   : REFERENCES DES SOMMETS ET ARETES.
+C
+C IN/OUT :
+C ------
+C NBRINT : NOMBRE DE POINTS INTERNES REFERENCES.
+C NOPFIX : TABLEAU DES NUMEROS DES POINTS INTERNES REFERENCES.
+C FIXE   : TABLEAU DES MARQUES DES POINTS INTERNES REFERENCES.
+C+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : JF. BOUGEL  - 1993
+C ......................................................................
+      INTEGER NP,NOPOI(4),NREF(8)
+      INTEGER NBRINT,NOPFIX(NP),FIXE(NP)
+
+      DO 1 I = 1,3
+         IF (NREF(I) .NE. 0) THEN
+            IF (FIXE(NOPOI(I)) .NE. 0) THEN
+               NBRINT = NBRINT + 1
+               NOPFIX(NBRINT) = NOPOI(I)
+               FIXE(NOPOI(I)) = 1
+            ENDIF
+         ENDIF
+ 1    CONTINUE
+
+      END

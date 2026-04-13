@@ -1,0 +1,162 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Points et lignes caractéristiques  TRPOXX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Points et lignes caractéristiques  TRPOXX">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1194 HREF="node55.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1200 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1202 HREF="node57.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1204 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1205 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node56.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node56.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node56.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1203 HREF="node57.html">6.5 Divers</A>
+<B>Sup.: </B> <A NAME=tex2html1201 HREF="node52.html">6 Visualisations diverses</A>
+<B> Préc.: </B> <A NAME=tex2html1195 HREF="node55.html">6.3 Profil de matrices  TRPRXX</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04740000000000000000> Points et lignes caractéristiques  TRPOXX</A></H1>
+<P>
+Le préprocesseur <b> TRPOXX</b> permet de dessiner les points et les lignes caractéristiques décrites dans un 
+fichier de données du module <b> APNOPO</b> (cf. [<A HREF="node106.html#guide3"><A NAME=tex2html339 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>]). Cette visualisation
+permet dans certains cas, de détecter des erreurs au niveau de ces données. <P>
+<P>
+<P>
+<P>
+Le dessin consiste à tracer à la place des points caractéristiques
+<UL><LI> un symbole (une petite croix)
+<LI> son numéro
+<LI> son numéro de référence
+</UL>
+et/ou  au milieu des lignes caractéristiques
+<UL><LI> son numéro
+<LI> son numéro de référence
+</UL>
+<P>
+<P>
+<P>
+Le menu de  TRPOIN (module appelé dans ce cas) est le suivant:
+<P>
+<PRE> ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |  POINTS CARACTERISTIQUES              
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |       1
+ ------------------------------------------------------------
+ | 20 | FICHIER DE DONNEES        |  d2nopo.d                                                                
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  POINTS ( SYMBOLE )                   
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ ------------------------------------------------------------
+</PRE>
+<P>
+Pour chaque option, une valeur par défaut est 
+proposée. Le tableau ci-dessus liste les choix automatiques retenus. 
+Pour obtenir le tracé correspondant à cet état, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du dessin (POINTS CARACTERISTIQUES par défaut), clé non modifiable (indication seulement).
+<LI> Clé 11 : le numéro du périphérique.
+<LI> Clé 20 : le nom du FICHIER contenant les données. Pour changer de fichier, on activera cette clé et on
+donnera le nom du nouveau fichier à traiter. 
+<LI> Clé 30 : le dessin sera PLEIN écran ou on donne sa taille en cm.
+<LI> Clé 40 : type des symboles tracés : HARDWARE (par défaut),  software sinon. 
+<LI> Clé 50 : on trace les POINTS aux SYMBOLES (par défaut), en activant cette clé on a le choix entre:
+<PRE>    POINTS ( SYMBOLE )              : 1 
+    POINTS ( AVEC LEURS NUMEROS )   : 2 
+    POINTS ( AVEC LEUR REFERENCE )  : 3 
+    LIGNES                          : 4 
+    LIGNES ( AVEC LEURS NUMEROS )   : 5 
+    LIGNES ( AVEC LEUR REFERENCE )  : 6 
+    LIGNES ET POINTS                : 7 
+    LIGNES ET POINTS ( NUMERO )     : 8 
+    LIGNES ET POINTS ( REFERENCES ) : 9
+</PRE>
+<LI> Clé 60 : la LEGENDE GENERALE (il y a une légende par défaut)  concerne les
+indications portées sur la partie droite du dessin (cf. exemples: titre, date, nom du fichier, ...). En
+tapant 60, on indique que l'on ne veut pas de légende générale.  
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose d'un menu
+<i> graphique</i> analogue aux précédents hormis le choix 7:   <P>
+<P>
+<UL><LI> POSITION (7) : en cliquant près d'un point et en validant par 7, on obtient sur la console les
+coordonnées du point le plus proche.
+</UL>
+<P>
+<P>
+<P>
+Deux exemples de dessin sont donnés sur les figures <A HREF="#figtrpoin1">6.2</A> et <A HREF="#figtrpoin2">6.3</A>. Il 
+s'agit des données utilisées pour créer le maillage du test 2 décrit dans [<A HREF="node106.html#guide2"><A NAME=tex2html337 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>]. <P> 
+Le premier dessin montre un zoom sur les points caractéristiques alors que la second
+dessin affiche les lignes caractéristiques avec leur numéro. <P>
+<P>
+ <P>
+<P>
+Les dessins ont été obtenus en tapant les séquences suivantes:
+<P>
+<UL><LI> figure <A HREF="#figtrpoin1">6.2</A> :  -1  d2nopo.d 50 2 0 5 5 8 2 bw ncadre nlogo 
+x12 y12  ftrpoin1 v                             
+<LI> figure <A HREF="#figtrpoin2">6.3</A> :  -1  d2nopo.d 50 5 0 8 2 bw ncadre nlogo 
+x12 y12  ftrpoin2 v                             
+</UL>
+<P>
+<P><A NAME=2712>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img107.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRPOXX: zoom sur les points caractéristiques</i><A NAME=2708iExempleTRPOXXzoomsurlespointscaractristiquesi2708>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2723>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img108.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRPOXX: numéros des lignes caractéristiques</i><A NAME=2719iExempleTRPOXXnumrosdeslignescaractristiquesi2719>&#160;</A><BR>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1194 HREF="node55.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1200 HREF="node52.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1202 HREF="node57.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1204 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1205 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node56.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node56.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node56.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1203 HREF="node57.html">6.5 Divers</A>
+<B>Sup.: </B> <A NAME=tex2html1201 HREF="node52.html">6 Visualisations diverses</A>
+<B> Préc.: </B> <A NAME=tex2html1195 HREF="node55.html">6.3 Profil de matrices  TRPRXX</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,84 @@
+      SUBROUTINE LOCALE(X,Y,Z,T,CSI,ETA)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT: 1 CALCUL DE LA MATRICE T DE CHANGEMENT DE REPERE: GLOBAL=>LOCAL
+C  ---  2 CALCUL DES COORDONNEES LOCALES
+C  PARAMETRES D'ENTREE
+C  -------------------
+C  X,Y,Z : COORDONNEES DES SOMMETS P1,P2,P3 DE L'ELEMENT COURANT DANS
+C          LE SYSTEME GLOBAL
+C  PARAMETRES RESULTATS
+C  ---------- --------
+C  (PARAMETRES DU COMMON/THELA0/........)
+C  T : MATRICE DE CHANGEMENT DE REPERE ENTRE LE SYSTEME DE
+C      COORDONNEES GLOBAL X,Y,Z ET LE SYSTEME LOCAL CSI,ETA,ZETA
+C      T(I,J) : COSINUS DE L'ANGLE ENTRE L'IEME AXE DU SYSTEME
+C               LOCAL ET LE JEME AXE DU SYSTEME GLOBAL
+C  CSI,ETA : COORDONNEES DES SOMMETS DE L'ELEMENT DANS LE SYSTEME LOCAL
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEURS : CLAUDIA CHINOSI - DONATELLA MARINI
+C                  I.A.N.-C.N.R.  PAVIA-NOVEMBRE 1980
+C ....................................................................
+      DOUBLE PRECISION D,T,X1,Y1,Z1,X2,Y2,Z2,X3,Y3,Z3,
+     +A,B,C,AUS,A1,B1,C1,A2,B2,C2
+      DIMENSION X(*),Y(*),Z(*),CSI(*),ETA(*),T(3,*)
+C
+C   CALCUL DES COORDONNEES LOCALES
+C   ORIGINE IN P1; AXE  CSI DANS LA DIRECTION P1-P2
+C
+      X1=DBLE(X(1))
+      Y1=DBLE(Y(1))
+      Z1=DBLE(Z(1))
+      X2=DBLE(X(2))
+      Y2=DBLE(Y(2))
+      Z2=DBLE(Z(2))
+      X3=DBLE(X(3))
+      Y3=DBLE(Y(3))
+      Z3=DBLE(Z(3))
+C
+C   CALCUL DU PLAN P123 DES POINTS P1,P2,P3
+C
+      A=Y1*(Z2-Z3)-Y2*(Z1-Z3)+Y3*(Z1-Z2)
+      B=-X1*(Z2-Z3)+X2*(Z1-Z3)-X3*(Z1-Z2)
+      C=X1*(Y2-Y3)-X2*(Y1-Y3)+X3*(Y1-Y2)
+C
+C   NORMALISATION DE A,B,C => A,B,C : DIRECTION ZETA
+C
+      AUS=DSQRT(A*A+B*B+C*C)
+      A=A/AUS
+      B=B/AUS
+      C=C/AUS
+C
+C   PLAN DES POINTS P1,P2 ORTOGONAL AU PLAN P123
+C
+      A1=C*(Y1-Y2)-B*(Z1-Z2)
+      B1=C*(X2-X1)+A*(Z1-Z2)
+      C1=B*(X1-X2)-A*(Y1-Y2)
+C
+C   NORMALISATION DE A1,B1,C1 => A1,B1,C1 : DIRECTION ETA
+C
+      AUS=DSQRT(A1*A1+B1*B1+C1*C1)
+      A1=A1/AUS
+      B1=B1/AUS
+      C1=C1/AUS
+C
+C   PRODUIT VECTORIEL DE ETA,ZETA => A2,B2,C2 : DIRECTION CSI
+C
+      A2=B1*C-B*C1
+      B2=-A1*C+A*C1
+      C2=A1*B-A*B1
+      CSI(1)=0.
+      CSI(2)=A2*(X2-X1)+B2*(Y2-Y1)+C2*(Z2-Z1)
+      CSI(3)=A2*(X3-X1)+B2*(Y3-Y1)+C2*(Z3-Z1)
+      ETA(1)=0.
+      ETA(2)=A1*(X2-X1)+B1*(Y2-Y1)+C1*(Z2-Z1)
+      ETA(3)=A1*(X3-X1)+B1*(Y3-Y1)+C1*(Z3-Z1)
+      T(1,1)=A2
+      T(1,2)=B2
+      T(1,3)=C2
+      T(2,1)=A1
+      T(2,2)=B1
+      T(2,3)=C1
+      T(3,1)=A
+      T(3,2)=B
+      T(3,3)=C
+      END

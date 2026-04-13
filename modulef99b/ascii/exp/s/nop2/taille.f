@@ -1,0 +1,86 @@
+      REAL FUNCTION TAILLE(XP,YP,X0,Y0,X1,Y1,DC,CX,NPMAX,POIGRI)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : RETOURNE LA TAILLE CARACTERISTIQUE DES TRIANGLES AU POINT P, PAR
+C ---   INTERPOLATION Q1 DES POIDS NON NULS DES SOMMETS DE LA CASE DE LA
+C       GRILLE CONTENANT P.
+C IN :
+C --
+C XP,YP  : COORDONNEES DU POINT P.
+C X0,Y0  : COORDONNEES DU COIN INFERIEUR GAUCHE DE LA GRILLE.
+C X1,Y1  : COORDONNEES DU COIN SUPERIEUR DROIT DE LA GRILLE.
+C DC     : PAS DE LA GRILLE DES POIDS (EN X ET EN Y).
+C CX     : NOMBRE DE CASES EN ABSCISSE DE LA GRILLE DES POIDS.
+C NPMAX  : NOMBRE DE POINTS MAXIMAL DU MAILLAGE FINAL.
+C POIGRI : TABLEAU DES POIDS DES NOEUDS DE LA GRILLE.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : E. SEVENO - INRIA 1992
+C ......................................................................
+      INTEGER CX,NPMAX
+      REAL XP,YP,X0,Y0,X1,Y1,DC(2),POIGRI(2*NPMAX)
+C     --- MODIF 93 DC ECLATE EN 2 .
+      INTEGER INDI,INDJ,NOPTBG,I
+      REAL XPRIME,YPRIME,XREL,YREL,ALPHA(4),H(4),FACT,SIGMA
+
+C---- ON FORCE LES COORDONNEES SI ELLES SORTENT DE LA GRILLE DES POIDS -
+      XP=MIN(MAX(XP,X0),X1)
+      YP=MIN(MAX(YP,Y0),Y1)
+
+C---- CHANGEMENT DE REPERE ET D'ECHELLE --------------------------------
+
+      XPRIME = (XP - X0) / DC(1)
+      YPRIME = (YP - Y0) / DC(2)
+
+C---- INDICES DE LA GRILLE (0 <= INDI < CX ET 0 <= INDJ < CY) ----------
+
+      INDI = INT(XPRIME)
+      INDJ = INT(YPRIME)
+
+C---- COORDONNEES DE P RELATIVES AU COIN BAS GAUCHE DE LA CASE ---------
+
+      XREL = XPRIME - INDI
+      YREL = YPRIME - INDJ
+
+C---- COEFFICIENTS D'INTERPOLATION (VALEURS DES POLYNOMES DE BASE Q1) --
+
+      ALPHA(1) = (1 - XREL) * (1 - YREL)
+      ALPHA(2) = XREL * (1 - YREL)
+      ALPHA(3) = (1 - XREL) * YREL
+      ALPHA(4) = XREL * YREL
+
+C---- POIDS AUX SOMMETS DE LA CASE -------------------------------------
+
+      NOPTBG = INDI + 1 + INDJ * (CX + 1)
+      H(1) = POIGRI(NOPTBG)
+      H(2) = POIGRI(NOPTBG+1)
+      H(3) = POIGRI(NOPTBG+CX+1)
+      H(4) = POIGRI(NOPTBG+CX+2)
+
+C---- FACTEUR DE CORRECTION DES COEFFICIENTS SI UN OU DES H(I) SONT NULS
+
+      FACT = 0.0
+      DO 10 I = 1,4
+        IF (H(I) .EQ. 0.0) THEN
+          FACT = FACT + ALPHA(I)
+        ENDIF
+10    CONTINUE
+
+C---- TAILLE AU POINT P ------------------------------------------------
+
+      SIGMA = 0.0
+      DO 20 I = 1,4
+        IF (H(I) .NE. 0.0) THEN
+          SIGMA = SIGMA + ALPHA(I) * H(I)
+        ENDIF
+20    CONTINUE
+      IF (FACT .LT. 1.0) THEN
+        TAILLE = SIGMA / (1. - FACT)
+      ELSE
+        WRITE(*,*) 'ERREUR (TAILLE) : FACT =',FACT
+        WRITE(*,*) '  1 = POINT BAS GAUCHE : NO',NOPTBG
+        DO 30 I = 1,4
+          WRITE(*,*) '  H (',I,') =',H(I)
+30      CONTINUE
+      ENDIF
+
+      END
+

@@ -1,0 +1,97 @@
+      SUBROUTINE TSMT10(NOCAL,NOTELF,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  NDSDE,X,Y,
+     +                  SURF,LSURF,ARET,LARET,
+     +                  NOREF,NDSM,BE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT: CALCULE LES SECONDS MEMBRES ELEMENTAIRES DE L ELEMENT TRIAMT10
+C **********************************************************************
+C PARAMETRES D ENTREE:
+C *********************
+C NOCAL:NO APPEL DU SP 1=>INITIALISATION DES CARACTERISTIQUES
+C                         DE LA MATRICE DES SECONDS MEMBRES
+C                         (NTYTA,NINDI,NSTOC,LSURF,LARET)
+C NOTELF:OPTION DE TRAITEMENT DE L ELEMENT: >0 ISOTROPE,<0 ANISOTROPE
+C NMMAST:NOMBRE DE MOTS DE LA MATRICE ELEMENTAIRE DES SECONDS MEMBRES
+C NTYTA:TYPE DE LA MATRICE(5:REEL DOUBLE PRECISION)
+C NINDI:NOMBRE D INDICES(1)
+C NSTOC:CODE DE STOCKAGE (1:SYMETRIQUE,-1:NON SYMETRIQUE,0:DIAGONALE)
+C X:ABSCISSE DES POINTS DE L ELEMENT
+C Y:ORDONNEE DES POINTS DE L ELEMENT
+C SURF:PUISSANCE VOLUMIQUE PRODUITE,VALEUR AU BARYCENTRE
+C LSURF:NOMBRE DE MOTS DU TABLEAU SURF
+C ARET:TABLEAU A DOUBLE ENTREE
+C SOIT,ARET CONTIENT LA VALEUR DE LA TEMPERATURE DU FLUIDE BAIGNANT
+C LA FRONTIERE OU EST DONNEE LA CONDITION MIXTE
+C   (VALEUR PRISE AU MILIEU DE L ARETE)
+C SOIT,ARET CONTIENT LA VALEUR DE LA TEMPERATURE IMPOSEE SUR LA
+C FRONTIERE OU EST DONNEE LA CONDITION DE DIRICHLET
+C   (VALEUR PRISE AU MILIEU DE L ARETE)
+C LARET:NOMBRE DE MOTS DU TABLEAU ARET PAR ARETE
+C
+C PARAMETRE RESULTAT:
+C *********************
+C BE:MATRICE ELEMENTAIRE DES SECONDS MEMBRES DE L ELEMENT
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR DUPUY J M LAN189 JANVIER 1980
+C ......................................................................
+      PARAMETER (LVALMX=986)
+      DOUBLE PRECISION BE,A,XK,ARET,SURF
+      INTEGER          NOTELF(1),NOREF(3)
+      DIMENSION SURF(NDSM),ARET(NDSM,3),BE(NDSM,*),X(*),Y(*)
+      COMMON/THELA0/INDICV,INDICS,INDICA,INDICP(7),XK(3),A(3),
+     +XX(3),YY(3),DIST(3),SENS(3),D,ZZ,K,I,VAL(LVALMX)
+C
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST=3*NBREMO*NDSM
+      NSTOC=-1
+C
+      IF (NOCAL.LE.1) THEN
+         IF (NDSM.GT.LVALMX) THEN
+            WRITE (IINFO('I'),*) 'TSMT10 : ERREUR', NDSM, ' >', LVALMX
+            CALL ARRET(88)
+            STOP
+         END IF
+         NINDI=2
+         LSURF=NBREMO*NDSM
+         LARET=NBREMO*NDSM
+         RETURN
+      ENDIF
+C **********************************************************************
+C CALCUL DES SECONDS MEMBRES ELEMENTAIRES
+C **********************************************************************
+      IF( INDICA .NE. 1 ) CALL SGNTRI(X,Y,XX,YY,SENS)
+C
+      IF (ABS(NOTELF(1)) .GE. 20) THEN
+         CALL SPUTTH('SOUR', NDSDE,
+     +               (X(1)+X(2)+X(3))/3.,
+     +               (Y(1)+Y(2)+Y(3))/3.,
+     +               0., NDSM, VAL)
+         DO 100 I = 1,NDSM
+            SURF(I) = VAL(I)
+  100    CONTINUE
+      END IF
+C
+C ARETES 1, 2, 3
+      DO 250 IARETE = 1,3
+         IF( NOREF(IARETE) .GT. 0 ) THEN
+            IF (ABS(NOTELF(IARETE+1)) .GE. 20) THEN
+               CALL SPUTTH('TEMP', NOREF(IARETE),
+     +                     (X(IARETE)+X(MOD(IARETE,3)+1))/2.,
+     +                     (Y(IARETE)+Y(MOD(IARETE,3)+1))/2.,
+     *                     0., NDSM, VAL)
+               DO 200 I = 1,NDSM
+                  ARET(I,IARETE) = VAL(I)
+  200          CONTINUE
+            ENDIF
+         ENDIF
+  250 CONTINUE
+C
+C LE TABLEAU DES SECONDS MEMBRES ELEMENTAIRES
+      DO4 I=1,NDSM
+         DO5 J=1,3
+            BE(I,J)=(ARET(I,J)-(1.D+06)*SURF(I))*SENS(J)
+    5    CONTINUE
+    4 CONTINUE
+      END

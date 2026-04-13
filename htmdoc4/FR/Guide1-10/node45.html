@@ -1,0 +1,112 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Mode d'emploi en développement</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Mode d'emploi en développement">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html725 HREF="node44.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html731 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html733 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html735 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node45.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node45.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node45.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html734 HREF="node46.html">10.3 Description des commandes</A>
+<B>Sup.: </B> <A NAME=tex2html732 HREF="node42.html">10 Gestion sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html726 HREF="node44.html">10.1 Installation des commandes</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05630000000000000000> Mode d'emploi en développement</A></H1>
+<P>
+<P>
+<P>
+A l'aide d'exemples, nous allons présenter deux situations habituelles :
+<UL><LI> le développement de sous-programmes dans un répertoire personnel,
+<LI> la mise à jour des sources (des objets ou des exécutables)
+de la bibliothèque Modulef.
+</UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION05631000000000000000> Développement dans un répertoire personnel</A></H2>
+<P>
+L'exemple suivant illustre la façon de modifier un programme Modulef pour ses 
+besoins propres :
+<P>
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=JUSTIFY WIDTH="8.5cm">
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+ B$ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> bb e imagxx</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="241"> # copie du fichier <b> imagxx.f</b> dans le
+répertoire courant puis édition de ce fichier</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=3> 
+Ajouter au début : WRITE(*,*)'COUCOU!' </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=3> 
+ et sortir de l'éditeur</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+ B$ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> co1 imagxx</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="241"> # compilation </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+ B$ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> elm imagxx</b>  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="241"> # édition de liens avec Modulef</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=3> 
+ Si l'on veut que tous les fichiers objet du répertoire courant 
+soient aussi pris</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP COLSPAN=3> 
+  en compte, tapez : <b> elm *.o -o imagxx</b></TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+ B$ </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <b> imagxx</b> </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="241"> # imprime COUCOU au début
+</TD></TR>
+</TABLE>
+<P>
+<P>
+<H2><A NAME=SECTION05632000000000000000> Mise à jour de la bibliothèque Modulef</A></H2>
+<P>
+Supposons que l'on veuille intégrer dans la version stable 
+le programme <b> imagxx</b> présent dans son propre répertoire. La première
+fois, il faut préciser le nom :
+<UL><LI> de la bibliothèque : <b> ppal</b> (si un membre du même nom n'est pas 
+déjà dans la bibliothèque)
+<LI> du membre : <b> imagxx</b>
+</UL>
+<P>
+En pratique, on obtient le dialogue suivant : <BR> 
+<b> B$ bb so imagxx</b>
+<P>
+Pour créer le nouvel exécutable <b> imagxx</b> dans Modulef, tapez :<BR> 
+<b> B$ bb elm imagxx</b>
+<P>
+Les quelques commandes de base que nous venons de voir suffisent en 
+général. Cependant, il est préférable de connaître l'ensemble des 
+commandes disponibles, qui sont détaillées dans le paragraphe suivant.
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html725 HREF="node44.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html731 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html733 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html735 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node45.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node45.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node45.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html734 HREF="node46.html">10.3 Description des commandes</A>
+<B>Sup.: </B> <A NAME=tex2html732 HREF="node42.html">10 Gestion sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html726 HREF="node44.html">10.1 Installation des commandes</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

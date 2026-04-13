@@ -1,0 +1,153 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>7.2 Autres informations</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="7.2 Autres informations">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html565 HREF="node30.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html571 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html573 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html575 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node31.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node31.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node31.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html574 HREF="node32.html"> Organisation de la bibliothèque  MODULEF</A>
+<B>Sup.: </B> <A NAME=tex2html572 HREF="node29.html"> Procédure d'installation sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html566 HREF="node30.html"> Déroulement de l'installation</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05320000000000000000>7.2 Autres informations</A></H1>
+  <A NAME=secfurth_info>&#160;</A>
+<P>
+<P>
+Si vous le désirez, ou bien à la suite d'une interruption, vous n'êtes pas
+obligé de reprendre toute l'exécution du Makefile, 
+il vous suffit  simplement de relancer une cible du Makefile
+(<b> make</b> <i> nom de la cible</i>).
+Pour cela vous devez vous placer dans le répertoire 
+$MR/Install$MM.<BR> 
+Les cibles que vous pouvez exécuter sont les suivantes :
+<DL COMPACT><DT>librairies 
+<DD> : compilation des bibliothèques sources,
+<DT>executables
+<DD> : faire l'édition de liens des programmes 
+exécutables,
+<DT>POBA POBV
+<DD> : créer les fichiers en accès direct poba.direct ou pobv.direct,
+<DT>TEST
+<DD> : créer les programmes exécutables correspondant 
+aux programmes test,
+<DT>clean
+<DD> : <b> détruire  tous</b> les fichiers Makefile contenus
+dans les bibliothèques sources,
+<DT>cleantrad
+<DD> : <b> détruire  tous</b> les fichiers créés
+lors de l'exécution de la cible traduction : détruire tous les
+fichiers portant  les extensions <tt> .original</tt> et <tt> .ftn</tt> 
+<DT>veryclean
+<DD> : exécuter les cibles <b> clean</b> et <b>
+cleantrad</b> puis <b> détruire  </b> le répertoire contenant tous
+les fichiers binaires ($MR/$MM), et <b> tous</b> les fichiers Makefile
+contenus dans les bibliothèques sources,
+<DT>gestion
+<DD> : créer deux fichiers qui sont utilisés par les commandes de gestion (cf chapitre <A HREF="node42.html#part4">10</A>)
+<DT>traduction
+<DD> : traduction des sources de toutes les
+bibliothèques Modulef en anglais (ou en
+français), il est nécessaire d'effectuer cette
+cible avant de faire les compilations (cible librairies). <BR> 
+La traduction est effectuée uniquement 
+si la variable LANGUAGE est non vide. 
+Les formats sont traduits  
+<UL><LI> en anglais si <tt> LANGUAGE=GB</tt> 
+<LI> en  français si <tt> LANGUAGE=F</tt>
+</UL>
+Pour des  raisons historiques, initialisez aussi  la fonction 
+<tt> iinfo</tt> (bibliothèque u_MM)  
+<UL><LI> à 1 pour le mot-clé  <tt> LANGUE</tt>, 
+si vous désirez la version anglaise de Modulef.
+<LI> à 0 pour le mot-clé  <tt> LANGUE</tt>, 
+si vous désirez la version française de Modulef.
+</UL>
+Lors de la traduction, seuls les fichiers Fortran dont la traduction
+diffère de la version originale sont mis à jour, les fichiers
+d'origine sont conservés dans un fichier portant l'extension <tt>
+.original</tt>.
+<P>
+<DT>traduction_origine
+<DD> : les bibliothèques Modulef sont remises
+dans l'état où elles se trouvaient avant le lancement de la cible
+traduction
+<DT>graphique
+<DD> : crée, en fonction de votre choix de périphériques graphiques, les sous-programmes <tt> perfgn</tt> et
+<tt> itrctg</tt>, les compile et vérifie 
+que les archives correspondant à votre choix sont bien à jour.
+<P>
+ </DL>
+De la même manière, vous pouvez aussi réaliser <b> une</b>
+bibliothèque archive, faire
+l'édition de liens d'<b> un</b> programme principal 
+de Modulef, ou traduire <b> une</b> bibliothèque ;  il suffit de lancer les commandes :
+<UL><LI> <b> make</b> <i> nom de la bibliothèque source</i>, par exemple : <b> make nopo</b>
+<LI> <b> make</b> <b> PP_</b><i> nom du programme principal</i>, par exemple : <b> make PP_thelxx</b>
+<LI> <b> make</b> <b> trad_</b><i> nom de la bibliothèque</i> : traduit
+dans la langue 
+déterminée par la variable <tt> LANGUAGE</tt> la bibliothèque
+indiquée, par exemple :
+<b> make trad_emc2</b>
+<LI> <b> make</b> <b> trad_o_</b><i> nom de la bibliothèque</i> : remet dans sa langue d'origine
+la bibliothèque indiquée, par exemple :
+<b> make trad_o_emc2</b>
+</UL>
+Cette utilisation du Makefile est particulièrement intéressante lorsque 
+l'on s'aperçoit, après
+avoir lancer le Makefile, que certaines compilations ne se sont pas effectuées correctement,
+ou que l'on a oublié de créer certains exécutables.<BR> 
+<P>
+<P>
+A l'issue de l'installation de  Modulef, 
+vous devez 
+<UL><LI>  adapter 
+les commandes de gestion à votre site (cf chapitre <A HREF="node42.html#part4">10</A>),
+<LI> et,  
+pour la bonne exécution des programme,  initialiser dans votre 
+environnement les variables MR, MM, MV et PATH.<BR> 
+</UL> 
+Vous pouvez ensuite effectuer les tests
+contenus dans les bibliothèques tesd et test (cf partie <A HREF="node13.html#part2"> ii</A>)
+ et, si vous désirez effectuer des sorties 
+graphiques postscript ou des hardcopy, vous devez adapter, à votre
+site,  la commande <b> prf_f3d</b> contenu dans  
+le répertoire $MR/ascii/com.util (cf &#167; <A HREF="node37.html#prf_f3d">9.3.3</A>).<BR>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html565 HREF="node30.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html571 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html573 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html575 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node31.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node31.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node31.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html574 HREF="node32.html"> Organisation de la bibliothèque  MODULEF</A>
+<B>Sup.: </B> <A NAME=tex2html572 HREF="node29.html"> Procédure d'installation sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html566 HREF="node30.html"> Déroulement de l'installation</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

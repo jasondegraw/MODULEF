@@ -1,0 +1,212 @@
+      SUBROUTINE SPINTC(HHMIN,HHMAX,NNCDEB,NNCFIN)
+      REAL HHMIN,HHMAX
+      INTEGER NNCDEB,NNCFIN
+C     ELLE FAIT 'TOURNER' LA TABLE DES COULEURS ENTRE LES TEINTES 
+C     HHMIN ET HHMAX
+C       ( HHMIN ET HHMAX = { 0...1}   )
+C     LA PARTIE DE LA TABLE DES COULEURS QUI EST MODIFIEE EST COMPRISE 
+C     ENTRE LES  INDICES NNCDEB ET NNCFIN
+      
+      SAVE
+      REAL HMIN,HMAX
+      INTEGER NCDEB,NCFIN
+      INTEGER NBCMAX
+      PARAMETER(NBCMAX=6666)
+      INTEGER INDIC(0:NBCMAX)
+C     { TABLE EN HSV }
+      REAL H(0:NBCMAX),S(0:NBCMAX),V(0:NBCMAX)
+C     { TABLE EN RGB }
+      REAL ROLD(0:NBCMAX),GOLD(0:NBCMAX),BOLD(0:NBCMAX)
+C     { TABLE EN RGB }
+      REAL R1(0:NBCMAX),G1(0:NBCMAX),B1(0:NBCMAX)
+      REAL DELTA,X,Y,STEP,RR,GG,BB
+      INTEGER I,J,NBCOL,NBCOLO,TCMOD,IACT,LL
+      CHARACTER*1 ACT
+      LOGICAL IN
+C
+C     { Y A T'IL UN CURSEUR? }
+      CALL INQCUR(IN)
+       IF(IN)THEN
+         CALL WCHARS('LE TERMINAL A DES ENTREES ASSOCIEES')             #FR
+C        CALL WCHARS('DISPLAY WITH INPUTS')                             #GB
+       ELSE
+         CALL WCHARS('LE TERMINAL N''A PAS D''ENTREES ASSOCIEES')       #FR
+C        CALL WCHARS('DISPLAY WITH NO INPUTS')                          #GB
+       ENDIF
+C     { NOMBRE DE COULEURS }
+      CALL INBCOL(NBCOLO)
+      IF(NBCOLO.LE.8)THEN
+        CALL WCHARI(
+     +  NBCOLO,' ==>ABANDON DE SPINTC CAR TROP PEU DE COULEURS')        #FR
+C    +  NBCOLO,' ==>RETURN BECAUSE TOO FEW COLORS')                     #GB
+        RETURN
+      ELSE
+        CALL WCHARI(NBCOLO,'COULEURS DANS SPINTC')                      #FR
+C       CALL WCHARI(NBCOLO,'COLORS IN SPINTC')                          #GB
+      ENDIF
+      NBCOL=MIN(NBCOLO-1,NBCMAX)
+C     {LECTURE DE LA TABLE DE COULEUR}
+      CALL INQTBC(ROLD,GOLD,BOLD,0,NBCOL)
+C     { EST'ELLE MODIFIABLE?}
+      CALL SETTBC(ROLD,GOLD,BOLD,0,1,TCMOD)
+      IF(TCMOD.NE.0)THEN
+        CALL WCHARS(
+     +      'ABANDON DE SPINTC CAR TABLE DE COULEURS NON MODIFIABLE')   #FR
+C    +      'RETURN BECAUSE COLOR TABLE IS FIXED')                      #GB
+        RETURN
+      ELSE
+        CALL WCHARS('SPINTC: TABLE DE COULEURS MODIFIABLE')             #FR
+C       CALL WCHARS('SPINTC: DYNAMIQUE COLOR TABLE')                    #GB
+      ENDIF
+      STEP=.02
+      NCDEB=NNCDEB
+      NCFIN=NNCFIN
+      HMIN=HHMIN
+      HMAX=HHMAX
+C
+      IACT=2
+      ACT='H'
+97    CONTINUE
+      NCDEB=MAX(MIN(NCDEB,NCFIN-1),0)
+      NCFIN=MIN(MAX(NCFIN,NCDEB+1),NBCOL)
+      HMIN=MAX(MIN(HMIN,HMAX),0.)
+      HMAX=MIN(MAX(HMAX,HMIN),1.)
+      DO 87655 I=0,NBCOL
+        INDIC(I)=0
+        R1(I)=ROLD(I)
+        G1(I)=GOLD(I)
+        B1(I)=BOLD(I)
+87655 CONTINUE
+      DELTA=MIN(1.,ABS(HMAX-HMIN))
+      DO 87656 I=NCDEB,NCFIN
+        INDIC(I)=0
+        CALL RGBHSV(R1(I),G1(I),B1(I),H(I),S(I),V(I))
+        IF(MOD(H(I)+3.-HMIN,1.).GE.DELTA) THEN
+          INDIC(I)=1
+        ENDIF
+87656 CONTINUE
+C
+99     CONTINUE
+       CALL WCHARS('SPINTC:ACTION ? ( RC REFAIT ACTION PRECEDENTE)')    #FR
+       CALL WCHARS('F= FINIR , A= ANNULER TOUT (RETOUR DESSIN INITIAL)')#FR
+       CALL WCHARS('T= PERMUTATION ; R-->V-->B-->R ')                   #FR
+       CALL WCHARS('H= AUGMENTATION DE H,    h= DIMINUTION DE H')       #FR
+       CALL WCHARS('S= AUGMENTATION DE S,    s= DIMINUTION DE S')       #FR
+       CALL WCHARS('L= AUGMENTATION DE L,    l= DIMINUTION DE L')       #FR
+       CALL WCHARS('P= AUGMENTATION DU PAS , p= DIMINUTION DU PAS')     #FR
+       CALL WCHARS('n= CHANGER NUMERO COULEUR DE DEBUT, N = DE FIN')    #FR
+       CALL WCHARS('c= CHANGER TEINTE MINIMALE, C = MAXIMALE')          #FR
+       CALL WCHARS('x= ANIMER UNE ISOVALEUR')                           #FR
+       CALL WCHARS('X= ANIMER TOUTES LES ISO')                          #FR
+       CALL WCHARS('A= ANNULE TOUT: REMET L''ANCIENNE TABLE DE COULEUR')#FR
+C      CALL WCHARS('SPINTC:ACTION ? ( RC REDO PRECEDING ACTION)')       #GB
+C      CALL WCHARS(                                                     #GB
+C    +   'F= END , A= SUPRESS ALL (BACK TO THE INITIAL DRAWING)')       #GB
+C      CALL WCHARS('T= PERMUTATION ; R-->V-->B-->R ')                   #GB
+C      CALL WCHARS('H= AUGMENTATION OF H,    h= DIMINUTION OF H')       #GB
+C      CALL WCHARS('S= AUGMENTATION OF S,    s= DIMINUTION OF S')       #GB
+C      CALL WCHARS('L= AUGMENTATION OF L,    l= DIMINUTION OF L')       #GB
+C      CALL WCHARS('P= AUGMENTATION OF STEP, p= DIMINUTION OF STEP')    #GB
+C      CALL WCHARS('n= CHANGE THE FIRST COLOR NUMBER, N =THE  LAST')    #GB
+C      CALL WCHARS('c= CHANGE MINIMAL HUE, C = THE MAXIMAL')            #GB
+C      CALL WCHARS('x= ANIMATE A ISOVALUE')                             #GB
+C      CALL WCHARS('X= ANIMATE ALL ISOVALUES')                          #GB
+C      CALL WCHARS('A= SUPRESS ALL: BACK TO THE INITIAL COLOR TABLE')   #GB
+96     CONTINUE
+       IF(IN)THEN
+         CALL GETXYC(X,Y,ACT)
+       ELSE
+         LL=1
+         CALL RCHARS('CHOISISSEZ!',ACT,LL)                              #FR
+C        CALL RCHARS('CHOOSE!',ACT,LL)                                  #GB
+       ENDIF
+C
+       IF(ACT.EQ.' ')THEN
+C        ON REFAIT LA COMMANDE PRECEDENTE
+       ELSEIF(ACT.EQ.'H')THEN
+        IACT=2
+       ELSEIF(ACT.EQ.'h')THEN
+        IACT=3
+       ELSEIF(ACT.EQ.'S')THEN
+        IACT=4
+       ELSEIF(ACT.EQ.'s')THEN
+        IACT=5
+       ELSEIF(ACT.EQ.'L')THEN
+        IACT=6
+       ELSEIF(ACT.EQ.'l')THEN
+        IACT=7
+       ELSEIF(ACT.EQ.'x')THEN
+        DO 87657 I=NCDEB,NCFIN
+          RR=R1(I)
+          GG=G1(I)
+          BB=B1(I)
+          R1(I)=1.
+          G1(I)=1.
+          B1(I)=1.
+          CALL SETTBC(R1,G1,B1,0,NCFIN,TCMOD)
+          R1(I)=RR
+          G1(I)=GG
+          B1(I)=BB
+87657   CONTINUE
+        CALL SETTBC(R1,G1,B1,0,NCFIN,TCMOD)
+        GOTO 99
+       ELSEIF(ACT.EQ.'X')THEN
+        DO 87658 J=NCDEB,NCFIN
+          RR=R1(NCFIN)
+          GG=G1(NCFIN)
+          BB=B1(NCFIN)
+          DO 87659 I=NCFIN,NCDEB+1,-1
+            R1(I)=R1(I-1)
+            G1(I)=G1(I-1)
+            B1(I)=B1(I-1)
+87659     CONTINUE
+          R1(NCDEB)=RR
+          G1(NCDEB)=GG
+          B1(NCDEB)=BB
+          CALL SETTBC(R1,G1,B1,0,NCFIN,TCMOD)
+87658   CONTINUE
+        GOTO 99
+       ELSEIF(ACT.EQ.'p') THEN
+         STEP=MAX(0.5*STEP,0.001)
+        GOTO 99
+       ELSEIF(ACT.EQ.'P') THEN
+         STEP=MIN(2.*STEP,0.3)
+        GOTO 99
+       ELSEIF(ACT.EQ.'t' .OR. ACT.EQ.'T') THEN
+        IACT=1
+       ELSEIF(ACT.EQ.'a'.OR.ACT.EQ.'A')THEN
+C        ANNULE TOUT : REMET L'ANCIENNE TABLE DE COULEUR
+         CALL SETTBC(ROLD,GOLD,BOLD,0,NBCOL,TCMOD)
+         GOTO 97
+       ELSEIF(ACT.EQ.'n')THEN
+        CALL RINTG(' NUMERO COULEUR MINIMA?=',NCDEB,0,255)              #FR
+C       CALL RINTG(' MINIMAL COLOR NUMBER?=',NCDEB,0,255)               #GB
+        GOTO 97
+       ELSEIF(ACT.EQ.'N')THEN
+        CALL RINTG(' NUMERO COULEUR MAXIMA?=',NCFIN,0,255)              #FR
+C       CALL RINTG(' MAXIMAL COLOR NUMBER?=',NCFIN,0,255)               #GB
+        GOTO 97
+       ELSEIF(ACT.EQ.'c')THEN
+        CALL RREAL(' TEINTE MINIMALE?=',HMIN,0.,1.)                     #FR
+C       CALL RREAL(' MINIMAL HUE?=',HMIN,0.,1.)                         #GB
+        GOTO 97
+       ELSEIF(ACT.EQ.'C')THEN
+        CALL RREAL(' TEINTE MAXIMALE?=',HMAX,0.,1.)                     #FR
+C       CALL RREAL(' MAXIMAL HUE?=',HMAX,0.,1.)                         #GB
+        GOTO 97
+       ELSEIF(ACT.EQ.'f'.OR.ACT.EQ.'F')THEN
+C        FINIR
+        RETURN
+       ELSE
+C        ON REFAIT LA COMMANDE PRECEDENTE
+       ENDIF
+C
+      DO 87660 I=NCDEB,NCFIN
+        IF( INDIC(I).EQ.0)THEN
+          CALL MODHSV(H(I),S(I),V(I),IACT,STEP)
+          CALL HSVRGB(H(I),S(I),V(I),R1(I),G1(I),B1(I))
+        ENDIF
+87660 CONTINUE
+      CALL SETTBC(R1,G1,B1,0,NCFIN,TCMOD)
+      GOTO 96
+      END

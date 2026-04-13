@@ -1,0 +1,30 @@
+      SUBROUTINE GIBB2(NOE,NVOI,MUNE,NDEG,IBW1,IPF1)
+C ----------------------------------------------------------------------
+C BUT DU SP:
+C ----------
+C TROUVER LE TABLEAU  NDEG DEFINI PAR:
+C NDEG(I)=LE DEGRE DE NOEUD I (IE.LE NB DE NOUEDS QUI SONT ADJENCENTS A
+C
+      DIMENSION MUNE(*),NVOI(*),NDEG(*)
+      COMMON/GIBBCC/ IDPTH,IDEG,XC
+      IBW1=0
+      IPF1=0
+      IDEG=0
+      DO 40 I=1,NOE
+      IA=MUNE(I)
+      NMIN=NVOI(IA)
+      MU1=MUNE(I)+1
+      MU2=MUNE(I+1)-1
+      NDEG(I)=MU2-MU1+1
+      IF(MU2.LT.MU1) GO TO 40
+      DO 20 J=MU1,MU2
+      NMIN=MIN0(NMIN,NVOI(J))
+   20 CONTINUE
+      IRW=I-NMIN+1
+      IF(IDEG.GT.NDEG(I)) GO TO 30
+      IDEG=NDEG(I)
+   30 IPF1=IPF1+IRW
+      IF(IRW.LE.IBW1) GO TO 40
+      IBW1=IRW
+   40 CONTINUE
+      END

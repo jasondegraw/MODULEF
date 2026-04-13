@@ -1,0 +1,9 @@
+      SUBROUTINE FINHD3
+C
+C      PRINT*,'FINHD3'
+C
+C
+      CALL SHUNT2(.FALSE.)
+      CALL SHUNT3(.FALSE.)
+      RETURN
+      END

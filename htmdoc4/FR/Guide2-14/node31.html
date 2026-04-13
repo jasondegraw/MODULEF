@@ -1,0 +1,148 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Traitement des caractères</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Traitement des caractères">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html799 HREF="node30.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html805 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html807 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html809 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html810 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node31.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node31.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node31.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html808 HREF="node32.html"> Obtention d'informations générales</A>
+<B>Sup.: </B> <A NAME=tex2html806 HREF="node29.html">5 Utilitaires divers</A>
+<B> Préc.: </B> <A NAME=tex2html800 HREF="node30.html">5.1 Initialisation d'un programme Modulef</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04520000000000000000> Traitement des caractères</A></H1>
+
+<A NAME=2570>&#160;</A>
+<A NAME=part2utcar>&#160;</A>
+<P>
+Il est parfois commode d'utiliser des ``variables Hollerith''
+[<A HREF="node57.html#Laug84">Laug 1984</A>]. De telles variables sont de type <tt> INTEGER</tt>,
+mais contiennent 4 caractères. Les utilitaires <tt> CHAR4</tt>
+et <tt> ICHAR4</tt>, décrits dans cette section, permettent de les
+manipuler. Exemple :
+<P>
+<tt>
+      INTEGER     I, ICHAR4
+<P>
+      CHARACTER*4 C, CHAR4
+<P>
+      I = ICHAR4('ABCD')
+<P>
+      WRITE (*, '(A4)') I          <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img101.gif"> ABCD
+<P>
+      C = CHAR4(I)
+<P>
+      WRITE (*, '(A4)') C          <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img101.gif"> ABCD
+</tt>
+<P>
+<P>
+Enfin, l'utilitaire <tt> NUMALP</tt> est présenté.
+<P>
+<H3><A NAME=SECTION04520100000000000000> Utilitaire  CHAR4</A></H3>
+<A NAME=2865>&#160;</A><A NAME=UTCHAR4>&#160;</A>
+<P>
+<tt>
+      CHARACTER*4 FUNCTION CHAR4(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img102.gif">
+)
+<P>
+      INTEGER I
+</tt>
+<P>
+<P>
+Cet utilitaire effectue la conversion :
+Hollerith  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   <tt> CHARACTER*4</tt>.
+<P>
+<H3><A NAME=SECTION04520200000000000000> Utilitaire  ICHAR4</A></H3>
+<A NAME=2873>&#160;</A><A NAME=UTICHAR4>&#160;</A>
+<P>
+<tt>
+      INTEGER FUNCTION ICHAR4(<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img103.gif">
+)
+<P>
+      CHARACTER*(*) C
+</tt>
+<P>
+<P>
+Le paramètre <tt> C</tt> est copié dans une variable intermédiaire
+de type <tt> CHARACTER*4</tt>, donc tronqué ou complété par des blancs
+si nécessaire.
+Ensuite, cet utilitaire effectue la conversion :
+<tt> CHARACTER*4</tt>  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif">
+   Hollerith.
+<P>
+<H3><A NAME=SECTION04520300000000000000> Utilitaire  NUMALP</A></H3>
+<A NAME=2881>&#160;</A><A NAME=UTNUMALP>&#160;</A>
+<P>
+<tt>
+      CHARACTER*1 FUNCTION NUMALP(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img104.gif">
+)
+<P>
+      INTEGER NB
+</tt>
+<P>
+<P>
+Cet utilitaire
+retourne un caractère à partir de l'entier <tt> NB</tt>,
+selon les conventions suivantes :
+<P>
+<TABLE COLS=3 RULES=NONE>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<tt> -1</tt> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> donne </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> '%'</tt>. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<tt> 0</tt> ... <tt> 9</tt> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> donne </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> '0'</tt> ... <tt> '9'</tt>. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+<tt> 10</tt> ... <tt> 35</tt> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> donne </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> 'A'</tt> ... <tt> 'Z'</tt>. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+Toute autre valeur </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> donne </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> <tt> '*'</tt>.
+</TD></TR>
+</TABLE>
+<P>
+<P>
+Il permet ainsi de créer les noms des tableaux dynamiques
+d'une SD.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html799 HREF="node30.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html805 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html807 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html809 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html810 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node31.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node31.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node31.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html808 HREF="node32.html"> Obtention d'informations générales</A>
+<B>Sup.: </B> <A NAME=tex2html806 HREF="node29.html">5 Utilitaires divers</A>
+<B> Préc.: </B> <A NAME=tex2html800 HREF="node30.html">5.1 Initialisation d'un programme Modulef</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

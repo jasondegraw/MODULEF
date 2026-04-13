@@ -1,0 +1,295 @@
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+            I---------------------------------------------------I
+            I                                                   I
+            I                 M O D U L E F                     I
+            I                 - - - - - - -                     I
+            I                                                   I
+            I       UTILISATION DE LA GESTION DYNAMIQUE         I
+            I                                                   I
+            I           DES TABLEAUX DANS MODULEF               I
+            I                                                   I
+            I           -------------------------               I
+            I                                                   I
+            I            VERSION  DU 10/05/1984                 I
+            I                                                   I
+            I                 ***  66  ***                      I
+            I                                                   I
+            I---------------------------------------------------I
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+            I---------------------------------------------------I
+            I                                                   I
+            I                M O D U L E F                      I
+            I                - - - - - - -                      I
+            I                                                   I
+            I       UTILISATION DE LA GESTION DYNAMIQUE         I
+            I                                                   I
+            I           DES TABLEAUX DANS MODULEF               I
+            I                                                   I
+            I           -------------------------               I
+            I                                                   I
+            I             VERSION DU 10/05/1984                 I
+            I                                                   I
+            I                 ***  66  ***                      I
+            I                                                   I
+            I---------------------------------------------------I
+ 
+ 
+ 
+ 
+ 
+                SOUS PROGRAMME   ADRESS   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          SUBROUTINE ADRESS(NTT,CHAIN4,IA,L,M)
+       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+       BUT :    SI IA = 0
+       ---             DECLARE ET ADRESSE LE TABLEAU DE TYPE NTT, DE NOM
+                       DANS LE PLUS PETIT-INTER TABLEAU , DE LONGUEUR
+                       SUPERIEURE A L MOTS , DU SUPER-TABLEAU M .
+                SI IA NON NUL
+                       LES TABLEAUX EVENTUELLEMENT ECRASES SONT RETIRES
+                       DES TABLES .
+       PAS DE VERIFICATION SUR LA PRESENCE D UN TABLEAU DE MEME NOM DANS
+       ( POUR CE CAS : UTILISER READRE )
+       LES PARAMETRES D ENTREE :
+       -------------------------
+       NTT       : TYPE DU TABLEAU A ADRESSER
+                  1 ENTIER    . 2 REEL SIMPLE PRECISION . 3 LOGIQUE  .
+                  4 CARACTERE . 5 REEL DOUBLE PRECISION . 6 COMPLEXE .
+                  7 COMPLEXE DOUBLE PRECISION .
+       POUR NTT = 5 OU 6 L'ADRESSE DE SORTIE IA DOIT ETRE  2*P + 1
+            NTT = 7  "                                     4*P + 1
+       CAR M(1) EST A UNE ADRESSE MULTIPLE DE 1, 2, OU 4
+       CHAIN4    : NOM DU TABLEAU CONCERNE (CHARACTER*4)
+       IA        : ADRESSE D'ENTREE DANS LE TABLEAU M DE TRAVAIL
+       L         : LONGUEUR EN MOTS DE CE TABLEAU
+       M         : LE SUPER-TABLEAU
+       LES PARAMETRES DU COMMON  TRAVAI ( E ET/OU S) :
+       ----------------------------------------------
+       IM       : 1-ERE ADRESSE LIBRE DU SUPER-TABLEAU M
+       LM       : NOMBRE DE MOTS DU SUPER TABLEAU
+       NOMTAB   : NOMBRE DE TABLEAUX EN ENTREE PUIS EN SORTIE
+       NNN      : 0 => AUCUNE IMPRESSION SUR LES ADRESSAGES
+                  1 => IMPRESSION LORS DES ADRESSAGES
+       NTYTAB(I): TYPE DU I-EME TABLEAU SUIVANT NTT
+       NTAB(I)  : SON NOM SUR 4 CARACTERES
+       IATAB(I) : SON ADRESSE
+       LTAB(I)  : SA LONGUEUR EN MOTS
+       NPERMU(I): NUMERO DU TABLEAU CLASSE I DANS L 'ADRESSAGE CROISSANT
+                  DU SUPER TABLEAU
+       *****************************************************************
+       PROGRAMMEUR : A.PERRONNET  ++
+       .................................................................
+ 
+                SOUS PROGRAMME   CHAR4    BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          CHARACTER*4 FUNCTION CHAR4(ICHAR4)
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      BUT :
+          REALISER LA CONVERSION : INTEGER A4 -> CHARACTER*4
+ 
+      PARAMETRE D'ENTREE :
+          ICHAR4  : ENTIER CONTENANT 4 CARACTERES
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      PROGRAMMEUR : PATRICK LAUG ; INRIA (3) 954 90 20 POSTE 3508
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 
+                SOUS PROGRAMME   ICHAR4   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          INTEGER FUNCTION ICHAR4(CHAR4)
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      BUT :
+          REALISER LA CONVERSION : CHARACTER*4 -> INTEGER A4
+ 
+      PARAMETRE D'ENTREE :
+          CHAR4   : CHAINE DE 4 CARACTERES A CONVERTIR
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      PROGRAMMEUR : PATRICK LAUG ; INRIA (3) 954 90 20 POSTE 3508
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 
+                SOUS PROGRAMME   IMATAB   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          SUBROUTINE IMATAB(M)
+       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+                           UTILITAIRE IMATAB
+                           -----------------
+       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      BUT :
+          IMPRESSION DES TABLES DE GESTION DU SUPER-TABLEAU M
+      PARAMETRE D'ENTREE :
+          M : SUPER-TABLEAU (POUR PERMETTRE DES EXTENSIONS FUTURES)
+       .................................................................
+      PROGRAMMEUR : A.PERRONNET LAN 189 ET IRIA PARIS OCTOBRE 1976
+       .................................................................
+ 
+                SOUS PROGRAMME   INCANO   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          FUNCTION INCANO(NOM,NB,ICAR)
+     -------------------------------------------------------------------
+      INJECTE NUMALP(NB) EN ICAR-IEME POSITION DANS NOM
+ 
+      NOM  : NOM CODE SUR 4 CARACTERES
+      NB   : NOMBRE A TRANSFORMER PAR NUMALP
+      ICAR : INDICE DU CARACTERE A PLACER
+ 
+      LAUG PATRICK - IRIA - 29/09/77
+ 
+ 
+                SOUS PROGRAMME   INCAPA   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          FUNCTION INCAPA(NOM,CAR,ICAR)
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      BUT :
+          REMPLACER LE ICAR-IEME CARACTERE DE NOM PAR CAR
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      PROGRAMMEUR : PATRICK LAUG ; INRIA (3) 954 90 20 POSTE 3508
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 
+                SOUS PROGRAMME   MAXTAM   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          SUBROUTINE MAXTAM(M,IAMAX,LMAX)
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+                              UTILITAIRE MAXTAM
+                              -----------------
+     + +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+       BUT :
+       -----
+       M  : SUPER-TABLEAU DE TRAVAIL
+       IAMAX : ADRESSE DANS M DU PLUS GRAND INTER-TABLEAU LIBRE
+       LMAX  : NBRE DE MOTS DE CET INTER-TABLEAU
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+       PROGRAMMEUR : A.PERRONNET LAN189 ET IRIA PARIS OCTOBRE 1977
+     ...................................................................
+ 
+                SOUS PROGRAMME   NUMALP   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          CHARACTER*1 FUNCTION NUMALP(NB)
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      BUT :
+          RETOURNER, A PARTIR DE L'ENTIER NB, UN CARACTERE SELON LA REGL
+                 -1  DONNE  '%'
+           0 ...  9  DONNE  '0' ... '9'
+          10 ... 35  DONNE  'A' ... 'Z'
+          TOUTE AUTRE VALEUR DONNE '*'
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      PROGRAMMEUR : PATRICK LAUG ; INRIA
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 
+                SOUS PROGRAMME   READRE   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          SUBROUTINE READRE(NTT,J,IA,L,M,NSORTI)
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+                          UTILITAIRE READRE
+                          *****************
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      BUT :
+      -----
+      CE SP READRESSE LE TABLEAU J DE TYPE NTT DE L MOTS A L ADRESSE IA
+      DANS LE SUPER-TABLEAU M TABLEAU M
+      ATTENTION, J EST DE TYPE CHARACTER*4 !!!
+       1. S IL NE LE TROUVE PAS : ADRESSAGE NORMAL
+       2. S IL LE TROUVE        : COMPARAISON DES ADRESSES DE LA TABLE E
+       2.1  SI INEGALITE : LE TABLEAU RETROUVE EST TUE . RETOUR AU DEBUT
+       2.2  SI EGALITE   : COMPARAISON DES TAILLES
+       2.2.1   SI EGALITE : RETOUR DIRECT SANS NOUVEL ADRESSE
+                            (MEME NOM ,ADRESSE,LONGUEUR)
+       2.2.2   SI INEGALITE : ADRESSAGE NORMAL EN PRENANT LA TAILLE L MO
+ 
+      PARAMETRE RESULTAT :
+      --------------------
+       NSORTI = 1  SORTIE DIRECTE
+                 0 SORTIE PAR APPEL DE ADRESS
+     *******************************************************************
+      PROGRAMMEUR : A.PERRONNET LAN189 ET IRIA PARIS OCTOBRE 1976
+      ..................................................................
+ 
+                SOUS PROGRAMME   RENOMM   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          SUBROUTINE RENOMM(NTAB1,NTAB2,IATAB2,LTAB2,M)
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      BUT : CHANGER LE NOM D'UN TABLEAU DYNAMIQUE
+ 
+      PARAMETRES D'ENTREE :
+        NTAB1  : ANCIEN  NOM DU TABLEAU (CHARACTER*4)
+        NTAB2  : NOUVEAU NOM DU TABLEAU (CHARACTER*4)
+ 
+      PARAMETRES DE SORTIE :
+        IATAB2 : ADRESSE  DE CE TABLEAU DANS LE SUPER-TABLEAU
+        LTAB2  : LONGUEUR DE CE TABLEAU
+ 
+      LAUG PATRICK - IRIA - 21/09/77
+     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 
+                SOUS PROGRAMME   TROUVE   BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          SUBROUTINE TROUVE(NTT,CHAIN4,IA,L,NUMC,M)
+       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+       BUT : RETROUVER LE TYPE, L'ADRESSE , LE NOMBRE DE MOTS
+          ET LA PLACE DU TABLEAU DE NOM CHAIN4 (CHARACTER*4)
+       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+       NUMC EST LE NO DU TABLEAU DANS L ADRESSAGE CROISSANT DU SUPER-TAB
+       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+       PROGRAMMEUR : A.PERRONNET LAN189 ET IRIA PARIS OCTOBRE 1976
+       .................................................................
+ 
+                SOUS PROGRAMME   TUER     BIBLIOTHEQUE   UTIL
+                --------------            ------------
+ 
+ 
+          SUBROUTINE TUER(CHAIN4,M)
+       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+       BUT : DESTRUIRE LE TABLEAU DE NOM CHAIN4 (CHARACTER*4) DES TABLES
+       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+       ATTENTION : PAS DE COMPRESSION . LA PLACE N'EST PAS RECUPEREE
+       CF COMPRE POUR LA COMPRESSION
+       .................................................................
+ 

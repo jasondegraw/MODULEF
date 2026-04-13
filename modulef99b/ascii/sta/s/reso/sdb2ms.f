@@ -1,0 +1,236 @@
+       SUBROUTINE SDB2MS(M,ALFA1D,NDSM1,NFB1,NIB1,
+     +                     ALFA2D,NDSM2,NFB2,NIB2,NDSMS,NFBS,NIBS)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : FORMER LA S.D.S BS COMBINAISON LINEAIRE DES S.D.E. B1 ET B2
+C ---   BS(J) <= SOMME ALFA1D(I,J) * B1(I) + SOMME ALFA2D(I,J) * B2(I)
+C                I=1,...,NDSM1              I=1,...,NDSM2
+C       POUR J=1,...,NDSMS
+C       B1 ET B2 RESIDENT SUR DES FICHIERS A ACCES DIRECT => BS AUSSI
+C
+C PARAMETRES D ENTREE :
+C --------------------
+C M     : SUPER-TABLEAU DE TRAVAIL
+C ALFA1D: TABLEAU REEL DOUBLE PRECISION
+C NDSM1 : VALEUR MAXIMALE DU 1-ER INDICE DU TABLEAU B1
+C NFB1  : FICHIER DE LA S.D.E. B1 (ENTIER < 0)
+C NIB1  : NIVEAU  DE LA S.D.E. B1
+C ALFA2D,NDSM2,NFB2,NIB2 : IDEM POUR LA S.D.E. B2
+C NDSMS,NFBS,NIBS : IDEM POUR LA S.D.S. BS
+C
+C ATTENTION : SI NIB1=NIBS ALORS NDSM1 DOIT ETRE EGAL A NDSMS
+C ---------   SI NIB2=NIBS ALORS NDSM2 DOIT ETRE EGAL A NDSMS
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A.PERRONNET LAN189 PARIS  ET IRIA NOVEMBRE 1979
+C  ...................................................................
+      CHARACTER*4 CHAR4
+      DOUBLE PRECISION ALFA1D(NDSM1,NDSMS),ALFA2D(NDSM2,NDSMS)
+      DIMENSION M(*),NZB(16)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTITRE(20),NDAT(2),NOMCRE(6),LONREE,IMPRE,IFILL(3)
+      COMMON/ALB/NEB,NB0,IAB0,LB0,NB1,IAB1,LB1,NB2,IAB2,LB2,
+     +               NB3,IAB3,LB3,NB4,IAB4,LB4
+      EQUIVALENCE (NZB(1),NEB)
+    1 FORMAT(1X,78('&')/' MODULE SDB2MS : ',20A4/1X,78('&'))
+ 1005 FORMAT(1X,78('&')/' FIN DU MODULE SDB2MS '/1X,78('&'))
+ 1002 FORMAT((' NDSM',A1,' : ',I6,' FICHIER ET NIVEAU DE LA S.D. B',
+     +        A1,' : ',2I6))
+    2 FORMAT(/3(' ALFA',I1,'D(',I3,',',I3,') : ',G20.12))
+ 1030 FORMAT(' %% ERREUR SDB2MS : UN DES 3 FICHIERS NFB N''EST PAS ',
+     +       'DIRECT')
+ 1001 FORMAT(' %% ERREUR SDB2MS : NIB1 = NIB2 IMPOSSIBLE')
+    3 FORMAT(' %% ERREUR SDB2MS : LES VALEURS SUIVANTES DE B1 ET B2',
+     +       ' DOIVENT ETRE IDENTIQUES : '/
+     +       ' TYPE (NTY)            : ',2I6/
+     +       ' NOMBRE DE D.L. (NTDL) : ',2I7)
+   31 FORMAT(' %% ERREUR SDB2MS : NDSM1 : ',I3,' VALEUR LUE DANS B1 : ',
+     +        I3/
+     +  '                    NDSM2 : ',I3,' VALEUR LUE DANS B2 : ',I3/
+     +       '    CES VALEURS DOIVENT ETRE EGALES')
+   51 FORMAT(' %% ERREUR SDB2MS : NOMBRE DE LIGNES PAR PAGE DE B',I1,
+     +       ' : ',I6,' DE BS : ',I6/
+     +       ' VALEURS EGALES SI NIVEAUX EGAUX')
+C
+C     IMPRESSION DU TITRE
+C     -------------------
+      I1     = ICHAR4('1   ')
+      I2     = ICHAR4('2   ')
+      I3     = ICHAR4('S   ')
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,1) NTITRE
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,1002) I1,NDSM1,I1,NFB1,NIB1,
+     +    I2,NDSM2,I2,NFB2,NIB2,I3,NDSMS,I3,NFBS,NIBS
+      IF ( IMPRE .LE. 2 ) GO TO 20
+         IB1 = 1
+         IB2 = 2
+         DO 21 J=1,NDSMS
+            WRITE (IMPRIM,2) (IB1,I,J,ALFA1D(I,J),I=1,NDSM1)
+            WRITE (IMPRIM,2) (IB2,I,J,ALFA2D(I,J),I=1,NDSM2)
+   21    CONTINUE
+C
+C     ETUDE DE COMPATIBILITE
+C     ----------------------
+   20 IF(NFB1 .LT. 0  .AND.  NFB2 .LT. 0  .AND. NFBS .LT. 0) GOTO 10
+      WRITE (IMPRIM,1030)
+      STOP
+   10 IF(NIB1 .NE. NIB2) GOTO 11
+      WRITE (IMPRIM,1001)
+      STOP
+C
+C     RESTAURATION DE LA S.D.E. B1
+C     ----------------------------
+   11 CALL SDREST(M,'B   ',NFB1,NIB1,NZB,16,NCB1,ICB1)
+      NTY    = M(IAB2   )
+      NDSM11 = M(IAB2+ 2)
+      NTDL   = M(IAB2+ 9)
+      IB1    = IAB4
+      NEB1   = NEB
+      NBLB1  = M(IAB2+ 3)
+C
+C     RESTAURATION DE LA S.D.E. B2
+C     ----------------------------
+      CALL SDREST(M,'B   ',NFB2,NIB2,NZB,16,NCB2,ICB2)
+      NTY2   = M(IAB2   )
+      NDSM21 = M(IAB2+ 2)
+      NTDL2  = M(IAB2+ 9)
+      IB2    = IAB4
+      NEB2   = NEB
+      NBLB2  = M(IAB2+ 3)
+C
+C     ETUDE DE COMPATIBILITE
+C     ----------------------
+      IF(NTY .EQ.NTY2 .AND. NTDL2.EQ.NTDL ) GOTO 25
+      WRITE (IMPRIM,3) NTY ,NTY2,NTDL ,NTDL2
+      STOP
+C
+   25 CALL TYPMOT(NTY ,NBREMO)
+      IF(NDSM1.EQ.NDSM11 .AND. NDSM2.EQ.NDSM21) GOTO 41
+      WRITE (IMPRIM,31) NDSM1,NDSM11,NDSM2,NDSM21
+      STOP
+C
+C     GENERATION DE LA S.D.S. BS
+C     ----------------------------
+   41 IPROBS = 0
+      CALL OUVDIR(-NFBS,NPAGBS,LPAGBS,IPLEBS,IPROBS,M)
+      NBLBS   = MIN(NTDL,LPAGBS / (NDSMS*NBREMO))
+C
+      IF(NIB1 .NE. NIBS) GOTO 5
+      NCBS = NCB1
+      ICBS = ICB1
+      IF(NBLB1 .EQ. NBLBS) GOTO 7
+      I = 1
+      WRITE (IMPRIM,51) I,NBLB1,NBLBS
+      STOP
+C
+    5 IF(NIB2 .NE. NIBS) GOTO 6
+      NCBS = NCB2
+      ICBS = ICB2
+      IF(NBLB2 .EQ. NBLBS) GOTO 9
+      I = 2
+      WRITE (IMPRIM,51) I,NBLB2,NBLBS
+      STOP
+C
+    6 CALL COPISD(M,'B   ',3,NIB1,NCB1,ICB1,NIBS,NCBS,ICBS)
+    7 CALL INICSD(M,'B   ',NIBS,NZB,16,NCBS,ICBS)
+C
+    9 LB4 = LPAGBS
+      CALL READRE(NTY ,CHAR4(NB4),IAB4,LB4,M,I)
+C
+      M(IAB2+2) = NDSMS
+      M(IAB2+3) = NBLBS
+      M(IAB2+4) = 1
+      NPA    = NTDL / NBLBS
+      IF(NTDL-NPA * NBLBS.NE. 0) NPA = NPA + 1
+      M(IAB2+5) = NPA
+      M(IAB2+7) = 1
+C
+C     INITIALISATION DE B3
+C     --------------------
+      LB3 = MAX(LB3,NPA+1)
+      CALL READRE(1,CHAR4(NB3),IAB3,LB3,M,I)
+      M(IAB3) = 0
+      DO 8 I=1,NPA
+         M(IAB3+I) = NBLBS * I
+    8 CONTINUE
+      M(IAB3+NPA) = NTDL
+      CALL SDSAUV(M,'B   ',NFBS,NIBS,NZB,16,NCBS,ICBS,I)
+      NEBS = NEB
+C
+C     APPEL DE L ALGORITHME
+C     ---------------------
+      NFB1 = -NFB1
+      NFB2 = -NFB2
+      NFBS = -NFBS
+      NEB1 = NEB1 + 1
+      CALL LECDIR(NFB1,NEB1,M(IB1))
+      NPL1B1 = 0
+      NEB2 = NEB2 + 1
+      CALL LECDIR(NFB2,NEB2,M(IB2))
+      NPL1B2 = 0
+      NPL1BS = 0
+      NL1    = 0
+C
+C     LA BOUCLE SUR LES NPA PAGES
+C     ---------------------------
+C     NPL2**  NO DE LA DERNIERE COLONNE DE LA PAGE DE **
+C     NPL1**  NO DE LA COLONNE QUI PRECEDE LA 1-ERE  DE LA PAGE **
+C     NL      PREMIERE COLONNE A TRAITER AVEC LES PAGES EN M.C.
+C     NL2     NO DE LA DERNIERE COLONNE A TRAITER
+C
+  101 NPL2B1 = NPL1B1 + NBLB1
+      NPL2B2 = NPL1B2 + NBLB2
+      NPL2BS = NPL1BS + NBLBS
+      NL2    = NPL2BS
+      N1     = 1
+      IF(NPL2B1 .GE. NL2) GOTO 22
+      N1  = -1
+      NL2 = NPL2B1
+   22 IF(NPL2B2 .GE. NL2) GOTO 23
+      N1  = 0
+      NL2 = NPL2B2
+C     NL2 = MIN DES COLONNES FINALES DANS LA PAGE DE B1,B2,BS
+C
+   23 NL2 = MIN(NTDL,NL2)
+      NL  = MIN(NL1+1,NTDL)
+      IF(NTY  .GE. 5) GOTO 4
+      CALL SDB2MR(NL,NL2,NTDL,ALFA1D,NDSM1,NPL1B1,M(IB1),
+     +            ALFA2D,NDSM2,NPL1B2,M(IB2),NDSMS,NPL1BS,M(IAB4))
+      GOTO 35
+    4 CALL SDB2MD(NL,NL2,NTDL,ALFA1D,NDSM1,NPL1B1,M(IB1),
+     +            ALFA2D,NDSM2,NPL1B2,M(IB2),NDSMS,NPL1BS,M(IAB4))
+C
+   35 IF(NL2 .EQ. NTDL) GOTO 38
+      IF(N1) 36,37,38
+C
+C     LA PAGE DE B1 EST EPUISEE
+C     -------------------------
+   36 NEB1 = NEB1 + 1
+      CALL LECDIR(NFB1,NEB1,M(IB1))
+      NPL1B1 = NPL2B1
+      IF(NPL2B2 .EQ. NL2) GOTO 37
+      GOTO 39
+C
+C     LA PAGE DE B2 EST EPUISEE
+C     -------------------------
+   37 NEB2 = NEB2 + 1
+      CALL LECDIR(NFB2,NEB2,M(IB2))
+      NPL1B2 = NPL2B2
+      GOTO 39
+C
+C     LA PAGE DE BS EST EPUISEE
+C     -------------------------
+   38 NEBS = NEBS + 1
+      CALL ECRDIR(NFBS,NEBS,M(IAB4))
+      IF(NL2 .GE. NTDL) GOTO 100
+      NPL1BS = NPL2BS
+      IF(NPL2B1 .EQ. NL2) GOTO 36
+      IF(NPL2B2 .EQ. NL2) GOTO 37
+   39 NL1 = NL2
+      GOTO 101
+C
+C     FIN DE LA BOUCLE
+C     ----------------
+  100 CONTINUE
+      NFB1 = -NFB1
+      NFB2 = -NFB2
+      NFBS = -NFBS
+      IF ( IMPRE .NE. 0 ) WRITE (IMPRIM,1005)
+      END

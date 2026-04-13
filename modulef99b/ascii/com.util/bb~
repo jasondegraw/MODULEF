@@ -1,0 +1,199 @@
+#!/bin/sh
+# Patrick Laug, INRIA, juillet 87
+# 1. INITIALISATIONS
+# ------------------
+# On travaille sur une seule version : sta
+# (i) Affectation de basou, vo, complet
+#     Exemple : basou=readre.f (nom de base du fichier source)
+#               vo=exp         (version des objets)
+#               complet=/udd/modulef_ascii/sta/s/util/readre.f
+
+# set -x
+# On travaille sur une seule version : sta
+version=sta
+case $MM in
+  solaris|hp700|alpha|rs6000) DIFF="diff -C 2" ;;
+              *) DIFF="diff -c1";;
+esac
+
+# Verification des arguments de la commandes  
+case $# in
+   2) basou=`chaine . $2`
+      vo=$version
+      complet=`cherbib $version $basou`
+      if [ -z "$complet" ]
+      then
+        echo ERREUR : $basou pas trouve dans $MR/ascii/sta ; exit
+      fi ;;
+
+   3) basou=`chaine . $3`
+      vo=$version
+      complet=$MR/ascii/$vo/s/$2/$basou ;;
+
+   *) cat <<!
+Utilisation : bb cle membre
+            | bb cle  bibliotheque membre
+
+!
+echo "Voir $0 pour plus de details ."
+      exit ;;
+
+esac
+vs=$vo
+# (ii) L'affectation de basou, vo, complet est faite
+#      Exemple : basou=readre.f
+#                vo=sta (version des objets)
+#                complet=/udd/modulef_ascii/sta/s/util/readre.f
+#      On en deduit les autres variables :
+#                vs=sta (version des sources)
+#                bib=util
+#                pre=readre
+echo $complet
+bib=`chaine + $complet`
+pre=`chaine b $complet`
+
+# 2. EXECUTION DE LA COMMANDE
+# ---------------------------
+case $1 in
+
+   c) # copie
+      if [ -f $basou ]
+      then
+         echo "ATTENTION : `pwd`/$basou existe deja"
+         echo "Je ne l'ecrase pas"
+      else
+         echo "Copie dans `pwd`/$basou"
+         cp $complet $basou
+         chmod 775 $basou
+      fi
+      exit ;;
+
+  cf) # copie forcee
+      echo "Copie dans `pwd`/$basou"
+      cp $complet $basou
+      chmod 775 $basou
+      exit ;;
+
+   e) # edit
+      if [ -f $basou ]
+      then
+         echo "ATTENTION : `pwd`/$basou existe deja"
+         echo "Je ne l'ecrase pas"
+      else
+         echo "Copie dans `pwd`/$basou"
+         cp $complet $basou
+         chmod 775 $basou
+      fi
+      voir -w `pwd`/$basou
+      exit ;;
+
+ elm) # edition de liens avec modulef
+      set -x
+      cd /tmp ; co1 $MR/ascii/$vo/s/$bib/$pre.f
+      cd $MR/$MM/$vo/bin
+      elm1 /tmp/$pre.o -f $vo -o $pre
+      rm -f /tmp/$pre.o
+      exit ;;
+
+elmr) # edition de liens avec modulef (relogeable)
+      set -x
+      cd /tmp ; co1 $MR/ascii/$vo/s/$bib/$pre.f
+      cd $MR/$MM/$vo/binr
+      elm1 -r /tmp/$pre.o -f $vo -o $pre
+      rm -f /tmp/$pre.o
+      exit ;;
+
+ eso) # e + so
+      bb e $vo $bib $basou
+      if reponse "Voulez-vous continuer"
+      then
+         bb so $vo $bib $basou
+      fi
+      exit ;;
+
+  ou) # ou est il ?
+      exit ;;
+
+   r) # read
+      voir -r $complet
+      exit ;;
+
+s|so) # mise a jour : source ou source+objet
+      if [ ! -f $basou ]
+      then
+         echo "Le fichier $basou est absent. Abandon."
+         exit
+      fi
+      if reponse 'Voulez-vous vraiment modifier la bibliotheque Modulef' non
+      then exit
+      fi
+#     eliminer si la bibliotheque est en acces ecriture
+      acces + $MR/ascii/$vo/s/$bib
+
+      if [ -f $complet ]
+      then
+         tmp=/tmp/bb$$
+         trap "rm -f $tmp;exit 1" 1 2 3 15
+         (echo -n "$complet $LOGNAME " ; date ; $DIFF $complet $basou) |
+         tee $tmp
+         if reponse 'Modifications correctes' non
+         then exit
+         fi
+         # faire cp et non mv pour que le proprietaire soit correct (chmod)
+         rm -f $complet
+         if cp $basou $complet
+         then echo >/dev/null
+         else echo "bb : abandon" ; exit
+         fi
+         acces - $complet  
+         cat $tmp >>$MR/ascii/$vs/etc/maj.fo
+         rm -f $tmp
+         rm -f $basou
+      else
+         if reponse 'Est-ce bien un fichier a ajouter' non
+         then exit
+         fi
+         if [ ! -d $MR/ascii/$vs/s/$bib ]
+         then mkdir $MR/ascii/$vs/s/$bib;acces + $MR/ascii/$vs/s/$bib 
+         fi
+         if cp $basou $complet 
+         then echo >/dev/null
+         else echo "bb : abandon" ; exit
+         fi
+         acces - $complet   
+         (echo -n "$complet $LOGNAME " ; date) \
+         >>$MR/ascii/$vs/etc/maj.fo     ;    rm -f $basou
+         echo " Mise a jour du fichier sourcelist contenant la liste des membres de la bibliotheque"
+         echo $basou $bib >>$MR/$MM/$vs/etc/sourcelist
+      fi
+      rm -f $basou.bak
+      case $1 in
+         s) acces - $MR/ascii/$vs/s/$bib 
+            exit ;;
+      esac
+
+      # objet
+      # le working dir doit etre celui du source (cf include)
+      (cd $MR/ascii/$vs/s/$bib ; co1 -outdir /tmp $basou)
+      ar_ rdv $MR/$MM/$vo/lib/lib$bib.a /tmp/$pre.o
+      acces - $MR/ascii/$vs/s/$bib       
+      exit ;;
+
+   d) # destruction : source ou source+objet
+         (echo -n "$complet $LOGNAME " ; date ; echo "--- Destruction") \
+         >>$MR/ascii/$vs/etc/maj.fo
+         acces + $complet
+         acces + $MR/ascii/$vo/s/$bib
+         rm $complet
+         acces -  $MR/ascii/$vo/s/$bib
+         ar d $MR/$MM/$vo/lib/lib$bib.a $pre.o
+         # Simulation de cherbib
+         cd $MR/$MM/$vo/etc
+         cp sourcelist sourcelist.old
+         detruit="$pre.f $bib"
+         <sourcelist.old grep -v "^$detruit$" > sourcelist
+         exit ;;
+
+   *) echo bb : commande inconnue : $1 ; exit ;;
+
+esac

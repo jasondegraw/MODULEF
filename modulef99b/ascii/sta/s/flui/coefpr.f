@@ -1,0 +1,403 @@
+      SUBROUTINE COEFPR(JBP,ADIP,LBAP,ADFP,LBFP,MINP,FDP,J21,ITRI,
+     + IQUA,X,Y,FFORC)
+C ----------------------------------------------------------------------
+C PROGRAMMEUR : CONCA
+C               D. STEER  -  INRIA
+C               C. BOURGOIN  -  STAGE  SNCF
+C ----------------------------------------------------------------------
+C
+C     CALCUL DES MATRICES ASSOCIES A LA PRESSION
+C
+C     EN SORTIE  :
+C              ADIP    MATRICE DE RESOLUTION
+C                      INT( GRAD(P) . GRAD(PHI) )
+C              ADFP    MATRICE DES CONDITIONS LIMITES
+C
+C              FDP     PARTIE DE SECOND MEMBRE DU A LA FORCE EXTERIEURE
+C                      INT( F . GRAD(PHI) )
+C
+C             FFORC : SUBROUTINE DESCRIPTIVE DES EFFORTS
+C
+C ----------------------------------------------------------------------
+      EXTERNAL FFORC
+      DOUBLE PRECISION ADIP(*),ADFP(*),FDP(*),SUR4,AL,BE,
+     +CONF1,CONF2,F1,F2,
+     +DSCHA,SCHA,DRCHA,POIDS,RCHA,C,DRCH,RCH
+      DOUBLE PRECISION DELTA(9),DEL11(3),DEL12(3),DEL22(3),
+     +           DF11(9),DF12(9),DF21(9),DF22(9),
+     +AAL(8,4),BBE(8,4),FF1(9),FF2(9)
+      DIMENSION JBP(*),LBAP(*),MINP(*),J21(*),LBFP(*),
+     + ITRI(6,*),IQUA(8,*)
+      DIMENSION X(*),Y(*)
+      COMMON/NSC208/ AL(3),BE(3),SUR4,NS(3)
+      COMMON/NSC002/NSTP,NSTU,NSTU2,NELEM,NSIU,NSFU,NSIP,NSFP
+      COMMON/NSC004/NBTRID,NBTRIC,NBQUAD,NBQUAC,NBTRIR,NBQUAR
+      COMMON/NSC111/RCHA(4,9),DRCHA(2,4,9),SCHA(8,9),DSCHA(2,8,9),
+     +POIDS(9),C(6,21)
+      COMMON/NSC113/ DRCH(2,4,4),RCH(4,4)
+C
+C
+C     INITIALISATIONS
+C
+      LIMS=LBAP(NSIP+1)
+      DO 10 I=1,LIMS
+      ADIP(I)=0.
+   10 CONTINUE
+      LIMS=LBFP(NSFP+1)
+      DO 20 I=1,LIMS
+      ADFP(I)=0.
+   20 CONTINUE
+      DO 30 I=1,NSTP
+      FDP(I)=0.
+   30 CONTINUE
+C
+C     CALCUL EFFECTIF DES COEFFICIENTS
+C     TRIANGLES DROITS
+C
+      NT2=0
+      IF (NBTRID.EQ.0) GO TO 100
+      NT1=NT2+1
+      NT2=NT2+NBTRID
+      DO 90 NT=NT1,NT2
+      CALL COEFBP(NT,J21,ITRI,X,Y)
+C
+C CONTRIBUTION DE LA FORCE EXTERIEURE
+C
+      CONF1=0.
+      CONF2=0.
+      DO 40 J=1,3
+      NJ1=NS(J)
+      CALL FFORC(F1,F2,X(NJ1),Y(NJ1))
+      CONF1=CONF1+F1
+      CONF2=CONF2+F2
+   40 CONTINUE
+      CONF1=CONF1/6.
+      CONF2=CONF2/6.
+C
+C      MATRICES
+C
+      DO 80 J=1,3
+      NJ1=NS(J)
+      NJ2=JBP(NJ1)
+      IF(NJ2.LE.0) GO TO 60
+C
+C     MATRICE DU SYSTEME - PRESSION
+C
+      FDP(NJ1)=FDP(NJ1)+BE(J)*CONF2+AL(J)*CONF1
+      JA=LBAP(NJ2+1)-NJ2
+      DO 50 I=1,3
+      NI1=NS(I)
+      NI2=JBP(NI1)
+      IF(NI2.LE.0) GO TO 50
+      IF(NI2.GT.NJ2) GO TO 50
+      JA1=JA+NI2
+      ADIP(JA1)=ADIP(JA1)+(AL(J)*AL(I)+BE(J)*BE(I))/SUR4
+   50 CONTINUE
+      GO TO 80
+C
+C     MATRICE DES CONDITIONS AUX LIMITES
+C
+   60 CONTINUE
+      JA=LBFP(-NJ2)-MINP(-NJ2)+1
+      DO 70 I=1,3
+      NI1=NS(I)
+      JA1=JA+NI1
+      ADFP(JA1)=ADFP(JA1)+(AL(J)*AL(I)+BE(J)*BE(I))/SUR4
+   70 CONTINUE
+   80 CONTINUE
+C
+   90 CONTINUE
+C
+C TRIANGLES COURBES
+C
+C     FORMULE D'INTEGRATION  NUMERIQUE UTILISANT LES MILIEUX DES COTES
+C     EXACTE POUR LES POLYNOMES DE DEGRE DEUX
+C
+  100 IF (NBTRIC.EQ.0) GO TO 200
+      F1=6.0
+      F1=1./F1
+      NT1=NT2+1
+      NT2=NT2+NBTRIC
+      DO 190 NT=NT1,NT2
+C
+      N1=ITRI(1,NT)
+      N2=ITRI(2,NT)
+      N3=ITRI(3,NT)
+      N4=ITRI(4,NT)
+      N5=ITRI(5,NT)
+      N6=ITRI(6,NT)
+C
+      N1=J21(N1)
+      N2=J21(N2)
+      N3=J21(N3)
+      N4=J21(N4)
+      N5=J21(N5)
+      N6=J21(N6)
+C
+      X21  = (X(N2))-(X(N1))
+      X31  = (X(N3))-(X(N1))
+      X41  = (X(N4))-(X(N1))
+      X42  = (X(N4))-(X(N2))
+      X54  = (X(N5))-(X(N4))
+      X61  = (X(N6))-(X(N1))
+      X63  = (X(N6))-(X(N3))
+      X65  = (X(N6))-(X(N5))
+C
+C
+      Y21  = (Y(N2))-(Y(N1))
+      Y31  = (Y(N3))-(Y(N1))
+      Y41  = (Y(N4))-(Y(N1))
+      Y42  = (Y(N4))-(Y(N2))
+      Y54  = (Y(N5))-(Y(N4))
+      Y61  = (Y(N6))-(Y(N1))
+      Y63  = (Y(N6))-(Y(N3))
+      Y65  = (Y(N6))-(Y(N5))
+C
+C
+    4 DF11(1) = 2.00*Y54+Y61+Y63
+      DF11(2) = 2.00*Y54-Y61-Y63
+      DF11(3) = Y31
+C
+      DF12(1) = -Y21
+      DF12(2) =  2.00*Y65+Y41+Y42
+      DF12(3) = (2.00*Y65-Y41-Y42)
+C
+      DF21(1) = -(2.00*X54+X61+X63)
+      DF21(2) = -(2.00*X54-X61-X63)
+      DF21(3) = -X31
+C
+      DF22(1) = X21
+      DF22(2) = -(2.00*X65+X41+X42)
+      DF22(3) = -(2.00*X65-X41-X42)
+      DO 5 I=1,3
+         DELTA(I)=(DF11(I)*DF22(I)-DF12(I)*DF21(I))*6.00
+         DELTA(I)=1.0/DELTA(I)
+         IF (DELTA(I).LT.0.00) DELTA(I)=-DELTA(I)
+         AAL(1,I)=-DF11(I)-DF12(I)
+         AAL(2,I)=DF11(I)
+         AAL(3,I)=DF12 (I)
+         BBE(1,I)=-DF21(I)-DF22(I)
+         BBE(2,I)=DF21(I)
+         BBE(3,I)=DF22(I)
+         N1=ITRI(I+3,NT)
+         N1=J21(N1)
+         XX=X(N1)
+         YY=Y(N1)
+         CALL FFORC(FF1(I),FF2(I),XX,YY)
+    5 CONTINUE
+C
+C
+      DO 180 J=1,3
+      NJ1=ITRI(J,NT)
+      NJ1=J21(NJ1)
+      NJ2=JBP(NJ1)
+      IF(NJ2.LE.0) GO TO 160
+C
+C     MATRICE DU SYSTEME - PRESSION
+C
+      DO 148 K=1,3
+  148 FDP(NJ1)=FDP(NJ1)+(BBE(J,K)*FF2(K)+AAL(J,K)*FF1(K))*F1
+      JA=LBAP(NJ2+1)-NJ2
+      DO 150 I=1,3
+      NI1=ITRI(I,NT)
+      NI1=J21(NI1)
+      NI2=JBP(NI1)
+      IF(NI2.LE.0) GO TO 150
+      IF(NI2.GT.NJ2) GO TO 150
+      JA1=JA+NI2
+      DO 149 K=1,3
+  149 ADIP(JA1)=ADIP(JA1)+(AAL(J,K)*AAL(I,K)+BBE(J,K)*BBE(I,K))*DELTA(K)
+  150 CONTINUE
+      GO TO 180
+C
+C     MATRICE DES CONDITIONS AUX LIMITES
+C
+  160 CONTINUE
+      JA=LBFP(-NJ2)-MINP(-NJ2)+1
+      DO 170 I=1,3
+      NI1=ITRI(I,NT)
+      NI1=J21(NI1)
+      JA1=JA+NI1
+      DO 169 K=1,3
+  169 ADFP(JA1)=ADFP(JA1)+(AAL(J,K)*AAL(I,K)+BBE(J,K)*BBE(I,K))*DELTA(K)
+  170 CONTINUE
+  180 CONTINUE
+C
+  190 CONTINUE
+C
+      NT2=0
+  200 IF (NBQUAD.EQ.0) GO TO 300
+      NT1=NT2+1
+      NT2=NT2+NBQUAD
+      SUR4=1.0/4.0
+      DO 290 NT=NT1,NT2
+C
+      DO 201 K=1,4
+      DF11(K)=0.0D0
+      DF12(K)=0.0D0
+      DF21(K)=0.0D0
+      DF22(K)=0.0D0
+  201 CONTINUE
+C
+      DO 203 I=1,4
+         NI1=IQUA(I,NT)
+         NI1=J21(NI1)
+         XX=X(NI1)
+         YY=Y(NI1)
+         DO 204 K=1,4
+           DF11(K) = DF11(K) + DRCH(2,I,K) * YY
+           DF21(K) = DF21(K) - DRCH(2,I,K) * XX
+           DF12(K) = DF12(K) - DRCH(1,I,K) * YY
+           DF22(K) = DF22(K) + DRCH(1,I,K) * XX
+  204   CONTINUE
+  203 CONTINUE
+C
+      DO 206 K=1,4
+        DELTA(K) = DF11(K) * DF22(K) - DF12(K) * DF21(K)
+        DELTA(K) = 1.0 /(DELTA(K)*4.D0)
+  206 CONTINUE
+C
+C
+      DO 283 K=1,4
+C     CALCUL DE LA FORCE EXTERIEURE
+      XX=0.0
+      YY=0.0
+      DO 284 J=1,4
+C      J1=IQUA(J,NT)    OPTIM
+C      J1=J21(J1)
+      XX = XX + RCH(J,K)*X(NJ1)
+      YY = YY + RCH(J,K)*Y(NJ1)
+  284 CONTINUE
+      CALL FFORC(FF1(K),FF2(K),XX,YY)
+C
+      DO 278 J=1,4
+      AAL(J,1)=DF11(K)*DRCH(1,J,K)+DF12(K)*DRCH(2,J,K)
+      BBE(J,1)=DF21(K)*DRCH(1,J,K)+DF22(K)*DRCH(2,J,K)
+  278 CONTINUE
+      DO 280 J=1,4
+      NJ1=IQUA(J,NT)
+      NJ1=J21(NJ1)
+      NJ2=JBP(NJ1)
+      IF(NJ2.LE.0) GO TO 260
+C
+C     MATRICE DU SYSTEME - PRESSION
+C
+      FDP(NJ1)=FDP(NJ1)+ (BBE(J,1)*FF2(K)+AAL(J,1)*FF1(K))*SUR4
+      JA=LBAP(NJ2+1)-NJ2
+      DO 250 I=1,4
+      NI1=IQUA(I,NT)
+      NI1=J21(NI1)
+      NI2=JBP(NI1)
+      IF(NI2.LE.0) GO TO 250
+      IF(NI2.GT.NJ2) GO TO 250
+      JA1=JA+NI2
+      ADIP(JA1)=ADIP(JA1)+(AAL(J,1)*AAL(I,1)+BBE(J,1)*BBE(I,1))*DELTA(K)
+  250 CONTINUE
+      GO TO 280
+C
+C     MATRICE DES CONDITIONS AUX LIMITES
+C
+  260 CONTINUE
+      JA=LBFP(-NJ2)-MINP(-NJ2)+1
+      DO 270 I=1,4
+      NI1=IQUA(I,NT)
+      NI1=J21(NI1)
+      JA1=JA+NI1
+      ADFP(JA1)=ADFP(JA1)+(AAL(J,1)*AAL(I,1)+BBE(J,1)*BBE(I,1))*DELTA(K)
+  270 CONTINUE
+  280 CONTINUE
+  283 CONTINUE
+C
+  290 CONTINUE
+C
+C    QUADRANGLES COURBES
+C
+  300 IF (NBQUAC.EQ.0) GO TO 400
+      NT1=NT2+1
+      NT2=NT2+NBQUAC
+      DO 390 NT=NT1,NT2
+C
+C
+      DO 301 K=1,9
+      DF11(K)=0.0D0
+      DF12(K)=0.0D0
+      DF21(K)=0.0D0
+      DF22(K)=0.0D0
+  301 CONTINUE
+C
+      DO 303 I=1,8
+         NI1=IQUA(I,NT)
+         NI1=J21(NI1)
+         XX=X(NI1)
+         YY=Y(NI1)
+         DO 304 K=1,9
+           DF11(K) = DF11(K) + DSCHA(2,I,K) * YY
+           DF21(K) = DF21(K) - DSCHA(2,I,K) * XX
+           DF12(K) = DF12(K) - DSCHA(1,I,K) * YY
+           DF22(K) = DF22(K) + DSCHA(1,I,K) * XX
+  304   CONTINUE
+  303 CONTINUE
+C
+      DO 306 K=1,9
+        DELTA(K) = DF11(K) * DF22(K) - DF12(K) * DF21(K)
+        DELTA(K) = POIDS(K) / DELTA(K)
+  306 CONTINUE
+C
+C
+      DO 383 K=1,9
+C     CALCUL DE LA FORCE EXTERIEURE
+      XX=0.0
+      YY=0.0
+      DO 384 J=1,8
+      NJ1=IQUA(J,NT)
+      NJ1=J21(NJ1)
+      XX = XX + SCHA(J,K)*X(NJ1)
+      YY = YY + SCHA(J,K)*Y(NJ1)
+  384 CONTINUE
+      CALL FFORC(FF1(K),FF2(K),XX,YY)
+C
+      DO 378 J=1,4
+      AAL(J,1)=DF11(K)*DRCHA(1,J,K)+DF12(K)*DRCHA(2,J,K)
+      BBE(J,1)=DF21(K)*DRCHA(1,J,K)+DF22(K)*DRCHA(2,J,K)
+  378 CONTINUE
+      DO 380 J=1,4
+      NJ1=IQUA(J,NT)
+      NJ1=J21(NJ1)
+      NJ2=JBP(NJ1)
+      IF(NJ2.LE.0) GO TO 360
+C
+C     MATRICE DU SYSTEME - PRESSION
+C
+      FDP(NJ1)=FDP(NJ1)+(BBE(J,1)*FF2(K)+AAL(J,1)*FF1(K))*POIDS(K)
+      JA=LBAP(NJ2+1)-NJ2
+      DO 350 I=1,4
+      NI1=IQUA(I,NT)
+      NI1=J21(NI1)
+      NI2=JBP(NI1)
+      IF(NI2.LE.0) GO TO 350
+      IF(NI2.GT.NJ2) GO TO 350
+      JA1=JA+NI2
+      ADIP(JA1)=ADIP(JA1)+(AAL(J,1)*AAL(I,1)+BBE(J,1)*BBE(I,1))*DELTA(K)
+  350 CONTINUE
+      GO TO 380
+C
+C     MATRICE DES CONDITIONS AUX LIMITES
+C
+  360 CONTINUE
+      JA=LBFP(-NJ2)-MINP(-NJ2)+1
+      DO 370 I=1,4
+      NI1=IQUA(I,NT)
+      NI1=J21(NI1)
+      JA1=JA+NI1
+      ADFP(JA1)=ADFP(JA1)+(AAL(J,1)*AAL(I,1)+BBE(J,1)*BBE(I,1))*DELTA(K)
+  370 CONTINUE
+  380 CONTINUE
+  383 CONTINUE
+C
+C
+  390 CONTINUE
+C
+  400 CONTINUE
+C
+C
+      END

@@ -1,0 +1,108 @@
+      SUBROUTINE RESOLG (M)
+C
+C***********************************************************************
+C     BUT : RESOLUTION PAR LA METHODE DE GAUSS-SEIDEL SURRELAXEE
+C           PROJETEE (SORP) POUR LES PROBLEMES DE CONTACT.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, JUIN 1990                    :
+C-----------------------------------------------------------------------
+C
+      LOGICAL          ACTGFR,CDFROT,CDUNS,GSSUR,PROF
+      INTEGER          M(*)
+      COMMON /ALMUA /  NEMUA , NMUA0,IAMUA0,LMUA0, NMUA1,IAMUA1,LMUA1,
+     .                         NMUA2,IAMUA2,LMUA2, NMUA3,IAMUA3,LMUA3,
+     .                         NMUA4,IAMUA4,LMUA4, NMUA5,IAMUA5,LMUA5
+      COMMON /ALAMAT/  NEAMAT, NAMA0,IAMAT0,LAMA0, NAMA1,IAMAT1,LTMA1,
+     .                         NAMA2,IAMAT2,LAMA2, NAMA3,IAMAT3,LAMA3,
+     .                         NAMA4,IAMAT4,LAMA4, NAMA5,IAMAT5,LAMA5,
+     .                         NAMA6,IAMAT6,LAMA6
+      COMMON /ALB   /  NEB   , NB__0,IAB__0,LB__0, NB__1,IAB__1,LB__1,
+     .                         NB__2,IAB  2,LB__2, NB__3,IAB__3,LB__3,
+     .                         NB__4,IAB__4,LB__4
+      COMMON /ALCTFR/  NECTFR, NCTF0,IACTF0,LCTF0, NCTF1,IACTF1,LCTF1,
+     .                         NCTF2,IACTF2,LCTF2, NCTF3,IACTF3,LCTF3,
+     .                         NCTF4,IACTF4,LCTF4, NCTF5,IACTF5,LCTF5,
+     .                         NCTF6,IACTF6,LCTF6, NCTF7,IACTF7,LCTF7,
+     .                         NCTF8,IACTF8,LCTF8, NCTF9,IACTF9,LCTF9,
+     .                         NCTFA,IACTFA,LCTFA, NCTFB,IACTFB,LCTFB,
+     .                         NCTFC,IACTFC,LCTFC, NCTFD,IACTFD,LCTFD
+      COMMON /CTFPAR/  NTDL,CTFPA1(6),NBNC,NBNF,CTFPA2(6)
+      COMMON /CTFLOG/  PROF,CTFLO1,CDUNS,CTFLO2,CDFROT,ACTGFR,CTFLO3(2),
+     .                 GSSUR,CTFLO4(6)
+C
+      IMPRE = IINFO ('BAVARD')
+      IW    = IINFO ('I')
+      IF (IMPRE.GT.0)  WRITE (IW,'(1X,72(''&'')/'' MODULE RESOLG : RESOL
+     .UTION PAR LA METHODE DE GAUSS-SEIDEL SURRELAXEE''///)')
+C
+      NDTDL = 2*NTDL
+C
+C - - DONNEES DE LA RESOLUTION
+C
+      CALL DORESG
+C
+C - - RECUPERATION DE LA MATRICE A POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,11)
+      IF (PROF)  THEN
+         IAMATR = IAMUA5
+         IAMAXA = IAMUA4
+         CALL TROUVE (NTY,'*LR0',IALIGN,LLIG,NUMC,M)
+         CALL TROUVE (NTY,'*CR0',IACOLN,LCOL,NUMC,M)
+      ELSE
+         IAMATR = IAMAT6
+         IAMAXA = IAMAT4
+         IALIGN = IAMAT5
+      END IF
+C
+C - - RECUPERATION DU SECOND MEMBRE SM (B-D) POUR LE RESIDU
+C
+      CALL ANEMZO (M, 8)
+      IASM   = IAB__4
+C
+C - - RECUPERATION DU SECOND MEMBRE SMCL (B-R) POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,10)
+      IASMCL = IAB__4
+C
+C - - RECUPERATION DU VECTEUR DEPLACEMENTS UNT (B-S) POUR LA RESOLUTION
+C
+      CALL ANEMZO (M,12)
+      IAUNT  = IAB__4
+C
+C - - RECUPERATION DES TABLEAUX DE LA S.D CTFR DU CONTACT/FROTTEMENT
+C
+      CALL ANEMZO (M,6)
+C
+C - - TABLEAUX RES ET GI
+C
+      CALL READRE (5,'*RE0',IARES ,NDTDL,M,NSS)
+      IF (CDFROT)  CALL READRE (5,'*GI0',IAGI  ,2*NBNF,M,NSS)
+      CALL READRE (5,'**TR',IATRAV,NDTDL,M,NSS)
+C
+C - - RESOLUTION G.-S. SURRELAXEE CONDENSEE
+C
+      CALL GSSRPR (M,M(IAMATR),M(IAMAXA),M(IALIGN),M(IACOLN),M(IAUNT ),
+     .               M(IASMCL),M(IASM  ),M(IARES ),M(IACTFD),M(IACTF7),
+     .               M(IACTFA),M(IACTFB),M(IACTFC),M(IAGI  ),M(IATRAV))
+C
+C - - TERMINAISON DU TRAVAIL
+C
+      CALL TUER   ('*RE0',M)
+      CALL TUER   ('*GI0',M)
+      CALL TUER   ('**TR',M)
+      CALL ACABAM (M, 6,1)
+      CALL ACABAM (M, 8,0)
+      CALL ACABAM (M,10,0)
+      CALL ACABAM (M,11,0)
+      CALL ACABAM (M,12,1)
+C
+      IF (IMPRE.GT.0)  WRITE (IW,'(//'' FIN DU MODULE RESOLG''/1X,72(''&
+     .'')/)')
+C
+      IF (GSSUR)  THEN
+         CALL DETTXP (M)
+         STOP
+      END IF
+C
+      END

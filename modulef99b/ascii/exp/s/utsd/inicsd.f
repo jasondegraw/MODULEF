@@ -1,0 +1,54 @@
+      SUBROUTINE INICSD(M,NOMSD,NIVSD,NCOMMO,LCOMMO,NCSD,IACSD)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :   GENERER LE NOM NCSD DU TABLEAU DE SAUVEGARDE DU COMMON DE
+C  ---     LA SD NOMSD DE NIVEAU NIVSD , LE CHERCHER DANS LES TABLES :
+C           SI RETROUVE : INITIALISATION DU COMMON AVEC CE TABLEAU
+C           SINON       : INITIALISATION DES NOMS,MISE A 0 DU RESTE
+C                         PAS DE CREATION DU TABLEAU NCSD
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES DE SORTIE :
+C  --------------------
+C  NCSD   : NOM DU TABLEAU DE SAUVEGARDE DU COMMON//NCOMMO(LCOMMO)
+C  IACSD  : ADRESSE DANS M DE CE TABLEAU NCSD S IL EST RETROUVE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : A.PERRONNET LAN189 PARIS ET IRIA OCTOBRE 1977
+C  .....................................................................
+      CHARACTER*4 CHAR4,NOMSD
+      DIMENSION M(*),NCOMMO(LCOMMO)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+  100 FORMAT(' %% ERREUR INICSD : LE NIVEAU DE LA S.D.',A4,
+     +       ' DEPASSE 35 ')
+C
+C    LE NOM DU TABLEAU NCSD EST CREE
+C    LE CARACTERE NUMALP(NIVSD) ECRASE LE TROISIEME CARACTERE DE NOMSD
+C
+      IF ( NIVSD .LE. 222 ) THEN
+         NOCSD = INCANO(NOMSD,NIVSD,3)
+                           ELSE
+         WRITE (IMPRIM,100) NOMSD
+         STOP
+      END IF
+C
+      NCSD = INCAPA(CHAR4(NOCSD),'%',4)
+C
+C    RECHERCHE DE CE TABLEAU DANS LES TABLES
+C
+      CALL TROUVE(NYP,CHAR4(NCSD),IACSD,LCSD,I,M)
+      IF ( IACSD .LE. 0 ) THEN
+C       LE TABLEAU N' A PAS ETE TROUVE
+C       LES NOMS DES TABLEAUX DE LA S.D SONT GENERES,
+C       LES ADRESSES ET NBRES DE MOTS MIS A ZERO.
+          DO 1 I=1,LCOMMO
+               NCOMMO(I) = 0
+    1     CONTINUE
+          NT = LCOMMO / 3
+          DO 2 I=1,NT
+             J  = I - 1
+             NCOMMO( 3*I - 1 ) = INCANO(CHAR4(NCSD),J,4)
+    2     CONTINUE
+                          ELSE
+C       IL A ETE TROUVE
+C       SON CONTENU EST DEVERSE DANS LE COMMON//NCOMMO(LCOMMO)
+         CALL TRTATA(M(IACSD),NCOMMO,LCOMMO)
+      END IF
+      END

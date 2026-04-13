@@ -1,0 +1,74 @@
+      SUBROUTINE MRMAP1(NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  X,Y,AE)
+C *****************************************************************
+C BUT : CALCULE LA MATRICE ELEMENTAIRE DE RIGIDITE POUR UN PROBLEME
+C ---   ELECTROSTATIQUE EN FORMULATION MIXTE , ELEMENT : TRIAMAP1
+C PARAMETRES D'ENTREE :  VOIR TR2P1D
+C -------------------
+C PARAMETRE RESULTAT :
+C ------------------
+C AE : MATRICE ELEMENTAIRE DE RIGIDITE DE L ELEMENT
+C      SEULE LA PARTIE SUPERIEURE DE HAUT EN BAS,
+C      DE LA GAUCHE VERS LA DROITE,EST STOCKEE
+C *****************************************************************
+      INTEGER NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,NTY,NBREMO
+      INTEGER I,J,N1,INDICV,INDICS,INDICA,INDICP,NWW
+      DOUBLE PRECISION AE(*),XK,DXX(3),DYY(3),DR(3),DMAX,DMIN,
+     *                 DRMOY,D,DINFO,A(3)
+      REAL X(*),Y(*),XX,YY,SENS
+      COMMON/THELA0/INDICV,INDICS,INDICA,INDICP,XK(3),
+     +XX(3),YY(3),SENS(3),IBID,D,NWW(1002)
+C
+      NTYTA = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+      NMMAST = 6*NBREMO
+      NSTOC  = 1
+      IF ( NOCAL.LE.1 ) THEN
+         NINDI = 1
+         RETURN
+      END IF
+      XK(1) = 1.D0
+      XK(2) = 0.D0
+      XK(3) = XK(1)
+      CALL SGNTRI(X,Y,XX,YY,SENS)
+      XX(3) = -XX(3)
+      YY(3) = -YY(3)
+      DO 4 I=1,3
+       DXX(I) = DBLE(XX(I))
+       DYY(I) = DBLE(YY(I))
+    4 CONTINUE
+      D = DXX(1)*DYY(3)-DYY(1)*DXX(3)
+      D = ABS(D)
+      DO 5 I=1,3
+       DR(I) = DBLE(Y(I))
+    5 CONTINUE
+      DMAX = -DINFO('GRAND')
+      DMIN = -DMAX
+      DO 6 I=1,3
+       DMAX = DMAX1(DMAX,DR(I))
+       DMIN = DMIN1(DMIN,DR(I))
+    6 CONTINUE
+      DRMOY = (DMAX+DMIN)/2.D0
+C
+      CALL DOETRI(DXX,DYY,XK,D,A)
+C
+C CALCUL DE LA MATRICE DE RIGIDITE
+      AE(1) = A(1)*0.0833333333333333D0-A(2)*0.25D0+A(3)*0.25D0
+      AE(2) = (A(1)-A(2)-A(3))*0.0833333333333333D0
+      AE(3) = (A(1)+A(2)+A(3))*0.0833333333333333D0
+      AE(4) = -A(1)*0.0833333333333333D0+A(2)*0.25D0
+     +        -A(3)*0.0833333333333333D0
+      AE(5) = (-A(1)-A(2)+A(3))*0.0833333333333333D0
+      AE(6) = (A(1)-A(2)+A(3)*0.3333333333333333D0)*0.25D0
+      DO 7 I=1,6
+        AE(I) = AE(I)/DRMOY
+    7 CONTINUE
+      DO 8 I=1,3
+       DO 9 J=I,3
+        N1 = (J-1)*J/2+I
+        AE(N1) = AE(N1)+(2.D+06)/D
+        AE(N1) = AE(N1)*DBLE(SENS(I)*SENS(J))
+    9  CONTINUE
+    8 CONTINUE
+      INDICA = 1
+      END

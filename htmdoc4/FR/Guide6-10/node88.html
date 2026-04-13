@@ -1,0 +1,108 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Entrée d'une position dans l'espace</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Entrée d'une position dans l'espace">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1596 HREF="node87.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1600 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1602 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1604 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1605 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node88.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node88.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node88.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1603 HREF="node89.html">7 Programmes internes</A>
+<B>Sup.: </B> <A NAME=tex2html1601 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B> Préc.: </B> <A NAME=tex2html1597 HREF="node87.html">6.2 sous-programmes d'interaction</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05630000000000000000> Entrée d'une position dans l'espace</A></H1>
+<P>
+  Pour introduire une position dans l'espace il faut au préalable indiquer à quelle
+ portion de l'espace utilisateur on s'intéresse. On utilise pour cela le sous-programme
+ suivant :   <P>
+<P>
+<PRE>      SUBROUTINE DEFWSP(X, Y, Z, U, V, W, SC)
+      REAL X, Y, Z, U, V, W, SC
+</PRE>
+<P>
+ Définit un<A NAME=3062>&#160;</A> parallélépipède rectangle qui délimite la zone de l'espace à laquelle on 
+s'intéresse pour l'entrée d'une position.
+ Cette zone est indiquée par la donnée d'un sommet (X, Y, Z)  et par la diagonale 
+principale (U, V, W). <P>
+<P>
+ SC désigne le facteur d'échelle à appliquer pour passer des coordonnées de la surface 
+d'entrée, exprimées en centimètres, aux coordonnées utilisateur.  <P>
+<P>
+<P>
+<P>
+ Une fois precisée la zone de l'espace utilisateur, il faut afficher sur l'écran, 
+plusieurs vues (droite, face, dessus, perspective) du contexte dans lequel la 
+position doit être introduite. On utilise pour cela le sous-programme suivant :   <P>
+<P>
+<PRE>      SUBROUTINE DI(OBJET)
+      EXTERNAL OBJET
+</PRE>
+<P>
+ Affiche dans les<A NAME=3063>&#160;</A> 4 vues standards, l'objet décrit par le sous-programme OBJET.
+ Les subroutines permettant de définir les  vues de dessus, de face et droite sont :   <P>
+<P>
+<PRE>      SUBROUTINE FDESSU
+      SUBROUTINE FFACE
+      SUBROUTINE FDROIT
+</PRE>
+<P>
+ Le contexte étant affiché, il<A NAME=3064>&#160;</A> est<A NAME=3065>&#160;</A> maintenant possible d'entrer une<A NAME=3066>&#160;</A>
+ position<A NAME=3067>&#160;</A> au moyen  de 2 points entrés successivement sur deux vues orthogonales distinctes.  <P>
+<P>
+<PRE>      SUBROUTINE GTXYZC(X, Y, Z, IC, NOMDES)
+      CHARACTER*(*) IC
+      REAL X, Y, Z
+      INTEGER NOMDES
+</PRE>
+<P>
+ Retourne dans X, Y, Z les<A NAME=3068>&#160;</A> coordonnées dans l'espace d'un point obtenu à l'aide de l'entrée
+successive de deux points dans deux vues orthogonales distinctes.
+ Les coordonnées sont exprimées dans l'espace utilisateur précisé à l'aide du sous-programme DEFWSP.  <P>
+ Retourne également dans IC le dernier caractère tapé (dans le cas où la frappe d'un
+caractère est nécessaire pour l'entrée d'un point).  <P>
+ NOMDES est le numéro du segment qui est utilisé par ce sous-programme pour
+assurer le reflet sur l'écran des positions entrées.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1596 HREF="node87.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1600 HREF="node85.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1602 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1604 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1605 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node88.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node88.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node88.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1603 HREF="node89.html">7 Programmes internes</A>
+<B>Sup.: </B> <A NAME=tex2html1601 HREF="node85.html"> Gestion des moyens d'entrée</A>
+<B> Préc.: </B> <A NAME=tex2html1597 HREF="node87.html">6.2 sous-programmes d'interaction</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

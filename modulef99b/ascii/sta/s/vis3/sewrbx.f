@@ -1,0 +1,62 @@
+      SUBROUTINE SEWRBX(Z,XDEB,YDEB,NX,NY,DX,DY)
+      DIMENSION Z(NX,NY)
+C TRACE A X CONSTANT
+C
+C Z TABLEAU NX*NY POINTS
+C ===> (NX-1) ET (NY-1) INTERVALLES
+C SI DX<0 ==>SENS DECROISSANT POUR I
+C SI DY <0     --------------------J
+C
+      NDX=1
+      NFX=NX-1
+      NPX=1
+      IF(DX.GT.0.) GOTO 10
+      NDX=NX
+      NFX=2
+      NPX=-1
+   10 CONTINUE
+      NDY=1
+      NFY=NY-1
+      NPY=1
+      IF(DY.GT.0.) GOTO 20
+      NDY=NY
+      NFY=2
+      NPY=-1
+   20 CONTINUE
+      X=XDEB
+      I=NDX-NPX
+    1 I=I+NPX
+      Y=YDEB
+      X1=X+DX
+      J=NDY-NPY
+    2 J=J+NPY
+      Y1=Y+DY
+      Z0=Z(I,J)
+      YAF=FYY(Y)
+      Z0AF=FZZ(Z0)
+      Y1AF=FYY(Y1)
+      Z1=Z(I,J+NPY)
+      Z1AF=FZZ(Z1)
+C      CALL MOV3TO(X,YAF,Z0AF)
+      CALL LIN32(X,Y,Z0,X,Y1,Z1,X,YAF,Z0AF,X,Y1AF,Z1AF)
+      IF(J.NE.NFY) GOTO 40
+      Z3=Z(I+NPX,J+NPY)
+      Z3AF=FZZ(Z3)
+      CALL LIN32(X,Y1,Z1,X1,Y1,Z3,X,Y1AF,Z1AF,X1,Y1AF,Z3AF)
+   40 CONTINUE
+C      CALL MOV3TO(X,YAF,Z0AF)
+      Z2=Z(I+NPX,J)
+      Z2AF=FZZ(Z2)
+      CALL LIN32(X,Y,Z0,X1,Y,Z2,X,YAF,Z0AF,X1,YAF,Z2AF)
+      IF(I.NE.NFX) GOTO 50
+      Z3=Z(I+NPX,J+NPY)
+      Z3AF=FZZ(Z3)
+      CALL LIN32(X1,Y,Z2,X1,Y1,Z3,X1,YAF,Z2AF,X1,Y1AF,Z3AF)
+   50 CONTINUE
+      Y=Y+DY
+      IF(J.LT.NFY .AND. NPY.GT.0) GOTO 2
+      IF(J.GT.NFY .AND. NPY.LT.0) GOTO 2
+      X=X+DX
+      IF(I.LT.NFX .AND. NPX.GT.0) GOTO 1
+      IF(I.GT.NFX .AND. NPX.LT.0) GOTO 1
+      END

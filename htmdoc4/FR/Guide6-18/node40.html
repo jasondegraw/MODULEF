@@ -1,0 +1,1093 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2 Solutions bidimensionnelles  TRMCXX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2 Solutions bidimensionnelles  TRMCXX">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html996 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1002 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1004 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1006 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1007 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node40.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node40.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node40.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1005 HREF="node41.html">3.3 Contraintes bidimensionnelles  TRSTXX</A>
+<B>Sup.: </B> <A NAME=tex2html1003 HREF="node38.html">3 Visualisation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html997 HREF="node39.html">4.1 Introduction</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04420000000000000000>3.2 Solutions bidimensionnelles  TRMCXX</A></H1>
+<P>
+<H2><A NAME=SECTION04421000000000000000>3.2.1 But et limites d'utilisation</A></H2>
+<P>
+Le préprocesseur <b> TRMCXX</b> permet de visualiser  des maillages et les solutions 
+associées.  <P>
+Il  permet  de visualiser un champ de <b> déplacements</b> sous la forme du maillage déformé obtenu en ajoutant
+ aux noeuds du maillage initial les
+déplacements correspondants multipliés par un facteur donné. <P>
+Il  permet  de visualiser un champ de <b> vitesses</b> soit comme le maillage déformé obtenu en ajoutant
+ aux noeuds du maillage initial les vitesses, considérées comme des déplacements,
+ multipliées par un facteur donné, soit par des flèches placées aux noeuds. <P>
+Il  permet  de visualiser les <b> isovaleurs</b> de la solution sur le  maillage (la solution
+est alors interprétée en terme de triangles P1, voir plus bas). <P>
+Il  permet  de visualiser les <b> flux</b> (S.D. <b> B</b> obtenue lors de la
+résolution du problème avec des éléments finis mixtes) sur un  maillage. <P>
+Il  permet  d'effectuer des <b> coupes</b> sur une solution affichée. <P>
+<P>
+<P>
+<P>
+<b> Attention</b> : la visualisation des isovaleurs, ...  et des flux n'est possible que pour
+certains  éléments finis. <P>
+<P>
+<H2><A NAME=SECTION04422000000000000000>3.2.2 Utilisation de  TRMCXX</A></H2>
+<P>
+ On active le préprocesseur <b> TRMCXX</b>. <P>
+<P>
+<P>
+ On choisit le  terminal de sortie. <P>
+<P>
+<P>
+On donne le nom des fichiers contenant le maillage (S.D. <b> MAIL</b> et <b> COOR</b>). <P>
+<P>
+<P>
+<P>
+Apparaît alors le menu (cf. plus bas). <P>
+<P>
+<P>
+<P>
+Un tracé automatique (<b> maillage seul</b>) est alors obtenu en tapant 0. <P>
+<P>
+<P>
+<P>
+La valeur des paramètres de visualisation  est obtenue en tapant V. <P>
+<P>
+<P>
+<P>
+On modifie, si besoin est, ces valeurs en choisissant la clé correspondante et en donnant les
+informations demandées. Quand l'état désiré est atteint, on tape 0 et le tracé apparaît. 
+<b> En particulier</b>, la clé 10 permet de choisir de dessiner le champ associé au maillage et de choisir le
+ type de tracé désiré. On demande alors le nom du fichier contenant la solution (S.D. <b> B</b>) puis ce type.
+<P>
+<P>
+<P>
+<P>
+Sur le tracé, existe un menu <i> graphique</i> permettant de modifier le dessin, de finir ou
+ de revenir  dans le menu évoqué ci-dessus et décrit dans les  sections suivantes. <P>
+<P>
+<H2><A NAME=SECTION04423000000000000000> Description complète de  TRMCXX</A></H2>
+<P>
+En pratique et en utilisant le préprocesseur <b> TRMCXX</b>, on indiquera au module les
+différents choix retenus pour  les possibilités offertes. <P>
+<P>
+<P>
+<P>
+Le module calcule automatiquement les extrema associés au maillage et à la solution traitée qui permettent
+ de définir  les coins de la boîte dans laquelle sera affiché le dessin. <P>
+<P>
+<P>
+<P>
+Le menu de TRMACO (module appelé dans ce cas) est indiqué ci-dessous.
+<P>
+<PRE> 
+ ------------------------------------------------------------ 
+ | 10 | TYPE DU DESSIN            |         MAILLAGE SEUL                               
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |              1
+ ------------------------------------------------------------
+ | 12 | TITRE DU DESSIN           |                                                                                  
+ ------------------------------------------------------------
+ | 20 | S.D. MAIL A DESSINER      |         sd.mail                                                                 
+ ------------------------------------------------------------
+ | 20 | S.D. COOR A DESSINER      |         sd.coor                                                                 
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION                        
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ ------------------------------------------------------------
+ | 70 | NUMERO                    |  AUCUN                                
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  CONTINU                              
+ ------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée (par défaut on ne
+visualise que le maillage, pour demander à voir la solution, il faut
+sélectionner la clé 10). Le tableau ci-dessus liste les choix
+automatiques retenus. Pour obtenir un tracé, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE SEUL (valeur par défaut), on peut également tracer:
+<UL><LI>  (1) une déformée 
+<LI>  (2) des isovaleurs
+<LI>  (3) des vitesses 
+<LI>  (4) des coupes sur une solution affichée
+<LI>  (5) un flux
+</UL>
+<LI> Clé 11 : le numéro du périphérique. 
+<LI> Clé 12 : le titre qui apparaîtra sur le dessin dans la partie légende générale (par
+défaut il n'y a pas de titre).
+<LI> Clé 20 : le nom des FICHIERs contenant le maillage (S.D. <b> MAIL</b> et <b> COOR</b>). Pour changer de fichiers, 
+on activera cette clé et on  donnera le nom des nouveaux fichiers à traiter.
+<LI> Clé 31 : en activant cette clé, on pourra &quot;interroger&quot; les S.D. présentes et obtenir des
+ informations les concernant.
+<LI> Clé 30 : le dessin sera PLEIN écran ou on donne sa taille en cm.
+<LI> Clé 40 : le type des caractères tracés: HARDWARE (par défaut), software sinon. 
+<LI> Clé 50 : le choix des items à tracer: la TRIANGULATION (par défaut). En activant cette clé, on a le
+choix entre:
+<PRE>  -- MAILLAGE 
+     RIEN                    : 0            
+     TRIANGULATION           : 1            
+     CONTOUR GEOMETRIQUE     : 2            
+     FRONTIERE REFERENCEE    : 3            
+     SHRINK                  : 4  ?
+</PRE> 
+L'opération de shrink consiste à contracter, dans un rapport donné (0.8 par défaut, valeur 
+modifiable via la clé 23), chaque élément par rapport à son barycentre. 
+<LI> Clé 60 : la LEGENDE GENERALE (il y a une légende par défaut)  concerne les
+indications portées sur la partie droite du dessin (cf. exemples: titre, date, nom du fichier, ...).
+<LI> Clé 70 : le choix des numéros à afficher, AUCUN (par défaut) ou, en activant cette clé, le
+choix entre: 
+<PRE>    PAS DE NUMERO : 0                          
+    ELEMENT : 1 - POINT : 2 - NOEUD : 3        
+    SOUS-DOMAINE       : 4                     
+    REFERENCE (TOUTES) : 5                     
+    REFERENCE POINTS   : 6 - NOEUDS : 7        
+    REFERENCE ARETES   : 8
+</PRE>                    
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage: CONTINU (par défaut) ou, en activant cette clé, le
+choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE>
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose, comme pour les autres modules,  d'un menu
+<i> graphique</i> permettant de :   <P>
+<P>
+<UL><LI>  SORTIE (0) de la session, 
+<LI>  CONTINUER (1), c'est-à-dire retourner au menu principal du module,
+<LI>  afficher la vue SUIVANTE (2) ou  PRECEDENTE (3),
+<LI>  RAFRAICHIR (4) l'écran,
+<LI>  faire un ZOOM (5 ou M) (désignation de la zone à zoomer en cliquant ou désignation manuelle) 
+ou  un ZOOM - (6), 
+<LI>  déclencher un HARDCOPY (9) de l'écran ou faire un SOFTCOPY (8) sur un autre terminal graphique, ceci fait, 
+on se retrouve dans l'état de départ (de ce même menu <i> graphique</i>).   <P>
+</UL>
+<P>
+<P>
+<P>
+Nous donnons maintenant quelques précisions sur les choix possibles dépendant du type
+de visualisation choisi: <P>
+<P>
+<P>
+<P>
+  <b> Un maillage seul</b> :   <P>
+<P>
+<P>
+<P>
+ On retrouve alors le cas décrit ci-dessus  (identique quant à  ses possibilités au cas
+où on utilise le préprocesseur <b> TRNOXX</b> en 2D auquel nous renvoyons). <P>
+<P>
+  <b> Une déformée</b> :    <P>
+<P>
+<P>
+<P>
+On active la clé 10 et on choisit l'option 1. Il faut alors donner
+le nom du fichier contenant la S.D. <b> B</b> contenant les solutions (déplacements ou vitesses
+interprétées comme des déplacements). Le menu s'enrichit 
+alors (clés en gras) et devient:
+<P>
+<PRE> 
+ ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |    MAILLAGE ET SA DEFORMEE                     
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |              1
+ ------------------------------------------------------------
+ | 12 | TITRE DU DESSIN           |                                                                                  
+ ------------------------------------------------------------
+ | 20 | S.D. MAIL A DESSINER      |         carre.mail                                                              
+ ------------------------------------------------------------
+ | 20 | S.D. COOR A DESSINER      |         carre.coor                                                              
+ ------------------------------------------------------------
+ | 21 | S.D. B UTILISEE           |         carre.solu2                                                             
+ ------------------------------------------------------------
+ | 24 | CAS DE CHARGE             |              1
+ ------------------------------------------------------------
+ | 27 | TABLEAU B4 SELECTIONNE    |              1
+ ------------------------------------------------------------
+ | 22 | RAPPORT DE DEFORMATION    |           0.1000000    
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION                        
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES ( DEFORMEE ) |  TRIANGULATION                        
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ ------------------------------------------------------------
+ | 70 | NUMERO                    |  AUCUN                                
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  POINTILLE                            
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (DEFORMEE)|  CONTINU                              
+ ------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée.
+ Le tableau ci-dessus liste les choix
+automatiques retenus dans le cas du tracé des déformations. Pour obtenir un tracé, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE et DEFORMEES (valeur par défaut).
+<LI> Clé 11 : déjà vue.
+<LI> Clé 12 : déjà vue.
+<LI> Clé 20 : déjà vue.
+<LI> <b> Clé 21</b> : le nom du FICHIER contenant la solution (S.D. <b> B</b>).
+ Pour changer de fichier, on activera cette clé et on  donnera le nom du nouveau fichier
+ à traiter.
+<LI> <b> Clé 24</b> : le cas de charge à traiter (1 par défaut). Cette valeur doit être comprise 
+entre 1 et NDSM, le nombre de cas de charge présents dans la S.D. <b> B</b>. 
+<LI> <b> Clé 27</b> : le tableau B4 à traiter (1 par défaut). Cette valeur doit être comprise
+entre 1 et NBBLOC, le nombre de tableaux B4 présents dans la S.D.
+<LI> <b> Clé 22</b> : le rapport d'amplification des déformations (100. par défaut), cette 
+valeur peut être changée en activant cette clé.
+<LI> Clé 31 : déjà vue.
+<LI> Clé 30 : déjà vue.
+<LI> Clé 40 : déjà vue.
+<LI> Clé 50 : déjà vue, on précise également la manière de tracer la déformée.
+<LI> Clé 60 : déjà vue.
+<LI> Clé 70 : déjà vue.
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage et sa déformée:
+ CONTINU (par défaut) ou, en activant cette clé, le choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE> 
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose, comme pour les autres modules,  d'un menu
+<i> graphique</i> permettant d'effectuer les opérations (0), (1), (2), (3), (4), (5 ou M), (6), (8) et
+(9) déjà décrites.   <P>
+<P>
+<P>
+<P>
+  <b> Exemple</b> :    <P>
+<P>
+<P> 
+Un exemple de dessin de maillage bidimensionnel et de sa déformée obtenu via <b> TRMCXX</b>  est
+donné sur la figure <A HREF="#figtrmaco1">3.1</A>. Il s'agit de l'exemple du test 2 en élasticité 2D en
+déformations planes décrit dans [<A HREF="node106.html#guide1"><A NAME=tex2html335 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>]. Les déformations sont amplifiées
+d'un facteur 4., valeur affichée dans la fenêtre F4 du dessin.  <P>
+<P>
+<P>
+<P>
+Le dessin a été obtenu en tapant la séquence suivante:
+<P>
+<UL><LI> figure <A HREF="#figtrmaco1">3.1</A> : -1 t2mail t2coor 10 1 t2b 22 4. 80 1 2 0 8 2 bw ncadre nlogo 
+x12 y12  ftrmaco1 v
+</UL>
+<P>
+<P><A NAME=2098>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRMCXX 2D: maillage et déformée</i><A NAME=2094iExempleTRMCXX2Dmaillageetdformei2094>&#160;</A><BR>
+<P>
+<P>
+  <b> Des isovaleurs</b> : <P>
+<P>
+<P>
+<P>
+On active la clé 10 et on choisit l'option 2. Il faut alors donner
+le nom du fichier contenant la S.D. <b> B</b> contenant les solutions. Le menu s'enrichit 
+(clés en gras) alors et devient:
+<P>
+<PRE> 
+ ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |    MAILLAGE ET ISOVALEURS                      
+ -------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |              1
+ -------------------------------------------------------------
+ | 12 | TITRE DU DESSIN           |                                                                                  
+ -------------------------------------------------------------
+ | 20 | S.D. MAIL A DESSINER      |         carre.mail                                                              
+ -------------------------------------------------------------
+ | 20 | S.D. COOR A DESSINER      |         carre.coor                                                              
+ -------------------------------------------------------------
+ | 21 | S.D. B UTILISEE           |         carre.solu                                                              
+ -------------------------------------------------------------
+ | 24 | CAS DE CHARGE             |              1
+ -------------------------------------------------------------
+ | 27 | TABLEAU B4 SELECTIONNE    |              1
+ -------------------------------------------------------------
+ | 32 | INCONNUE CHOISIE          |       1
+ -------------------------------------------------------------
+ | 32 | MNEMONIQUE CHOISI         |  VN  
+ -------------------------------------------------------------
+ | 25 | NOMBRE D'ISOVALEURS       |      20
+ -------------------------------------------------------------
+ | 26 | CHOIX DES ISOVALEURS      |   MIN &lt; ** &lt; MAX                      
+ -------------------------------------------------------------
+ | 72 | DESSIN DES ISOVALEURS     |   AU TRAIT COULEUR                    
+ -------------------------------------------------------------
+ | 45 | SPECTRE DE COULEURS       |   STANDARD : ROUGE -&gt; BLEU            
+ -------------------------------------------------------------
+ | 46 | SENS DU SPECTRE           |   DIRECTE                             
+ -------------------------------------------------------------
+ | 34 | COULEUR-VALEUR IMPOSE     |   NON                                 
+ -------------------------------------------------------------
+ | 71 | MARQUAGE DES ISOVALEURS   |   NON                                 
+ -------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ -------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ -------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ -------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION                        
+ -------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ -------------------------------------------------------------
+ | 70 | NUMERO                    |  AUCUN                                
+ -------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  CONTINU                              
+ -------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (ISOVAL.) |  CONTINU                              
+ -------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée.
+ Le tableau ci-dessus liste les choix
+automatiques retenus dans le cas du tracé des isovaleurs. Pour obtenir un tracé, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE et ISOVALEURS (valeur par défaut).
+<LI> Clé 11 : déjà vue.
+<LI> Clé 12 : déjà vue.
+<LI> Clé 20 : déjà vue.
+<LI> <b> Clé 21</b> : le nom du FICHIER contenant la solution (S.D. <b> B</b>).
+ Pour changer de fichier, on activera cette clé et on  donnera le nom du nouveau fichier
+ à traiter.
+<LI> <b> Clé 24</b> : le cas de charge à traiter (1 par défaut). Cette valeur doit être comprise 
+entre 1 et NDSM, le nombre de cas de charge présents dans la S.D. <b> B</b>. 
+<LI> <b> Clé 27</b> : le tableau B4 à traiter (1 par défaut). Cette valeur doit être comprise
+entre 1 et NBBLOC, le nombre de tableaux B4 présents dans la S.D. <b> B</b>.
+<LI> <b> Clé 32</b> : le numéro de l'inconnue variationnelle à traiter (1 par défaut), cette 
+valeur doit être comprise entre 1 et NINCFV (cf. la S.D. <b> MAIL</b>),
+ le nombre de telles inconnues, et le mnémonique de cette inconnue à traiter (VN par défaut).
+<LI> <b> Clé 25</b> : le nombre d'isovaleurs (25 par défaut, valeur utile dans le cas d'un
+terminal noir et blanc). Pour changer cette valeur on active cette clé.
+<LI> <b> Clé 26</b> : le choix des valeurs des isovaleurs extrémales. Par défaut le min et le max
+sont déterminés automatiquement comme le min et le max des valeurs contenues dans la S.D. 
+Pour changer ces valeurs on active cette clé et on peut sélectionner ainsi une partie seulement de la
+solution.
+<LI> <b> Clé 72</b> : le choix du type de tracé des isovaleurs (par défaut aux traits couleur si le
+terminal le permet ou noir et blanc sinon). On a le choix entre:
+<PRE>   CHOIX DE LA REPRESENTATION           
+     -1 : TRAIT COULEUR FIXEE            
+      0 : TRAIT COULEUR 
+      1 : REMPLISSAGE
+</PRE>
+<LI> <b> Clé 45</b> : le choix du spectre de couleur (par défaut du rouge au bleu). On a le choix entre:
+<PRE> 
+   SPECTRES SUR MONITEUR 8 PLANS :     
+   STANDARD  : ROUGE A BLEU          : 1
+   ARC-EN-CIE: ROUGE A POURPRE       : 2
+   THERMIQUE : NOI - ROU - JAU - BLA : 3
+   MAXIMUM   : NOI - COULEUR - BLA   : 4
+   NOIR ET BLANC                     : 5
+</PRE>
+<LI> <b> Clé 34</b> : permet d'associer une couleur à une valeur (on demandera, pour chaque
+couleur la valeur à lui associer).
+<LI> <b> Clé 71</b> : le marquage des isovaleurs (par défaut pas de marquage). En activant cette clé on
+obtiendra l'affichage du numéro des isovaleurs de place en place; par ailleurs, les isovaleurs
+seront tracées en changeant le type du trait modulo le nombre de possibilités.
+<LI> Clé 31 : déjà vue.
+<LI> Clé 30 : déjà vue.
+<LI> Clé 40 : déjà vue.
+<LI> Clé 50 : déjà vue.
+<LI> Clé 60 : déjà vue.
+<LI> Clé 70 : déjà vue.
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage: CONTINU (par défaut) ou, en activant cette clé, le
+choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE> 
+et pour les isovaleurs (dans le cas d'un tracé aux traits sans marquage) avec le même choix.
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose, comme pour les autres modules,  d'un menu
+<i> graphique</i> permettant de :   <P>
+<P>
+<UL><LI>  SORTIE (0) de la session, 
+<LI>  CONTINUER (1), c'est-à-dire retourner au menu principal du module,
+<LI>  afficher la vue SUIVANTE (2) ou  PRECEDENTE (3),
+<LI>  RAFRAICHIR (4) l'écran,
+<LI>  faire un ZOOM (5 ou M) (désignation de la zone à zoomer en cliquant ou désignation manuelle) 
+ou  un ZOOM - (6),
+<LI>  <b> obtenir la valeur</b> d'une isovaleur désignée à l'écran (7 S F X A Z W), 
+<LI>  déclencher un HARDCOPY (9) de l'écran ou faire un SOFTCOPY (8) sur un autre terminal graphique, ceci fait, 
+on se retrouve dans l'état de départ (de ce même menu <i> graphique</i>).   <P>
+</UL>
+<P>
+<P>
+<P>
+La seule nouveauté est l'item d'interrogation sur la valeur d'une isovaleur. Il y a plusieurs
+moyens d'effectuer cette interrogation, un moyen correspond à la lettre tapée en cliquant sur
+l'isovaleur traitée:
+<UL><LI> (7) : on clique un point sur le maillage et on valide en tapant 7: on obtient (sur la console)
+la valeur de la plus proche isovaleur tracée et son numéro  ainsi que (toujours sur la console)
+la valeur au point cliqué (interpolation P1) et les coordonnées de ce dernier.
+<LI> (S) : on clique un point sur le maillage et on valide en tapant S: on obtient (sur la console)
+la valeur de la plus proche isovaleur tracée et son numéro  ainsi que (sur la console et sur le point cliqué dans
+une couleur différente de celle du fond)
+la valeur au point cliqué (interpolation P1) et les coordonnées de ce dernier (sur la console).
+<LI> (F) : on clique un point sur le maillage et on valide en tapant F: on obtient (sur la console)
+la valeur de la plus proche isovaleur tracée et son numéro  ainsi que (sur la console et sur le point cliqué dans
+la couleur du fond) la valeur au point cliqué (interpolation P1) et 
+les coordonnées de ce dernier (sur la console).
+<LI> (X) :  idem à (F) mais la couleur de l'affichage de la valeur sur l'écran est indéterminée.
+<LI> (A) :  annulation  de la dernière valeur inscrite sur l'écran, en cas de rafraîchissement (4), toutes les
+valeurs présentes sur le dessin apparaissent sauf cette dernière.
+<LI> (Z) :  annulation  de toutes les valeurs inscrites sur l'écran, en cas de rafraîchissement (4), toutes les
+valeurs présentes sur le dessin  seront supprimées.
+<LI> (W) : idem à (F) mais sur l'écran apparaîtra le  numéro (et non la valeur) 
+de l'isovaleur la plus proche du point désigné.
+</UL>
+<P>
+Remarque : Quelques différences entre cette description et le résultat effectivement obtenu sont possibles en
+fonction du type de terminal utilisé (couleur, noir et blanc, ... ), du type de visualisation demandé (traits ou remplissage) et
+de la précision de la désignation des points. <P>
+<P>
+<P>
+<P>
+<b> Exemple</b>
+<P>
+<P>
+<P>
+L'exemple montré sur les figures <A HREF="#figtrmaco2">3.2</A> à  <A HREF="#figtrmaco2c">3.4</A> correspond au dessin des isovaleurs des
+déplacements en X du problème test 2. Le premier dessin est fait sans marquage des isovaleurs mais
+en cliquant (action (S) du menu graphique) certaines isolignes de manière à faire apparaître
+ sur l'écran  la valeur correspondante tandis que le second inclut
+le marquage des isovaleurs (notons que d'une ligne à l'autre, le type de traits change). Le
+troisième dessin est réalisé sur un terminal couleur et envoyé en softcopie sur une
+imprimante postcript noir et blanc. <P>
+<P>
+<P>
+<P>
+Les dessins ont été obtenus en tapant les séquences suivantes:
+<P>
+<UL><LI> figure <A HREF="#figtrmaco2">3.2</A> : -1 t2mail t2coor 10 2 t2b 50 2 25 50 0 S S S S S 8 2 bw ncadre nlogo 
+x12 y12  ftrmaco2 v
+<LI> figure <A HREF="#figtrmaco2b">3.3</A> : -1 t2mail t2coor 10 2 t2b 50 2 25 50 71 0 8 2 bw ncadre nlogo 
+x12 y12  ftrmaco2b v
+<LI> figure <A HREF="#figtrmaco2c">3.4</A> : -1 t2mail t2coor 10 2 t2b 50 2 25 50 72 1 0 8 2  ncadre nlogo 
+x12 y12  ftrmaco2c v
+</UL>
+<P>
+<P><A NAME=2109>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img66.gif">
+<BR><STRONG>Figure 3.2:</STRONG> <i> Exemple TRMCXX 2D: Maillage et isovaleurs</i><A NAME=2105iExempleTRMCXX2DMaillageetisovaleursi2105>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2120>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img67.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRMCXX 2D: Isovaleurs marquées</i><A NAME=2116iExempleTRMCXX2DIsovaleursmarquesi2116>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=2131>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img68.gif">
+<BR><STRONG>Figure 3.4:</STRONG> <i> Exemple TRMCXX 2D: Isovaleurs avec remplissage</i><A NAME=2127iExempleTRMCXX2DIsovaleursavecremplissagei2127>&#160;</A><BR>
+<P>
+<P>
+  <b> Des vitesses</b> :   <P>
+<P>
+<P>
+<P>
+On active la clé 10 et on choisit l'option 3. Il faut alors donner
+le nom du fichier contenant la S.D. <b> B</b> contenant les vitesses.
+ Le menu s'enrichit  alors et devient:
+<P>
+<PRE> 
+ ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |    MAILLAGE ET VITESSES                        
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |              1
+ ------------------------------------------------------------
+ | 12 | TITRE DU DESSIN           |                                                                                  
+ ------------------------------------------------------------
+ | 20 | S.D. MAIL A DESSINER      |         carre.mail                                                              
+ ------------------------------------------------------------
+ | 20 | S.D. COOR A DESSINER      |         carre.coor                                                              
+ ------------------------------------------------------------
+ | 21 | S.D. B UTILISEE           |         carre.solu2                                                             
+ ------------------------------------------------------------
+ | 24 | CAS DE CHARGE             |              1
+ ------------------------------------------------------------
+ | 27 | TABLEAU B4 SELECTIONNE    |              1
+ ------------------------------------------------------------
+ | 29 | FLECHE MAXI EN CM.        |            2.000000    
+ ------------------------------------------------------------
+ | 28 | EXTREMITE DES FLECHES     |             -1
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION                        
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ ------------------------------------------------------------
+ | 70 | NUMERO                    |  AUCUN                                
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  POINTILLE                            
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (FLECHES) |  CONTINU                              
+ ------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée.
+ Le tableau ci-dessus liste les choix
+automatiques retenus dans le cas du tracé des vitesses. Pour obtenir un tracé, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE et VITESSES (valeur par défaut).
+<LI> Clé 11 : déjà vue.
+<LI> Clé 12 : déjà vue.
+<LI> Clé 20 : déjà vue.
+<LI> <b> Clé 21</b> : le nom du FICHIER contenant la solution (S.D. <b> B</b>).
+ Pour changer de fichier, on activera cette clé et on  donnera le nom du nouveau fichier
+ à traiter.
+<LI> <b> Clé 24</b> : le cas de charge à traiter (1 par défaut). Cette valeur doit être comprise 
+entre 1 et NDSM, le nombre de cas de charge présents dans la S.D. <b> B</b>. 
+<LI> <b> Clé 27</b> : le tableau B4 à traiter (1 par défaut). Cette valeur doit être comprise
+entre 1 et NBBLOC, le nombre de tableaux B4 présents dans la S.D.
+<LI> <b> Clé 29</b> : la taille maximum d'une flèche (2. cm. par défaut), cette 
+valeur peut être changée en activant cette clé. 
+<LI> <b> Clé 28</b> : le type de tracé des extrémités des flèches, on a le choix pour
+définir la manière dont seront tracées les extrémités des flèches entre:
+<PRE>   EXTREMITE OUVERTE , NORMALISEE : -1        
+   EXTREMITE FERMEE , NORMALISEE  :  1        
+   EXTREMITE OUVERTE , FIXE       : -2        
+   EXTREMITE FERMEE , FIXE        :  2
+</PRE> 
+L'extrémité est ouverte (2 traits) ou fermée (un triangle) et sa 'longueur' est
+calculée en fonction de la taille de la flèche (taille liée au module de la vitesse) ou
+est fixée pour toutes les flèches à une valeur que l'on demande.
+<LI> Clé 31 : déjà vue.
+<LI> Clé 30 : déjà vue.
+<LI> Clé 40 : déjà vue.
+<LI> Clé 50 : déjà vue.
+<LI> Clé 60 : déjà vue.
+<LI> Clé 70 : déjà vue.
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage et les flèches:
+ CONTINU (par défaut) ou, en activant cette clé, le choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE> 
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose, comme pour les autres modules,  d'un menu
+<i> graphique</i> permettant d'effectuer les opérations (0), (1), (2), (3), (4), (5 ou M), (6), <b> (7 X A Z)</b>, (8) et
+(9) déjà décrites.   <P>
+<P>
+<P>
+<P>
+La seule nouveauté est l'item d'interrogation sur la valeur d'une vitesse. Il y a plusieurs
+moyens d'effectuer cette interrogation, un moyen correspond à la lettre tapée en cliquant sur
+un point du maillage:
+<UL><LI> (7) : on clique un point sur le maillage et on valide en tapant 7: on obtient (sur la console)
+la valeur de la vitesse au point cliqué (interpolation P1) et les coordonnées de ce dernier.
+<LI> (X) :  idem à (7) mais une flèche représentant la vitesse calculée s'affiche sur 
+l'écran.
+<LI> (A) :  annulation  de la dernière flèche rajoutée sur l'écran, en cas de rafraîchissement
+ (4), toutes les flèches présentes sur le dessin apparaissent sauf cette dernière.
+<LI> (Z) :  annulation  de toutes les flèches rajoutées sur l'écran, en cas de 
+rafraîchissement (4), toutes les flèches rajoutées sur le dessin  seront supprimées.
+</UL>
+<P>
+Remarque : Quelques différences entre cette description et le résultat effectivement obtenu sont possibles en
+fonction du type de terminal utilisé (couleur, noir et blanc, ... ) et
+de la précision de la désignation des points. <P>
+<P>
+<P>
+<P>
+<b> Exemple</b>
+<P>
+<P>
+<P>
+L'exemple de la figure <A HREF="#figtrmaco3">3.5</A> n'est autre que l'interprétation des déplacements du test  2,
+utilisé lors de l'option déformée, en terme de vitesses. <P>
+<P>
+<P>
+<P>
+Le dessin a été obtenu en tapant la séquence suivante:
+<P>
+<UL><LI> figure <A HREF="#figtrmaco3">3.5</A> : -1 t2mail t2coor 10 3 t2b 80 2 1 28 1 5 5 0 8 2 bw ncadre nlogo 
+x12 y12  ftrmaco3 v
+</UL>
+<P>
+<P><A NAME=2142>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+<BR><STRONG>Figure 3.5:</STRONG> <i> Exemple TRMCXX 2D: maillage (zoom) et vitesses</i><A NAME=2138iExempleTRMCXX2Dmaillagezoometvitessesi2138>&#160;</A><BR>
+<P>
+<P>
+  <b> Des coupes </b> : <P>
+<P>
+<P>
+<P>
+On active la clé 10 et on choisit l'option 4. Il faut alors donner
+le nom du fichier contenant la S.D. <b> B</b> contenant la solution.
+ Le menu s'enrichit alors et devient:
+<P>
+<PRE> 
+ ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            | MAILLAGE ET COUPES D'UNE S.D. B             
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |              1
+ ------------------------------------------------------------
+ | 12 | TITRE DU DESSIN           |                                                                                  
+ ------------------------------------------------------------
+ | 20 | S.D. MAIL A DESSINER      |         carre.mail                                                              
+ ------------------------------------------------------------
+ | 20 | S.D. COOR A DESSINER      |         carre.coor                                                              
+ ------------------------------------------------------------
+ | 21 | S.D. B UTILISEE           |         carre.solu                                                              
+ ------------------------------------------------------------
+ | 24 | CAS DE CHARGE             |              1
+ ------------------------------------------------------------
+ | 27 | TABLEAU B4 SELECTIONNE    |              1
+ ------------------------------------------------------------
+ | 37 | SELECTION DE LA COUPE     |         AUTO
+ ------------------------------------------------------------
+ | 38 | INCONNUE CHOISIE          |          1   
+ ------------------------------------------------------------
+ | 38 | MNEMO CHOISIE             |         VN   
+ ------------------------------------------------------------
+ | 39 | TYPE DES FONCTION(S)      |         VC                                                                      
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR UNE S.D.    |   NON                                 
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |  AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |  HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |  TRIANGULATION                        
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |  OUI                                  
+ ------------------------------------------------------------
+ | 70 | NUMERO                    |  AUCUN                                
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS (MAILLAGE)|  CONTINU                              
+ ------------------------------------------------------------
+</PRE>
+<P>
+ Pour chaque option, une valeur par défaut est proposée.
+ Le tableau ci-dessus liste les choix
+automatiques retenus dans le cas du tracé des coupes. Pour obtenir un tracé, on tape 0, on
+obtient le tracé du maillage sur lequel on va pouvoir définir la coupe via l'item (7) du 
+menu <i> graphique</i> ou via la clé 37. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE et COUPES (valeur par défaut).
+<LI> Clé 11 : déjà vue.
+<LI> Clé 12 : déjà vue.
+<LI> Clé 20 : déjà vue.
+<LI> <b> Clé 21</b> : le nom du FICHIER contenant la solution (S.D. <b> B</b>).
+ Pour changer de fichier, on activera cette clé et on  donnera le nom du nouveau fichier
+ à traiter.
+<LI> <b> Clé 24</b> : le cas de charge à traiter (1 par défaut). Cette valeur doit être comprise 
+entre 1 et NDSM, le nombre de cas de charge présents dans la S.D. <b> B</b>. 
+<LI> <b> Clé 27</b> : le tableau B4 à traiter (1 par défaut). Cette valeur doit être comprise
+entre 1 et NBBLOC, le nombre de tableaux B4 présents dans la S.D.
+<LI> <b> Clé 37</b> : le mode de sélection de la coupe. Par défaut AUTOMATIQUE, c'est-à-dire que la
+coupe sera choisie en cliquant sur l'écran. En activant cette clé, on pourra donner explicitement les
+coordonnées des 2 points extrémités de la coupe.
+<LI> <b> Clé 38</b> : le numéro de l'inconnue variationnelle à traiter (1 par défaut), cette 
+valeur doit être comprise entre 1 et NINCFV (cf. la S.D. <b> MAIL</b>),
+ le nombre de telles inconnues, et le mnémonique de cette inconnue à traiter (VN par défaut).
+<LI> <b> Clé 39</b> : le choix de la fonction de la solution à tracer sur la coupe. On a le choix entre:
+<PRE>    1 -- VALEURS DU CHAMP     : VC             
+    2 -- DERIVEE EN X         : DX             
+    3 -- DERIVEE EN Y         : DY             
+    4 -- MODULE DU GRADIENT   : GR             
+    5 -- ALPHA * DX           : ADX            
+    6 -- ALPHA * DY           : ADY            
+    7 -- ALPHA * GRADIENT     : AGR
+</PRE> 
+On donnera le nombre de fonctions à traiter et pour chacune son type (entre 1 (choix par défaut)
+ et 7 (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img2.gif"> sera à donner si 
+le choix est 5, 6 ou 7)). Seront tracées autant de courbes que de fonctions demandées.
+<LI> Clé 31 : déjà vue.
+<LI> Clé 30 : déjà vue.
+<LI> Clé 40 : déjà vue.
+<LI> Clé 50 : déjà vue.
+<LI> Clé 60 : déjà vue.
+<LI> Clé 70 : déjà vue.
+<LI> Clé 80 : le choix du type de tracé des traits pour le maillage et les coupes:
+ CONTINU (par défaut) ou, en activant cette clé, le choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE> 
+</UL>
+<P>
+<P>
+<P>
+Un dessin (maillage seul) étant affiché à l'écran, on dispose, comme pour les autres modules,  d'un menu
+<i> graphique</i> permettant d'effectuer les opérations (0), (1), (2), (3), (4), (5 ou M), (6), (8) et
+(9) déjà décrites. L'option (7) sert à définir la droite de coupe:  <P>
+<P>
+<UL><LI>  COUPE (7) : définition de la droite de coupe. On met le curseur sur un point de 
+l'écran et on valide en tapant 7 pour donner la première extrémité de la droite de coupe.
+On effectue les mêmes opérations pour donner la seconde extrémité.  <P>
+</UL>
+<P>
+ <P>
+<P>
+Apparaît alors sur la console la question:
+<PRE>   VOULEZ VOUS PRECISER LES AXES (OUI-NON)
+</PRE>
+<P>
+Une réponse négative déclenche le tracé automatique de la coupe. <P>
+<P>
+<P>
+<P>
+Une réponse positive déclenche le sous-menu suivant :
+<P>
+<PRE> ------------------------------------------------------------
+ | 22 | ECHELLE EN X              |   LINEAIRE                            
+ ------------------------------------------------------------
+ | 22 | ECHELLE EN Y              |   LINEAIRE                            
+ ------------------------------------------------------------
+ | 61 | LEGENDE SUR LES AXES      |   NON                                  
+ ------------------------------------------------------------
+ | 62 | DEFINITION DES AXES       |   AUTO                                
+ ------------------------------------------------------------
+ | 63 | COURBE(S) AVEC LEGENDE    |   NON                                  
+ ------------------------------------------------------------
+</PRE>
+<P>
+ qui est analogue au menu de <b> TRACXX</b> permettant de définir et d'habiller  les
+axes du tracé de la coupe (il s'agit donc du tracé d'une courbe, cas expliqué en
+détails dans <b> TRACXX</b> auquel on se reportera). <P>
+<P>
+<P>
+<P>
+Le dessin de la coupe étant obtenu, on a le menu <i> graphique</i> suivant:
+<P>
+<UL><LI>  FIN DES COUPES (0), on retourne au menu principal du module,
+<LI>  CONTINUER (1), on redessine le maillage,
+<LI>  RAFRAICHIR (4) l'écran,
+<LI>  FIN (5), on sort de la session,
+<LI>  déclencher un SOFTCOPY (8) ou un HARDCOPY (9) de la coupe sur un autre terminal graphique, ceci fait, 
+on se retrouve dans l'état de départ (de ce même sous-menu <i> graphique</i>).   <P>
+</UL>
+<P>
+<P>
+<P>
+<b> Exemple</b>
+<P>
+<P>
+<P>
+L'exemple de la figure <A HREF="#figtrmaco4">3.6</A> n'est autre qu'une coupe  sur les déplacements en X du test  2. La
+droite de coupe est verticale et passe aux milieux des cercles (ce qui explique la présence de deux trous dans 
+la coupe, voir la géométrie sur les figures ci-dessus).  <P>
+<P>
+<P>
+<P>
+Le dessin a été obtenu en tapant la séquence suivante:
+<P>
+<UL><LI> figure <A HREF="#figtrmaco4">3.6</A> : -1 t2mail t2coor 10 4 t2b 0 7 7 OUI 61 'ligne de coupe' 
+'deplacement en X, VN' 0  8 2 bw ncadre nlogo   x12 y12  ftrmaco4 v
+</UL>
+<P>
+<P><A NAME=2153>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img70.gif">
+<BR><STRONG>Figure 3.6:</STRONG> <i> Exemple TRMCXX 2D: coupe</i><A NAME=2149iExempleTRMCXX2Dcoupei2149>&#160;</A><BR>
+<P>
+<P>
+  <b> Un flux</b> :  <P>
+<P>
+<P>
+<P>
+Cette option ne permet de visualiser les flux que pour des éléments finis mixtes. Le flux
+sera représenté à l'aide de flèches (comme une vitesse). Par suite  on retrouve comme mode
+d'emploi de ce cas celui lié au tracé des vitesses. La seule différence étant au niveau de 
+la clé 56 présente dans le menu principal. <P>
+<P>
+<PRE> ------------------------------------------------------------
+ | 56 | VISUALISATION DU FLUX     |          PARTOUT                                    
+ ------------------------------------------------------------
+</PRE>
+<P>
+Ce choix (par défaut) peut être modifié, en activant la clé 56, en:
+<P>
+<PRE>    SUR TOUTES LES REFERENCES  : 0             
+    PARTOUT                    : 1             
+    SUR DES REFERENCES         : 2
+</PRE>
+<P>
+Le cas 2 consiste à choisir des numéros de référence que l'on demandera. <P>
+<P>
+<H2><A NAME=SECTION04424000000000000000>3.2.4 Interpolation P1 des champs solutions</A></H2>
+<P>
+Dans le cas du tracé des isovaleurs d'une solution, il convient de définir précisément 
+ce que l'on trace. Les éléments finis utilisés (décrits dans la S.D. <b> MAIL</b>) peuvent 
+être plus ou moins riches (en fonction du degré de l'interpolation choisie). <P>
+<P>
+Le programme de tracé est purement P1 et s'applique au cas d'un élément de type triangle.
+A partir des valeurs de la solution aux trois sommets d'un triangle, on calcule les
+isovaleurs présentes dans ce triangle. <P>
+<P>
+Par suite, chaque élément fini devra être décomposé en l'ensemble le plus
+judicieux de triangles de telle sorte que la qualité de son
+interpolation soit préservée: il ne s'agit pas de faire des tracés jolis mais des tracés
+conformes aux informations connues. Cette décomposition doit donc répondre  à ce souci. Il
+s'agira donc pour chaque élément de l'interpréter en terme de triangles P1. <P>
+<P>
+<P>
+<P>
+Les choix retenus pour les éléments courants sont les suivants:
+<P>
+<UL><LI> un triangle P1 (TRIA 2P1D, TRIA AP1D) est considéré comme tel,
+<LI> un triangle P2 (TRIA 2P2D ou TRIA 2P2C et TRIA AP2C) est décomposé en 4 sous-triangles P1,
+<LI> un quadrangle Q1 (QUAD 2Q1D, QUAD AQ1C) est décomposé en 4 sous-triangles P1 en créant son
+barycentre,
+<LI> un quadrangle Q2 (QUAD 2Q2D ou QUAD 2Q2C et QUAD AQ2C) est décomposé en 16 sous-triangles P1 de la 
+manière suivante:
+<UL><LI> on décompose le quadrangle initial en 4 sous-quadrangles en créant son barycentre puis on
+décompose tous ces éléments en 4 sous-triangles P1.
+</UL> 
+<LI> etc.
+</UL>
+<P>
+Seuls certains éléments sont actuellement connus et donc traités par le module de
+tracé. Si un élément n'est pas connu, le module stoppera et indiquera qu'il ne 
+connaît pas ce type d'élément. L'utilisateur devra alors le rajouter en 
+le décomposant de manière consistante avec l'interpolation correspondante. <P>
+<P>
+<P>
+<P>
+La décomposition est l'objet du sous-programme RANGPQ de la bibliothèque UTIL. Ce
+sous-programme a la forme suivante:
+<P>
+<PRE> 
+      SUBROUTINE RANGPQ(NOM1,NOM2,NCGE,NNO,NONO,NPO,NOPOI,COORP,
+     +                  SOLU,XX,YY,SOL,NTRIP1)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : DECOMPOSER L'ELEMENT EN TRIANGLES P1 UNIQUEMENT
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D'ENTREE :
+C  -------------------  
+C  NOM1, NOM2 : NOMS DE L'ELEMENT
+C  NCGE,NNO,NONO(*),NPO,NOPOI(*) : NOTATIONS HABITUELLES
+C  COORP   : COORDONNEES DES POINTS
+C  SOLU    : TABLEAU DES SOLUTIONS = B4(NDSMT,NDT,1:NOE)
+C            AVEC NDSMT : LE SECOND MEMBRE CONSIDERE ( ENTRE 1 ET NDSM )
+C                 NDT   : LE D.L. CONSIDERE ( ENTRE 1 ET ND )
+C                 B4    : LE TABLEAU B4 CONSIDERE
+C            REMARQUE   : LE SP CHARB4 CREE SOLU A PARTIR DU B4 GLOBAL
+C  PARAMETRES DE SORTIE :
+C  ---------------------
+C  XX(*),YY(*) : COORDONNEES DES POINTS P1
+C  SOL     : SOLUTIONS CORRESPONDANTES
+C  NTRIP1  : NOMBRE D ELEMENT P1 DANS LA DECOMPOSITION DE L ELEMENT
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+C
+C  SUBROUTINE A COMPLETER POUR TOUT NOUVEL ELEMENT INTERPRETE EN P1.   
+C
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR  : PL GEORGE  INRIA  1987
+C  ....................................................................
+      DIMENSION NONO(*),NOPOI(*),COORP(2,*),SOLU(*),XX(*),YY(*),
+     +          SOL(*),SOLP1(3),SOLP2(6),SOLQ1(4),SOLQ2(9),INDIC(4),
+     +          SOLQ5(5)
+      CHARACTER*4 NOM1,NOM2
+  200 FORMAT(' %% ERREUR RANGPQ : ELEMENT ',A4,A4,' NON CONNU'///
+     +       ' VOIR LE SP RANGPQ ET AJOUTER CET ELEMENT'///)
+C
+      IMPRIM = IINFO('I') 
+C     -------------------------------------------------------
+C     ------------         LES TRIANGLES         ------------
+C     -------------------------------------------------------
+      IF ( NOM1 .EQ. 'TRIA'  ) THEN
+C        -------------   TRIANGLE :  NOM COMMENCANT PAR TRIA
+         IF( NOM2 .EQ. '2P1D' ) THEN  
+C        ------   TRIA 2P1D   ------
+             NTRIP1 = 1
+             NUMER  = 0
+             DO 301 J=1,NNO
+                SOLP1(J) = SOLU(NONO(J))
+                INDIC(J) = J
+  301        CONTINUE
+             CALL RANGP1(NUMER,COORP,INDIC,SOLP1,XX,YY,SOL)
+         ELSE IF( NOM2 .EQ. 'AP1D' ) THEN  
+C        ------   TRIA AP1D   ------
+             NTRIP1 = 1
+             NUMER  = 0
+             DO 339 J=1,NNO
+                SOLP1(J) = SOLU(NONO(J))
+                INDIC(J) = J
+  339        CONTINUE
+             CALL RANGP1(NUMER,COORP,INDIC,SOLP1,XX,YY,SOL)
+         ELSE .....  
+              .....
+              .....               elements connus
+         ELSE
+             WRITE (IMPRIM,200) NOM1,NOM2  
+             CALL TILT                           elements inconnus
+         END IF 
+C     -------------------------------------------------------
+C     ------------         LES QUADRANGLES       ------------
+C     -------------------------------------------------------
+      ELSE IF ( NOM1 .EQ. 'QUAD' ) THEN
+         IF ( NOM2 .EQ. '2Q1D' ) THEN
+C        ------   QUAD 2Q1D   ------
+             NTRIP1 = 4
+             DO 406 J=1,NNO
+               SOLQ1(J) = SOLU(NONO(J))
+               INDIC(J) = J
+  406        CONTINUE
+             NUMER = 0
+             CALL RANGQ1(NUMER,COORP,INDIC,SOLQ1,XX,YY,SOL) 
+         ELSE .....
+              .....
+              .....               elements connus
+         ELSE
+             WRITE (IMPRIM,200) NOM1,NOM2  
+             CALL TILT
+         END IF                               elements inconnus
+      ELSE 
+         WRITE (IMPRIM,200) NOM1,NOM2  
+         CALL TILT                      elements inconnus
+      END IF 
+      END
+</PRE>
+<P>
+Le sous-programme RANGPQ utilise un certain nombre de sous-programmes 
+élémentaires (RANGP1, RANGP2, RANGQ1, RANGQ2 ...). Ajouter un élément fini revient
+à ajouter la bonne branche  et à utiliser le bon sous-programme élémentaire ou à 
+en écrire   un nouveau (chacun est très simple). Pour gouverner ce calcul, on dispose
+en particulier de NOM1 et NOM2, les 2 parties du nom de l'élément,
+de son code géométrique, de son nombre de points et de noeuds et des tableaux de ses
+points et de ses noeuds (il semble qu'avec ces informations on soit
+capable de reconnaître sans ambiguïté tous les éléments).<P>
+<P>
+<P>
+<P>
+<b> Remarque</b> : l'étiquette utilisée pour un élément rappelle sa géométrie et son numéro 
+(par exemple, le triangle 2P1D  a pour code géométrique NCGE = 3 et pour numéro 1 (100001 ou 200001), on
+ a donc fixé l'étiquette de cet élément à 301). <P>
+<P>
+<P>
+<P>
+Exemple de décomposition avec le nom des subroutines employées:
+<P>
+<PRE>       RANGPQ
+        si TRIA 2P1D  : RANGP1      1 P1 ===&gt; 1 P1 
+           TRIA AP1D  : Idem
+        si TRIA 2P2D  : RANGP2      1 P2 ===&gt; 4 P1 
+                        on calcule les coordonnees des milieux
+                        et on range RANGP1 la solution
+        si TRIA 2P2C  : RANGP2      1 P2 ===&gt; 4 P1
+                        on range RANGP1 la solution  
+           TRIA AP2C  : Idem
+        si QUAD 2Q1D  : RANGQ1      1 Q1 ===&gt; 4 P1
+                        on calcule le barycentre  et sa solution
+                        et on range RANGP1 cette solution 
+           QUAD AQ1C  : Idem
+        si QUAD 2Q2D  : RANGQ2      1 Q2 ===&gt; 16 P1
+                        on calcule les coordonnees des milieux
+                        on calcule le barycentre et sa solution
+                        et on range RANGQ1 (RANGP1) cette solution
+        si QUAD 2Q2C  : RANGQ2      1 Q2 ===&gt; 16 P1
+                        on calcule le barycentre et sa solution
+                        et on range RANGQ1 (RANGP1) cette solution 
+           QUAD AQ2C  : Idem
+        ...... etc
+</PRE>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html996 HREF="node39.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1002 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1004 HREF="node41.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1006 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1007 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node40.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node40.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node40.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1005 HREF="node41.html">3.3 Contraintes bidimensionnelles  TRSTXX</A>
+<B>Sup.: </B> <A NAME=tex2html1003 HREF="node38.html">3 Visualisation de solutions</A>
+<B> Préc.: </B> <A NAME=tex2html997 HREF="node39.html">4.1 Introduction</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

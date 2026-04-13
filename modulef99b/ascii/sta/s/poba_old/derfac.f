@@ -1,0 +1,125 @@
+      SUBROUTINE DERFAC(M,DM,NOMTAB,NCOGEL,NBPOLY,NDEGRE,POLY,DP,
+     +                  NPIT,COTRDE,NPIQ,COQUDE,NFPOBA,LPAGE,NOPAGE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C                          S.P. DERFAC
+C                          -----------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL ET STOCKAGE DU TABLEAU DES DERIVEES DES POLYNOMES AUX
+C ----- POINTS D INTEGRATION DE CHAQUE FACE DE L ELEMENT DE REFERENCE
+C
+C PARAMETRES D ENTREE :
+C ---------------------
+C M,DM   : SUPER-TABLEAU ENTIER ET DOUBLE PRECISION
+C NOMTAB : 4 CARACTERES DU NOM DU TABLEAU A STOCKER
+C NCOGEL : CODE DE GEOMETRIE DE L ELEMENT (3 TRIANGLE,...)
+C NBPOLY : NOMBRE DE POLYNOMES
+C NDEGRE : DEGRE DES POLYNOMES
+C POLY   : POLY(I,J,K) = COEFFICIENT DE X**(I-1) YY**(J-1) DU K-EME POLY
+C DP     : TABLEAU AUXILIAIRE(NDEGRE+1,NDEGRE+1) REEL DOUBLE PRECISION
+C NPIT   : NOMBRE DE POINTS D INTEGRATION SUR LE   TRIANGLE UNITE
+C COTRDE : COORDONNEES DES POINTS D INTEGRATION DU TRIANGLE UNITE
+C NPIQ   : NOMBRE DE POINTS D INTEGRATION SUR LE   QUADRANGLE UNITE
+C COQUDE : COORDONNEES DES POINTS D INTEGRATION DU QUADRANGLE UNITE
+C NFPOBA : FICHIER DE STOCKAGE DES TABLEAUX
+C LPAGE  : NOMBRE DE MOTS DE CHAQUE PAGE D ACCES DIRECT DU FICHIER POBA
+C
+C PARAMETRE MODIFIE :
+C -------------------
+C NOPAGE : NO DE LA PAGE QUI PRECEDE CELLE DE STOCKAGE DU TABLEAU
+C          EN SORTIE NO DE LA DERNIERE PAGE SUPPORT DU TABLEAU SUR POBA
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : ALAIN PERRONNET LAN189 PARIS ET INRIA   OCTOBRE 1981
+C               MARINA VIDRASCU INRIA OCTOBRE 1988
+C ......................................................................
+      CHARACTER*4 CHAR4,NOMTAB
+      INTEGER M(*)
+      DOUBLE PRECISION DM(*),POLY(*),DP(*),COTRDE(*),COQUDE(*)
+      COMMON / ELFINI / NBTAST,NODEPA,ITA(4,63),NZ(2)
+      COMMON / UNITES / LECTEU,IMPRIM,NUNITE(30)
+10000 FORMAT('1TABLEAU ',A4,' ADRESSE DANS M ',I8,3X,' NBRE DE MOTS ',
+     +I7,3X,' NO DE SA 1-ERE PAGE ',I7/1X,130('=')//
+     +' ADRESSE DE LA 1-ERE VARIABLE DE CHAQUE FACE =',6I5/
+     +(10G10.3))
+C
+C     INITIALISATIONS
+C     ===============
+C
+      N1 = NDEGRE + 1
+      N3 = N1 ** 3
+      NTY   = IINFO('REEL2')
+      CALL TYPMOT(NTY,NBREMO)
+C
+C     ADRESSAGE DU TABLEAU NOMTAB
+C     ===========================
+C
+      NBTAST=NBTAST+1
+      LT  = 6 + 18*NBREMO * NBPOLY * MAX0(NPIT,NPIQ)
+       ITA(1,NBTAST)=ICHAR4(NOMTAB)
+       ITA(3,NBTAST)=LT
+      CALL READRE(NTY,NOMTAB,IAT,LT,M,NRET)
+       ITA(2,NBTAST)=IAT
+C
+C     RECHERCHE DU NOMBRE DE FACES DE L ELEMENT
+C     =========================================
+C
+      NBFAC = NBFACE( NCOGEL )
+C
+C     BOUCLE SUR LES FACES DE L ELEMENT
+C     =================================
+C
+      IA0 = (IAT + 5) / NBREMO
+      IA  = 1
+           DO 100 K=1,NBFAC
+C
+C          RECHERCHE DU TYPE DE LA FACE (TRIANGLE OU QUADRANGLE)
+C          -----------------------------------------------------
+C
+           NSOFA = NBSOFA( NCOGEL , K )
+           IF( NSOFA .EQ. 4 ) GOTO 10
+C
+C          TRIANGLE
+C
+           CALL DERFA1(NCOGEL,NBPOLY,K,NPIT,COTRDE,N1,N3,
+     +                    POLY,DP,DM(IA0+IA),NVADPF)
+           GOTO 20
+C
+C          QUADRANGLE
+C
+   10      CALL DERFA1(NCOGEL,NBPOLY,K,NPIQ,COQUDE,N1,N3,
+     +                    POLY,DP,DM(IA0+IA),NVADPF)
+C
+C          MISE A JOUR DE IA
+C
+   20      M(IAT-1+K) = IA
+           IA         = IA + NVADPF
+  100      CONTINUE
+C
+C     MISE A JOUR DU TABLEAU POINTEUR DE NBFAC+1 A 6
+C     ==============================================
+C
+      IF( NBFAC .EQ. 6 ) GOTO 120
+           DO 110 K=NBFAC , 5
+           M( IAT + K ) = 0
+  110      CONTINUE
+C
+C     TRANSFERT SUR LE FICHIER
+C     ========================
+C
+  120 IA = IA - 1
+      LT = 6 + IA * NBREMO
+       ITA(4,NBTAST)=NOPAGE+1
+       ITA(3,NBTAST)=LT
+      CALL ESTASF(M,ITA(2,NBTAST),ITA(3,NBTAST),-1,NFPOBA,LPAGE,NOPAGE)
+C
+C     IMPRESSION DES VALEURS STOCKEES
+C     ===============================
+C
+      WRITE( IMPRIM , 10000 ) (ITA(K,NBTAST),K=1,4),(M(IAT-1+K),K=1,6),
+     +                       (DM(IA0+K),K=1,IA)
+C
+C     DESTRUCTION DU TABLEAU
+C     ======================
+C
+      CALL TUER(CHAR4(ITA(1,NBTAST)),M)
+C
+      END

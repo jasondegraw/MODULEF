@@ -1,0 +1,12 @@
+      SUBROUTINE  NORMAL(CC)
+C     COORDONNEES HOMOGENES ---> COORDONNEES NORMALES
+      REAL CC(4)
+C      
+      INTEGER K
+
+      IF(CC(4).EQ.1.)RETURN
+      DO 1 K=1,3
+        CC(K)=CC(K)/CC(4)
+1     CONTINUE
+      CC(4)=1.
+      END

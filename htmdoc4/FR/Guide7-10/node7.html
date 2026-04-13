@@ -1,0 +1,150 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> La méthode des éléments finis</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" La méthode des éléments finis">
+<meta name="keywords" value="Guide7">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html496 HREF="node6.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html500 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html502 HREF="node8.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html504 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html505 HREF="node177.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide7-18/node7.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide7-14/node7.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide7-10/node7.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html503 HREF="node8.html"> Fiches techniques élastiques</A>
+<B>Sup.: </B> <A NAME=tex2html501 HREF="node5.html">Partie I: Introduction</A>
+<B> Préc.: </B> <A NAME=tex2html497 HREF="node6.html"> Modélisation mathématique d'un problème</A>
+<B><A HREF="node177.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04200000000000000000> La méthode des éléments finis</A></H1>
+<P>
+La méthode des éléments finis consiste à chercher une solution approchée du problème <A HREF="node6.html#eqfvelem">1.2</A>  en se
+plaçant dans un espace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img4.gif"> de dimension finie. La résolution se déroule en plusieurs étapes :
+<UL><LI> l'analyse mathématique du problème de départ avec, en particulier, son écriture sous
+forme variationnelle et l'étude des propriétés :
+<UL><LI> existence de la solution
+<LI> unicité de la solution
+<LI> propriétés de convergence
+</UL> 
+<LI> l'implémentation
+<UL><LI> la création de la triangulation<A NAME=414>&#160;</A> (le maillage, noté <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img5.gif">) du domaine 
+à considérer ;
+<LI> la définition du ou des éléments finis c'est-à-dire la construction 
+de l'espace de dimension finie <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img4.gif"> ;
+<LI> la génération des tableaux élémentaires correspondants à la contribution 
+de chaque élément <b>T</b>
+de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img5.gif">, i.e. à la
+(aux) matrice(s), au second membre du système et aux contraintes ;
+<LI> la formation du système à résoudre (ou assemblage) ;
+<LI> la prise en compte de conditions aux limites <i> essentielles</i> ou <i> non naturelles</i>;
+<LI> la résolution du système, i.e. le calcul du champ approchant la solution cherchée ;
+<LI> la présentation et l'exploitation des résultats.
+</UL></UL>
+<P>
+<P>
+Quelques détails sur ces différentes étapes :
+<UL><LI> la <b> création du maillage</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img5.gif"> consiste à recouvrir le domaine à l'aide d'éléments
+géométriques de manière aussi fidèle que possible 
+(<b>h</b> fait référence à la taille des éléments) ; 
+<LI> la <b> construction de l'espace de dimension finie</b> s'effectue en associant à chaque élément <b>T</b> du
+maillage <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img5.gif"> le couple <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img6.gif"> avec :
+<UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif"> un espace, généralement polynômial, de dimension finie <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif">,
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> un ensemble de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> degrés de liberté <P>
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> formes linéaires <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img10.gif"> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img11.gif"> 
+définies sur l'espace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif">. Le triplet   (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif">) est un <b> élément fini</b> si l'ensemble 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif"> est <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif"> unisolvant c'est à dire s'il existe <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> fonctions 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img13.gif"> de l'espace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif"> 
+linéairement indépendantes, telles que :
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img14.gif"></DIV>
+Ces fonctions sont appelées fonctions de base.
+</UL>
+<P>
+<P><A NAME=506>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img15.gif">
+<BR><STRONG>Figure:</STRONG> <i> Deux exemples d'élément fini</i><A NAME=502iDeuxexemplesdlmentfinii502>&#160;</A><BR>
+<P>
+<P>
+Prenant l'exemple du triangle à 3 noeuds correspondant 
+à l'interpolation de Lagrange de degré 1 (cf figure <A HREF="#figexp1p2">2.1</A>) on a :
+<UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img16.gif"> : les polynômes de degré inférieur ou égal à 1 
+en  <b>x</b> et <b>y</b>, <BR> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img17.gif">
+<LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img18.gif">  et, <BR> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif"> avec <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img21.gif"> (coordonnées barycentriques).
+<P>
+</UL>
+Pour le triangle à 6 noeuds correspondant à l'interpolation 
+de Lagrange de degré 2 (cf figure <A HREF="#figexp1p2">2.1</A>) on a :
+<UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img22.gif"> les polynômes de degré inférieur ou égal 
+à 2 en  <b>x</b> et <b>y</b>, <BR> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img23.gif">
+<P>
+<LI>  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img24.gif">  et, <BR> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img25.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img26.gif"> <BR> 
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img27.gif"></DIV></UL>  
+<b>V</b> est approché par l'espace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img4.gif">, espace des fonctions <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img28.gif"> ayant 
+une certaine régularité,  dont
+la restriction à <b>T</b> est un élément de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif">. Si on considère des éléments finis de Lagrange conformes
+(comme ceux de l'exemple ci-dessus),
+la condition aux limites étant <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"> sur <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img2.gif"> (une partie de la frontière 
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img30.gif">), 
+le problème <A HREF="node6.html#eqfvelem">1.2</A> s'écrit :
+<P><A NAME=eqfvelem2>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img31.gif"><P> 
+avec  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img32.gif"> l'espace de solution classique et
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img33.gif"></DIV>
+Alors,
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img34.gif"></DIV>
+Le choix de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img4.gif"> étant fait, le problème s'écrit maintenant :
+<P>
+<P><A NAME=eqpbelm1>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img35.gif"><P> 
+En pratique ce problème (<A HREF="node7.html#eqpbelm1">2.2</A>) conduit à des calculs d'intégrales qui s'avèrent, 
+sauf cas d'espèce, impossibles.
+On est donc amené à utiliser des schémas d'intégration numérique et 
+par suite à résoudre, le problème <A HREF="node7.html#eqpbelm2">2.3</A>,
+un problème
+approché du précédent. 
+<P><A NAME=eqpbelm2>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif"><P> 
+où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif"> est une approximation de la forme bilinéaire <b>a</b> et
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif"> une approximation de la forme linéaire <b>l</b> obtenues par utilisation de 
+l'intégration numérique. <P>
+<LI> la <b> génération des tableaux élémentaires</b> correspondants à la contribution de chaque élément <b>T</b> à la
+(aux) matrice(s), au second membre du système et aux contraintes. Le présent rapport a pour but de développer
+cette phase du processus;
+<LI> pour les phases suivantes, on se reportera aux guides Modulef [<A HREF="node176.html#bibmua"><A NAME=tex2html219 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]
+[<A HREF="node176.html#bibguide6">[<A NAME=tex2html221 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>].
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html496 HREF="node6.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html500 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html502 HREF="node8.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html504 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html505 HREF="node177.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide7-18/node7.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide7-14/node7.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide7-10/node7.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html503 HREF="node8.html"> Fiches techniques élastiques</A>
+<B>Sup.: </B> <A NAME=tex2html501 HREF="node5.html">Partie I: Introduction</A>
+<B> Préc.: </B> <A NAME=tex2html497 HREF="node6.html"> Modélisation mathématique d'un problème</A>
+<B><A HREF="node177.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

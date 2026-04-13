@@ -1,0 +1,32 @@
+      REAL FUNCTION CPXLIN(X,Y,N,HULL,NBHULL)
+      INTEGER N,NBHULL,HULL(NBHULL)
+      REAL X(N),Y(N)
+C     CALCULE LA "COMPLEXITE" DU POLYGONE X,Y
+C     CPXLIN= 2*LONGUEURE DE LA LIGNE/PERIMETRE DE L'ENVELOPPE CONVEXE
+C     ENTREE:
+C        X,Y LIGNE DE POINTS
+C        HULL,NBHULL ENVELOPPE CONVEXE
+C     SORTIE
+C        CPXLIN
+      
+      INTEGER I
+      REAL LLINE,LHULL
+       
+      IF(N.LE.2)THEN
+        CPXLIN=1
+        IF(N.LE.0)CPXLIN=0
+        RETURN
+      ENDIF
+      LLINE=0.
+      DO 1 I=1,N-1
+        LLINE=LLINE+SQRT( (X(I+1)-X(I))**2+(Y(I+1)-Y(I))**2)
+ 1    CONTINUE
+      LHULL=SQRT((X(HULL(1))-X(HULL(NBHULL)))**2
+     +          +(Y(HULL(1))-Y(HULL(NBHULL)))**2)
+      DO 2 I=1,NBHULL-1
+        LHULL=LHULL+SQRT((X(HULL(I+1))-X(HULL(I)))**2
+     +                  +(Y(HULL(I+1))-Y(HULL(I)))**2)
+ 2    CONTINUE
+      CPXLIN=2.*LLINE/LHULL
+      END
+

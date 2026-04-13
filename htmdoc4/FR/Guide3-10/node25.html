@@ -1,0 +1,151 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.5.7 Limitations et Bogues</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.5.7 Limitations et Bogues">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1156 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1162 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1164 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1166 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1167 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node25.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node25.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node25.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1165 HREF="node26.html"> Structure interne des données</A>
+<B>Sup.: </B> <A NAME=tex2html1163 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1157 HREF="node24.html">1.5.6 Exemple</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00357000000000000000>1.5.7 Limitations et Bogues</A></H2>
+<P>
+<UL><LI> Fichiers pouvant être créés par le système<BR> 
+
+Si xx est le nom donné par l'utilisateur, les
+  noms des fichiers qui peuvent être créés à partir de xx sont :
+<TABLE COLS=2 RULES=NONE>
+<COL ALIGN=LEFT><COL ALIGN=JUSTIFY WIDTH="0.5">
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+traceNNN.emc2_trace   </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Trace des actions (noms générés automatiquement). </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.emc2_trace         </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Trace des actions (nom spécifié par user). </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.emc2_bd            </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Sauvetage en CONSTRUCTION ou en PREP MESH </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx_bak.emc2_bd       </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Fichier .bak du précédant. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.data                </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Fichier pour module APNOPO (il produira xx.nopo). </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.nopo                </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Fichier créé par EDIT MESH. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.mesh                </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Fichier créé par EDIT MESH. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.am                  </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Fichier créé par EDIT MESH. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.am_fmt             </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Fichier créé par EDIT MESH. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.ambda               </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Fichier créé par EDIT MESH. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.set                 </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Pour liaison avec le logiciel VISIL. </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+xx.bas                 </TD><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="50%"> Pour liaison avec le logiciel VISIL. </TD></TR>
+</TABLE>
+<P>
+  <P>
+<P>
+<LI> Initialisation de variables globales<BR> 
+Nombre maximal
+  <UL><LI> d'éléments de BD  MXBDX=5000
+   <LI> de points de discrétisation sur un élément de BD
+          MXNOD=1000 
+   <LI> de points définissant une spline  MXPDEF=200
+   <LI> de sommets du maillage  MBPMXX=15000
+   <LI> de triangles du maillage  NBTMXX=2*NBPMXX-2=29998
+   <LI> d'arêtes du maillage définissant les frontières 
+         NBAMXX=5000 
+   <LI> de sous-domaines  MBSDMXX=1000
+   <LI> d'éléments de listes  MXLISTX=20000
+  </UL>
+<P>
+Toutes ces variables sont initialisées dans le programme <tt>
+emc2.f</tt> (répertoire <tt> ppal</tt>), excepté MXNOD et MXPDEF, qui sont elles initialisées
+dans le fichier d'include <tt> emc2_commons_g.ins</tt> (répertoire <tt>
+include</tt>).
+<P>
+<LI> Il faut faire attention aux superpositions d'éléments de BD (exemple: une droite et un segment de même support)
+quand on désigne en mode quelconque car le resultat de la désignation est imprévisible.
+<LI> Lors de la commutation de l'application CONSTRUCTION<A NAME=2568>&#160;</A> à l'application  <BR>[4]
+   PREP_MESH, si des arcs ou des segments ou des splines se superposent, on détruit l'un des deux.
+<LI>    Si le mailleur, appelé au niveau de la commutation dans
+      l'application <BR>[4] EDIT_MESH<A NAME=2569>&#160;</A>,
+   ne veut pas construire le maillage, c'est selon toute probabilité parce que :
+   <UL><LI> <b> il faut couper explicitement tout les segments, arcs, splines </b>
+        i.e. une extrémité de segment, arc, ou spline ne doit pas être sur une courbe
+        non coupée.
+     <LI> lorsque l'on construit des arcs avec des propriétés de tangence, il peut y avoir des
+        problèmes d'erreur d'arrondi. Pour éviter cela, on peut commencer par construire les points
+        de tangence puis utiliser ceux-ci.
+     <LI> la précision du mailleur de 1/32000 relativement à la plus grande longueur ou largeur.
+        Si le pas de discrétisation demandé est trop fin, le mailleur peut soit retourner des triangles
+        ou soit refuser de mailler (il y a des points confondus)<A NAME=2572>&#160;</A>
+     <LI> une courbe n'est pas suffisament discrétisée (la frontière est croisée)<A NAME=2573>&#160;</A>.
+   </UL>
+   le type de l'erreur est :  il y a des points confondus, ou la
+   frontière est croisée 
+<LI> Le mailleur ne respecte généralement pas les symétries du domaine, si l'on veut
+   respecter ces symétries : il faut mailler la partie minimale, puis créer le maillage
+   total en utilisant les transformations de l'application EDIT_MESH<A NAME=2575>&#160;</A>.
+<LI> Attention: l'utilisation des transformations de l'application EDIT_MESH peut permettre
+   la construction de sous-domaines se chevauchant. Les résultats sont alors imprévisibles.
+<LI> Attention: les points d'un maillage lus au niveau  de l'application EDIT_MESH
+   ne sont pas recollés avec les points des maillages préexistants.
+<LI> Attention: Toutes les modifications d'un maillage sont perdues
+         si l'on sort de l'application EDIT_MESH. On perd
+         le maillage et on ne conserve que ses contours.
+<LI> Attention: en raison de problème fortran (INQUIRE), il est impossible <A NAME=2576>&#160;</A>
+d'exécuter emc2 dans un répertoire où l'on a pas  d'accès en
+écriture (le programme essaie d'ouvrir 999 fichiers de &quot;TRACE&quot; (voir <A HREF="node20.html#trace">1.5.2</A>) ce qui prend du temps)
+<LI> Si vous perdez des informations dans la fenêtre graphique, 
+le seul moyen pour rafaichir la fenêtre  est de la retailler puis de
+cliquer à l'intérieur.
+</UL>
+<P>
+
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1156 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1162 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1164 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1166 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1167 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node25.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node25.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node25.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1165 HREF="node26.html"> Structure interne des données</A>
+<B>Sup.: </B> <A NAME=tex2html1163 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1157 HREF="node24.html">1.5.6 Exemple</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

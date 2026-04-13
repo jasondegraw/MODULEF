@@ -1,0 +1,7 @@
+      SUBROUTINE SCATED(N,A,INDEX,B) 
+      DOUBLE PRECISION A, B
+      DIMENSION B(N),INDEX(N),A(*)
+      DO 1 I=1,N
+         A(INDEX(I)) = B(I)
+  1   CONTINUE
+      END

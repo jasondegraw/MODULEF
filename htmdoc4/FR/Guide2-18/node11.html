@@ -1,0 +1,144 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Structures de Données</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Structures de Données">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html551 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html557 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html559 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html561 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html562 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node11.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node11.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node11.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html560 HREF="node12.html">1.7 Modules - Algorithmes - Utilitaires</A>
+<B>Sup.: </B> <A NAME=tex2html558 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html552 HREF="node10.html">1.5 Tableaux dynamiques</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03160000000000000000> Structures de Données</A></H1>
+
+<A NAME=639>&#160;</A>
+<A NAME=part1sd>&#160;</A>
+<P>
+Les modules communiquent entre eux via des <em> Structures de
+Données</em> (SD) standardisées.
+Celles-ci sont traitées en bloc
+par des sous-programmes utilitaires permettant de les manipuler
+simplement.
+Une SD peut résider :
+<P>
+<UL><LI> <b> en mémoire principale,</b>
+        sous forme d'un ensemble de tableaux
+        dynamiques,
+  <LI> <b> en mémoire secondaire,</b>
+        sous forme d'un fichier
+        (fichier Fortran <em> unformatted</em> formé de plusieurs
+        enregistrements).
+</UL>
+<P>
+<P>
+Parmi les nombreux avantages des SD, citons les suivants :
+<P>
+<UL><LI> Les interfaces entre modules sont bien normalisées,
+        simples et fiables.
+  <LI> Le nombre de paramètres de chaque module est réduit.
+        En effet, une SD regroupe un grand nombre
+        d'informations, comme par exemple la définition
+        complète d'un maillage.
+  <LI> La programmation des modules est facilitée
+        par des outils prédéfinis de lecture, d'écriture,
+        ou d'impression.
+</UL>
+<P>
+<P>
+Toute SD possède un type (exemples :
+<tt> NOPO</tt>, <tt> MAIL</tt>, <tt> COOR</tt>, <tt> B</tt>). Les
+différents tableaux d'une SD de type donné sont décrits dans
+la partie <A HREF="node34.html#part3"> iii</A>.
+Si une SD est de type générique <tt> tysd</tt>,
+elle peut être manipulée dans un module à l'aide des variables
+suivantes :
+<P>
+<UL><LI> <tt> CHARACTER*80 NOMFIC</tt> :
+        nom du fichier
+        (cf. [<A HREF="node57.html#Fortran77">Fortran 77</A>],
+        ordre <tt> OPEN</tt>, spécificateur <tt> FILE</tt>).
+  <LI> <tt> INTEGER NFtysd</tt> :
+        numéro d'unité du fichier
+        (cf. [<A HREF="node57.html#Fortran77">Fortran 77</A>],
+        ordre <tt> OPEN</tt>, spécificateur <tt> UNIT</tt>).
+        <tt> NFtysd</tt> = 0 signifie que la SD est en mémoire centrale.
+  <LI> <tt> INTEGER NItysd</tt> :
+        entier, appelé <em> niveau</em>, qui permet de distinguer
+        deux SD de même type qui résident simultanément
+        en mémoire centrale.
+</UL>
+<P>
+Remarques concernant les fichiers :
+<P>
+<UL><LI> L'expérience montre que l'instruction Fortran <tt> OPEN</tt>
+        n'est pas tout à fait portable. Par suite, Modulef s'interdit
+        cette instruction et fait appel à
+        l'utilitaire <tt> OUVRIR</tt> (p. <A HREF="node33.html#UTOUVRIR"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+        ou <tt> OUVRIS</tt> (p. <A HREF="node33.html#UTOUVRIS"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+  <LI> Les programmes qui manipulent des fichiers ont souvent besoin
+        d'utiliser un numéro d'unité libre, c'est-à-dire
+        connecté à aucun fichier. L'utilitaire
+        <tt> TRUNIT</tt> (p. <A HREF="node33.html#UTTRUNIT"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+        permet d'obtenir un tel numéro.
+</UL>
+<P>
+En conclusion, l'appel d'un module qui demande en entrée une SD de
+type <tt> NOPO</tt> (par exemple)
+se présente typiquement de la façon suivante :
+<P>
+<PRE>      ...
+      CALL TRUNIT(NFNOPO)
+      NINOPO = 0
+      CALL LIBCAR(NOMFIC)
+      CALL OUVRIS(NFNOPO, NOMFIC, 'OLD,UNFORMATTED', 0)
+      CALL MODULE(M, NFNOPO, NINOPO, ...)
+      ...
+</PRE>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html551 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html557 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html559 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html561 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html562 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node11.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node11.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node11.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html560 HREF="node12.html">1.7 Modules - Algorithmes - Utilitaires</A>
+<B>Sup.: </B> <A NAME=tex2html558 HREF="node5.html"> Généralités</A>
+<B> Préc.: </B> <A NAME=tex2html552 HREF="node10.html">1.5 Tableaux dynamiques</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

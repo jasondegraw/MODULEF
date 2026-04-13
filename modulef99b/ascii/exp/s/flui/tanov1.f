@@ -1,0 +1,187 @@
+      SUBROUTINE TANOV1 (M,NOPFI,NFMAIE,NOE,NE,NMAX,NMAIL,IDMAX,ITAB,
+     +                   IVEC,IDCO,NNOE,NARE,NTAB,NFR,NEF,NNFR)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+C                ****************
+C                * S. P. TANOV1 *
+C                ****************
+C
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C
+C BUT :
+C -----
+C
+C REMPLIR LE TABLEAU AUX. ITAB (I,J) :
+C -ITAB(I,1)=1 SI LE NOEUD NO I EST SUR LA FRONTIERE ,0 SINON
+C -ITAB(I,J),J>1 =LISTE DES NOS DES NOEUDS VOISINS DU NOEUD NO I
+C REMPLIR LES TAB. NNOE,NARE,NFR (VOIR TANOVO)
+C
+C PARAMETRES D'ENTREE :
+C ---------------------
+C
+C NOPFI: NO DE CODE DE STOCKAGE DE LA SD MAIL
+C NOE: NB DE NOEUDS DU MAILLAGE
+C NE: NB D'ELEMENTS DU MAILLAGE
+C NMAX: 1+2*NVMAX (VOIR TANOVO)
+C NFMAIE: NO DE SUPPORT DE LA SDE MAIL
+C NMAIL: TABLEAU 'MAIL' DE LA SDE MAIL
+C
+C PARAMETRES DE SORTIES :
+C -----------------------
+C
+C IDMAX: NB MAX DE COLONNES PLEINES DU TABLEAU ITAB
+C ITAB: TABLEAU DE DIM. NOE*NMAX
+C IVEC: TABLEAU AUX. DE DIM. NMAX
+C IDCO: TAB. AUX. DE LA VALEUR DES INDICES DE COLONNE DE ITAB (DIM=NOE)
+C NNOE: TAB. 4H/NOE (VOIR MODULE TANOVO)
+C NARE: TAB. 4H/ARE --------- ' --------
+C NTAB: TAB. 4H:TAB --------- ' --------
+C NFR : TAB. 4H/NFR --------- ' --------
+C NEF : NB D'EL AYANT AU MOINS UNE ARETE SUR LA FRONTIERE .
+C NNFR: NB DE NOEUDS FRONTALIERS .
+C
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PH. CAUSSIGNAC , EPFL , AVRIL 80 .
+C ......................................................................
+      DIMENSION M(*),ITAB(*),NMAIL(*),IVEC(*),IDCO(*),NNOE(*),NARE(*),
+     +           NTAB(*),NFR(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+  115 FORMAT (1X,'ERREUR : NVMAX TROP PETIT',//)
+C
+C     INITIALISER LE TAB. IDC DES INDICES DE COLONNE ET LA
+C     PREMIERE COLONNE DE ITAB
+C
+      DO 1 I=1,NOE
+      IDCO(I)=1
+    1 ITAB(I)=0
+      NEF=0
+      IA=1
+      IAA=1
+C     LIRE 'MAIL' , RANGER DANS ITAB UNE LISTE NON-ORDONNEE DES VOIS.
+      L=0
+      DO 2 I=1,NE
+      IF (NOPFI.NE.0) READ (NFMAIE) LE,(NMAIL(J),J=1,LE)
+      L=L+3
+      NMAE=NMAIL(L)
+      L=L+3
+      DO 3 J=1,3
+      IVEC(J)=NMAIL(L+J)
+    3 NNOE(3*(I-1)+J)=IVEC(J)
+      L=L+3
+      IF (NMAE.EQ.0) GOTO 100
+      IF (NMAE.LT.7)  GO  TO  30
+C
+C     REMPLIR 4H/ARE ET RENDRE <0 LE NO DU 1-ER NOEUD
+C
+      NNOE(3*(I-1)+1)=-IVEC(1)
+      NEF=NEF+1
+      NARE(IA)=0
+      NARE(IA+1)=0
+      II=0
+      DO 31 J=1,3
+      IF (NMAIL(L+1+J).EQ.0)  GO  TO  31
+      IF (II.EQ.0)  NARE(IA)=J
+      II=II+1
+      IF (II.EQ.2)  NARE(IA+1)=J
+   31 CONTINUE
+C
+C     REMPLIR LE TAB. NTAB CONTENANT LA LISTE DES PAIRES DE
+C     NOEUDS FRONTALIERS
+C
+      I1=NARE(IA)-2
+      II=0
+      IF (I1) 41,42,43
+   41 NTAB(IAA)=IVEC(1)
+      NTAB(IAA+1)=IVEC(2)
+      IAA=IAA+2
+      IF (II) 45,45,32
+   42 NTAB(IAA)=IVEC(2)
+      NTAB(IAA+1)=IVEC(3)
+      IAA=IAA+2
+      IF (II) 45,45,32
+   43 NTAB(IAA)=IVEC(3)
+      NTAB(IAA+1)=IVEC(1)
+      IAA=IAA+2
+      IF (II.EQ.1)  GO TO 32
+   45 I1=NARE(IA+1)-2
+      IF (I1.EQ.-2)  GO  TO 32
+      II=1
+      IF (I1) 41,42,43
+   32 IA=IA+2
+   30 L=L+NMAE-3
+      DO 4 J=1,3
+      IF (NMAIL(L+J).GT.0) ITAB(IVEC(J))=ITAB(IVEC(J))+1
+    4 CONTINUE
+      L=L+3
+      IF (NOPFI.NE.0) L=0
+  100 CONTINUE
+      DO 5 J=1,3
+      IDCO(IVEC(J))=IDCO(IVEC(J))+1
+      IF (IDCO(IVEC(J))-NMAX) 5,5,110
+  110 WRITE (IMPRIM,115)
+      STOP
+    5 CONTINUE
+      ITAB(IVEC(1)+(IDCO(IVEC(1))-1)*NOE)=IVEC(2)
+      ITAB(IVEC(2)+(IDCO(IVEC(2))-1)*NOE)=IVEC(3)
+      ITAB(IVEC(3)+(IDCO(IVEC(3))-1)*NOE)=IVEC(1)
+      DO 6 J=1,3
+    6 IDCO(IVEC(J))=IDCO(IVEC(J))+1
+      ITAB(IVEC(1)+(IDCO(IVEC(1))-1)*NOE)=IVEC(3)
+      ITAB(IVEC(2)+(IDCO(IVEC(2))-1)*NOE)=IVEC(1)
+      ITAB(IVEC(3)+(IDCO(IVEC(3))-1)*NOE)=IVEC(2)
+    2 CONTINUE
+C
+C     REMPLIR LE TABLEAU NFR CONTENENT LE LISTE DES NOEUDS FRONTALIERS
+C
+      NNFR=(IAA-1)/2
+      NFR(1)=NTAB(1)
+      NFR(2)=NTAB(2)
+      IA=2
+   51 CONTINUE
+      DO 50 I=2,NNFR
+      IF (NTAB(2*I-1).NE.NFR(IA))  GO  TO  50
+      IA=IA+1
+      NFR(IA)=NTAB(2*I)
+      IF (NNFR-IA) 52,52,51
+   50 CONTINUE
+   52 CALL TUER (':TAB',M)
+      IDMAX=0
+C
+C     CREER DANS LA LIGNE I DE ITAB LA LISTE ORDONNEE DES VOIS. DE I
+C
+      DO 7 I=1,NOE
+      L=IDCO(I)
+      IF (ITAB(I).EQ.0) GOTO 8
+C     CHERCHER LE COUPLE DONT LE PREMIER NOMBRE EST ISOLE
+      IF (L.EQ.3) GOTO 20
+      J=0
+    9 J=J+2
+      N=0
+      DO 10 K=2,L
+      IF (ITAB(I+(J-1)*NOE).EQ.ITAB(I+(K-1)*NOE)) N=N+1
+   10 CONTINUE
+      IF (N-1) 11,11,9
+   11 IVEC(2)=ITAB(I+(J-1)*NOE)
+      IVEC(3)=ITAB(I+J*NOE)
+      ITAB(I+(J-1)*NOE)=ITAB(I+NOE)
+      ITAB(I+J*NOE)=ITAB(I+2*NOE)
+      GOTO 12
+    8 IVEC(2)=ITAB(I+NOE)
+      IVEC(3)=ITAB(I+2*NOE)
+C     CONSTRUIRE LA LISTE ORDONNEE DES VOISINS
+   12 L=(L+1)/2
+      DO 13 J=3,L
+      K=2
+   14 K=K+2
+      IF(IVEC(J)-ITAB(I+(K-1)*NOE)) 14,13,14
+   13 IVEC(J+1)=ITAB(I+K*NOE)
+      IF (IVEC(L+1).EQ.IVEC(2)) L=L-1
+      L=L+1
+      IF (L.GT.IDMAX) IDMAX=L
+      DO 15 J=2,L
+   15 ITAB(I+(J-1)*NOE)=IVEC(J)
+   20 L=L+1
+      DO 16 J=L,NMAX
+   16 ITAB(I+(J-1)*NOE)=0
+    7 CONTINUE
+      END

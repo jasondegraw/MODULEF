@@ -1,0 +1,351 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.2 Maillages bidimensionnels  TRNOXX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.2 Maillages bidimensionnels  TRNOXX">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html934 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html940 HREF="node33.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html942 HREF="node36.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html944 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html945 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node35.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node35.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node35.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html943 HREF="node36.html">2.3 Maillages tridimensionnels  TRNOXX</A>
+<B>Sup.: </B> <A NAME=tex2html941 HREF="node33.html">2 Visualisation de maillages</A>
+<B> Préc.: </B> <A NAME=tex2html935 HREF="node34.html">3.1 Introduction</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04320000000000000000>2.2 Maillages bidimensionnels  TRNOXX</A></H1>
+<P>
+<H2><A NAME=SECTION04321000000000000000>2.2.1 But et limites d'utilisation</A></H2>
+<P>
+Le préprocesseur <b> TRNOXX</b> permet de visualiser  des maillages (le cas 2D est décrit ici). Il
+permet également, dans le cas d'un problème d'élasticité où l'on connaît le champ des
+déplacements, de visualiser le maillage déformé (on ajoute aux noeuds du maillage initial les
+déplacements correspondants multipliés par un facteur donné). <P>
+<P>
+<P>
+<P>
+<b> Attention</b> : la visualisation des déformées n'est possible que dans les cas suivants:
+<P>
+<UL><LI> les éléments finis sont de type Lagrange,
+<LI> les déplacements sont les NDIM (2 ici) premiers degrés de liberté de chaque noeud,
+<LI> <b>ND</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif"> 0 où <b>ND</b>  est le nombre de degrés de liberté par noeud.
+</UL>
+<P>
+En cas contraire, il faut utiliser le préprocesseur <b> TRMCXX</b> qui utilise les structures de données
+ <b> MAIL</b> et <b> COOR</b> alors strictement nécessaires. <P>
+<P>
+<H2><A NAME=SECTION04322000000000000000>2.2.2 Utilisation de  TRNOXX (2D)</A></H2>
+<P>
+ On active le préprocesseur <b> TRNOXX</b>.  <P>
+<P>
+<P>
+<P>
+  On choisit le terminal de sortie. <P>
+<P>
+<P>
+<P>
+  On donne  le nom du fichier contenant le maillage. <P>
+<P>
+<P>
+<P>
+  Apparaît le menu général (cf. plus bas). <P>
+<P>
+<P>
+<P>
+  Un tracé automatique est  obtenu en tapant 0. <P>
+<P>
+<P>
+<P>
+  La valeur des paramètres de visualisation est obtenue en tapant V. <P>
+<P>
+<P>
+<P>
+ On modifie, si besoin est, ces valeurs en choisissant la clé correspondante et en donnant les
+informations demandées. Quand l'état désiré est atteint, on tape 0 et le tracé apparaît. <P>
+<P>
+<P>
+<P>
+ Sur le tracé, existe un menu <i> graphique</i> permettant de modifier le dessin, de finir ou
+de revenir  dans le menu évoqué ci-dessus et décrit dans les  sections suivantes. <P>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04323000000000000000> Description complète de  TRNOXX (2D)</A></H2>
+<P>
+<P>
+<P>
+En pratique, le terminal de sortie et le fichier contenant le maillage étant donnés, on indiquera 
+au module les choix retenus pour les différentes possibilités offertes. <P>
+<P>
+<P>
+<P>
+Le module calcule automatiquement les extrema associés au maillage traité qui permettent
+ de définir  les coins de la boite dans laquelle sera affiché le dessin. <P>
+<P>
+<P>
+<P>
+Le menu général de TRNOPO (module appelé dans ce cas) est indiqué ci-dessous.
+<P>
+<PRE> ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |         MAILLAGE SEUL    
+ ------------------------------------------------------------
+ | 11 | NUMERO DU PERIPHERIQUE    |              1
+ ------------------------------------------------------------
+ | 20 | MAILLAGE A DESSINER       |         alat.sd          
+ ------------------------------------------------------------
+ | 31 | QUESTIONS SUR CE MAILLAGE |          NON             
+ ------------------------------------------------------------
+ | 30 | TAILLE DU DESSIN          |         AUTO
+ ------------------------------------------------------------
+ | 40 | TYPE DES CARACTERES       |         HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |         TRIANGULATION    
+ ------------------------------------------------------------
+ | 60 | LEGENDE                   |         OUI              
+ ------------------------------------------------------------
+ | 70 | NUMERO                    |         AUCUN            
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS           |         CONTINU          
+ ------------------------------------------------------------
+</PRE>
+<P>
+Pour chaque option, une valeur par défaut est 
+proposée. Le tableau ci-dessus liste les choix automatiques retenus. 
+Pour obtenir le tracé correspondant à cet état, on tape 0. <P>
+<P>
+<P>
+<P>
+A chaque item correspondent une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. La liste des clés est la suivante: <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE SEUL (choix par défaut), on peut également 
+demander la visualisation d'un maillage et de son déformé : on tape 10, le
+programme demande alors le nom du fichier contenant la structure de données <b> B</b> des déplacements.
+Il apparaîtra alors quelques lignes supplémentaires au menu général (voir ci-dessous).
+<LI> Clé 11 : le numéro du périphérique.
+<LI> Clé 20 : le nom du FICHIER contenant le maillage. Pour changer de fichier, on activera cette clé et on
+donnera le nom du nouveau fichier à traiter.
+<LI> Clé 31 : en activant cette clé, on pourra &quot;interroger&quot; le maillage et obtenir des informations le concernant.
+<LI> Clé 30 : le dessin sera PLEIN écran ou on donne sa taille en cm.
+<LI> Clé 40 : le type des caractères tracés : HARDWARE (par défaut), software sinon. 
+<LI> Clé 50 : le choix des items à tracer: la TRIANGULATION (par défaut). En activant cette clé, on a le
+choix entre:
+<PRE>  -- MAILLAGE 
+     RIEN                    : 0            
+     TRIANGULATION           : 1            
+     CONTOUR GEOMETRIQUE     : 2            
+     FRONTIERE REFERENCEE    : 3            
+     SHRINK                  : 4  ?
+</PRE> 
+L'opération de shrink consiste à contracter, dans un rapport donné (0.8 par défaut, valeur 
+modifiable via la clé 23), chaque élément par rapport à son barycentre. 
+<LI> Clé 60 : la LEGENDE GENERALE (il y a une légende par défaut)  concerne les
+indications portées sur la partie droite du dessin (cf. exemples: titre, date, nom du fichier, ...). En
+tapant 60, on indique que l'on ne veut pas de légende générale.
+<LI> Clé 70 : le choix des numéros à afficher, AUCUN (par défaut) ou, en activant cette clé, le
+choix entre: 
+<PRE>    PAS DE NUMERO : 0                          
+    ELEMENT : 1 - POINT : 2 - NOEUD : 3        
+    SOUS-DOMAINE       : 4                     
+    REFERENCE (TOUTES) : 5                     
+    REFERENCE POINTS   : 6 - NOEUDS : 7        
+    REFERENCE ARETES   : 8
+</PRE>                    
+<LI> Clé 80 : le choix du type de tracé des traits: CONTINU (par défaut) ou, en activant cette clé, le
+choix entre:
+<PRE>    CONTINU  : 1  --   POINTILLE : 2           
+    TIRETE   : 3  --   MIXTE     : 4 ?
+</PRE>
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose d'un menu
+<i> graphique</i> permettant de :   <P>
+<P>
+<UL><LI>  SORTIE (0) de la session, 
+<LI>  CONTINUER (1), c'est-à-dire retourner au menu principal du module,
+<LI>  afficher la vue SUIVANTE (2) ou  PRECEDENTE (3),
+<LI>  RAFRAICHIR (4) l'écran,
+<LI>  faire un ZOOM (5 ou M) (désignation de la zone à zoomer en cliquant ou désignation manuelle) 
+ou  un ZOOM - (6), 
+<LI>  BOUGER (7) un sommet (action décrite ci-dessous),
+<LI>  déclencher un HARDCOPY (9) de l'écran ou faire un SOFTCOPY (8) sur un autre terminal graphique, ceci fait, 
+on se retrouve dans l'état de départ (de ce même menu <i> graphique</i>).   <P>
+</UL>
+<P>
+Le bouger de points, possible en dimension 2, permet de modifier le maillage en déplaçant certains de ses
+sommets<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Seuls les sommets internes sont modifiables, en particulier dans le cas de maillage P2, 
+les noeuds non sommet ne sont pas accessibles.)</I></FONT>.  On place le curseur au voisinage du point (interne) à bouger et on tape 7, le point sélectionné est mis
+en évidence (une petite étoile apparaît près du point). On déplace le curseur à la position voulue
+et on valide en tapant 7, le point bouge et les éléments correspondants sont reformés (sur certains
+terminaux, un rafraîchissement de l'écran est alors utile). <P>
+<P>
+La validité du bouger de points est vérifiée. Il est clair que l'on ne peut pas bouger un point 
+de manière quelconque; le programme vérifie automatiquement que le maillage reste correct en calculant les
+aires des éléments modifiés pour s'assurer qu'elles restent positives. <P>
+<P>
+Si le point n'appartient qu'à des triangles, il suffit de considérer leurs aires. Si le point appartient 
+à un ou plusieurs quadrangles, la vérification consiste à examiner l'aire des triangles formables à 
+partir des 4 sommets de chaque quadrangle modifié. <P>
+<P>
+<P><A NAME=1465>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif">
+<BR><STRONG>Figure:</STRONG> <i> Contrôle d'un déplacement de point</i><A NAME=1461iContrledundplacementdepointi1461>&#160;</A><BR>
+<P>
+<P>
+A chaque modification apparaissent les coordonnées du point dans sa position initiale puis dans sa
+position finale. Par suite, pour connaître la position d'un sommet, on peut utiliser astucieusement l'option
+bouger. On place le curseur près du point choisi, on valide par 7 puis on déplace le point à une
+position trivialement impossible (on valide par 7): le déplacement est refusé et 
+on a la position du point examiné!
+<P>
+<P>
+<P>
+<b> Maillage et déformé</b> <P>
+<P>
+<P>
+<P>
+Le module permet (voir les limites d'utilisation) de visualiser un maillage et son état déformé. Le maillage 
+déformé est obtenu en ajoutant (avec un facteur d'amplification) aux coordonnées des noeuds les
+déplacements calculés en ces noeuds. <P>
+<P>
+<P>
+<P>
+Pour les cas possibles, la sélection de la clé 10 conduit à un menu général contenant 
+notamment les lignes:
+<P>
+<PRE> ------------------------------------------------------------
+ | 10 | TYPE DU DESSIN            |   MAILLAGE ET SA DEFORMEE
+ ------------------------------------------------------------
+ ...
+ ------------------------------------------------------------
+ | 20 | MAILLAGE A DESSINER       |         carre.nopo       
+ ------------------------------------------------------------
+ | 21 | S.D. B UTILISEE           |         carre.b          
+ ------------------------------------------------------------
+ | 22 | RAPPORT DE DEFORMATION    |            100.0000    
+ ------------------------------------------------------------
+ | 24 | CAS DE CHARGE             |              1
+ ------------------------------------------------------------
+ ...
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES              |         TRIANGULATION    
+ ------------------------------------------------------------
+ | 50 | ITEMS TRACES ( DEFORMEE ) |         PAS DE MAILLAGE  
+ ------------------------------------------------------------
+ ...
+ ------------------------------------------------------------
+ | 80 | TYPE DES TRAITS           |         CONTINU          
+ ------------------------------------------------------------
+</PRE>
+<P>
+A chaque item (voir en particulier les nouveaux, clés en gras) correspondent
+ une clé (un numéro) et un état. Pour modifier l'état, il
+suffit de taper la clé et de donner éventuellement (cf. introduction générale) 
+les valeurs correspondant à l'état souhaité. <P>
+<P>
+<P>
+<P>
+<UL><LI> Clé 10 : le type du tracé : MAILLAGE ET SA DEFORMEE, on peut également 
+revenir à  la visualisation du maillage seul en tapant 10.
+<LI> <b> Clé 21</b> : le nom du FICHIER contenant les déplacements. Pour changer de fichier, 
+on activera cette clé et on donnera le nom du nouveau fichier à traiter.
+<LI> <b> Clé 22</b> : rapport d'amplification des déplacements (100. par défaut). En activant cette clé, on pourra 
+modifier cette valeur.
+<LI> <b> Clé 24</b> : le choix du cas de charge à traiter (par défaut 1, cette valeur doit être comprise entre 1
+ et <b>NDSM</b>,
+le nombre de cas de charge de la solution contenue dans la S.D. <b> B</b>).
+<LI> Clé 50 : le choix des items à tracer tant pour le maillage initial que pour la configuration
+déformée. Les choix sont ceux du cas standard (voir la clé 50 déjà vue ci-dessus): on pourra tracer le
+contour (choix 2) du maillage initial et les éléments de son déformé (choix 1).
+<LI> Clé 80 : le choix du type de tracé des traits tant pour le maillage initial que
+pour la configuration déformée. Les choix sont identiques au cas standard.
+<P>
+</UL>
+<P>
+<P>
+<P>
+Un dessin étant affiché à l'écran, on dispose du menu <i> graphique</i> déjà décrit (hormis le bouger).   <P>
+<P>
+<P>
+<P>
+<b> Exemples</b> <P>
+<P>
+<P>
+<P>
+Quelques exemples de dessins de maillages bidimensionnels obtenus via <b> TRNOXX</b>  sont
+donnés sur les figures <A HREF="#figtrnopo1">2.2</A> à <A HREF="#figtrnopo4">2.5</A>. On notera que le menu 
+graphique ne figure pas car les figures correspondent à une softcopie effectuée sur une 
+imprimante laser, terminal n'ayant pas de moyens d'entrée.    <P>
+<P>
+<P>
+<P>
+Les dessins ont été obtenus en tapant les séquences suivantes:
+<P>
+<UL><LI> figure <A HREF="#figtrnopo1">2.2</A> : -1 naca.nopo 0 8 2 bw ncadre nlogo x12 y12  fnaca v
+<LI> figure <A HREF="#figtrnopo2">2.3</A> : -1 f5508.nopo 0 8 2 bw ncadre nlogo x12 y12  froue v
+<LI> figure <A HREF="#figtrnopo3">2.4</A> : (à partir du précédent) 5 5 1 70 5 0 0 8 2 
+bw ncadre nlogo x12 y12  froue1 v
+<LI> figure <A HREF="#figtrnopo4">2.5</A> : -1 cooler.nopo 60 0 8 2 bw ncadre nlogo x12 y12  fcooler v
+</UL>
+<P>
+<P><A NAME=1475>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img34.gif">
+<BR><STRONG>Figure 2.2:</STRONG> <i> Exemple TRNOXX 2D: mode automatique</i><A NAME=1471iExempleTRNOXX2Dmodeautomatiquei1471>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1486>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img35.gif">
+<BR><STRONG>Figure 2.3:</STRONG> <i> Exemple TRNOXX 2D: mode automatique</i><A NAME=1482iExempleTRNOXX2Dmodeautomatiquei1482>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1497>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRNOXX 2D: zoom, shrink et numéros de référence</i><A NAME=1493iExempleTRNOXX2Dzoomshrinketnumrosderfrencei1493>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1508>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img37.gif">
+<BR><STRONG>Figure:</STRONG> <i> Exemple TRNOXX 2D: mode automatique sans légende</i><A NAME=1504iExempleTRNOXX2Dmodeautomatiquesanslgendei1504>&#160;</A><BR>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html934 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html940 HREF="node33.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html942 HREF="node36.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html944 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html945 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node35.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node35.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node35.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html943 HREF="node36.html">2.3 Maillages tridimensionnels  TRNOXX</A>
+<B>Sup.: </B> <A NAME=tex2html941 HREF="node33.html">2 Visualisation de maillages</A>
+<B> Préc.: </B> <A NAME=tex2html935 HREF="node34.html">3.1 Introduction</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

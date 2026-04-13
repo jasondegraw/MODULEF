@@ -1,0 +1,263 @@
+
+		      ENSIGHT INTERFACE LIBRARY
+
+		    Copyright (c) 1994, 1995, 1996
+	    Computational Engineering International, Inc.
+			 All Rights Reserved.
+
+
+The EnSight interface library (libeio) provides a C API for reading
+and writing both the ASCII and the binary versions of the EnSight
+format for geometry and results data.
+
+You should be reasonably familiar with the EnSight format described in
+section 3.8 of the EnSight User Manual.
+
+This file contains a first cut at documentation for the library.  As
+the code is used and evolved it will improve.  An example of use can
+be found in the ../unf directory.  It contains a translator for the
+FAST unstructured data format.
+
+This library has been compiled and tested (to some extent) on the
+following systems:
+
+	SGI IRIX 4.0.5
+	SGI IRIX 5.3
+	HPUX 9.0.5
+	Solaris 2.3
+
+See the Makefile for system dependent configuration options.  As
+shipped, it's configured for IRIX.  Suggestions/problems/bugs to:
+
+Tom Palmer
+919-481-4301
+palmer@ceintl.com
+
+
+WARNINGS -------------------------------------------------------------
+
+The following are missing from this release:
+
+1. Error checking is a little skimpy at this point.  Needs to be
+   improved, especially for the input routines.  The input routines
+   generally assume that a correctly formatted EnSight file is being
+   read!
+
+2. The input routines will only handle C binary files - not Fortran!
+
+
+ASCII vs. BINARY -----------------------------------------------------
+
+EnSight provides both ASCII and binary versions of its native data
+format.  There are really only two reasons to use the ASCII format: if
+you need to actually look at the files or if you need to move a
+dataset to a machine with a different binary format for numbers.
+Always use the binary format if possible.  Not only does the I/O occur
+much faster, but the files will be smaller and will load into EnSight
+much faster as well.
+
+You specify ASCII or binary output via the SetFileType() call.  By
+default, output is set to binary.
+
+
+HINTS ----------------------------------------------------------------
+
+When loading EnSight format files into EnSight, you have the option of
+whether to load all parts, all BUT the first part, or the first part
+ONLY.  You can sometimes take advantage of this and save loading time
+as well as memory on the EnSight client if you can load all BUT the
+first part.  In many 3D applications (particularly CFD) one part can
+contain all 3D elements of the computational domain.  Other parts
+typically contain boundary or shell elements.  Since you don't really
+need to look at a graphical representation of the computational domain
+(if you have a boundary representation), you can avoid its initial
+load and display on the client by having the 3D computational domain
+part as the first part in the EnSight geometry file and using the "all
+BUT the first part" load option in EnSight.
+
+
+OUTPUT ROUTINES ------------------------------------------------------
+
+ void SetFileType(int type);			File type
+
+   SetFileType() sets the output type for subsequent calls to I/O
+   routines.  The type parameter is either ASCII or BINARY (defined in
+   eio.h).  NOTE: the ReadGeometry() and ReadParticleGeometry() input
+   routines will reset the type based on the type of the file last read.
+
+Output routines are divided into two types: those that operate on the
+EnSight-based data structures (defined in eio.h) and those that accept
+raw arrays for output.  The first four routines operate on the
+defined data structures:
+
+ int WriteGeometry(char *filename,		Output file
+		   Geometry *geo);		Completed Geometry structure
+
+ int WriteParticleGeometry(char *filename,	Output file
+		   ParticleGeometry *geo);	Completed Particle geo struct.
+
+ int WriteScalar(char *filename,		Output file
+		 Scalar *scl);			Completed Scalar structure
+
+ int WriteVector(char *filename,		Output file
+		 Vector *vec);			Completed Vector structure
+
+   These routines take a completed structure for the corresponding
+   item and write it to the file specified by "filename".  See the
+   definitions for Geometry, ParticleGeometry, Scalar, and Vector in
+   eio.h for more info.
+
+
+ int WriteGeoHeader(char *filename,		Output file
+		    char *des1, char *des2,	Description lines
+		    int nodeid,			Node ID numbering schemes
+		    int elemid);		Element ID numbering schemes
+
+   WriteGeoHeader() begins the process of geometry file output.  The nodeid
+   and elemid parameters should be set to one of the defined constants
+   (e.g. ID_OFF or ID_ASSIGN) in eio.h.  WriteGeoHeader() should be followed
+   by WriteGeoCoords().
+
+ int WriteParticleGeoHeader(char *filename,	Output file
+			    char *des);		Description line
+
+   WriteParticleGeoHeader() begins the process of particle geometry file
+   output.  Although particle files have two description lines in the
+   header, the second one is ALWAYS "particle coordinates".
+
+   WriteParticleGeoHeader() should be followed by a call to WriteGeoCoords().
+   Note that particle files must ALWAYS have coordinate IDs!
+
+ void WriteGeoCoords(int partcoords,		True if writing part. coords.
+		     int num,			Number of coordinates
+		     int *id,			Coord IDs (if present)
+		     float *coords);		Coordinates
+
+   WriteGeoCoords() appends coordinates to the geometry file opened by
+   the previous call to WriteGeoHeader().  If the nodeid parameter to
+   WriteGeoHeader() was either ID_GIVEN or ID_IGNORE then the id pointer
+   must point to a list of num integers.  The coords parameter must point
+   to a list of 3*num floats in order X1,Y1,Z1,X2,Y2,Z2,...,Xn,Yn,Zn.
+   WriteGeoCoords() should be followed by a call to WriteGeoPart().
+
+   WriteGeoCoords() is also used to output particle coordinates (e.g.
+   following a call to WriteParticleGeoHeader()).  Be sure to set the
+   first parameter to True when writing particle coordinates!
+
+ void WriteGeoPart(char *line);			Part description line
+
+   WriteGeoPart() begins the process of a part definition.  A part header
+   will be output to the file opened in the previous call to
+   WriteGeoHeader().  WriteGeoPart() must be followed by one or more calls
+   to WriteGeoElem().
+
+ void WriteGeoElem(int elemtype,		Element type
+		   int num,			Number of elements of type
+		   int *id,			Element IDs (if present)
+		   int *nd);			Element connectivity
+
+   WriteGeoElem() outputs a set of elements of the same type to the
+   current part (as defined by the most recent call to WriteGeoPart()).
+   The elemtype parameter must be one of the types defined in eio.h
+   (e.g. HEXA8 or QUAD4).  num is the number of elements to output.
+   If the elemid parameter to WriteGeoHeader() was either ID_GIVEN or
+   ID_IGNORE then the id pointer must point to a list of num integers
+   containing element ID numbers.  The nd pointer points to a list of
+   N*num integers, where N is the number of nodes in the particular
+   type of element (e.g. 8 for a HEXA8 type).  Node ordering is defined
+   on page 3-39.
+
+   You can call WriteGeoElem() as many times as you like between calls
+   to WriteGeoPart() to define different element sets belonging to a
+   particular part.
+
+ int WriteRawScalar(char *filename,		Output file
+		    char *descrip,		scalar description (comment)
+		    char *varname,		Variable name
+		    int num,			Number of values
+		    float *data);		Values
+
+   WriteRawScalar() writes a scalar variable to the file named filename.   
+   The varname parameter will be saved and used in a subsequent call to
+   WriteResults().  num is the number of values.  data is a pointer to
+   num values.  Values must be ordered the same as the coordinates in
+   the geometry file.
+
+ int WriteRawVector(char *filename,		Output file
+		    char *descrip,		vector description (comment)
+		    char *varname,		Variable name
+		    int num,			Number of values
+		    float *data);		Values
+
+   WriteRawVector() writes a vector variable to the file named filename.   
+   The varname parameter will be saved and used in a subsequent call to
+   WriteResults().  num is the number of values.  data is a pointer to
+   3*num values.  Values must be ordered the same as the coordinates in
+   the geometry file.
+
+ int WriteResults(char *filename,		Output file
+		  Result *rp)			Result structure
+
+   WriteResults will write a complete results file based on the
+   information in the Result structure pointer.  See the Result
+   structure defined in eio.h and the description of EnSight results
+   files found in section 3.8 of the User Manual for more information.
+
+ int dumpResults(char *filename);		Output file
+
+   dumpResults() will output an EnSight "results" file describing a
+   complete geometry plus results dataset.  Calls to the above scalar
+   and vector output routines will save various values required for
+   the results file.  NOTE:  dumpResults() will not produce a proper
+   results file for transient data!  Use this call only for simple,
+   static result files.
+
+
+INPUT ROUTINES -------------------------------------------------------
+
+The input routines read a particular type of EnSight file and load the
+contents to a structure defined in eio.h.
+
+ Geometry *ReadGeometry(char *filename);	Input file
+
+   The ReadGeometry() routine reads a complete geometry file and
+   returns the various components in the Geometry structure.  It
+   returns NULL on error.  ReadGeometry() will automatically determine
+   if the file is ASCII or binary and will set the type for subsequent
+   reads.
+
+ ParticleGeometry *ReadParticleGeometry(char *filename);	Input file
+
+   The ReadParticleGeometry() routine reads a complete particle geometry
+   file and returns the various components in the ParticleGeometry structure.
+   It returns NULL on error.  ReadParticleGeometry() will automatically
+   determine if the file is ASCII or binary and will set the type for
+   subsequent reads.
+
+ Scalar *ReadScalar(char *filename,		Input file
+		    int num);			Number of values (nodes)
+
+   ReadScalar() will read a scalar file and return a pointer to a
+   Scalar structure (or NULL on error).  num must equal the number of
+   values to read.  ReadScalar() will assume the file type (ASCII or
+   binary) is that determined in ReadGeometry() (but you can override
+   with a call to SetFileType()).
+
+
+ Vector *ReadVector(char *filename,		Input file
+		    int num);			Number of values (nodes)
+
+   ReadVector() will read a vector file and return a pointer to a
+   Vector structure (or NULL on error).  num must equal the number of
+   values (nodes) to read, i.e. there should be 3*num floats in the file.
+   ReadVector() will assume the file type (ASCII or binary) is that
+   determined in ReadGeometry() (but you can override with a call to
+   SetFileType()).
+
+ Result *ReadResults(char *filename);		Input file
+
+   ReadResults() will read an EnSight "results" file, load the
+   information into a Result structure and return a pointer to the
+   structure.  See the Result structure defined in eio.h and the
+   description of EnSight results files found in section 3.8 of the
+   User Manual for more information.

@@ -1,0 +1,425 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Structure interne des données</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Structure interne des données">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1168 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1174 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1176 HREF="node27.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1178 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1179 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node26.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node26.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node26.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1177 HREF="node27.html"> Index</A>
+<B>Sup.: </B> <A NAME=tex2html1175 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1169 HREF="node25.html">1.5.7 Limitations et Bogues</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00358000000000000000> Structure interne des données</A></H2>
+<P>
+ On a utilisé un système de listes à deux éléments que l'on appellera le CAR et le CDR.
+ L'adresse vide est NIL=0 (parameter).
+ Dans les schémas suivants le CAR sera toujours à gauche et le CDR à droite.
+<DIV ALIGN=center>
+<TABLE COLS=2 BORDER FRAME=BOX RULES=GROUPS>
+<COLGROUP><COL ALIGN=CENTER><COLGROUP><COL ALIGN=CENTER>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+CAR </TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> CDR </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> 
+</TD><TD VALIGN=BASELINE ALIGN=CENTER NOWRAP> </TD></TR>
+</TABLE>
+<P>
+</DIV>
+<P>
+Les atomes libres sont dans une liste d'atomes libres, la tête de cette liste est FREE.
+Les atomes libres sont chaînés par leur CDR.
+
+<H3><A NAME=SECTION00358100000000000000> Description de la B.D. pour l'application CONSTRUCTION</A></H3>
+ <A NAME=2586>&#160;</A>
+<P>
+
+<P>
+<P><A NAME=3199>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif">
+<BR><STRONG>Figure 1.40:</STRONG> Description de la B.D. pour l'application CONSTRUCTION<A NAME=DescriptiondelaBDpourlapplicationCONSTRUCTION>&#160;</A><BR>
+<P>
+<P>
+La figure <A HREF="#emc2construc">1.40</A> décrit la B.D. pour l'application 
+CONSTRUCTION
+avec,
+<DL COMPACT><DT>TYPE
+<DD>  le type de l'élément de B.D.
+<UL><LI>  POINT   = 0.    POINT X,Y.
+<LI>   RAYON   <b>&gt;</b> 0.   CERCLE de centre XC,YC et de rayon RAYON.
+<LI>   DROITE  = -1.   DROITE d'équation <b>A*x + B*y + C =0 </b><BR> 
+ Avec <b>A*A + B*B = 1</b>
+<LI>   SEGMENT = -3.   SEGMENT allant du point X1,Y1 au point X2,Y2.
+<LI>   ARC     = -2.   ARC de centre XC,YC passant par le
+      point X1,Y1 <BR> 
+                       et faisant un angle ANGLE à partir de ce point.
+<LI>   SPLINE  = -4.   SPLINE.
+<LI>   VIDE    = -1000.  élément vide.
+</UL> 
+ </DL>
+et pour SPLINE,
+<UL><LI>   NB est le nombre de points de définition.
+ <LI>  PT est le pointeur sur la liste des POINTS de définition 
+de la SPLINE.
+<P>
+<LI> NUREF  est le numéro de référence de l'élément 
+(ARC ou SEGMENT). Par défaut NUREF=0.
+<LI> NUREF1 est le numéro de référence de l'extrémité 1 de 
+l'élément (ARC ou SEGMENT). Par défaut NUREF1=0.
+<LI> NUREF2 est le numéro  de référence de l'extremite 2 de 
+l'élément (ARC ou SEGMENT). Par défaut NUREF2=0.
+<LI> NBNODE est le nombre de points intermédiaires de l'élément 
+(extrémites comprises). Par défaut NBNODE=2.
+<LI> RAISON est la raison de la progression géométrique répartissant 
+les NBNODE-2 points
+                de l'extrémité 1 à l'extrémité 2.      Par défaut RAISON=1.
+</UL>
+
+<H3><A NAME=SECTION00358200000000000000> Description de la B.D. pour l'application PREP MESH</A></H3>
+ <A NAME=2606>&#160;</A>
+<P>
+
+<P>
+<P><A NAME=3207>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img86.gif">
+<BR><STRONG>Figure 1.41:</STRONG> Description de la B.D. pour l'application PREP MESH<A NAME=DescriptiondelaBDpourlapplicationPREPMESH>&#160;</A><BR>
+<P>
+   
+La figure <A HREF="#emc2prepmesh">1.41</A> décrit la B.D. pour l'application PREP MESH
+où 
+<DL COMPACT><DT>TYPE
+<DD>  est le type de l'élément de B.D.
+<UL><LI>   POINT   = 0.         POINT X,Y.
+<LI>   SEGMENT = -3.        SEGMENT allant du point X1,Y1 au point X2,Y2.
+<LI>   ARC     = -2.        ARC de centre XC,YC passant par le point XD,YD
+                          et faisant un angle ANGLE à partir de ce point.
+<LI>   SPLINE  = -4.        SPLINE.
+<LI>   VIDE    = -1000.     élément vide.
+</UL>
+<P>
+<DT>NUREF
+<DD>  est le numéro de référence de l'élément (ARC ou SEGMENT).
+<DT>ADP1
+<DD> <A NAME=adp1>&#160;</A>  pointeur dans la B.D. sur le POINT extrémite 1 de l'élément
+          (Si l'élément n'est pas fissuré, on a dans le NUREF de ce POINT
+            le numéro de référence de l'extrémité 1 de l'élément).
+<DT>ADP2
+<DD>   pointeur dans la B.D. sur le POINT extrémite 2 de l'élément
+              ou le dernier POINT de la SPLINE.
+          (Si l'élément n'est pas fissure,
+          on a dans le NUREF de ce POINT le numéro de référence de l'extrémité
+            2 de l'élément).
+<DT>NBNODE
+<DD> est le nombre de points intermédiaires de l'élément (extrémités comprises).
+<DT>RAISON
+<DD> est la raison de la progression géométrique répartissant
+          les NBNODE-2 points de l'extrémité 1 à l'extrémité 2.
+<DT>CONX(2)
+<DD> pointeurs dans la B.D. Il permet le chaînage circulaire
+           des éléments d'une même composante connexe.
+        Pour un même élément, il y a deux et seulement
+         deux composantes connexes qui contiennent cet élément :
+        la composante qui est à gauche et celle qui est à droite
+          (La droite et la gauche sont des notions
+        relatives au sens de parcourt de l'élément).
+        Il y a donc deux chaînages symbolisés par : CONXG et CONXD.
+<DT>CNX(2)
+<DD>  indique le CONX à utiliser pour l'élément suivant (CONXG ou CONXD)
+        selon que CNX vaut GAUCHE/DROIT         (GAUCHE=1, DROIT=2)(parameter).
+<DT>COMPOS(2)
+<DD> pointeurs inverses vers les deux composantes auxquelles appartient l'élément.
+        CNXG est relatif à CONXG et à COMPOSG ( Ils n'existent que pour les ARCS et les SEGMENTS).
+        CNXD est relatif à CONXD et à COMPOSD ( Ils n'existent que pour les ARCS et les SEGMENTS).
+<DT>ADJABD
+<DD>  Tête de liste des éléments passant par le point (Il n'existe que pour les POINTS).
+        (Voir description de cette liste plus loin).
+<P>
+ </DL>
+<P>
+
+<P>
+<H4><A NAME=SECTION00358210000000000000> Description de la liste des éléments passant par le point i</A></H4>
+<P>
+La tête de la liste des éléments passant par un point est 
+ADJABD. <BR> 
+La figure <A HREF="#emc2listeelem">1.42</A> décrit la liste des éléments 
+passant par le point i.
+<P>
+
+<P>
+<P><A NAME=3215>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img87.gif">
+<BR><STRONG>Figure:</STRONG> Description de la liste des éléments passant par le point i<A NAME=Descriptiondelalistedeslmentspassantparlepointi>&#160;</A><BR>
+<P>
+<P>
+
+<H4><A NAME=SECTION00358220000000000000> Description de la liste des composantes</A></H4>
+<P>
+    La tête de la liste des composantes est COMP.<BR> 
+La figure <A HREF="#emc2listecomp">1.43</A> décrit la liste des composantes.
+<P>
+
+<P>
+<P><A NAME=3223>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img88.gif">
+<BR><STRONG>Figure 1.43:</STRONG> Description de la liste des composantes<A NAME=Descriptiondelalistedescomposantes>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+<H4><A NAME=SECTION00358230000000000000> Description de la liste des domaines</A></H4>
+<P>
+  La tête de la liste des domaines est SDOMN.<BR> 
+La figure <A HREF="#emc2listedom">1.44</A> décrit la liste des domaines
+<P>
+
+<P>
+<P><A NAME=3231>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img89.gif">
+<BR><STRONG>Figure 1.44:</STRONG> Description de la liste des domaines<A NAME=Descriptiondelalistedesdomaines>&#160;</A><BR>
+<P>
+<P>
+
+<P>
+<H3><A NAME=SECTION00358300000000000000> Description des B.D. pour l'application EDIT_MESH</A></H3>
+<P>
+<A NAME=2664>&#160;</A>
+ La base de données est la même que dans l'application PREP_MESH,
+  et la structure de donnée SD_MESH<A NAME=2665>&#160;</A> est  formée  comme suit:
+  <DL COMPACT><DT>nbs
+<DD> est le numéro du dernier sommet
+    <DT>nbt
+<DD> est le numéro du dernier triangle
+    <DT>nba
+<DD> est le nombre d'arêtes qui sont sur des courbes (segment, arc, spline)
+           que l'on appellera arêtes-frontières
+    <DT>nbsd
+<DD> est le nombre de sous-domaines
+    <DT>nbsrft
+<DD> est le nombre de sommets référencés par les éléments
+    <DT>nbtria
+<DD> est le nombre de triangles
+    <DT>nbquad
+<DD> est le nombre de quadrangles
+    <DT>nbtrou
+<DD> est le nombre de trous dans le maillage
+    <DT>freetr
+<DD> est la tête de la liste des triangles détruits
+    <DT>finbd3
+<DD> est le numéro du dernier élément de BD de PREP_MESH
+
+    <DT>Les Sommets
+<DD> sont définis avec les 4 tableaux en parallèle suivants:
+    <DL COMPACT><DT>cr(1:2,nbs)
+<DD> est le tableau des coordonnées des sommets.
+      <DT>nsorig(1:nbs)
+<DD> est le tableau donnant le numéro du sommet 
+            d'origine pour les sommets qui sont sur une fissure
+            (les coordonnées réelles du sommet <b>i</b>  sont <b> cr(1:2,nsorig(i)), cr(1:2,i)</b> sont des coordonnées ne servant qu'à la visualisation de la fissure.
+<P>
+       Remarque: si le sommet i n'est pas sur une fissure, on a  <b> nsorig(i) = i</b>.
+      <DT>abcurv(1:nbs)
+<DD> est :
+        <UL><LI> 0 si le sommet n'est pas sur une courbe (segment, arc, spline),
+            (le sommet est interne à un sous-domaine),
+           <LI> abscisse du point sur la courbe si ce sommet n'est pas une extrémité de la courbe,
+            0 pour les extrémités de courbe. <i> Remarque: les courbes sont toujours paramétrées de 0 à 1.</i>
+        </UL>       
+       <DT>refs(1:nbs)
+<DD> est le tableau donnant: le numéro dans BD de l'élément (point, segment, arc, spline)
+          supportant le sommet si il existe, sinon 0.
+<P>
+          Remarque: si le sommet est une extrémité de courbe alors l'élément choisi
+          sera le point extrémité de courbe (c.f. ADP1 et ADP2 (Annexe <A HREF="node26.html#adp1">1.5.8</A>))
+<P>
+ </DL>
+
+       <DT>Les éléments finis
+<DD> sont des triangles ou des quadrangles qui sont représentés 
+         de manière interne uniquement avec triangles auxquels on a ajouté
+         la notion d'arête visible ou non afin de tracer les quadrangles. Les tableaux
+         définissant les triangles sont:
+       <DL COMPACT><DT>nsea(1:6,nbt)
+<DD> définit pour chaque triangle les sommets et les arêtes ou les triangles adjacents 
+           si <b> nsea(1,ie)&lt; 1</b> alors le triangle <b>ie</b> n'existe pas
+	   et  <b> reft(ie)</b> donne le triangle détruit suivant,
+           sinon le triangle <b>ie</b> existe et on a :
+           <UL><LI> <b> nsea(1:3,ie)</b> donne pour chaque triangle les trois numéros de sommets 
+              tournant dans le sens trigonométrique.
+             <LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img90.gif">=
+	     <b> 4,5,6</b>, les 3 arêtes <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img91.gif">
+                du triangle numérotées de 4 à 6 ont pour sommets
+                <b>nsorig(nsea(i-3,ie))</b> et <b>(nsorig(nsea(mod(i,3)+1,ie))</b>.
+                <UL><LI> si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img92.gif"> 0 alors l'arête est frontière,
+                    et est définie dans <b>aretdb</b>, et a pour numéro <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img93.gif">;
+                   <LI> sinon l'arête est interne et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img94.gif"> 
+                      où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img95.gif"> est le numéro du triangle adjacent à l'arête 
+                      et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img96.gif"> est le numéro de l'arête dans <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img95.gif">.
+                </UL></UL>
+         <DT>anovue(1:nbt)
+<DD> donne pour chaque triangle la
+	 visibilité de ses 3 arêtes, si <b> anovue(i)</b> est égal à :
+         <DL COMPACT><DT>0
+<DD> toutes les arêtes du triangle <b>i</b> sont vues,
+           <DT>1
+<DD> seule l'arête 4 du triangle <b>i</b> n'est pas vue,
+           <DT>2
+<DD> seule l'arête 5 du triangle <b>i</b> n'est pas vue,
+           <DT>3
+<DD> seule l'arête 6 du triangle <b>i</b> n'est pas vue,
+<P>
+ </DL>
+         <DT>reft(1:nbt)
+<DD> est:
+            <UL><LI> soit le tableau des numéros du sous-domaine contenant le triangle;
+           <LI> soit le tableau de chaînage des triangles d'un sous-domaine, 
+              (reft(ie) donne le triangle suivant du sous-domaine,
+              si <b> reft(ie) <b>&lt;&gt;</b> finsd = <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img97.gif"></b> ,voir aussi le tableau <b>tetdt</b> 
+              pour les têtes de liste des sous-domaines).
+            </UL> 
+ </DL>     
+
+       <DT>Les arêtes-frontières
+<DD> du maillages sont définies comme suit:
+        <DL COMPACT><DT>aretbd(1:2,nba)
+<DD> donne pour chaque arête ses 2 numéro de sommets;
+          <DT>areadj(gauche:droite,nba)
+<DD> : <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img98.gif"> <b> = gauche,droite</b>
+           même définition que pour <b>nsea</b>;
+          <DT>refa(nba)
+<DD> donne pour chaque arête l'adresse dans la bd du support 
+          de celle-ci (le support existe toujours par définition).
+<P>
+ </DL> 
+
+       <DT>Les sous-domaines
+<DD> sont définis avec les tableaux suivants:
+       <DL COMPACT><DT>refsd(nbsd)
+<DD>  donne les numéros de référence 
+            des sous-domaines, si <b> refsd(i) = videsd = <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img99.gif"></b> alors le 
+         sous-domaine n'existe pas.
+       <DT>trfsd(3,3,i)
+<DD>
+              donne la transformation appliquée au sous-domaine <b> ptorsd(i)</b>
+              pour obtenir ce sous-domaine <b> i (</b> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img100.gif"> <b> )</b>
+       <DT>strfsd(i)
+<DD>  donne le signe de la transformation 
+                 (exemple: -1 pour une symétrie par rapport à une droite)
+       <DT>ptorsd(i)
+<DD>  donne le numéro sur le sous-domaine origine 
+                 (si ptorsd(i)=i alors le sous-domaine i n'est pas transformé <i>(sous-domaine original)</i>)
+       <DT>tetsd(nbsd)
+<DD> est un tableau donnant par sous-domaine le premier triangle de la liste 
+         des triangles de ce sous-domaine (c.f <b>reft</b>)
+<P>
+ </DL> 
+ </DL><H3><A NAME=SECTION00358400000000000000> Description des maillages AM, AM_FMT, AMDBA</A></H3>
+<P>
+ <A NAME=2706>&#160;</A><A NAME=2707>&#160;</A><A NAME=2708>&#160;</A>
+  Le maillage n'est formé que de triangles et peux être défini
+   avec les 2 entiers et les 4 tableaux suivants :
+  <DL COMPACT><DT>nbt
+<DD> est le nombre de triangles
+  <DT>nbs
+<DD> est le nombre de sommets
+  <DT>nu(1:3,1:nbt)
+<DD> est un tableau d'entiers donnant  pour chaque triangle 
+     les trois numéros de sommets
+    dans le sens trigonométrique.
+<P>
+  <DT>c(1:2,nbs)
+<DD>    est un tableau de réels donnant les 2 coordonnées  pour chaque  sommet.
+  <DT>refs(nbs)
+<DD>     est un tableau d'entier donnant les numéros de référence des sommets. 
+  <DT>reft(nbs)
+<DD>     est un tableau d'entiers donnant les numéros de référence des triangles.
+<P>
+ </DL>
+<P>
+    Remarque: les sommets non référencés par des triangles seront éliminés, 
+    la  numérotation des sommets dans ce cas sera compressée.
+<P>
+<H4><A NAME=SECTION00358410000000000000> Le fichier AM</A></H4>
+<A NAME=AM>&#160;</A>
+<A NAME=2713>&#160;</A>
+  La lecture d'un fichier <tt> xxx.am</tt> est faite comme suit :
+<P>
+<PRE>     open(1,file='xxx.am',form='unformatted',status='old')
+       read (1) nbs,nbt
+       read (1)
+     +                 ((nu(i,j),i=1,3),j=1,nbt)
+     +                ,((c(i,j),i=1,2),j=1,nbs)
+     +                ,( reft(i),i=1,nbt)
+     +                ,( refs(i),i=1,nbs)
+
+     close(1)
+</PRE>
+<H4><A NAME=SECTION00358420000000000000> Le fichier AM_FMT</A></H4>
+<A NAME=AMFMT>&#160;</A>
+<A NAME=2717>&#160;</A>
+<P>
+  La lecture d'un fichier <tt> xxx.am_fmt</tt> est faite comme suit :
+<P>
+<PRE>     open(1,file='xxx.am_fmt',form='formatted',status='old')
+       read (1,*) nbs,nbt
+       read (1,*)  ((nu(i,j),i=1,3),j=1,nbt)
+       read (1,*)  ((c(i,j),i=1,2),j=1,nbs)
+       read (1,*)  ( reft(i),i=1,nbt)
+       read (1,*)  ( refs(i),i=1,nbs)
+     close(1)
+</PRE>
+<P>
+<H4><A NAME=SECTION00358430000000000000> Le fichier AMDBA</A></H4>
+<A NAME=AMDBA>&#160;</A>
+<A NAME=2721>&#160;</A>
+  La lecture d'un fichier <tt> xxx.amdba</tt> est faite comme suit :
+<P>
+<PRE>     open(1,file='xxx.am_fmt',form='formatted',status='old')
+       read (1,*) nbs,nbt
+       read (1,*) (k,(c(i,k),i=1,2),refs(k),j=1,nbs)
+       read (1,*) (k,(nu(i,k),i=1,3),reft(k),j=1,nbt)
+     close(1)
+</PRE>
+
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1168 HREF="node25.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1174 HREF="node18.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1176 HREF="node27.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1178 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1179 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node26.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node26.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node26.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1177 HREF="node27.html"> Index</A>
+<B>Sup.: </B> <A NAME=tex2html1175 HREF="node18.html"> Le préprocesseur EMC²
+ </A>
+<B> Préc.: </B> <A NAME=tex2html1169 HREF="node25.html">1.5.7 Limitations et Bogues</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

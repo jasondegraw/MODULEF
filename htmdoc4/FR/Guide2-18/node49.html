@@ -1,0 +1,763 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.13 La SD NOPO</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.13 La SD NOPO">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1029 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1035 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1037 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1039 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1040 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node49.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node49.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node49.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1038 HREF="node50.html">1.14 La SD TAE</A>
+<B>Sup.: </B> <A NAME=tex2html1036 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html1030 HREF="node48.html">1.12 La SD NDL1</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION051140000000000000000>1.13 La SD NOPO</A></H1>
+<A NAME=6806>&#160;</A>
+<P>
+<H2><A NAME=SECTION051141000000000000000>1.13.1 Contenu</A></H2>
+<P>
+Cette SD est l'organisation choisie pour stocker les maillages bidimensionnels ou
+tridimensionnels. Elle correspond à une description du maillage, élément par
+élément. Chaque élément est fourni via les informations suivantes : <P>
+<P>
+<UL><LI> son type géométrique,
+<LI> son numéro de sous-domaine,
+<LI> la liste de ses sommets,
+<LI> la liste de ses noeuds,
+<LI> les attributs (numéro de référence) de ses sommets, arêtes et faces.
+</UL>
+Les arêtes et faces sont définies à partir de la liste des sommets. Seules les 
+coordonnées  des sommets sont stockées. On se reportera à la fin de cette section et on
+pourra consulter [<A HREF="node57.html#guide3"><A NAME=tex2html166 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>] et [<A HREF="node57.html#rma_16">George 1990</A>] pour de plus amples détails. <P>
+<P>
+<P>
+<P>
+La SD <b> NOPO</b> est
+ composée de six tableaux dont l'organisation est prédéfinie. <P> 
+<P>
+Tableau <b> NOP0</b> : Informations générales. <P>
+<P> 
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> NOPO</b> (type, niveau, ...) et indique la présence 
+ou non du  tableau <b> NOP1</b>.<P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'NOPO'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau NOP1).
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> NOP1</b> : Descripteur des éventuels tableaux supplémentaires. <P> 
+<P>
+Ce tableau est analogue au tableau <b> B1</b> de la SD <b> B</b> (voir 
+cette SD). <P>
+<P>
+<P>
+Tableau <b> NOP2</b> : Description générale du maillage. <P> 
+<P>
+Ce tableau de type entier contient 27 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NDIM</tt>
+<DD>
+<P>
+
+la dimension de l'espace (2 ou 3),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NDSR</tt>
+<DD>
+<P>
+
+le maximum des numéros de référence,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NDSD</tt>
+<DD>
+<P>
+
+le maximum des numéros de sous-domaine,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> NCOPNP</tt>
+<DD>
+<P>
+
+le code de coïncidence des noeuds et des sommets : 1 si il y a coïncidence partout, 0 sinon,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NE</tt>
+<DD>
+<P>
+
+le nombre d'éléments du maillage,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NEPO</tt>
+<DD>
+<P>
+
+le nombre d'éléments réduits à un point,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> NSEG</tt>
+<DD>
+<P>
+
+le nombre de segments,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> NTRI</tt>
+<DD>
+<P>
+
+le nombre de triangles,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 9 <tt> NQUA</tt>
+<DD>
+<P>
+
+le nombre de quadrangles,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 10 <tt> NTET</tt>
+<DD>
+<P>
+
+le nombre de tétraèdres,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 11 <tt> NPEN</tt>
+<DD>
+<P>
+
+le nombre de pentaèdres,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 12 <tt> NHEX</tt>
+<DD>
+<P>
+
+le nombre d'hexaèdres,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 13 <tt> NSUP</tt>
+<DD>
+<P>
+
+le nombre de super-éléments,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 14 <tt> NEF</tt>
+<DD>
+<P>
+
+le nombre d'éléments frontaliers,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 15 <tt> NOE</tt>
+<DD>
+<P>
+
+le nombre de noeuds,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 16 <tt> N1</tt>
+<DD>
+<P>
+
+le nombre de noeuds sur un segment ou une arête (hors extrémités),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 17 <tt> ISET</tt>
+<DD>
+<P>
+
+le nombre de noeuds internes à un triangle ou une face triangulaire,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 18 <tt> ISEQ</tt>
+<DD>
+<P>
+
+le nombre de noeuds internes à un quadrangle ou une face quadrangulaire,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 19 <tt> ISETE</tt>
+<DD>
+<P>
+
+le nombre de noeuds internes à un tétraèdre,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 20 <tt> ISEPE</tt>
+<DD>
+<P>
+
+le nombre de noeuds internes à un pentaèdre,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21 <tt> ISEHE</tt>
+<DD>
+<P>
+
+le nombre de noeuds internes à un hexaèdre,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 22 <tt> NP</tt>
+<DD>
+<P>
+
+le nombre de points,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23 <tt> NTYCOO</tt>
+<DD>
+<P>
+
+le type des valeurs des coordonnées (2 ici, cf. <i> NOP1</i>),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 24 <tt> LPGDN</tt>
+<DD>
+<P>
+
+la plus grande différence entre les numéros des noeuds d'un élément +1,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 25 <tt> NBEGM</tt>
+<DD>
+<P>
+
+le nombre de super-éléments ou de descriptions dans le tableau <i> NOP3</i>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 26 <tt> LNOP5</tt>
+<DD>
+<P>
+
+le nombre de mots du tableau <i> NOP5</i>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 27 <tt> NTACOO</tt>
+<DD>
+<P>
+
+le type des axes de coordonnées : 1 <b>x,y,z</b> ; 2 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img146.gif"> ; 3  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img158.gif">.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> NOP3</b> : Pointeur éventuel. <P> 
+<P>
+<P>
+Si NBEGM (tableau <i> NOP2</i>) est non nul, ce tableau de type entier contient sur une variable
+ une information relative à chaque super-élément ou description (ce tableau n'est pas
+ actuellement utilisé).
+<P>
+<P>
+<P>
+Tableau <b> NOP4</b> : Coordonnées des sommets. <P> 
+<P>
+De type NTYCOO ce tableau contient les NDIM.NP coordonnées des sommets : <P>
+ X1, Y1, X2, Y2, ... ou X1, Y1, Z1, X2, ...
+<P>
+<P>
+<P>
+Tableau <b> NOP5</b> : Description séquentielle des éléments. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau décrit séquentiellement chaque élément du maillage, il contient : <P>
+<P>
+  Boucle i de 1 à NE
+  <UL><LI> NCGE, le code de la géométrie de l'élément (1 = noeud, 2 = segment, 3 = triangle,
+      4 = quadrangle, 5 = tétraèdre, 6 = pentaèdre, 7 = hexaèdre, 8 = super-élément, ...)
+     <LI> NMAE, le nombre de mots nécessaires au stockage des numéros de référence des faces, des
+      arêtes et des sommets,
+     <LI> NDSDE, le numéro de sous-domaine de l'élément,
+     <LI> NNO, le nombre de noeuds de l'élément, <P>
+     Boucle j de 1 à NNO
+     <UL><LI> NONO(j), le numéro du noeud j de l'élément,
+     </UL> 
+     Fin de la boucle j.
+     <LI> si NCOPNP (cf. tableau <i> NOP2</i>) est nul :  <P>
+     <UL><LI> NPO, le nombre de points de l'élément, <P>
+        Boucle j de 1 à NPO  
+        <OL><LI> NOPO(j), le numéro du point j de l'élément, 
+        </OL> 
+        Fin de la boucle j.
+     </UL>
+     <LI> si NMAE est non nul : <P>
+        <UL><LI> INING, l'indicateur de niveau des informations sur les numéros de référence.
+Si INING = 3 seuls les numéros de référence des sommets sont donnés, pour INING = 2 les numéros de 
+référence des arêtes puis des sommets sont donnés et pour INING = 1 seront présents les numéros
+des faces, des arêtes puis des sommets.    <P> 
+<P>
+           Boucle de 2 à NMAE
+           <OL><LI> si INING = 3, les références des sommets,
+              <LI> si INING = 2, les références des arêtes puis des sommets,
+              <LI> si INING = 1, les références des faces, des arêtes puis des sommets.
+           </OL> 
+           Fin de la boucle.
+        </UL></UL> 
+  Fin de la boucle i.
+<P>
+<H2><A NAME=SECTION051142000000000000000> Définitions relatives à un élément</A></H2>
+<P>
+Chaque élément est défini, le premier sommet étant choisi, par :
+<P>
+<OL><P><A NAME=7032>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img159.gif">
+<BR><STRONG>Figure 1.4:</STRONG> <i> Segment, triangle et quadrangle</i><A NAME=7028iSegmenttriangleetquadranglei7028>&#160;</A><BR>
+<P>
+<P>
+<LI> Le segment<A NAME=6706>&#160;</A> :
+<UL><LI> (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (2)
+</UL>
+<P>
+<LI> Le triangle<A NAME=6709>&#160;</A> :  numérotation dans le sens direct (en dimension 2 ; dans le cas de la dimension 3, la
+surface n'est pas signée).
+<UL><LI> arête [1] : (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (2)  (noeuds 4, 5,
+   ... s'il y a des noeuds supplémentaires)
+   <LI> arête [2] : (2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (3)  (...)
+   <LI> arête [3] : (3) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (1)
+</UL>
+<P>
+<LI> Le quadrangle<A NAME=6714>&#160;</A> : numérotation dans le sens
+      direct  (même remarque que pour le triangle)
+<UL><LI> arête [1] : (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (2) (noeuds 5, 6,
+   ...)
+   <LI> arête [2] : (2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (3) (...)
+   <LI> arête [3] : (3) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (4)
+   <LI> arête [4] : (4) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (1)
+</UL>
+<P>
+<P><A NAME=7042>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img160.gif">
+<BR><STRONG>Figure:</STRONG> <i> Tétraèdre, pentaèdre et hexaèdre</i><A NAME=7038iTtradrepentadreethexadrei7038>&#160;</A><BR>
+<P>
+<P>
+<LI> Le tétraèdre<A NAME=6721>&#160;</A> : trièdre <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img161.gif"> direct. ( <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img162.gif"> désigne le vecteur 
+d'origine le point <b>i</b> et d'extrémité le point <b>j</b>).
+<UL><LI> arête [1] : (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (2)  (noeuds 5, ...)
+   <LI> arête [2] : (2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (3)  (...)
+   <LI> arête [3] : (3) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (1)
+   <LI> arête [4] : (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (4)
+   <LI> arête [5] : (2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (4)
+   <LI> arête [6] : (3) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (4) (noeuds ...,
+   <b>p</b>)
+</UL>
+<P>
+   Toute face, vue de l'extérieur, est dans le sens direct :
+<UL><LI> face [1] : (1) (3) (2) (noeuds <b>p+1</b>, ...)
+   <LI> face [2] : (1) (4) (3) (...)
+   <LI> face [3] : (1) (2) (4)
+   <LI> face [4] : (2) (3) (4)
+</UL>
+<P>
+<LI> Le pentaèdre<A NAME=6733>&#160;</A> : trièdre
+      <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img161.gif">  direct
+<UL><LI> arête [1] : (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (2)  (noeuds 7, ...)
+   <LI> arête [2] : (2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (3)  (...)
+   <LI> arête [3] : (3) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (1)
+   <LI> arête [4] : (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (4)
+   <LI> arête [5] : (2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (5)
+   <LI> arête [6] : (3) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (6)
+   <LI> arête [7] : (4) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (5)
+   <LI> arête [8] : (5) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (6)
+   <LI> arête [9] : (6) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (4) (noeuds ..., <b>p</b>)
+</UL>
+<P>
+   Toute face, vue de l'extérieur, est dans le sens direct.
+<UL><LI> face [1] : (1) (3) (2)        (noeuds <b>p+1</b>, ...)
+   <LI> face [2] : (1) (4) (6) (3)
+   <LI> face [3] : (1) (2) (5) (4)
+   <LI> face [4] : (4) (5) (6)
+   <LI> face [5] : (2) (3) (5) (6)
+</UL>
+<P>
+<LI> L'hexaèdre<A NAME=6744>&#160;</A> : trièdre
+      <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img163.gif"> direct
+<UL><LI> arête [1] : (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (2)  (noeuds 9, ...)
+   <LI> arête [2] : (2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (3)  (...)
+   <LI> arête [3] : (3) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (4)
+   <LI> arête [4] : (4) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (1)
+   <LI> arête [5] : (1) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (5)
+   <LI> arête [6] : (2) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (6)
+   <LI> arête [7] : (3) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (7)
+   <LI> arête [8] : (4) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (8)
+   <LI> arête [9] : (5) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (6)
+   <LI> arête [10] : (6) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (7)
+   <LI> arête [11] : (7) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (8)
+   <LI> arête [12] : (8) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> (5) (noeuds ..., <b>p</b>)
+</UL>
+<P>
+   Toute face, vue de l'extérieur, est dans le sens direct.
+<UL><LI> face [1] : (1) (4) (3) (2)  (noeuds <b>p+1</b>, ...)
+   <LI> face [2] : (1) (5) (8) (4)
+   <LI> face [3] : (1) (2) (6) (5)
+   <LI> face [4] : (5) (6) (7) (8)
+   <LI> face [5] : (2) (3) (7) (6)
+   <LI> face [6] : (3) (4) (8) (7)
+</UL></OL>
+<P>
+<b> Remarque</b> : A ces éléments correspondant aux formes géométriques habituelles s'ajoutent
+d'autres éléments développés pour traiter des problèmes spécifiques ; on peut
+citer, par exemple, les éléments de raccord<A NAME=6757>&#160;</A> permettant la simulation d'une charnière<A NAME=6758>&#160;</A> 
+(raccord entre deux poutres<A NAME=6759>&#160;</A>, soit deux segments ; entre deux plans, soit
+ deux quadrangles dans l'espace).   <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img148.gif"> 
+<P>
+<P>
+<P>
+<b> Remarque</b> : Au fur et à mesure des besoins, de nouveaux éléments pourront apparaître. Il
+faudra alors les définir de manière consistante.  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img148.gif"> 
+<P>
+<H2><A NAME=SECTION051143000000000000000> Outils associés</A></H2>
+<P>
+<H3><A NAME=SECTION051143100000000000000> Ecriture et lecture d'une SD NOPO</A></H3>
+<P>
+Une SD, résidant en mémoire centrale, est écrite en totalité (elle est de catégorie 1)
+sur fichier séquentiel via le module <b> SDECRI</b>. <P>
+De même, une SD, résidant sur un fichier, est lue et reportée en totalité 
+en mémoire  centrale via le module <b> SDLECT</b>. <P>
+<P>
+<H3><A NAME=SECTION051143200000000000000> Impression d'une SD NOPO et dessin d'un maillage</A></H3>
+<P>
+Le contenu (total ou partiel)  d'une SD <b> NOPO</b>   peut être imprimé en utilisant les modules suivants : <P>
+<P>
+<UL><LI> <b> IMNOPO</b> : la SD en entier (selon le taux d'impression IMPRE), 
+</UL>
+<PRE>      SUBROUTINE  IMNOPO(M,NFNOPO,NINOPO,IMPRE)
+C BUT : IMRESSION DES TABLEAUX DE LA SD NOPO, CROISSANTE AVEC IMPRE
+C ---   FICHIER NFNOPO (OU MC SI 0), NIVEAU NINOPO
+</PRE>
+<P>
+<UL><LI> <b> IMNOPS</b> : le tableau <b> NOP2</b> et certains éléments du maillage, 
+</UL>
+<PRE>      SUBROUTINE IMNOPS(M,NFNOPO,NINOPO,ISTRES,INDIC,LINDIC)
+C BUT : IMRESSION DES TABLEAUX 2 ET 5 DE LA SD NOPO
+C ---   FICHIER NFNOPO ( OU MC SI 0 ), NIVEAU NINOPO
+C       ISTRES = 0 PAS DE NOP2, SINON IMPRESSION DE NOP2
+C       INDIC(*) LES NUMEROS DES LINDIC ELEMENTS DE NOP5 A IMPRIMER
+</PRE>
+<P>
+<UL><LI> <b> INFONO</b> : telle ou telle valeur contenue dans la SD
+</UL>
+<PRE>      SUBROUTINE INFONO(M,IOPT,TYPESD,NIVEAU,TAB2,TAB4,TAB5,NUMREC,
+     +                  XREC,YREC,ZREC)
+C BUT : DONNER DES INFORMATIONS SUR UNE SD DE MAILLAGE ( NOPO )
+</PRE>
+<P>
+Les préprocesseurs <b> IMAGXX</b> et <b> INFOXX</b> permettent l'appel conversationnel de <b> IMNOPO</b> et <b> INFONO</b> respectivement. <P>
+<P>
+<P>
+<P>
+Le maillage contenu dans un fichier peut être dessiné via le préprocesseur <b> TRNOXX</b> [<A HREF="node57.html#mod_96">RM 96</A>].
+<P>
+<H3><A NAME=SECTION051143300000000000000> Modules de création et de manipulation d'une SD NOPO</A></H3>
+<P>
+On se reportera à [<A HREF="node57.html#guide3"><A NAME=tex2html166 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>] pour les méthodes et les modules de création et de
+modification de maillages. <P>
+<P>
+<H3><A NAME=SECTION051143400000000000000> Utilitaires de manipulation d'une SD NOPO</A></H3>
+<P>
+ Il existe de nombreux utilitaires permettant de manipuler le contenu d'une SD <b> NOPO</b>, parmi
+ceux-ci, on trouve des utilitaires facilitant l'exploration du tableau NOP5.
+<P>
+<PRE> 
+      SUBROUTINE CLNOPO (M,XM,IANOP2,IANOP4,IA,NCGE,NDSDE,NNO,NONO,
+     +                   NPO,NOPOI,COORP,NREF)
+C BUT : LIRE LE TABLEAU NOP5  ET LE METTRE EN CLAIR (!)
+C ---
+C IN :
+C --
+C M,XM    : LE SUPER TABLEAU
+C IA      : ADRESSE DU DEBUT DU TABLEAU NOP5  ( IANOP5 )
+C OUT :
+C ---
+C MEMES MNEMONIQUES QUE DANS LA BROCHURE &lt; DESCRIPTION DES SD &gt;
+C IA      : ACTUALISE ( DEBUT DE L'ELEMENT SUIVANT )
+C COORP   : COORDONNEES DES POINTS
+C NREF    : TABLEAU DES NUMEROS DE REFERENCE
+C              3-D : POINTS,ARETES,FACES
+C              2-D : POINTS,ARETES
+
+
+      SUBROUTINE CLNOIA(NCOPNP,NOP5,IA,NCGE,IAS,IAR,IAF,NPO,NOPO)
+C BUT : CLEAR LE TABLEAU NOP5 (CF. CLNOPO)
+C ---
+C OUT : IA, IAS, IAR, IAF, NOPO ET NPO
+C ---   ADRESSES DES REFERENCES OU 0, TABLEAU DES POINTS, LEUR NOMBRE 
+
+
+      SUBROUTINE CLNOIN(NCOPNP,NOP5,IA,NCGE,IAS,IAR,IAF,NPO,NNO,NONO)
+C BUT : CLEAR LE TABLEAU NOP5 ( CF. CLNOPO )
+C --- 
+C OUT :  IA, IAS, IAR, IAF, NPO, NNO, NONO  
+
+
+      SUBROUTINE CLNO5C(NDIM,NCOPNP,NOP5,IA,NCGE,NDSDE,NNO,NONO,
+     +                  NPO,NOPOI,COOR4,COORP)
+C BUT : LIRE NOP5 ET COOR4 ( ALIAS NOP4 )  POUR REMPLIR NONO,NOPOI,...
+</PRE>
+<P>
+Les utilitaires <b> NBSOME</b>, <b> NBARET</b> et <b> NBFACE</b> donnent le nombre de sommets, arêtes
+et faces de chaque type d'élément.
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1029 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1035 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1037 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1039 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1040 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node49.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node49.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node49.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1038 HREF="node50.html">1.14 La SD TAE</A>
+<B>Sup.: </B> <A NAME=tex2html1036 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html1030 HREF="node48.html">1.12 La SD NDL1</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

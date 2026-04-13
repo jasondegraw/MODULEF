@@ -1,0 +1,350 @@
+      SUBROUTINE REFETR(M,GEO2,GEO3,GEO4,GEO5,GEO6,GEO7,IPAS,NUFEN)
+C ======================================================================
+C BUT : TRACE DE L'OBJET POUR REFERXX
+C ======================================================================
+C ENTREE : GEO2,...,GEO7 : LA SD GEOM
+C          SHRINK : TAUX DE SHRINK
+C          IPAS = 1 SI PREMIER PASSAGE DANS CE SOUS PROGRAMME
+C
+C REMARQUE: IOPPRE = OPTION DE CALCUL DES ARETES VISIBLES PRECEDANTE
+C ======================================================================
+C PROGRAMMEUR : A.GOLGOLAB INRIA 1988
+C ======================================================================
+C
+      EXTERNAL STEREO
+      INTEGER STEREO
+      INTEGER GEO2(*),GEO3(*),GEO4(*),GEO5(*),GEO7(*),M(*)
+      INTEGER IOPPRE
+      REAL GEO6(*),MAT(4,4),COORNO(1)
+      INTEGER PILE
+      LOGICAL FFAC,ALL
+      SAVE IOPPRE,INAFI
+C
+C * IOPTRA(1:6) OPTIONS DE TRACE ( VOIR PLUS BAS )
+C * IALSPO : ADRESSE DU TABLEAU LISTPO DE POINTEURS DES FACES FRONTIERES
+C * IADRES : ADRESS DE NUMFAC ( DISTACE A L'OBSERVATEUR )
+C ============================================
+      LOGICAL ROTATE,REMPLI,ZOOM,ROTVS,ROTVP,GROUPE,LSTERE,TRCCUT,MIXT
+     +, SUSGRA
+      INTEGER SGNOBS
+      COMMON/COMREF/IOPTRA(6),IALSPO,INAFFE,INFFF,INAF1,INAFF,IADIST,
+     + IADRES,OBSS(3),PVUU(3),IVERTC,SHRINK,ANGLEH,ANGLEV,ROTATE,
+     + REMPLI,ZOOM,XZOOM(4),ALPHAC,BETAC,ISELFA(11),ROTVS(5),ROTVP(5),
+     + IAPNFA,KREF,GROUPE,NBCOGR,NCOLOR,LSTERE,EQCUT(0:4),TRCCUT,
+     + IALACU,IACUTA,MIXT,SGNOBS,NAC,NBRVOL,NBFFRO,ISELFR(11),IPELEM,
+     + SPEED,IALSSD,ISELSD(6),SUSGRA,VB(3),IPNB,IFACB,CRINF,VBIDON(100)
+C ==========================================
+C
+      COMMON/ COMTRM /XMIM(10,5),XMAM(10,5),YMIM(10,5),YMAM(10,5),
+     &                PILE(10),IDEP
+      COMMON/ COMTRF /XMIF(6),XMAF(6),YMIF(6),YMAF(6)
+      COMMON/ COMTRO /NUMBER,NBRESD,MODSD(10),XMIO(10),XMAO(10),
+     &                      YMIO(10),YMAO(10),ZMIO(10),ZMAO(10)
+      COMMON/ COMTRG /IOPTVU(10,5),OBS(10,5,3),PVU(10,5,3),
+     &                ALPHA(10,5),BETA(10,5),ANGVI(10,5),ANGEL(10,5),
+     &                IVERTI(10,5),DMIN(10,5),DMAX(10,5)
+      COMMON/ COMEPS / EPS
+C
+ 1003 FORMAT(' ** WARNING TRGEGE : VOTRE OBJET N''EST PAS CORRECT ',
+     &       ' ( TOPOLOGIE ) : '/
+     &       ' ** SI C''EST L''OBJET FINAL :  ERREUR --> VERIFIER LE '/
+     &       ' ** SINON : COMPLETEZ L''OBJET ')
+ 2003 FORMAT(' ** WARNING TRGEGE : YOUR OBJET IS NOT ALRIGHT ',
+     &       ' ( TOPOLOGY ) : '/
+     &       ' ** IF FINAL ONE : ERROR -->   CHECK IT '/
+     &       ' ** IF NOT : COMPLETE IT ')
+C
+C ===
+C      ILANG  = IINFO('LANGUE')   OPTIM
+C      IMPRIM = IINFO('IMPRIMANTE')   OPTIM
+C
+C ====== STEREO ======
+      IF ( LSTERE ) THEN
+         IMA1 = PILE(NUMBER)
+         OUVERR = ALPHA(NUMBER,IMA1)
+         DISTOR = (PVU(NUMBER,IMA1,1)-OBS(NUMBER,IMA1,1)) ** 2
+     +          + (PVU(NUMBER,IMA1,2)-OBS(NUMBER,IMA1,2)) ** 2
+     +          + (PVU(NUMBER,IMA1,3)-OBS(NUMBER,IMA1,3)) ** 2
+         DISTOR = SQRT(DISTOR)
+         DISTOR = DISTOR * TAN(OUVERR) / 20.
+C         ISTER =  STEREO(.TRUE.,DISTOR)      CCC OPTIM
+      ENDIF
+C === FENETRE POUR DESSINER LE TRIEDRE ===
+      CALL FENTR2(XMIF(1),XMIF(1) + (XMAF(1)-XMIF(1))*.2 ,
+     &            YMIF(1),YMIF(1) + (XMAF(1)-XMIF(1))*.2 )
+C
+C === PREPARATION DES DONNEES ===
+      CALL CLIP3(.FALSE.,.FALSE.)
+      CALL CLIP(.FALSE.)
+      CALL THICK(0.01)
+      IMA = PILE(NUMBER)
+      ALFA = ALPHA(NUMBER,IMA)
+      CALL PRSPCT(ALFA,ALFA)
+      CALL NOPERS(.FALSE.)
+C
+C ===  DEBUT DE LA SEQUENCE D'INSTRUCTIONS GRAPHIQUE POUR DESSINER
+C ===  LE TREDRE
+      CALL PUSH
+      IVERT = IVERTI(NUMBER,IMA)
+      IVERTC = IVERT
+      OBSS(1) = OBS(NUMBER,IMA,1)
+      OBSS(2) = OBS(NUMBER,IMA,2)
+      OBSS(3) = OBS(NUMBER,IMA,3)
+      PVUU(1) = PVU(NUMBER,IMA,1)
+      PVUU(2) = PVU(NUMBER,IMA,2)
+      PVUU(3) = PVU(NUMBER,IMA,3)
+      XLONG = SQRT( (PVUU(1)-OBSS(1))**2 + (PVUU(2)-OBSS(2))**2 +
+     &              (PVUU(3)-OBSS(3))**2 )
+      OBSS(1) = ( OBSS(1) - PVUU(1) ) / ( XLONG * SIN(ALFA) )
+      OBSS(2) = ( OBSS(2) - PVUU(2) ) / ( XLONG * SIN(ALFA) )
+      OBSS(3) = ( OBSS(3) - PVUU(3) ) / ( XLONG * SIN(ALFA) )
+      CALL NRMLST(OBSS(1),OBSS(2),OBSS(3),0.,0.,0.,IVERT)
+      CALL PREPAR
+      IF ( IPAS .NE. 1 ) CALL TRIEDR
+      CALL PULL
+C === FIN DU DESSIN DU TRIEDRE ===
+C
+C  === DESSIN DE L'OBJET ===
+C
+      CALL FENTR2(XMIF(1),XMAF(1),YMIF(1),YMAF(1))
+      DXF = XMAF(1) - XMIF(1)
+      DYF = YMAF(1) - YMIF(1)
+      IF(IPAS.NE.1) CALL LIMITS(0)
+      IF ( DXF .LE. DYF ) THEN
+         BET = ATAN( ( DYF / DXF ) * TAN( ALFA ) )
+      ELSE
+         BET = ALFA
+         ALFA = ATAN( ( DXF / DYF ) * TAN( BET ) )
+      END IF
+      CALL THICK(0.01)
+      OBSS(1) = OBS(NUMBER,IMA,1)
+      OBSS(2) = OBS(NUMBER,IMA,2)
+      OBSS(3) = OBS(NUMBER,IMA,3)
+      CALL CLIP(.TRUE.)
+      CALL CLIP3(.TRUE.,.TRUE.)
+      CALL PRSPCT(ALFA,BET)
+      ALPHAC = ALFA
+      BETAC = BET
+      CALL INQMSQ(X1,X2,Y1,Y2)
+      CALL DFMGRA(NUFEN,X1,X2,Y1,Y2)
+      CALL NOPERS(.FALSE.)
+      D1 = DMIN(NUMBER,IMA)
+      D2 = DMAX(NUMBER,IMA)
+      CALL MASQU3(D1,D2)
+C ======================================================================
+C = DEBUT DE LA SEQUENCE D'INSTRUCTIONS GRAPHIQUES POUR DESSINER L'OBJET
+C ======================================================================
+C
+      CALL PUSH
+C === POSITIONNEMENT DE L'OBSERVATEUR / OBJET ===
+      CALL NRMLST(OBSS(1),OBSS(2),OBSS(3),PVUU(1),PVUU(2),PVUU(3),
+     &            IVERT)
+      CALL PREPAR
+C
+      IOPT1 = IOPTRA(1)
+C           = OPTION POUR LE TRACE DU MAILLAGE
+      IOPT1A = ABS( IOPT1 )
+C
+C === SI :  4<= IOPT1 <=7  --> SHRINK
+C     ON LUI FAIT CORRESPONDRE L'OPTION EQUIVALENTE DU MAILLAGE
+C     NON SHRINKE AVEC ARETES COPLANAIRES VISIBLES
+      IF ( IOPT1A .GE. 4 .AND. IOPT1A .LT. 7 ) THEN
+C        == C'EST UN SHRINK ==
+         IOPT = - ( IOPT1A - 3 )
+C             = OPTION DE CALCUL DES ARETES FRONTIERES
+      ELSE IF ( IOPT1A .EQ. 9 ) THEN
+C        === NUAGE DE POINTS ===
+         IOPT = -1
+      ELSE
+         IOPT = IOPT1
+      ENDIF
+C
+      NBS = GEO2(2)
+      NBA = GEO2(3)
+      NBF = GEO2(4)
+C      NBE = GEO2(5)   OPTIM
+      NBAF = GEO2(12)
+C
+      IF ( IPAS .EQ. 1 ) THEN
+C        === C'EST LA PREMIERE FOIS QU'ON PASSE DANS CETTE ROUTINE ===
+         DO 8 I=1,5
+            DMIN(NUMBER,I)   = DMIN(NUMBER,1)
+            DMAX(NUMBER,I)   = DMAX(NUMBER,1)
+            IVERTI(NUMBER,I) = IVERTI(NUMBER,1)
+            ALPHA(NUMBER,I)  = ALPHA(NUMBER,1)
+            BETA(NUMBER,I)   = BETA(NUMBER,1)
+            DO 8 J=1,3
+               OBS(NUMBER,I,J) = OBS(NUMBER,1,J)
+               PVU(NUMBER,I,J) = PVU(NUMBER,1,J)
+    8    CONTINUE
+C
+C        === ON CALCULE LES ARETES ET FACES FRONTIERES ===
+C
+C        *== TABLEAU DES ARETES FRONTIERES ===
+         LNFFF = 2 * NBAF
+C              = LONGUEUR DU TABLEAU DES ARETES FRONTIERES DEFINIES
+C                PAR LES DEUX FACES LA CONTENANT
+         CALL READRE(1,'AR2F',INFFF,LNFFF,M,ISORT)
+C                             |: ADRESSE DE CE TABLEAU
+C
+C        *== TABLEAU DES ADRESSES DANS GEO4 DES ARETES FRONTIERES ===
+         CALL READRE(1,'ARFR',INAFFE,NBA,M,NSORT)
+C
+C        *== REMPLISSAGE DE CES DEUX TABLEAUX ==
+         CALL REFECO('> CALCUL DES ARETES FRONTIERES')
+         CALL CONARF(GEO2,GEO3,GEO4,GEO5,M(INAFFE),M(INFFF),IBUG)
+C
+C        ===   OBJET NON CORRECT :
+C         IF ( IBUG .NE. 0 ) THEN
+C           IF (ILANG .EQ. 0) THEN
+C              WRITE(IMPRIM,1003)
+C            ELSE
+C             WRITE(IMPRIM,2003)
+C            END IF
+C         END IF
+C
+C        === PAS D'OPTION DE CALCUL D'ARETE VISIBLES PRECEDANTE
+         IOPPRE = 1234
+C               = N'IMPORTE QUOI !
+         CALL REFECO(' ')
+      END IF
+C ===
+      IF ( EPS .LT. 0 ) THEN
+C        === C'EST LE PREMIER PASSAGE OU
+C        === ON A CHANGE LE CRITERE DE COPLANERITE
+C        === ON (RE)CALCULE LES ARETES NON COPLANAIRES
+         EPS = ABS( EPS )
+C
+C        *== TABLEAU DES ARETES NON COPLANAIRES ===
+         CALL READRE(1,'NAF1',INAF1,NBA,M,ISORT)
+C
+C        *== CALCUL DES ARETES NON COPLANAIRES ===
+         CALL REFECO('> CALCUL DES ARETES NON COPLANAIRES')
+         CALL DEFARV(OBSS,PVUU,GEO4,GEO5,M(INAFFE),M(INAF1),NBA
+     &               ,M(INFFF),GEO6,1)
+         CALL REFECO(' ')
+      ENDIF
+C ===
+      IF (ABS(IOPT1) .EQ. 4 .OR. ABS(IOPT1) .EQ.7 .OR.
+     &    ABS(IOPT1). EQ. 8 .OR. ABS(IOPT1) .EQ .1 .OR.
+     +    IOPT1A .EQ. 9) THEN
+C        === ON N'UTILISE PAS L'ALGORITHME DU PEINTRE ===
+         IPEIN = 0
+C              = PAS DE PEINTRE
+         IOPTER = IOPT
+C               = OPTION DE CALCUL DES ARETES VISIBLES
+      ELSE
+         IPEIN = 1
+C              = ON VA UTILISER PEINTRE
+         IOPTER = -2
+      ENDIF
+C ===
+C ===  CALCUL DES ARETES VISIBLES SI L'OBJET A TOURNE ===
+      IF ( ROTATE ) THEN
+         CALL REFECO('> CALCUL DES ARETES VISIBLES')
+         CALL READRE(1,'NAFF',INAFF,NBA,M,ISORT)
+         CALL DEFARV(OBSS,PVUU,GEO4,GEO5,M(INAFFE),M(INAFF),NBA,
+     &               M(INFFF),GEO6,-2)
+         CALL REFECO(' ')
+      ENDIF
+C ===
+C ===  CALCUL SI L'OPTION A CHANGEE DES ARETES A DESSINER
+      IF ( IOPTER.NE.IOPPRE ) THEN
+         IOPPRE = IOPTER
+         IF ( IOPPRE .NE. -2 ) THEN
+            CALL READRE(1,'NAFI',INAFI,NBA,M,ISORT)
+            CALL REFECO('> CALCUL DES ARETES VISIBLES')
+            CALL DEFARV(OBSS,PVUU,GEO4,GEO5,M(INAFFE),M(INAFI),NBA,
+     &                  M(INFFF),GEO6,IOPTER)
+            CALL REFECO(' ')
+         ELSE
+            INAFI = INAFF
+         ENDIF
+      ENDIF
+C ===
+C === CALCUL DE LA DISTANCE DES FACETTES A L'OBSERVATEUR ===
+      NBFF = GEO2(13)
+      CALL READRE(1,'NDIS',IADIST,NBFF,M,NSORT)
+      CALL READRE(1,'NADR',IADRES,NBFF,M,NSORT)
+C
+      IF ( ROTATE ) THEN
+         CALL REFECO('> CALCUL DES DISTANCES')
+         CALL CALDIS(GEO4,GEO5,GEO6,NBF,M(IADIST),M(IADRES),
+     +            OBSS,ROTATE)
+         CALL REFECO('> TRI DES FACES')
+         CALL TRIDIS(M(IADRES),M(IALSPO),NBFF)
+         CALL REFECO(' ')
+      ENDIF
+C ===
+      ITRAIT = IOPTRA(5)
+C            = TYPE DE TRAITS
+      CALL DRAW3(ITRAIT)
+C ===
+C === CHOIX DE LA ROUTINE DE TRACE ===
+C
+      IF ( IOPT1A.EQ.1 .OR. IOPT1A.EQ.2 .OR. IOPT1A.EQ.3 .OR.
+     +     IOPT1A.EQ.7 .OR. IOPT1A .EQ. 9 ) THEN
+         KTRAC = 1
+      ELSE IF ( IOPT1A.EQ.4 .OR. IOPT1A.EQ.5 .OR. IOPT1A.EQ.6
+     &     .OR. IOPT1A.EQ.8 ) THEN
+         KTRAC = 2
+      ELSE
+C        === ERREUR ===
+         CALL TILT
+      END IF
+C ===
+      IEN = IOPTRA(3)
+C         = OPTION DE TRACE DE NUMEROS
+      ITY = IOPTRA(4)
+C         = SELECTION DES NUMEROS DE REFERENCE
+C     *== TABLEAU DE TRAVAIL ( POUR LES NUMEROS DE REFERENCES )
+      CALL READRE(1,'MARQ',IAPO,NBS,M,ISORT)
+      DO 1 J=1,NBS
+         M( IAPO + J - 1 ) = 1000000
+    1 CONTINUE
+C ===
+C === TRACE EFFECTIF ===
+C === DESSIN DE LA COUPE SI IL Y EN A UNE A TRACER ===
+      IF ( EQCUT(0) .NE. 0 ) THEN
+         CALL REFECO('> TRACE AVEC COUPE')
+         CALL INIMSQ(NUFEN)
+         CALL TRACUT(M,GEO2,GEO3,GEO4,GEO5,GEO6,M(IALACU),M(IACUTA),
+     +               M(IADRES),M(INAFF),M(INAF1))
+         CALL REFECO(' ')
+         CALL PULL
+         CALL REFENX
+         RETURN
+      ENDIF
+C === DESSIN SI PAS DE COUPE ===
+      IF ( KTRAC .EQ. 1 ) THEN
+         ALL = MIXT
+         IF ( ISELFA(1) .NE. 0 ) ALL = .TRUE.
+         IF ( ISELSD(1) .NE. 0 ) ALL = .TRUE.
+C            :=: !! NON DEFINITIF IL FAUT FAIRE DES TESTS !!!!!!!!!
+         IF ( IPAS .EQ. 1 ) THEN
+            CALL PULL
+            CALL REFENX
+            RETURN
+         ENDIF
+C
+         CALL REFECO('> TRACE DU MAILLAGE')
+         CALL INIMSQ(NUFEN)
+         CALL REFTRA(IOPT1,GEO2,GEO3,GEO4,GEO5,M(INAFI),M(INAF1),
+     &               GEO6,GEO7,IEN,ITY,
+     &               M(IAPO),IPEIN,OBSS,M(IADIST),M(IADRES),ALL,REMPLI,
+     +               ISELFA,ISELSD,M(IALSSD),0,COORNO,ROTATE,SUSGRA)
+         CALL REFECO(' ')
+      END IF
+C     ------   PEAU SEULE SHRINKEE :
+      IF ( KTRAC .EQ. 2 ) THEN
+         CALL REFECO('> TRACE AVEC SHRINK')
+         CALL INIMSQ(NUFEN)
+         CALL REFSHR(IOPT1A,GEO2,GEO4,GEO5,M(INAFI),GEO6,GEO7,SHRINK,
+     &         IEN,ITY,IPEIN,OBSS,M(IADIST),M(IADRES),ISELFA,ISELSD,
+     +         M(IALSSD),REMPLI,ROTATE,SUSGRA)
+         CALL REFECO(' ')
+      END IF
+C
+      CALL PULL
+      CALL REFENX
+      END

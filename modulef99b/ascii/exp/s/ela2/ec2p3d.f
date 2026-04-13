@@ -1,0 +1,197 @@
+      SUBROUTINE EC2P3D(M,DM,NOCAL,NOTELM,NMMAST,NTYTA,NINDI,NSTOC,X,Y,
+     + SURFAM,LSURFM,NFPOBA,LCPT,NSIGMA,SIGMAE,DSIGMA)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CALCUL DE LA MATRICE ELEMENTAIRE DES CONTRAINTES
+C  ---   AU BARYCENTRE DE CHAQUE TRIANGLE
+C       INTERPOLATION D HERMITE P3 PRIME (ON ELIMINE LE BARYCENTRE)  
+C       SUR UN TRIANGLE DROIT
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES : VOIR BROCHURE 95
+C  ----------
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : L. FERRAGUT   LAN      PARIS   SEPTEMBRE  1980
+C  ...................................................................
+      REAL X(*),Y(*)
+      DOUBLE PRECISION SURFAM(*),DSIGMA( *),DX21,DX31,DY21,DY31,
+     + DELTA,A(9,9),DPB(2,9),TAUX1(2,9),DF(2,2),TAUX2(4,18),
+     + SOM1,VMU,ALPHA,E(3,4),TAUX(3,18),TAUX3(2,9),DM(*)
+      DIMENSION NSIGMA(10),SIGMAE(2),NOTELM(*),M(*)
+      COMMON/THELA0/I,INDICS,INDICH,J,DELTA,I1,I2,DX21,DY21,DX31,DY31,
+     +A,TAUX1,DF,TAUX2,SOM1,VMU,ALPHA,E,TAUX,TAUX3,NMMM(484)
+       DATA IA2P3D/0/
+C
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+      N2P3D = ICHAR4('2P3D')
+      NMMAST=12+54*NBREMO
+      NSTOC=-1
+C
+      IF(NOCAL-1) 101,101,102
+  101 NINDI=1
+      LSURFM=6*NBREMO
+      RETURN
+C
+  102     IF(LCPT-1) 103,103,104
+  103  CALL FINDEL(M,NTYTA,N2P3D,IA2P3D,NFPOBA)
+       GO TO 105
+  104  CALL FINDIA(N2P3D,IA2P3D)
+       IF(IA2P3D.LE.0) GO TO 103
+  105    I=0
+         IA1=(IA2P3D+1)/NBREMO
+      DO 106 K=1,9
+      DO 106 J=1,2
+      I=I+1
+  106 DPB(J,K)=DM(IA1+360+I)
+      DPB(2,9)=.22222222
+      IF(INDICS.NE.0) GO TO 10
+      DX21=DBLE(X(2))-DBLE(X(1))
+      DX31=DBLE(X(3))-DBLE(X(1))
+      DY21=DBLE(Y(2))-DBLE(Y(1))
+      DY31=DBLE(Y(3))-DBLE(Y(1))
+      DELTA=DX21*DY31-DX31*DY21
+      INDICS=1
+C
+C CALCUL DE LA MATRICE A DE PASSAGE A LA REFERENCE GLOBAL OXY
+C
+   10 IF(INDICH.NE.0) GO TO 300
+      DO 400 I1=1,9
+         DO 500 I2=1,9
+         A(I2,I1)=0.D0
+  500    CONTINUE
+  400 CONTINUE
+C
+      A(1,1)=1.D0
+      A(4,4)=1.D0
+      A(7,7)=1.D0
+      A(2,2)=DX21
+      A(3,2)=DX31
+      A(2,3)=DY21
+      A(3,3)=DY31
+      A(5,5)=DBLE(X(3))-DBLE(X(2))
+      A(6,5)=-DX21
+      A(5,6)=DBLE(Y(3))-DBLE(Y(2))
+      A(6,6)=-DY21
+      A(8,8)=-DX31
+      A(9,8)=-A(5,5)
+      A(8,9)=-DY31
+      A(9,9)=-A(5,6)
+      INDICH=1
+C
+C PASSAGE AU SYSTEME DE REFERENCE GLOBAL OXY
+C
+  300 CALL AB0D(2,9,9,DPB,A,TAUX1)
+C
+C PASSAGE DU TRIANGLE DE REFERENCE AU TRIANGLE DONNE
+C
+      DF(1,1)= DY31/DELTA
+      DF(2,1)=-DX31/DELTA
+      DF(1,2)=-DY21/DELTA
+      DF(2,2)= DX21/DELTA
+      CALL AB0D(2,2,9,DF,TAUX1,TAUX3)
+C
+C TRANSLATION DES ELEMENTS
+C
+      DO 20 I=1,2
+         DO 30 J=1,9
+         TAUX2(I,J)=TAUX3(I,J)
+         TAUX2(I+2,J+9)=TAUX3(I,J)
+         TAUX2(I,J+9)=0.D0
+         TAUX2(I+2,J)=0.D0
+   30    CONTINUE
+   20 CONTINUE
+C
+      IF(NOTELM(1)-1) 40,41,41
+C
+C MATERIAU ISOTROPE
+C
+   41 SOM1=1.D0+SURFAM(2)
+      VMU=SURFAM(1)/(2.D0*SOM1)
+      IF(NOTELM(1)-2) 51,50,50
+C
+C CONTRAINTES PLANES
+C
+   51 ALPHA=SURFAM(1)*SURFAM(2)/(1.D0-(SURFAM(2)*SURFAM(2)))
+      GO TO 60
+C
+C DEFORMATIONS PLANES
+C
+   50 ALPHA=SURFAM(1)*SURFAM(2)/(SOM1*(1.D0-2.D0*SURFAM(2)))
+C
+   60 E(1,1)=ALPHA+2.D0*VMU
+      E(2,1)=ALPHA
+      E(3,1)=0.D0
+      E(1,2)=0.D0
+      E(2,2)=0.D0
+      E(3,2)=VMU
+      E(1,3)=0.D0
+      E(2,3)=0.D0
+      E(3,3)=VMU
+      E(1,4)=ALPHA
+      E(2,4)=ALPHA+2.D0*VMU
+      E(3,4)=0.D0
+      GO TO 70
+C
+C MATERIAU ANISOTROPE
+C
+   40 E(1,1)=SURFAM(1)
+      E(2,1)=SURFAM(2)
+      E(3,1)=SURFAM(4)
+      E(1,2)=SURFAM(4)
+      E(2,2)=SURFAM(5)
+      E(3,2)=SURFAM(6)
+      E(1,3)=SURFAM(4)
+      E(2,3)=SURFAM(5)
+      E(3,3)=SURFAM(6)
+      E(1,4)=SURFAM(2)
+      E(2,4)=SURFAM(3)
+      E(3,4)=SURFAM(5)
+C
+C CALCUL DE LA MATRICE DE CONTRAINTES
+C
+   70 CALL AB0D(3,4,18,E,TAUX2,TAUX)
+C
+C LE TABLEAU COMPLET
+C ON REALISE DIRECTEMENT LA PERMUTATION QUI PASSE DE DEGRES DE LIBERTE
+C PAR COMPOSANTES A CELLE PAR NOEUDS
+C
+      NSIGMA(1)=1
+      NSIGMA(2)=10
+      NSIGMA(3)=12
+      NSIGMA(4)=2
+      NSIGMA(5)=2
+      NSIGMA(6)=1
+      NSIGMA(7)=NTYTA
+      NSIGMA(8)=3
+      NSIGMA(9)=18
+      NSIGMA(10)=0
+C
+C COORDONNEES DU BARYCENTRE
+C
+      SIGMAE(1)=(X(1)+X(2)+X(3))/3.0
+      SIGMAE(2)=(Y(1)+Y(2)+Y(3))/3.0
+C
+C SIGMA(X,X)  SIGMA(X,Y)   SIGMA(Y,Y)
+C
+      DO 111 I=0,2
+         DSIGMA(I+1)=TAUX(I+1,1)
+         DSIGMA(I+4)=TAUX(I+1,2)
+         DSIGMA(I+7)=TAUX(I+1,3)
+         DSIGMA(I+10)=TAUX(I+1,10)
+         DSIGMA(I+13)=TAUX(I+1,11)
+         DSIGMA(I+16)=TAUX(I+1,12)
+         DSIGMA(I+19)=TAUX(I+1,4)
+         DSIGMA(I+22)=TAUX(I+1,5)
+         DSIGMA(I+25)=TAUX(I+1,6)
+         DSIGMA(I+28)=TAUX(I+1,13)
+         DSIGMA(I+31)=TAUX(I+1,14)
+         DSIGMA(I+34)=TAUX(I+1,15)
+         DSIGMA(I+37)=TAUX(I+1,7)
+         DSIGMA(I+40)=TAUX(I+1,8)
+         DSIGMA(I+43)=TAUX(I+1,9)
+         DSIGMA(I+46)=TAUX(I+1,16)
+         DSIGMA(I+49)=TAUX(I+1,17)
+         DSIGMA(I+52)=TAUX(I+1,18)
+C
+  111 CONTINUE
+C
+      END

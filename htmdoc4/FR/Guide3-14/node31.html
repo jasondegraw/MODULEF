@@ -1,0 +1,105 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Méthodologie</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Méthodologie">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1233 HREF="node30.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1239 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1241 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1243 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1244 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node31.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node31.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node31.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1242 HREF="node32.html">2.3 Notions essentielles</A>
+<B>Sup.: </B> <A NAME=tex2html1240 HREF="node29.html"> Création de maillages tridimensionnels (1)</A>
+<B> Préc.: </B> <A NAME=tex2html1234 HREF="node30.html">2.1 Introduction </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION00520000000000000000> Méthodologie</A></H1>
+<P>
+Dans le <b> cadre tridimensionnel</b> il convient, schématiquement, de: <P> 
+<UL><LI> créer des maillages à partir de la donnée de points, maillages bidimensionnels,
+ maillages grossiers, ... et de l'utilisation des algorithmes appropriés;
+<LI> modifier des maillages existants et les combiner entre eux pour former, pas à pas,
+le maillage final auquel sera associé une S.D. de type <b> NOPO</b>; celle-ci sera
+alors sauvée sur un fichier d'accès séquentiel. <P>
+</UL>
+<P>
+<P>
+<P>
+Pour ce faire: <P>
+<UL><LI> On repère dans le domaine les sous-ensembles <i> primaux</i> en éliminant tout sous-ensemble
+pouvant s'en déduire par symétrie, translation ... ou plus généralement par 
+transformation géométrique; 
+<LI> On repère les domaines qu'il est possible de déduire du maillage bidimensionnel de l'une
+de leurs sections;
+<LI> On recense, par ailleurs, les sous-ensembles primaux liés  à des contraintes de type physique; 
+<LI> Pour chacun de ces sous-ensembles, on cherche le module convenant le mieux;
+<LI> Pour chacun de ces modules, on regarde la nature des données qu'il utilise;
+<LI> On construit ces données à partir des notions de points, ...; 
+<LI> On active le ou les mailleurs désirés;
+<LI> On effectue alors les symétries, translations, rotations, ... des sous-ensembles primaux;
+<LI> On recolle deux à deux ces maillages;
+<LI> Les deux points précédents sont recommencés jusqu'à obtention du recouvrement
+du domaine complet; 
+<LI> Les éléments peuvent être découpés en tétraèdres ou en sous-éléments du même type;
+<LI> Les noeuds non sommets sont définis le cas échéant, et les sommets sont enlevés
+de la liste des noeuds si nécessaire;
+<LI> On peut alors renuméroter les éléments et/ou les noeuds;
+<LI> Le résultat est alors sauvé sur fichier; une visualisation de ce dernier permet
+de s'assurer de la qualité du maillage.
+</UL>
+<P>
+<P>
+<P>
+Pour chaque sous-ensemble primal, on cherche le module de maillage convenant le mieux:
+<UL><LI> pour un domaine de topologie hexaédrique on utilisera, hors <b> APNOP3</b>, le module
+<b> GEL3D1</b> (cf. chapitre 3);
+<LI> pour un domaine de topologie cylindrique, on utilisera le module
+<b> MA2D3D</b> (cf. chapitre 3 ou mot-clé <b> MA23</b> de <b> APNOP3</b>);
+<LI> pour un domaine quelconque, le module <b> COLIB2</b> (méthode multi-blocs), ou son préprocesseur <b> COLIXX</b>,
+ sera employé, hors <b> APNOP3</b>  (cf. chapitre 3);
+<LI> quand les éléments à créer sont peu nombreux ou identiques, le module <b> CONOPO</b> (méthode manuelle) pourra être
+utilisé;
+<LI> pour traiter des objets catalogués, <b> MAOBJE</b> est à utiliser;
+<LI> pour tous les cas où le maillage est réalisé hors <b> APNOP3</b>, si le maillage doit être
+utilisé à des fins de manipulations, <b> SDREST</b> est à utiliser pour introduire ce maillage en
+mémoire et le manipuler via les différentes possibilités de <b> APNOP3</b>.
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1233 HREF="node30.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1239 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1241 HREF="node32.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1243 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1244 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node31.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node31.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node31.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1242 HREF="node32.html">2.3 Notions essentielles</A>
+<B>Sup.: </B> <A NAME=tex2html1240 HREF="node29.html"> Création de maillages tridimensionnels (1)</A>
+<B> Préc.: </B> <A NAME=tex2html1234 HREF="node30.html">2.1 Introduction </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

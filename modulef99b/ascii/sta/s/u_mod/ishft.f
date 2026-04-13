@@ -1,0 +1,14 @@
+      INTEGER FUNCTION ISHFT(I,N)
+C     RENVOIE  I SHIFTE DE N BITS
+      INTEGER I,N
+C
+      IF(N.EQ.0) THEN
+       ISHFT=I
+      ELSE IF(N.GT.0) THEN
+C      SHIFT A GAUCHE
+       ISHFT=LSHFT(I,ABS(N))
+      ELSE
+C      SHIFT A DROITE
+       ISHFT=RSHFT(I,ABS(N))
+      END IF
+      END

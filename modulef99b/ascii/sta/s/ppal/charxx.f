@@ -1,0 +1,7 @@
+      PROGRAM CHARXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('CHARXX')
+      CALL INITIS(M,LM,0,0)
+      CALL CHARPW(M)
+      END

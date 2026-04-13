@@ -1,0 +1,257 @@
+      SUBROUTINE BAISOP(M,XM,DM,NFNOPE,NINOPE,NFBE,NIBE,
+     +           CHRINK,NDL,NCAS,NTAB,ITERM1,IPARO,IPARI,TAILLE,
+     +           IOPTRA,NEQUI1,IEQUI1,VALEUR,INDIC,LINDI1,IELEM1,IPAS,
+     +           SPECTR,VALIMP,COLIMP)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT   : - TRACE UN MAILLAGE 2D ET SES ISOVALEURS OU PRESSIONS
+C  ---     EVIDEMMENT LES POSSIBILITES DU MODULE SONT FAIBLES EN REGARD
+C          DE CELLES OFFERTES PAR ISOPIE.
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE :
+C  -------------------
+C  M,XM,DM   : LE SUPER TABLEAU
+C  NF(NI)NOP1: LA S.D.E.NOPO
+C  NF(NI)BE  : LA S.D.E. B      ( SI IOPTRA(2) =/ 0 )
+C  CHRINK    : RAPPORT DE SHRINK SI IOPTRA(1 OU 2 ) = 4
+C  IELEM1    : 1 : TOUS LES ELEMENTS
+C              2 : LES ELEMENTS DE N1 A N2 ( INDIC(*) )
+C              3 : LES ELEMENTS DE NUMEROS STOKES DANS INDIC(1:*)
+C              4 : LES ELEMENTS DE SOUS-DOMAINES STOKES DANS INDIC(1:*)
+C  LINDI1    : LONGUEUR DU TABLEAU INDIC
+C  IEQUI1    : CHOIX DES ISOVALEURS
+C               1 ISOVALEURS ENTRE LE MIN ET LE MAX
+C               2 NEQUI1 ISOVALEURS DONNEES DANS VALEUR(1:NEQUI1)
+C               3 NEQUI1 ISOVALEURS ENTRE VALEUR(1) ET VALEUR(2)
+C  NEQUI1    : NOMBRE D'ISOVALEURS A DESSINNER < 200
+C  VALEUR    : VALEUR DES ISOVALEURS SI IEQUI1 = 3
+C              VALEUR DU MIN ET DU MAX SI IEQUI1 = 2
+C              VIDE SI IELEM = 1
+C
+C  LES TABLEAUX VALEUR ET INDIC SONT DIMENSIONNES A 200
+C
+C  NTAB      : NUMERO DU TABLEAU B4 A TRAITER
+C  NCAS      : CAS DE CHARGE DE LA S.D.E. B A VISUALISER
+C  ITERM1    : LES PARAMETRES DEFINISSANT LE TERMINAL
+C  TAILLE    : TAILLE DU DESSIN EN CM. OU 0. ( AUTO )
+C  IOPTRA(6) : OPTION DE TRACE :
+C       ------   CAS 2D ------
+C       IOPTRA(1) = 0 ( RIEN ) , 1 ( MAILLAGE )  , 2 ( CONTOUR )
+C                   3 ( FRONTIERES REFERENCEES ) , 4 ( SHRINK )
+C       IOPTRA(2) = 0 PAS D'ISOVALEUR
+C                   1 ISOVALEURS CLASSIQUE OU PRESSION MINIMUN
+C                   2 HAUTEUR PIEZOMETRIQUE (MINIMALE DANS LE CAS
+C                         D'UNE SOLUTION NON UNIQUE) + POINTS MOUILLES
+C                   3 PRESSION MAXIMUAL
+C                   4 HAUTEUR PIEZOMETRIQUE MAXIMALE + POINTS MOUILLES
+C       IOPTRA(3) = 0 ( PAS DE NUMERO ) , 1 ( ELEMENTS ) , 2 ( POINTS )
+C                   3 ( NOEUDS )        , 4 ( SOUS-DOMAINES ) ,
+C                   5 ( REF. TOUS ), 6 ( REF. POINTS ), 7 ( REF. NOEUDS)
+C                   8 ( REF. ARETES )
+C       IOPTRA(4) = 0 TOUS LES NUMEROS , N LE NUMERO N SEULEMENT
+C       IOPTRA(5) = 0,1,2... TYPE DE TRAITS POUR LE MAILLAGE
+C       IOPTRA(6) = IDEM A IOPTRA(5) POUR LES ISOVALEURS
+C       IPAS      : 0 ACCES DE MANIERE INTERACTIF AU MENU
+C                           GRAPHIQUE (ZOOM + - SOFCOPIE ...)
+C                         <> 0 BATCH COMPLET
+C       SPECTR    = TYPE DU SPECTR DES COULEURS
+C                   0 CREATION
+C                   1 STANDART ROUGE -BLEU
+C                   2 ARC EN CIEL : ROUGE A POURPRE
+C                   3 THERMIQUE   : NOIRE ROUGE JAUNE BLANC
+C                   4 MAXIMUN     : NOIRE - COULEUR - BLANC
+C                   5 NOIR ET BLANC
+C                   SI SPECTR EST INFERIEUR A 0 SPECTR INVERSE
+C       SI SPECTR = 0 CREATION DU SPECTR
+C            REMPLIR  LES TABLEAUX COLIMP(0:10) - VALIMP(10)
+C            DUO VALEURS COULEURS :
+C            LES COULEURS SONT:
+C             1  : NOIRE
+C             2  : MAGENTA
+C             3  : BLEU
+C             4  : CYAN
+C             5  : VERT
+C             6  : JAUNE
+C             7  : ROUGE
+C             8  : BLANC
+C             COLIMP(0) = NOMBRE DE COULEURS - VALEURS IMPOSEES
+C             COLIMP(I) : NUMERO DE LA I EME COULEUR IMPOSEE
+C             VALEUR(I) : VALEUR ASSOCIEE A LA I EME COULEUR
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : B. MULLER  INRIA 1987
+C  ...................................................................
+      CHARACTER*72 FICNOP,NOMNOP(10),FICB,NOMB(10),NOMCOO(10),
+     +             FICCOO
+      CHARACTER*4 TYPESD
+      INTEGER PILE,COLIMP(0:10),SPECTR
+      DIMENSION NOPTRA(7),NZNOPO(19),NZB(16),IOPTRA(6),VALEUR(100),
+     +          NFB(10),NINOPO(10),NIB(10),NFCOOR(10),NICOOR(10)
+      DIMENSION M(*),XM(*),NOPTR(8),IPARI(10),IPARO(10),VALIMP(10)
+      DOUBLE PRECISION DM(*)
+      COMMON/TRAVA1/NTITRE(20),IFIL1(9),IMPRE,IFIL(3)
+C     ******  COMMONS DE TRACE :
+      COMMON/ COMTRU /ITERM,IPAR(10),IELEG,LUXE,NDI23
+C     MEMOIRE DE LA CHAINE 'STRING' POUR DEFDEV
+      COMMON/COMTRC/STRING
+      CHARACTER*72 STRING
+      COMMON/ COMTRO /NUMBER,NBRESD,MODSD(10),XFIL(60)
+      COMMON/ COMTRF /XMIF(6),XMAF(6),YMIF(6),YMAF(6)
+      COMMON/ COMTRM /XMIM(10,5),XMAM(10,5),YMIM(10,5),YMAM(10,5),
+     +                PILE(10),IDEP
+      COMMON/ COMTRZ /IEZOOM,XMIZ(10),XMAZ(10),YMIZ(10),YMAZ(10)
+      COMMON/ COMTRT /IETAI,XMIT,XMAT,YMIT,YMAT
+      COMMON/ CTRQNO /NUMNO,NUMB,NINOPO,NFCOOR,NICOOR,NFB,NIB,NOPTR,
+     +                NFICBE
+      COMMON/ CTRQSD /NOMNOP,NOMB,NOMCOO
+      COMMON/ COMTRG /IOPTVU(10,5),OBS(10,5,3),PVU(10,5,3),
+     +                ALPHA(10,5),BETA(10,5),ANGVI(10,5),ANGEL(10,5),
+     +                IVERTI(10,5),DMIN(10,5),DMAX(10,5)
+      COMMON/ COMTGZ /IEZOM1,CUBE(2,3),PVUNEW(3),ALFNEW,BETNEW
+      COMMON/ COMCHA /IELEM,LINDIC,IEQUI,NEQUI,NDSMT,NDT,NTAB4,IFLEC,
+     +                VALMIN,VALMAX,SHRINK,RAPORT,FLECHE,VMIN,VMAX
+C     ******  TYPE ET VALEUR DES COUPES
+  100 FORMAT(1X,78('&')/' MODULE BAISOP : ',20A4/1X,78('&'))
+  110 FORMAT(1X,78('&')/' FIN DU MODULE BAISOP '/1X,78('&'))
+  120 FORMAT(' FICHIER ET NIVEAU DE LA S.D.E. NOPO : ',I6,I6 )
+  220 FORMAT(' FILE AND LEVEL OF THE I.D.S.   NOPO : ',I6,I6 )
+  140 FORMAT(' FICHIER ET NIVEAU DE LA S.D.E. B    : ',I6,I6 )
+  240 FORMAT(' FILE AND LEVEL OF THE I.D.S.   B    : ',I6,I6 )
+  130 FORMAT(' TERMINAL                            : ',I6 )
+  160 FORMAT(' %% ERREUR BAISOP : LA DIMENSION NDIM = ',I6,' N''EST PAS'
+     +         ,' TRAITE !')
+  210 FORMAT(1X,78('&')/' END OF MODULE BAISOP '/1X,78('&'))
+ 1001 FORMAT('  %% ERREUR BAISOP : TYPE DE S.D. ',A4,' AU LIEU DE B')
+ 1002 FORMAT('  %% ERREUR BAISOP : LA S.D. B NE CORRESPOND PAS AVEC LA',
+     +       ' S.D NOPO')
+ 1003 FORMAT('  ** ERROR BAISOP : THE D.S B IS INCONSISTANTE WITH THE ',
+     +      'D.S NOPO ')
+C
+C     ----------------------------------------------------------------
+C     ------   INITIALISATION ( PREMIER PASSAGE )   ------------------
+C     ----------------------------------------------------------------
+      IMPRIM = IINFO('I')
+      ILANG = IINFO('LANGUE')
+      IF ( IMPRE .GT. 0 ) THEN
+         WRITE (IMPRIM,100) NTITRE
+         IF ( ILANG .EQ. 1 ) THEN
+            WRITE (IMPRIM,220) NFNOPE,NINOPE
+         ELSE
+            WRITE (IMPRIM,120) NFNOPE,NINOPE
+         END IF
+         IF ( IOPTRA(2) .NE. 0 ) THEN
+            IF ( ILANG .EQ. 1 ) THEN
+               WRITE (IMPRIM,240) NFBE,NIBE
+            ELSE
+               WRITE (IMPRIM,140) NFBE,NIBE
+            END IF
+         CALL SDLEC2(M,NFBE,'XXLX',IAN2B,LONG2,TYPESD,NBTA1,NIVSD)
+         IF (TYPESD .NE. 'B   ') THEN
+           WRITE(IMPRIM,1001) TYPESD
+           STOP
+         ENDIF
+         NOEB  = M(IAN2B + 6)
+         M2    = M(IAN2B + 3)
+         NB    = M2 / NOEB
+         IF (IOPTRA(1) .GT. 1 .AND. NB .LE.1) THEN
+           IF (ILANG .EQ. 1) THEN
+             WRITE(IMPRIM,1002)
+           ELSE
+            WRITE(IMPRIM,1003)
+           ENDIF
+           STOP
+         ENDIF
+         IF (IOPTRA(2) .GT. 2 .AND. NB .LE. 2) THEN
+           IF (ILANG .EQ. 1) THEN
+             WRITE(IMPRIM,1002)
+           ELSE
+            WRITE(IMPRIM,1003)
+           ENDIF
+           STOP
+         ENDIF
+      END IF
+         WRITE (IMPRIM,130) ITERM1
+      END IF
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,19,NCNOPO,ICNOPO)
+      IAN2 = M( ICNOPO + 8 )
+      NDIM   = M( IAN2 )
+      IF ( NDIM .NE. 2 ) THEN
+         WRITE(IMPRIM,160)
+         STOP
+      ENDIF
+      NBRESD = 1
+      NUMNO  = 1
+      NUMB   = 1
+      NUMBER = 1
+      NFICBE = 0
+C     ---   INITIALISATIONS AUTOMATIQUES :
+      DO 1 I=1,6
+         NOPTRA(I) = IOPTRA(I)
+    1 CONTINUE
+      NOPTRA(7) = 0
+C
+C     ON REMPLI LE COMMON COMCHA
+C
+      LINDIC = LINDI1
+      IELEM  = IELEM1
+      IEQUI  = IEQUI1
+      NEQUI  = NEQUI1
+      NTAB4 = NTAB
+      NDSMT = NCAS
+      NDT   = NDL
+      IELEG  = 1
+      IEZOOM = 0
+      IEZOM1 = IEZOOM
+      SHRINK = CHRINK
+      LUXE   = 0
+      DO 2 I=1,10
+         NOMNOP(I) = ' '
+         NOMB(I)   = ' '
+         NFB(I)    = 0
+         PILE(I)   = 0
+         MODSD(I)  = 0
+         IPAR(I)=0
+    2 CONTINUE
+      NTAB4 = NTAB
+      NDSMT = NCAS
+C     ------   TYPE DU TERMINAL ET TAILLE   ------
+      ITERM   = ITERM1
+      DO 10 I = 1 , 6
+        IPAR(I) = IPARO(I)
+   10 CONTINUE
+      DO 11 I = 1 , 4
+        IPAR(6+I) = IPARI(I)
+   11 CONTINUE
+      STRING=' '
+      CALL DEFDEV(ITERM,IPAR,IPAR(7),STRING)
+      IETAI   = 1
+      IF ( TAILLE .EQ. 0. ) IETAI = 0
+C
+    3 CONTINUE
+      IDEP   = 1
+      IF (IPAS .EQ. 0) THEN
+          IPAS= 1
+      ELSE
+        IPAS = -2
+      ENDIF
+C
+      WRITE ( FICNOP, '(A19,I3)' ) 'S.D. NOPO DE NIVEAU',NINOPE
+      NOMNOP(NUMNO) = FICNOP
+      NINOPO(NUMNO) = NINOPE
+      IF ( NOPTRA(2) .NE. 0 ) THEN
+         WRITE ( FICB, '(A19,I3)' )   'S.D. B    DE NIVEAU',NIBE
+         NOMB(NUMB) = FICB
+         NIB(NUMB)  = NIBE
+      END IF
+C
+      NFB(1) = NFBE
+      NFNOP1 = 0
+      CALL ISOPIE(M,M,M,IPAS,NFNOP1,NINOPO,NFB,NIB,NOPTRA,VALEUR
+     +     ,INDIC,SPECTR,VALIMP,COLIMP)
+      CALL ENDDEV(ABS(ITERM1))
+      IF (IMPRE .GT. 0) THEN
+        IF (ILANG .EQ. 0) THEN
+          WRITE(IMPRIM,110)
+        ELSE
+          WRITE(IMPRIM,210)
+        ENDIF
+      ENDIF
+      END

@@ -1,0 +1,129 @@
+      SUBROUTINE SCSC3D(C1,C2,WITHN,FREJET,FCLIP2)
+      REAL C1(4),C2(4)
+      LOGICAL FREJET
+      LOGICAL FCLIP2
+      REAL  WITHN(6)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++F3BI+
+C  BUT : EFFECTUE  UN DECOUPAGE (POUR UN SEGMENT) , GARDE LA
+C  ---  PARTIE  D'IMAGE INTERIEURE A UN PARALLELEPIPEDE RECTANGLE
+C     EFFECTUE 3 SCISSORING PLAN DANS CHACUN DES 3 PLANS DE REFERENCE EN
+C     LA PROJECTION DE L'IMAGE SUR LE PLAN ET LA PROJECTION DE LA BOITE
+C     MEME PLAN. CECI DONNE 6 COUPLES DE COORDONNEES QUI SONT COMPAREES
+C     POUR TROUVER LES EXTREMITEES DU SEGMENT DE COUPE)
+C     MASQUE=WITHN (XMIN,XMAX,YMIN,YMAX,ZMIN,ZMAX)
+C     FCLIP2=TRUE SI LE POINT C2 EST DECOUPE
+C     SI FREJET=TRUE  REJET DE LA LIGNE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      REAL P1(2),P2(2),S1(2),S2(2),T1(2),T2(2)
+      REAL CADR(4)
+      INTEGER L
+C
+C     SCISSORING  PLAN  XOY
+C     BOITE= XG,XD,YB,YH
+C     SEGMENT= X1,Y1,X2,Y2
+C     RECUPERE  P1,P2
+      DO 2 L=1,2
+      P1(L)=C1(L)
+      P2(L)=C2(L)
+2     CONTINUE
+      CALL  SCSO2D(P1,P2,WITHN,FREJET,FCLIP2)
+      IF (FREJET)RETURN
+C
+C     SCISSORING  DANS LE PLAN  YOZ
+C     BOITE:YB,YH,ZAV,ZAR.
+C     SEGMENT:Y1,Z1,Y2,Z2.
+C     RECUPERE:S1,S2
+      DO 3 L=3,6
+      CADR(L-2)=WITHN(L)
+3     CONTINUE
+      DO 4 L=1,2
+      S1(L)=C1(L+1)
+      S2(L)=C2(L+1)
+4     CONTINUE
+      CALL  SCSO2D(S1,S2,CADR,FREJET,FCLIP2)
+      IF (FREJET)RETURN
+C
+      IF ((P1(2).EQ.S1(1)).AND.(P2(2).EQ.S2(1)))GOTO 9
+C
+C     SCISSORING DANS LE PLAN ZOX
+C     BOITE  ZAV,ZAR,XG,XD
+C     SEGMENT Z1,X1,Z2,X2
+C     RECUPERE T1,T2
+      CADR(1)=WITHN(5)
+      CADR(3)=WITHN(1)
+      T1(1)=C1(3)
+      T2(1)=C2(3)
+      CADR(2)=WITHN(6)
+      CADR(4)=WITHN(2)
+      T1(2)=C1(1)
+      T2(2)=C2(1)
+      CALL  SCSO2D(T1,T2,CADR,FREJET,FCLIP2)
+      IF (FREJET)RETURN
+C
+C
+      IF ((T1(2).EQ.P1(1)).AND.(P2(1).EQ.T2(2)))GOTO 5
+C     ICI CAS OU : S1(2)=T1(1)&S2(2)=T2(1)
+      IF (S1(2).EQ.S2(2))GOTO 6
+      C1(1)=T1(2)
+      C1(2)=S1(1)
+      C1(3)=T1(1)
+      C2(1)=T2(2)
+      C2(2)=S2(1)
+      C2(3)=T2(1)
+      RETURN
+5     CONTINUE
+      IF (T1(2).EQ.T2(2))GOTO 7
+      C1(1)=T1(2)
+      C1(2)=P1(2)
+      C1(3)=T1(1)
+      C2(1)=T2(2)
+      C2(2)=P2(2)
+      C2(3)=T2(1)
+      RETURN
+9     CONTINUE
+      IF (P1(2).EQ.P2(2))GOTO 8
+      C1(1)=P1(1)
+      C1(2)=S1(1)
+      C1(3)=S1(2)
+      C2(1)=P2(1)
+      C2(2)=S2(1)
+      C2(3)=S2(2)
+      RETURN
+6     CONTINUE
+      C1(1)=P1(1)
+      C1(2)=P1(2)
+      C1(3)=T1(1)
+      C2(1)=P2(1)
+      C2(2)=P2(2)
+      C2(3)=T2(1)
+      RETURN
+7     CONTINUE
+      C1(1)=T1(2)
+      C1(2)=S1(1)
+      C1(3)=S1(2)
+      C2(1)=T2(2)
+      C2(2)=S2(1)
+      C2(3)=S2(2)
+      RETURN
+8     CONTINUE
+C     SCISSORING DANS LE PLAN ZOX
+C     BOITE  ZAV,ZAR,XG,XD
+C     SEGMENT Z1,X1,Z2,X2
+C     RECUPERE T1,T2
+      CADR(1)=WITHN(5)
+      CADR(3)=WITHN(1)
+      T1(1)=C1(3)
+      T2(1)=C2(3)
+      CADR(2)=WITHN(6)
+      CADR(4)=WITHN(2)
+      T1(2)=C1(1)
+      T2(2)=C2(1)
+      CALL  SCSO2D(T1,T2,CADR,FREJET,FCLIP2)
+      IF (FREJET)RETURN
+      C1(1)=T1(2)
+      C1(2)=S1(1)
+      C1(3)=T1(1)
+      C2(1)=T2(2)
+      C2(2)=S2(1)
+      C2(3)=T2(1)
+      END

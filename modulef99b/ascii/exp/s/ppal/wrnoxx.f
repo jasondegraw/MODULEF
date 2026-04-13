@@ -1,0 +1,7 @@
+      PROGRAM WRNOXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('WRNOXX')
+      CALL INITIS(M,LM,0,0)
+      CALL WRNOPW(M)
+      END

@@ -1,0 +1,128 @@
+      SUBROUTINE TSMT21(NOCAL,NOTELM,NOTELF,NMMAST,NTYTA,NINDI,NSTOC,
+     +                  NDSDE,X,Y,
+     +                  SURFAF,LSURFF,ARET,LARET,
+     +                  NOREF ,NDSM  ,
+     +                  SURFAC,LSURFA,BE)
+C **********************************************************************
+C    BUT:
+C ************
+C CALCULE LES SECONDS MEMBRES ELEMENTAIRES DE L ELEMENT TRIAMT21
+C **********************************************************************
+C PARAMETRES D ENTREE:
+C *********************
+C NOCAL:NO APPEL DU SP 1=>INITIALISATION DES CARACTERISTIQUES
+C                         DE LA MATRICE DES SECONDS MEMBRES
+C                         (NTYTA,NINDI,NSTOC,LSURFF,LARET,LSURFA)
+C NOTELM:OPTION DE TRAITEMENT DE L ELEMENT: >0 ISOTROPE,<0 ANISOTROPE
+C NMMAST:NOMBRE DE MOTS DE LA MATRICE ELEMENTAIRE DES SECONDS MEMBRES
+C NTYTA:TYPE DE LA MATRICE(5:REEL DOUBLE PRECISION)
+C NINDI:NOMBRE D INDICES(1)
+C NSTOC:CODE DE STOCKAGE (1:SYMETRIQUE,-1:NON SYMETRIQUE,0:DIAGONALE)
+C X:ABSCISSE DES POINTS DE L ELEMENT
+C Y:ORDONNEE DES POINTS DE L ELEMENT
+C SURFAF:PUISSANCE VOLUMIQUE PRODUITE,VALEURS AUX MILIEUX DES COTES
+C LSURFF:NOMBRE DE MOTS DE SURFAF
+C ARET:TABLEAU A DOUBLE ENTREE
+C SOIT,ARET CONTIENT LA VALEUR DE LA TEMPERATURE DU FLUIDE BAIGNANT
+C LA FRONTIERE OU EST DONNEE LA CONDITION MIXTE
+C (VALEURS PRISES AUX POINTS DE GAUSS LEGENDRE
+C SUR CHAQUE ARETE DU TRIANGLE)
+C SOIT,ARET CONTIENT LA VALEUR DE LA TEMPERATURE IMPOSEE SUR LA
+C FRONTIERE OU EST DONNEE LA CONDITION DE DIRICHLET
+C (VALEURS PRISES AUX POINTS DE GAUSS LEGENDRE
+C SUR CHAQUE ARETE DU TRIANGLE)
+C LARET:NOMBRE DE MOTS SUR CHAQUE ARETE
+C SURFAC:MATRICE SYMETRIQUE DE CONDUCTIVITE THERMIQUE DONT LA PARTIE
+C SUPERIEURE EST STOCKEE SOUS FORME D UN TABLEAU NUMEROTE DE GAUCHE
+C A DROITE,DE HAUT EN BAS,CONSTANTE PAR ELEMENT
+C LSURFA:NOMBRE DE MOTS DU TABLEAU SURFAC
+C
+C PARAMETRE RESULTAT:
+C *********************
+C BE:MATRICE ELEMENTAIRE DES SECONDS MEMBRES DE L ELEMENT
+C **********************************************************************
+C PROGRAMMEUR DUPUY J M LAN189 PARIS JANVIER 1980
+C ......................................................................
+      PARAMETER       (LVALMX=810)
+      INTEGER          NOTELM(*),NOTELF(*),NOREF(3)
+      DOUBLE PRECISION AI,AAE,AT,CT,BT,TB,CI,A,XK,DETAI
+     +,SURFAF,ARET,BE,SURFAC
+      DIMENSION SURFAF(NDSM,*),ARET(NDSM,*),BE(NDSM,*),X(*),Y(*)
+     +,SURFAC(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/THELA0/INDICV,INDICS,INDICA,INDICP(7),XK(3),A(3),DETAI,
+     +AI(2,2),AAE(6,2),AT(6),CT(6),BT(6,3),TB(3,6),CI(6,3),D,NTM,NA,NL,
+     +SENS(3),I,J,K,II,JJ,I1,J1,I2,J2,XX(3),YY(3),D1,D2,D3,N1,
+     +VAL(LVALMX)
+C
+  100 FORMAT('OERREUR TSMT21:NOTELM=0 AU LIEU DE#O'/)
+  200 FORMAT('OERREUR TSMT21:DETERMINANT DE LA MATRICE DE CONDUCTIVITE=0
+     + AU LIEU DE #0')
+C **********************************************************************
+C CARACTERISTIQUES DU TABLEAU BE
+C **********************************************************************
+      NTYTA  = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST=6*NBREMO*NDSM
+      NSTOC=-1
+C
+      IF (NOCAL.LE.1) THEN
+         IF (NDSM.GT.LVALMX) THEN
+            WRITE (IINFO('I'),*) 'TSMT10 : ERREUR', NDSM, ' >', LVALMX
+            CALL ARRET(88)
+            STOP
+         END IF
+         NINDI =2
+         LSURFF=3*NBREMO*NDSM
+         LARET =2*NBREMO*NDSM
+         LSURFA=3*NBREMO
+         RETURN
+      ENDIF
+C
+      IF(INDICA.EQ.1) GOTO 8
+C
+      IF (ABS(NOTELM(1)) .GE. 20) THEN
+C **********************************
+C  CAS DU SP UTILISATEUR
+C **********************************
+         LVAL = 1
+         IF (NOTELM(1) .LT. 0) LVAL = 3
+         CALL SPUTTH('COND',NDSDE,
+     +      (X(1)+X(2)+X(3))/3.,
+     +      (Y(1)+Y(2)+Y(3))/3.,0.,LVAL,VAL)
+         DO 1 I = 1,LVAL
+            SURFAC(I) = VAL(I)
+    1    CONTINUE
+C
+      ELSE IF(NOTELM(1).EQ. 0 ) THEN
+         WRITE (IMPRIM,100)
+         STOP
+      ENDIF
+C
+      IF( NOTELM(1) .GT. 0 ) THEN
+C **********************************
+C  CAS ISOTROPE
+C **********************************
+         XK(1)=1.D0 / SURFAC(1)
+         XK(2)=0.D0
+         XK(3)=XK(1)
+      ELSE IF( NOTELM(1) .LT. 0 ) THEN
+C **********************************
+C CAS ANISOTROPE
+C **********************************
+         XK(1)=SURFAC(1)*SURFAC(3)-SURFAC(2)**2
+         IF(XK(1).EQ.0) GOTO 7
+         XK(2)=-SURFAC(2) / XK(1)
+         XK(3)= SURFAC(1) / XK(1)
+         XK(1)= SURFAC(3) / XK(1)
+         GOTO8
+    7    WRITE (IMPRIM,200)
+         STOP
+      ENDIF
+C **********************************************************************
+C CALCUL DES SECONDS MEMBRES ELEMENTAIRES
+C **********************************************************************
+    8 CALL CSMT21(SURFAF,ARET,NDSM,X,Y,NDSDE,NOTELF,NOREF,BE)
+      INDICA=0
+      END

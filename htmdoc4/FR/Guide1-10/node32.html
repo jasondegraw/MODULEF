@@ -1,0 +1,107 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Organisation de la bibliothèque  MODULEF</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Organisation de la bibliothèque  MODULEF">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html576 HREF="node31.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html580 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html582 HREF="node33.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html584 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node32.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node32.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node32.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html583 HREF="node33.html">8 Installation sur machines non-UNIX</A>
+<B>Sup.: </B> <A NAME=tex2html581 HREF="node29.html"> Procédure d'installation sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html577 HREF="node31.html">7.2 Autres informations</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05330000000000000000> Organisation de la bibliothèque  MODULEF</A></H1>
+ <A NAME=secorg_mod>&#160;</A>
+<P>
+<P>
+<P>
+Définissons tout d'abord quelques variables utilisées 
+dans le Makefile : <b> MM</b>, <b> MR</b> et <b> MV</b>,
+<UL><LI> <b> MM</b> est le nom de la machine sur laquelle s'effectue 
+l'installation, 
+  <LI> <b> MR</b> est la racine du répertoire où est installée la bibliothèque
+MODULEF. Par exemple, si la bande a été lue dans le répertoire
+<tt> /udd/modulef</tt> alors <b> MR</b> aura pour valeur <tt> /udd/modulef</tt>,
+  <LI> <b> MV</b> est le nom de la version de Modulef (stable ou expérimentale),
+dans le cas présent <b> MV</b> a pour valeur <tt> sta</tt>.<BR> 
+</UL>
+<P>
+La bibliothèque MODULEF est composée de trois répertoires :
+<TABLE COLS=3 RULES=GROUPS>
+<COL ALIGN=LEFT><COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+   <tt> $MR/ascii</tt></TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  les sources et des fichiers de commandes </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+   <tt> $MR/make</tt> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  le Makefile d'installation </TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+   <tt> $MR/$MM</tt> </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> : </TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  les bibliothèques objets et les exécutables
+</TD></TR>
+</TABLE>
+<P>
+Les deux premiers répertoires sont créés  lors de la lecture
+ de la bande,  le troisième lors  de l'installation 
+(lancement du Makefile).<BR>
+<P>
+Les figures  <A HREF="#figascii">7.1</A> et  <A HREF="#figdmm">7.2</A> nous montrent respectivement l'organisation 
+des répertoires contenant les sources  de Modulef: <tt> $MR/ascii</tt>, et la partie non portable
+de Modulef: <tt> $MR/$MM</tt>.
+<P>
+Sur la figure <A HREF="#figascii">7.1</A> <b> batc</b>, <b> bihm</b> et <b> vis3</b> sont les bibliothèques 
+contenant le source  MODULEF. Le répertoire <b> com.util</b> contient des commandes permettant de  gérer la
+bibliothèque MODULEF.
+<P>
+<P><A NAME=3561>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img261.gif">
+<BR><STRONG>Figure 7.1:</STRONG> <i> Organisation du source MODULEF</i><A NAME=3557iOrganisationdusourceMODULEFi3557>&#160;</A><BR>
+<P>
+<P>
+La figure <A HREF="#figdmm">7.2</A> donne le contenu des répertoires comme suit :
+<UL><LI> <b> $MR/$MM/$MV/bin</b>: les programmes exécutables,
+
+  <LI> <b> $MR/$MM/$MV/etc</b>: les fichiers <b> liblist</b>, <b> sourcelist</b>
+et <b> maj.fo</b> (ce dernier contient la liste des modifications effectuées sur les
+fichiers source MODULEF), et
+  <LI> <b> $MR/$MM/$MV/lib</b>: les bibliothèques objets <BR> (<b> libbatc.a</b>, 
+<b> libbihm.a</b>, ..., <b> libvis3.a</b>).
+  <LI> <b> $MR/$MM/com.util</b>: les programmes exécutables correspondant aux programmes C
+contenus dans le répertoire $MR/ascii/com.util/s  
+</UL>
+<P>
+<P><A NAME=3571>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img262.gif">
+<BR><STRONG>Figure 7.2:</STRONG> <i> Organisation de la partie non-portable de MODULEF</i><A NAME=3567iOrganisationdelapartienonportabledeMODULEFi3567>&#160;</A><BR>
+<P><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html576 HREF="node31.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html580 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html582 HREF="node33.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html584 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node32.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node32.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node32.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html583 HREF="node33.html">8 Installation sur machines non-UNIX</A>
+<B>Sup.: </B> <A NAME=tex2html581 HREF="node29.html"> Procédure d'installation sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html577 HREF="node31.html">7.2 Autres informations</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

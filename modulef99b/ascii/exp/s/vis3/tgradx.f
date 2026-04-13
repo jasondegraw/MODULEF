@@ -1,0 +1,33 @@
+      SUBROUTINE TGRADX(OBS,PVU,ALPHA,FENTR,MASQUE,IVERTI)
+C ************************************************************
+C PROGRAMMEUR : A. MARROCCO - INRIA - AVRIL 85
+      REAL  OBS(*),PVU(*),FENTR(*),MASQUE(*)
+      COMMON/BOITET/X1,X2,Y1,Y2,Z1,Z2
+      CALL FENTR2(FENTR(1),FENTR(2),FENTR(3),FENTR(4))
+      CALL CLIP(.TRUE.)
+C      CALL CLIP3(.TRUE.,.TRUE.)
+      IF(ALPHA.NE.0) THEN
+       CALL CLIP3(.TRUE.,.TRUE.)
+       IF((FENTR(4)-FENTR(3)) .GT.(FENTR(2)-FENTR(1)))THEN
+          BETA=ATAN((FENTR(4)-FENTR(3))*TAN(ALPHA)
+     +       /(FENTR(2)-FENTR(1)))
+       ELSE
+          BETA=ALPHA
+          ALPHA=ATAN((FENTR(2)-FENTR(1))*TAN(BETA)
+     +       /(FENTR(4)-FENTR(3)))
+       ENDIF
+       CALL PRSPCT(ALPHA,BETA)
+       CALL NOPERS(.FALSE.)
+      ELSE
+       CALL CLIP3(.FALSE.,.FALSE.)
+       CALL NOPERS(.TRUE.)
+       CALL MASQU2(MASQUE(1),MASQUE(2),MASQUE(3),MASQUE(4))
+      END IF
+      CALL LIMITS(0)
+      CALL PUSH
+      CALL NRMLST(OBS(1),OBS(2),OBS(3),PVU(1),PVU(2),PVU(3),IVERTI)
+      CALL PREPAR
+      CALL DG(X1,X2,Y1,Y2,Z1,Z2)
+      CALL TXYZ3D
+      CALL PULL
+      END

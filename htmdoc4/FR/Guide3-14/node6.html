@@ -1,0 +1,104 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Méthodologie</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Méthodologie">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html916 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html922 HREF="node4.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html924 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html926 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html927 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node6.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node6.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node6.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html925 HREF="node7.html">1.3 Notions essentielles</A>
+<B>Sup.: </B> <A NAME=tex2html923 HREF="node4.html"> Création de maillages bidimensionnels</A>
+<B> Préc.: </B> <A NAME=tex2html917 HREF="node5.html">1.1 Introduction </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION00320000000000000000> Méthodologie</A></H1>
+<P>
+Dans le <b> cadre bidimensionnel</b> il convient, en suivant l'approche Modulef, de: <P> 
+<UL><LI> créer des maillages à partir de la donnée de points, lignes, contours,
+ maillages grossiers, ... et de l'utilisation des algorithmes appropriés;
+<LI> modifier des maillages existants et les combiner entre eux pour former, pas à pas,
+le maillage final auquel sera associé une S.D. de type <b> NOPO</b>; celle-ci sera
+alors sauvée sur un fichier d'accès séquentiel. <P>
+</UL>
+<P>
+<P>
+<P>
+Pour ce faire: <P>
+<UL><LI> On repère dans le domaine les sous-ensembles <i> primaux</i> en éliminant tout sous-ensemble
+pouvant s'en déduire par symétrie, translation ... ou plus généralement par 
+transformation géométrique;
+<LI> On recense, par ailleurs, les sous-ensembles primaux liés  à des contraintes de type physique; 
+<LI> Pour chacun de ces sous-ensembles, on cherche le module convenant le mieux;
+<LI> Pour chacun de ces modules, on regarde la nature des données qu'il utilise;
+<LI> On construit ces données à partir des notions de points et de lignes; 
+<LI> On active le ou les mailleurs désirés;
+<LI> On effectue alors les symétries, translations, rotations, ... des sous-ensembles primaux;
+<LI> On recolle deux à deux ces maillages;
+<LI> Les deux points précédents sont recommencés jusqu'à obtention du recouvrement
+du domaine complet;
+<LI> On peut alors réaliser quelques transformations locales ou globales (affinage, 
+régularisation, ...);
+<LI> Les noeuds non sommets sont définis le cas échéant, et les sommets sont enlevés
+de la liste des noeuds si nécessaire;
+<LI> On peut alors renuméroter les éléments et/ou les noeuds;
+<LI> Le résultat est alors sauvé sur fichier (une visualisation permet
+de s'assurer de la qualité du maillage).
+</UL>
+<P>
+<P>
+<P>
+Pour chaque sous-ensemble primal, on cherche le module de maillage convenant le mieux:
+<UL><LI> pour un quadrilatère ou un triangle déformé, les modules  <b> TRICOO</b> et <b> QUACOO</b> 
+(méthodes<A NAME=432>&#160;</A> algébriques) permettront d'obtenir des quadrangles (qui pourront être découpés en triangles) et des triangles; 
+<LI> pour un domaine quelconque, les modules <b> TRIFRO</b> et <b> TRIHER</b> (méthode<A NAME=435>&#160;</A> 
+frontale et méthode<A NAME=436>&#160;</A> de Voronoï)
+permettront d'obtenir des triangles;
+<LI> dans ce même cas, <b> COLIB2</b> (méthode<A NAME=438>&#160;</A> multi-blocs), dans sa version 2D, permettra également d'obtenir le résultat à
+partir d'un découpage d'un maillage grossier du domaine;
+<LI> quand les éléments à créer sont peu nombreux ou identiques, le module <b> CONOPO</b> 
+(méthode<A NAME=440>&#160;</A> manuelle) pourra être
+utilisé;
+<LI> pour mailler des lignes en segments, <b> CONOPO</b> convient;
+<LI> pour traiter des objets catalogués, <b> MAOBJE</b> est à utiliser.
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html916 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html922 HREF="node4.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html924 HREF="node7.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html926 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html927 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node6.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node6.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node6.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html925 HREF="node7.html">1.3 Notions essentielles</A>
+<B>Sup.: </B> <A NAME=tex2html923 HREF="node4.html"> Création de maillages bidimensionnels</A>
+<B> Préc.: </B> <A NAME=tex2html917 HREF="node5.html">1.1 Introduction </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

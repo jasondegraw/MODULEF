@@ -1,0 +1,38 @@
+      SUBROUTINE MASS(CONTR,XQ,YQ,W)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PURPOSE : TO EVALUATE THE MASS MATRIX ON THE CURRENT ELEMENT
+C            FOR THE CLOUGH-TOCHER ELEMENT
+C  USAGE   : CALL MASS(CONTR,XQ,YQ,W)
+C  INPUT PARAMETERS : XQ,YQ,W - X,Y COORDINATES AND WEIGHTS,
+C                     RESPECTIVELY, OF THE QUADRATURE FORMULA
+C  OUTPUT PARAMETERS : CONTR-DOUBLE PRECISION WORK-VECTOR OF LENGHT
+C                     (NTOT*(NTOT+1))/2
+C                      NTOT = NUMBER OF D.O.F. OF CLOUGH-TOCHER ELEMENT
+C                      CONTAINING THE COEFFICIENTS OF THE MASS MATRIX
+C                      ON CURRENT ELEMENT
+C  SUBROUTINES AND FUNCTION SUBPROGRAM REQUIRED : FDB1
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMER - ** C. CHINOSI ** - LAN- PAVIA -DECEMBER 1979
+C ....................................................................
+      DOUBLE PRECISION CONTR,SLN,XQ,YQ,W
+      DOUBLE PRECISION A11,A12,A13,A21,A22,A23,DETER
+      DIMENSION XQ( *),YQ( *),W( *)
+      DIMENSION CONTR(*)
+      COMMON/THELA0/I1,I2,I3,I4,A11,A12,A13,A21,A22,A23,DETER,SLN(30,12)
+     +,N(286)
+      NPI=21
+      NTOT=12
+      DO 2 I=1,78
+    2 CONTR(I)=0.D0
+      DO 1 L=1,NPI
+      IJ=0
+      X=A11*XQ(L)+A12*YQ(L)+A13
+      Y=A21*XQ(L)+A22*YQ(L)+A23
+      DO 1 J=1,NTOT
+      DO 1 I=1,J
+      IJ=IJ+1
+      PI=FDB1(I,L,X,Y)
+      PJ=FDB1(J,L,X,Y)
+      CONTR(IJ)=CONTR(IJ)+PI*PJ*W(L)*DETER
+    1 CONTINUE
+      END

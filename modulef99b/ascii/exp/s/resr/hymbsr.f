@@ -1,0 +1,123 @@
+      SUBROUTINE HYMBSR(M,NCODSA,ADRA,A,NFA,NSMA,NHYP,LPAGE,NDSM,NFBE,
+     +NFBS,NB3,N,IAPGBE,NOPGBE,RES,NEB,NBLOCE,NEBE,LPBB,NB3E,BS,NBLOCS,
+     +BBS,BST)
+C **********************************************************************
+C                            HYMBSR
+C **********************************************************************
+C  BUT   :  Y=A*X   A MATRICE 'HYMA'
+C  ---              Y ET X SUR M.S. A ACCES DIRECT
+C NCODSA : NO DE CODE DE STOCKAGE DE A NEGATIF ICI OU NUL
+C ADRA   : MATRICE DES ADRESSES DE A
+C A      : UNE PAGE DE A DE TAILLE LPAGE
+C NFA    : NO DE FICHIER DE A (>0 ICI)
+C NFBE   : NO DE FICHIER DE X (>0 ICI)
+C NFBS   : NO DE FICHIER DE Y (>0 ICI)
+C BBS    : UNE PAGE DE Y DE DIMENSION LPBS
+C RES, BS,BST : TABLEAUX AUXILIAIRES
+C N      : NBRE DE PAGES DE B EN MEMOIRE CENTRALE
+C IAPGBE,NOPGBE: ADRESSES DANS M ET NOS DE CES PAGES
+C PROGRAMMEUR  : P. VAN INGELANDT    LILLE I   919222
+C **********************************************************************
+      INTEGER ADRA(*),IAPGBE(*),NOPGBE(*),NB3(*)
+      INTEGER NB3E(*)
+      DIMENSION A(NSMA,*),RES(NDSM,*),BS(NDSM,*),M(*),BBS(*),BST(*)
+      NINIT=0
+      JPAG=1
+      IGRAND=0
+C      JPAS=1      OPTIM
+      NOT=(NHYP-1)*NSMA+1
+C
+C  A NON SYMETRIQUE    NCODSA=-1
+C
+C N1 ET N2 : NOS DE LA PREMIERE ET DERNIERE LIGNE DE LA PAGE DE BS
+C             EN M.C. (=NOPBS)
+      N1=1
+      N2=NB3(2)
+      NOPBS=1
+C NO1 ET NO2 : NOS DES PREMIERE/ ET DERNIERE LIGNES TRAITEES EN M.C.
+    1 NO1=1
+      NO2=NSMA
+      IF(NCODSA.EQ.0) GOTO 15
+      DO 4 I=1,NHYP
+      NO=1
+      IF(IGRAND.EQ.1) NO=NOT
+      DO 6 L=1,NDSM
+      DO 6 K=1,NSMA
+    6 BS(L,K)=0.
+        DO 5 J=1,NHYP
+          IF(IGRAND) 7,7,8
+    7     MO=ADRA((J-1)*NHYP+I)
+          GOTO 9
+    8     MO=ADRA((NHYP-J)*NHYP+I)
+    9     IF(MO.EQ.0)GOTO 10
+            IAP=MO/LPAGE +1
+            CALL LECDIR(NFA,IAP,A)
+           CALL INTM1R(M,NBLOCE,NB3E,N,NOPGBE,IAPGBE,LPBB,NFBE,NEBE,
+     +                 IGRAND,NO,JPAG,NSMA,NDSM,NINIT,RES,M)
+              CALL MAXB1R(BS,A,RES,NSMA,NDSM)
+   10    IF(IGRAND) 11,11,12
+   11    NO=NO + NSMA
+         GOTO 5
+   12    NO=NO-NSMA
+    5 CONTINUE
+C
+C SAUVEGARDE DE BS   SUR NFBS
+   13 N11=MAX(NO1,N1)
+      N22=MIN(NO2,N2)
+         IB1=(N11-NO1)*NDSM +1
+        IB=(N11-NB3(NOPBS)-1)*NDSM+1
+          LTR=(N22-N11+1)*NDSM
+          CALL TRTATA(BST(IB1),BBS(IB),LTR)
+        IF(NO2 .LE.N2) GOTO 14
+        CALL ECRDIR(NFBS,NEB+ NOPBS,BBS)
+        NOPBS=NOPBS+1
+        N1=NB3(NOPBS)+1
+        N2=NB3(NOPBS+1)
+         GOTO 13
+   14 NO1=NO1 +NSMA
+      NO2=NO2 +NSMA
+      IF(I.EQ.NHYP-1) NO2=NB3(NBLOCS+1)
+      IGRAND=1-IGRAND
+      JPAG=NBLOCE+1-JPAG
+    4 CONTINUE
+C
+C SAUVEGARDE DE LA DERNIERE PAGE DE LA S.D.S.  B
+        CALL ECRDIR(NFBS,NEB+ NOPBS,BBS)
+      RETURN
+C
+C   A SYMETRIQUE        NCODSA=0
+C
+   15 II=0
+      DO16 I=1,NHYP
+       II=II+I
+        DO17 L=1,NDSM
+        DO 17 K=1,NSMA
+   17    BS(L,K)=0.
+        IAP=ADRA(II)/LPAGE + 1
+         CALL LECDIR(NFA,IAP,A)
+         CALL INTM1R(M,NBLOCE,NB3E,N,NOPGBE,IAPGBE,LPBB,NFBE,NEBE,
+     +               IGRAND,NO1,JPAG,NSMA,NDSM,NINIT,RES,M)
+         DO 18 I1=1,NSMA
+          S=A(I1,I1)
+          DO 18 K=1,NDSM
+   18     BS(K,I1)=S*RES(K,I1)
+C
+C SAUVEGARDE DE BS  SUR NFBS
+   19  N11=MAX(NO1,N1)
+       N22=MIN(NO2,N2)
+       IB1=(N11-NO1)*NDSM+1
+       IB=(N11-NB3(NOPBS)-1)*NDSM+1
+       LTR=(N22-N11+1)*NDSM
+         CALL TRTATA(BST(IB1),BBS(IB),LTR)
+         IF(NO2.LE.N2) GOTO 20
+         CALL ECRDIR(NFBS,NEB+NOPBS,BBS)
+       NOPBS=NOPBS+1
+       N1=NB3(NOPBS)+1
+       N2=NB3(NOPBS+1)
+        GOTO 19
+   20 NO1=NO1+NSMA
+      NO2=NO2+NSMA
+      IF(I.EQ. NHYP-1) NO2=NB3(NBLOCS+1)
+   16 CONTINUE
+        CALL ECRDIR(NFBS,NEB+ NOPBS,BBS)
+      END

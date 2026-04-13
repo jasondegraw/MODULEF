@@ -1,0 +1,204 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>10.1 Installation des commandes</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="10.1 Installation des commandes">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html714 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html720 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html722 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html724 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node44.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node44.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node44.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html723 HREF="node45.html"> Mode d'emploi en développement</A>
+<B>Sup.: </B> <A NAME=tex2html721 HREF="node42.html">10 Gestion sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html715 HREF="node43.html"> Avant-propos</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05620000000000000000>10.1 Installation des commandes</A></H1>
+<P>
+<P>
+<P>
+<P> Les commandes de gestion de la bibliothèque Modulef  
+sont livrées avec les sources et
+sont rangées dans le répertoire <tt> $MR/ascii/com.util</tt> <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]">  La variable <b> MR</b> a la même valeur 
+que lors de l'installation)</I></FONT> .<BR> 
+<P> Avant d'utiliser ces commandes, il faut d'abord vous assurer que votre site
+est bien configuré ; mais aussi adapter ces commandes à votre
+machine.
+<P>
+<P> <b> Avertissement :</b>
+ Implicitement, nous supposons dans ce chapitre que le shell utilisé
+est csh.
+Mais il est bien entendu, que tout ce qui est dit ici, fonctionne
+aussi sous d'autres shell 
+(sh ou ksh ...).
+<H2><A NAME=SECTION05621000000000000000>10.1.1 Configuration de votre site</A></H2>
+<P>
+<P>
+<P>
+  <H3><A NAME=SECTION05621100000000000000> Initialisation des variables</A></H3>
+ <A NAME=seca_conf>&#160;</A>
+  Il  faut définir dans 
+  le  fichier  <tt> .cshrc</tt> <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> ou <tt> .profile</tt> sous le shell sh)</I></FONT> 
+  de tout utilisateur de la bibliothèque Modulef les variables 
+suivantes : 
+<DL COMPACT><DT>MM 
+<DD> racine du répertoire où a été installé Modulef,
+<DT>MV 
+<DD> version de Modulef (sta),
+ <DT>MM
+<DD>    le nom de  la machine sur laquelle on travaille
+ <DT>path
+<DD>  le <em> chemin de recherche</em>, il doit être incrémenté des
+ <i> chemins</i> suivants : <BR> <tt> $MR/ascii/com.util -  $MR/$MM/com.util -  $MR/$MM/$MV/bin </tt>.<BR> <BR> 
+<DT>F77
+<DD> commande de compilation des sous-programmes Fortran
+<DT>OPTION_F77
+<DD> option de compilation pour les sous-programmes Fortran
+<DT>CC        
+<DD> commande de compilation des sous-programmes C
+<DT>OPTION_CC 
+<DD> option de compilation pour les sous-programmes C
+<DT>LINK      
+<DD> commande d'édition de liens
+<DT>LINKR     
+<DD> commande d'édition de liens avec relocation de bits
+<DT>STDLIB    
+<DD> bibliothèques à inclure lors de l'édition de lien
+<DT>DEST      
+<DD> option pour rediriger le fichier de sortie lors
+               de l'édition de lien
+<DT>mb
+<DD> le chemin d'accès aux commandes shell 
+<DT>ms
+<DD>  le chemin d'accès aux bibliothèques sources de 
+Modulef.
+<P>
+ </DL>
+<P> Pour initialiser toutes ces variables, vous devez vous inspirer  des variables qui 
+ont été définies, lors de l'installation de Modulef, dans le fichier <BR> $MR/make/Install$MM<BR> 
+<P> Vous pouvez, par exemple déclarer toutes ces variables dans le fichier 
+modulef.csh, ranger ce fichier dans le répertoire $MR/ascii/com.util ;
+ainsi toutes les personnes désirant avoir l'environnement Modulef devront 
+uniquement
+rajouter la ligne suivante :<BR> 
+<tt> source</tt> <i> chemin en dur</i>/<tt> ascii/com.util/modulef.csh</tt> <BR> 
+dans leur fichier .cshrc de leur <i> home directory</i> .
+<P>
+Vous pouvez consulter en annexe  <A HREF="node64.html#apppart4">H</A> un exemple de fichier <tt> modulef.csh</tt>
+<P>
+<P>
+<P>
+  <H3><A NAME=SECTION05621200000000000000> Création du fichier sourcelist et de la commande reponse</A></H3>
+<P>
+    L'existence des ces deux fichiers est indispensable car ils sont  utilisés 
+    par les commandes de gestion de la bibliothèque. 
+<DL COMPACT><DT>sourcelist
+<DD>  permet de
+savoir dans quelle bibliothèque est rangé un fichier. Il  est 
+réactualisé automatiquement,  lorsque des modifications sont effectuées 
+dans la bibliothèque  Modulef
+à l'aide des commandes de gestion décrites dans ce chapitre.  
+<DT>reponse
+<DD> analyse la réponse  à des questions dont la réponse doit être  oui ou  non.
+<P>
+ </DL>
+  Ces deux fichiers sont créés par le Makefile d'installation qui se trouve dans le 
+répertoire $MR/make/Install$MM. Si ces deux fichiers n'ont pas été créés lors de
+l'installation faites : <BR> 
+ <b> B$  cd $MR/make/Install$MM</b><BR> 
+ <b> B$ make gestion</b>
+<P>
+<P>
+<P>
+  <H3><A NAME=SECTION05621300000000000000> Protection des sources de la bibliothèque Modulef</A></H3>
+<P>
+  <A NAME=acces>&#160;</A>
+L'accès <b> en lecture</b> des bibliothèques sources 
+(<tt> batc bihm ... vis3</tt>) et de
+leur contenu est permis à tous. Par contre,
+vous pouvez protéger leur accès en écriture 
+en choisissant l'une des deux propositions suivantes :
+<OL><LI> personne ne possède de droit d'accès en écriture <BR> 
+Cette protection sera réalisée si vous exécutez les commandes suivantes : <BR> 
+<code> B$ cd $ms </code> <BR> 
+<code> B$ chmod -R a-w * </code>
+<LI> toutes les personnes appartenant au même groupe que la bibliothèque
+Modulef auront des droits d'accès en écriture<BR> 
+Cette protection sera réalisée si vous exécutez la commande suivante : <BR> 
+<code> B$ cd $ms </code> <BR> 
+<code> B$ chmod -R gu=rw * </code>
+</OL>
+Le défaut (ou avantage) de la première proposition est que <b> seul </b>
+le propriétaire du 
+compte où se trouve la bibliothèque peut utiliser les commandes de gestion
+permettant
+de <b> modifier</b>, <b> compiler</b> ou <b> détruire</b> un membre de la bibliothèque.<BR> 
+Par contre, avec la deuxième proposition cette restriction disparaît,
+toute personne appartenant au même groupe que Modulef pourra modifier
+la bibliothèque en utilisant <b> ou  non</b> les commandes de gestion
+de la bibliothèque ! <BR>
+<P>
+Votre environnement créé, vous pouvez maintenant adapter les outils
+de gestion à votre machine.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION05622000000000000000> Des commandes adaptées à votre site</A></H2>
+<P>
+Quelques-unes des commandes qui  sont livrées
+ dépendent de la machine utilisée,
+mais aussi de vos choix personnels (éditeur de textes ...).
+Il faut donc adapter les commandes suivantes à votre site : 
+<b> ar_  voir</b>.
+<P>
+<DL COMPACT><DT>voir :
+<DD> Cette commande permet de visualiser les fichiers sources.
+Dans cette commande, vous devez initialiser
+la variable EDITOR.
+<P>
+<DT>ar_ :
+<DD>   <b> ar_</b> est une commande d'archivage améliorée.<BR> 
+Pour l'adapter à votre site, il vous suffit d'enlever la commande <b> ranlib</b>
+si celle-ci n'est pas définie sur votre machine (par exemple Silicon 
+Graphics).
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html714 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html720 HREF="node42.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html722 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html724 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node44.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node44.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node44.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html723 HREF="node45.html"> Mode d'emploi en développement</A>
+<B>Sup.: </B> <A NAME=tex2html721 HREF="node42.html">10 Gestion sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html715 HREF="node43.html"> Avant-propos</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

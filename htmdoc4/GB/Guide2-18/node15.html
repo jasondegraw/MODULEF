@@ -1,0 +1,488 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.1 Utilization</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.1 Utilization">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html600 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html606 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html608 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html610 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html611 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html609 HREF="node16.html">1.2 Programming</A>
+<B>Up: </B> <A NAME=tex2html607 HREF="node14.html">1 Free format</A>
+<B> Prev: </B> <A NAME=tex2html601 HREF="node14.html">1 Free format</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04110000000000000000>1.1 Utilization</A></H1>
+
+<A NAME=816>&#160;</A>
+<P>
+<P>
+<P>
+In the simplest case, the data format is analogous to that of 
+a &quot;list directed read&quot; in Fortran 77<FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> This type of read is obtained by replacing the format by a star, as in:
+<P>
+READ (UNIT,<b>*</b>) ...)</I></FONT>:  
+it corresponds to a string of <em> constants</em> separated by one or several blanks.
+Each constant must be wholly contained within a record and is situated between columns
+1 and 72 inclusively. In addition, the MODULEF free format offers a large number of supplementary
+possibilities:
+<P>
+  <UL><LI> insert <em> comments</em> in the data,
+    <LI> replace a data item by an arithmetic <em> expression</em>,
+    <LI> use <em> variables</em>,
+    <LI> call <em> commands</em>.
+  </UL>
+<P>
+The following sections describes the above notions.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04111000000000000000>1.1.1 Constants</A></H2>
+<P>
+<A NAME=part2libconst>&#160;</A>
+<P>
+<P>
+<P>
+The format of the constants are very similar to that of Fortran.
+Consequently, only a few examples are given below. Depending on the case,
+the user must enter:
+<P>
+<DL COMPACT><DT>an integer:
+<DD>    <BR> 
+      36       -123
+<P>
+<DT>a single precision real:
+<DD>    <BR> 
+      12       12.      12.0     0.012E3
+<P>
+<DT>a double precision real:
+<DD>    <BR> 
+      12       12.      12.0     0.012D3
+<P>
+<DT>a complex:
+<DD>    <BR> 
+A complex number is read like two consecutive single precision real numbers.
+For example, the complex number <b>3.5 + 7.9 i</b> is obtained by reading the
+two real numbers:<BR> 
+3.5      7.9
+<P>
+<DT>a logical:
+<DD>    <BR> 
+TRUE     T        YES      Y<BR> 
+FALSE    F        NO       N<BR>
+<P>
+It is possible to add a point at the beginning or at the end:<BR>
+<P>
+.TRUE.   .T       FALSE.
+<P>
+<DT>a character string:
+<DD>    <BR> 
+One of the formats of a character string is the same as in Fortran:
+the string is delimited by apostrophes;
+any apostrophe contained within the string is represented by two consecutive
+apostrophes:    <BR>
+<P>
+'EXAMPLE OF A STRING'             'IT''S EASY'
+<P>
+The other form corresponds to not delimiting the string by apostrophes, on 
+condition that the string does not contain any  
+<code> </code> (blanc),
+<code>'</code>,
+<code>$</code>,
+<code>--</code> or
+<code>//</code> characters, 
+and does not start by a
+<code>!</code> or
+<code>%</code> character:<BR>
+<P>
+EXAMPLE3
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04112000000000000000>1.1.2 Comments</A></H2>
+<P>
+<P>
+<P>
+Comments are ignored by the program, however, they promote understanding by the human reader.
+In its most usual form, a comment begins with two consecutive dashes and ends with an end-of-line:
+<P>
+<blockquote> 3        <b>--</b> NUMBER OF CURVED LINES   <BR> 
+0.5      <b>--</b> RADIUS OF THE CIRCLE   
+</blockquote>
+<P>
+The other format is older but remains compatible with the previous one.
+It is less accommodating, especially when commenting a line already containing comments.
+In this format, each comment is delimited on the left by a dollar character ($) and on the
+right by a dollar character or an end-of-line:
+<P>
+<blockquote> 1 2 3 $FIRST COMMENT$ 4 5 6 $SECOND COMMENT$ 7     <BR>
+<P>
+1 2 3 4 5 6 7 $COMMENT AT THE END OF A LINE
+</blockquote>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04113000000000000000>1.1.3 Expressions</A></H2>
+<P>
+<A NAME=part2libexp>&#160;</A>
+<P>
+<P>
+<P>
+Instead of the classical constant
+(section <A HREF="node15.html#part2libconst">1.1.1</A>),
+the user can input a numerical or character expression:
+<P>
+<UL><LI>   
+If the data is <b> numeric</b>, all classical operators are admissible
+(+ - <b>*</b> / <b>**</b>).  The known Fortran functions are:
+ABS,
+ACOS,
+ASIN,
+ATAN,
+ATAN2,
+COS,
+EXP,
+INT,
+LOG,
+LOG10,
+MOD,
+ NINT,
+SIGN,
+SIN,
+SQRT,
+TAN.
+Lastly, the constant,
+PI, returns an approximate value of <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img7.gif">.  
+No matter what the the type of operand is, the computation is done using 
+double precision (for example, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif"> is evaluated as <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif">, and
+the result, <b>0.5D0</b>, is converted to the variable type.
+<P>
+Blanks and  &quot;carriage-returns&quot; are  forbidden, except in expression between parentheses.
+<P>
+For example:
+<P>
+<blockquote> 3.85*1.42     ( 1 / 3 )     SQRT(3)/2     PI/2  <BR>
+<P>
+<b>--</b> THE 4 VALUES READ ARE : 5.46700 0.333333 0.866025 1.57080   
+</blockquote>
+<P>
+<LI>  
+With regard to  <b> character strings</b>, only the concatenation operator, //, is admissible.
+It is used when a string is  split over several lines. 
+The total length of the string is nevertheless limited to
+256 characters. For example:
+<P>
+<blockquote> A//B
+<P>
+'DAY '//
+<P>
+'AND NIGHT'  <BR>
+<P>
+<b>--</b> THE 2 STRINGS READ ARE : 'AB'   'DAY AND NIGHT'
+</blockquote></UL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04114000000000000000>1.1.4 Variables</A></H2>
+<P>
+<A NAME=part2libvar>&#160;</A>
+<P>
+<P>
+<P>
+It is possible to assign a value to a variable and then to use the same variable in an expression.
+<P>
+The syntax is as follows:    <BR>
+<P>
+!<b>&lt;</b>variable<b>&gt;</b>=<b>&lt;</b>expression<b>&gt;</b>  <BR>
+<P>
+where:
+<P>
+<DL COMPACT><DT>!
+<DD> is an exclamation mark,
+preceding most commands   
+(section <A HREF="node15.html#part2libcom">1.1.5</A>).
+<P>
+<DT><b>&lt;</b>variable<b>&gt;</b>
+<DD>  is the variable name. It may contain 
+letters, numbers, underscore characters 
+(_) and points (.),  but may not start with a number.
+It is truncated to 12 characters if it exceeds this length.
+It may not be a predefined name:
+function name 
+(section <A HREF="node15.html#part2libexp">1.1.3</A>), 
+constant name (section <A HREF="node15.html#part2libexp">1.1.3</A>), or command
+name (section <A HREF="node15.html#part2libcom">1.1.5</A>).
+Lastly, if the host computer employs upper- and lower-case letters, they are 
+differentiated.
+<P>
+<DT>=
+<DD> is the assignment symbol.
+<P>
+<DT><b>&lt;</b>expression<b>&gt;</b>
+<DD> is an expression
+(section <A HREF="node15.html#part2libexp">1.1.3</A>).
+<P>
+ </DL>
+<P>
+<P>
+<P>
+All variables are converted to double precision.
+<P>
+Some commands are directly linked to using variables, namely
+<b> !DUMP</b>  and <b> <b>&lt;</b>variable<b>&gt;</b>=?</b> 
+(section <A HREF="node15.html#part2libcom">1.1.5</A>).
+For example:
+<P>
+<blockquote> !R=1          <BR> 
+!ALPHA=PI/3 <BR> 
+R*COS(ALPHA) <BR>
+<P>
+<b>--</b> THE VALUE READ IS : 0.5
+</blockquote>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04115000000000000000>1.1.5 Commands</A></H2>
+<P>
+<A NAME=part2libcom>&#160;</A>
+<P>
+<P>
+<P>
+Before entering the data, we can initiate a command.
+Most commands begin with an exclamation mark (!).
+Certain older  commands, beginning with a percentage character
+(%), have been conserved for compatibility.
+<P>
+<DL COMPACT><DT>!ADRESSAGE
+<DD> 
+prints a message each time a dynamic array is allocated.
+<P>
+<b> !NOADRESSAGE</b> suppresses this effect.
+<P>
+<DT>!BAVARDAGE <b>&lt;</b>expression<b>&gt;</b>
+<DD>  
+modifies the MODULEF print parameter (from 0 to 10: the higher this value, the more output obtained).
+<P>
+<DT>!DEBUGING,
+<DD> (normally not used!)
+<P>
+<DT>!DUMP
+<DD> prints the name and value of each variable.
+<P>
+<DT>!ECHO
+<DD>  prints each line read.
+<P>
+<b> !NOECHO</b> suppresses this effect.
+<P>
+<DT>!ECRIRE <b>&lt;</b>file<b>&gt;</b>
+<DD>
+(or <b> !IMPRIMANTE <b>&lt;</b>file<b>&gt;</b></b>) writes all output to  a file.
+If <b>&lt;</b>file<b>&gt;</b> is the character <b>*</b>,
+the write is directed to the initial printer.
+If <b>&lt;</b>file<b>&gt;</b> is the name of a file which exists already, it will be deleted.
+<P>
+<DT>!IDEM
+<DD>     
+do not modify the value of the variable to read.
+If the calling program has previously assigned a value by default, this value will be conserved.
+<P>
+<DT>!IMPRIMANTE <b>&lt;</b>file<b>&gt;</b>
+<DD>
+: see <b> !ECRIRE</b>.
+<P>
+<DT>!LIRE <b>&lt;</b>file<b>&gt;</b>
+<DD> reads input from a file. 
+If <b>&lt;</b>file<b>&gt;</b> is the character <b>*</b>,
+the read is done from the initial input device.
+A read file can itself contain 
+<b> !LIRE</b> commands. The command
+<b> !RETOUR</b> or an end-of-file returns to the previous file.
+<P>
+<DT>!NOADRESSAGE
+<DD>
+: see <b> !ADRESSAGE</b>.
+<P>
+<DT>!NOECHO
+<DD>
+: see <b> !ECHO</b>.
+<P>
+<DT>!NOSOUFFLEUR
+<DD>
+: see <b> !SOUFFLEUR</b>.
+<P>
+<DT>!NOTRACE
+<DD>
+: see <b> !TRACE</b>.
+<P>
+<DT>!RETOUR
+<DD>
+: see <b> !LIRE</b>.
+<P>
+<DT>!SOUFFLEUR
+<DD>  print, before each read, the type of data requested.
+<P>
+<b> !NOSOUFFLEUR</b> suppress this effect.
+<P>
+<DT>!TERMINAL <b>&lt;</b>expression<b>&gt;</b>
+<DD> 
+change the type of MODULEF terminal
+(hardly ever used):
+0 batch,
+1 alphanumerics terminal,
+2 graphics terminal.
+<P>
+<DT>!TRACE <b>&lt;</b>file<b>&gt;</b>
+<DD>
+recopy onto  file all that is typed on the initial input device.
+<P>
+<b> !NOTRACE</b> suppress this effect.
+<P>
+<DT>!TRACEBACK
+<DD> print the name of every file open
+(in free format or other).
+<P>
+<DT>!<b>&lt;</b>variable<b>&gt;</b>=<b>&lt;</b>expression<b>&gt;</b>
+<DD>
+evaluate an expression and assign the result to a variable
+(section <A HREF="node15.html#part2libvar">1.1.4</A>).
+<P>
+<DT>!<b>&lt;</b>variable<b>&gt;</b>=?
+<DD>
+request the value of a variable from the user.
+<P>
+<DT>!!<b>&lt;</b>system command<b>&gt;</b>
+<DD> 
+initiate a host system command.
+If the command contains one or several blanks, it must be delimited by apostrophes.
+For example, in Unix, 
+ <b> !!ls</b> or <b> !!'ls -lg'</b> prints the contents of a directory.
+<P>
+ </DL>
+<P>
+The old commands, starting with the character, %, have been conserved so that all the 
+existing data sets  remains usable. In fact, it suffices to type only the 
+beginning of these commands, until there are a sufficient amount of characters
+to avoid any ambiguity
+(for example: <b> %R</b>). In the listing below, the arrow (<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+ ) indicates the name of the new equivalent  command, if it
+exists.
+<P>
+<DL COMPACT><DT>%ADRESSAGE <b>n</b> 
+<DD>
+: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img11.gif"> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !ADRESSAGE</b> ;
+<b>n = 0</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !NOADRESSAGE</b>.
+<P>
+<DT>%BAVARDAGE <b>n</b>
+<DD>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !BAVARDAGE n</b>.
+<P>
+<DT>%ECHO <b>n</b>
+<DD>
+: <b>n = 1</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !ECHO</b> ;
+<b>n = 0</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !NOECHO</b>.
+<P>
+<DT>%IMPRIMANTE <b>n</b>
+<DD>
+: <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img12.gif"> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !ECRIRE <b>&lt;</b>file<b>&gt;</b></b>,
+where <b>&lt;</b>file<b>&gt;</b> is the name of the file with logical number n ;
+<b>n &lt; 0</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !ECRIRE <b>*</b></b>.
+<P>
+<DT>%LECTEUR <b>n</b>
+<DD>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !LIRE <b>&lt;</b>file<b>&gt;</b></b>, where <b>&lt;</b>file<b>&gt;</b>
+is the name of the file with logical number n.
+In all cases,
+<b> %LECTEUR</b> is usable with a  file which is already open
+(and reads therefore at the end of the last data read),
+whereas  <b> !LIRE</b> is not.
+<P>
+<DT>%OUVRIR <b>n</b>
+<DD>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !LIRE <b>&lt;</b>file<b>&gt;</b></b>, where <b>&lt;</b>file<b>&gt;</b>
+is the name of the file with logical number n.
+<P>
+<DT>%RETOUR
+<DD>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !RETOUR</b>.
+<P>
+<DT>%SAUVER <b>n</b>
+<DD>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !TRACE <b>&lt;</b>file<b>&gt;</b></b>, where <b>&lt;</b>file<b>&gt;</b>
+is the name of the file with logical number n.
+<P>
+<DT>%SOUFFLEUR <b>n</b>
+<DD>
+: <b>n = 1</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !SOUFFLEUR</b> ;
+<b>n = 0</b> <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !NOSOUFFLEUR</b>.
+<P>
+<DT>%TERMINAL <b>n</b>
+<DD>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif">
+  <b> !TERMINAL <b>n</b></b>.
+<P>
+<DT>%?
+<DD>
+: outputs the type of data requested
+(see also <b> %SOUFFLEUR</b>).
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html600 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html606 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html608 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html610 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html611 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html609 HREF="node16.html">1.2 Programming</A>
+<B>Up: </B> <A NAME=tex2html607 HREF="node14.html">1 Free format</A>
+<B> Prev: </B> <A NAME=tex2html601 HREF="node14.html">1 Free format</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Pascale Pate, INRIA, mars 91
+# acces : modifier les droits d'acces d'un repertoire 
+#         ou d'un fichier
+#         prend deux arguments : 
+#              + ou - : augmente ou diminue les droits d'acces
+#              nom complet du fichier ou du repertoire
+
+# Vous avez decide de proteger en ecriture tout les sources de Modulef
+case $1 in
+   +) chmod 755 $2 ;;
+   -) chmod 555 $2 ;;
+esac
+exit 0
+
+# Toutes les personnes appartenant au meme groupe que Modulef
+# peuvent modifier les sources :
+# dans ce cas il est inutile d'utiliser chmod car la commande
+# ne sera prise en compte que la commande est lancee par le 
+# possesseur du compte Modulef
+exit 0

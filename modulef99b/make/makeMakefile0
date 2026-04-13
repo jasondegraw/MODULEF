@@ -1,0 +1,57 @@
+#!/bin/sh
+# $1:  nom du directory a compiler (batc - utsd -...)
+# $2:  ou est le makefile dependant de la machine ($dir/Install$MM)
+# $3:  le repertoire d'instal ($dir=$MR/make)
+# $4:  repertoire ou sont les sources ($ms)
+# $5:  nom du fichier Makefile a creer
+# $6:  nombre maximum de prcedure a compiler par Makefile (220)
+# $7:  type du makefile a creer 
+#        - makeMakefile    : on n'accepte pas %.o%.f
+#        - makeMakefile.bb : on accepte   %.o%.f
+#   cree le Makefile  pour la lib $1
+dir=$3
+ms=$4
+lib=$1
+typemake=$7
+
+
+if [ -d  $ms/$lib ] ; then
+   cd $ms/$lib
+   \ls *.[fc] > /tmp/source.$$
+   NBSUBFC=`wc -w /tmp/source.$$ |awk '{printf"%s",$1}' `
+   if [  $NBSUBFC -le $6 ]
+   then 
+#    cas normal
+# on cree 1 fichier Makefile dans la bibliotheque
+      echo "# Nombre_de_fichiers_.fc : $NBSUBFC" > $5
+      echo "# Valeur_de_MAXSUB  : $6" >> $5
+      $dir/$typemake $1 $2 $3 $4 /tmp/source.$$ >> $5
+   else 
+# on cree plusieurs fichiers Makefile dans la bibliotheque
+      split -$6 /tmp/source.$$ /tmp/mke0.$$:
+      \rm -f /tmp/mke0.$$:
+      echo "# Nombre_de_fichiers_.fc : $NBSUBFC" > $5
+      echo "# Valeur_de MAXSUB  : $6" >> $5
+      echo "$1:" >> $5
+      for i in /tmp/mke0.$$:*
+      do 
+        ext=`echo $i | awk -F: '{printf"%s",$2}'`
+        $dir/$typemake $1 $2 $3 $4 $i > $5.$ext
+        echo '		  $(MAKE) -i -f $(ms)/$@/Makefile.'$ext '\' >> $5
+        echo '         CompileDir=$(dir)/Install$(MM)/$@ \
+        sourceDir=$(ms)/$@ \
+        output=$(dir)/Install$(MM)/output_compil \
+        ListErr=$(dir)/Install$(MM)/erreur_compil \
+        CC="$(CC)" CIFLAGS="$(CIFLAGS)" CCFLAGS="$(CCFLAGS)" \
+        F77="$(F77)" F77FLAGS="$(F77FLAGS)" \
+        AR="$(AR)" ARFLAGS="$(ARFLAGS)" \
+        RANLIB="$(RANLIB)" \
+        LIB="$(MR)/$(MM)/$(MV)/lib/lib$@.a" '  >> $5 
+      done
+     fi
+     \rm -f /tmp/source.$$ /tmp/mke0.$$.*
+else
+   (echo " le directory $4/$1 n'existe pas " 1>&2)
+   (echo " -------------------------------- " 1>&2)
+   exit 1
+fi

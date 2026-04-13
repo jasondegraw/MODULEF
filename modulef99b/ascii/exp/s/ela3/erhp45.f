@@ -1,0 +1,346 @@
+      SUBROUTINE ERHP45(NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,
+     +X,Y,Z,VOLUME,LVOLUM,LCPT,AE)
+C **************************************************
+C             SOUS PROGRAMME ERHP45
+C **************************************************
+C   BUT:CALCUL DE LA MATRICE ELEMENTAIRE DE RAIDEUR
+C       DE L'ELEMENT TRIAHP45 ELASTIQUE
+C **************************************************
+C   PARAMETRES D'ENTREE :
+C   --------------------
+C NOCAL:NO APPEL DU SP
+C NOTEL:OPTION DE TRAITEMENT DE L'ELEMENT :
+C        NOTEL(1) > 0  : MATERIAU ISOTROPE
+C        NOTEL(1) < 0  : MATERIAU ANISOTROPE
+C NMMAST:NOMBRE DE MOTS DE LA MATRICE
+C NTYTA:CODE DE VARIABLE(REELLE OU DOUBLE PRECISION)
+C NINDI:NOMBRE D INDICE DU TABLEAU DE SORTIE
+C NSTOC:CODE DE SYMETRIE POUR LE TABLEAU DE SORTIE
+C X,Y,Z:TABLEAUX DES ABCISSES ,ORDONNEES ET COTES DES
+C       SOMMETS DU TETRAEDRE
+C VOLUME:MATRICE DE L'ELASTICITE SI NOTEL(1)<0
+C        VOLUME(1)=MODULE D'YOUNG
+C        VOLUME(2)=COEFFICIENT DE POISSON   SI NOTEL(1)>0
+C LVOLUM:NBRE DE MOTS DU TABLEAU VOLUME
+C  LCPT:COMPTEUR DES ELEMENTS FINIS (POUR NOCAL=2)
+C **************************************************
+C    PARAMETRES RESULTATS :
+C    ---------------------
+C    AE:TABLEAU DE SORTIE OU EST STOCKEE LA PARTIE
+C       TRIANGULAIRE INFERIEURE DE LA MATRICE ELEMENTAIRE
+C       DE RAIDEUR DE HAUT EN BAS ET DE GAUCHE A DROITE
+C **************************************************
+C    PROGRAMMEUR : X.DESROCHES  LAN189 PARIS SEPTEMBRE 81
+C **************************************************
+C
+      DOUBLE PRECISION AE,VOLUME,YOUNG,YOUN1,E,COEF,U,V,W,POISON,
+     +CO2,BB,T,C,TB,AINV,B,BB1,AA,BL,GS,KXX,KYY,KZZ,KXY,KXZ,KYZ,A,
+     +KYX,KZY,KZX,VAL
+      DIMENSION X(*),Y(*),Z(*),VOLUME( *),E(6,6),NOTEL(*),AE(   *)
+     +,XX(5),YY(5),ZZ(5),XD(4),YD(4),ZD(4),KXX(6),KYY(6),KZZ(6),
+     +KXY(6),KXZ(6),KYZ(6),BL(9,91),GS(91),GN(13,13),BB1(13,12),IP(75),
+     +AA(2850),B(30,45),TB(45,30),C(45,30),AINV(465),A(465)
+      DIMENSION SENS(4),AAA(3),BBB(3),CCC(3),COEF(13,3,10),
+     +U(10),V(10),CO2(91,3,3),BB(13,12),T(6,3,3)
+      DIMENSION KYX(6),KZX(6),KZY(6)
+      DIMENSION VAL(10,8)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/THELA0/IV,IS,IL,IQ,XX,YY,ZZ,
+     +XD,YD,ZD,DELTA,D1,D2,D3,D4,SENS,AAA,BBB,
+     +CCC,I,VAL,NW(814)
+      COMMON/CMHP45/C,AINV
+      DATA IP/1,4,7,10,13,16,19,22,25,28,67,70,73,
+     +        2,5,8,11,14,17,20,23,26,29,68,71,74,
+     +        3,6,9,12,15,18,21,24,27,30,69,72,75,
+     +        31,34,37,40,43,46,49,52,55,58,61,64,
+     +        32,35,38,41,44,47,50,53,56,59,62,65,
+     +        33,36,39,42,45,48,51,54,57,60,63,66/
+  101 FORMAT('0ERREUR TETRHP45:NOTEL=0 AU LIEU DE # 0'/)
+C
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST=1035*NBREMO
+      NSTOC=1
+C
+      IF(NOCAL-1) 1,1,2
+    1 NINDI=1
+      LVOLUM=21*NBREMO
+      RETURN
+C
+C   CALCUL DE LA RIGIDITE ELEMENTAIRE
+C
+    2  IF(IV) 3,3,4
+C
+C   CALCUL DU SENS DES FACES,DU JACOBIEN DELTA,DES AIRES DES FACES
+C
+    3 CALL SGNTET(X,Y,Z,XX,YY,ZZ,XD,YD,ZD,SENS)
+      DELTA=-(XX(1)*XD(2)+XX(2)*XD(3)+XX(3)*XD(1))
+      D1=SQRT(XD(1)*XD(1)+YD(1)*YD(1)+ZD(1)*ZD(1))
+      D2=SQRT(XD(2)*XD(2)+YD(2)*YD(2)+ZD(2)*ZD(2))
+      D3=SQRT(XD(3)*XD(3)+YD(3)*YD(3)+ZD(3)*ZD(3))
+      D4=SQRT(XD(4)*XD(4)+YD(4)*YD(4)+ZD(4)*ZD(4))
+      AAA(1)=-XD(2)
+      AAA(2)=-YD(2)
+      AAA(3)=-ZD(2)
+      BBB(1)=-XD(3)
+      BBB(2)=-YD(3)
+      BBB(3)=-ZD(3)
+      CCC(1)=-XD(1)
+      CCC(2)=-YD(1)
+      CCC(3)=-ZD(1)
+      IV=1
+    4 IF(LCPT.GE.2) GOTO5
+C
+C   CALCUL DES INTEGRALES SUR LE TETRAEDRE UNITE
+C   DES PRODUITS DES DERIVEES DES FCTS DE BASE
+C    ( TABLEAU CO2 STOCKE SYMETRIQUE)
+C
+      CALL INITCO(COEF)
+      DO 6 J=1,13
+      DO 7 I=1,J
+      NJD=3
+      IAD=J*(J-1)/2+I
+      DO 8 ID=1,3
+      IF(I.EQ.J) NJD=ID
+      DO 9 JD=1,NJD
+      DO 10 K=1,10
+      U(K)=COEF(I,ID,K)
+      V(K)=COEF(J,JD,K)
+   10 CONTINUE
+      CALL CAL3D(U,V,W)
+      CO2(IAD,ID,JD)=W
+    9 CONTINUE
+    8 CONTINUE
+      IF(I.NE.J) GOTO7
+      CO2(IAD,1,2)=CO2(IAD,2,1)
+      CO2(IAD,1,3)=CO2(IAD,3,1)
+      CO2(IAD,2,3)=CO2(IAD,3,2)
+    7 CONTINUE
+    6 CONTINUE
+C
+C   CALCUL DU TABLEAU BB (13,12) CONTENANT LES INTEGRALES MIXTES
+C
+      CALL INITBB(BB)
+C
+C   CALCUL DE LA MATRICE D'ELASTICITE
+C
+    5 IF(NOTEL(1)) 11,100,12
+  100 WRITE (IMPRIM,101)
+      STOP
+C
+C     CAS ISOTROPE
+C
+   12 YOUNG  = VOLUME(1)
+      POISON = VOLUME(2)
+      YOUNG=YOUNG*(1.D0-POISON)/(1.D0+POISON)/(1.D0-2.D0*POISON)
+      YOUN1=YOUNG*(1.D0-2.D0*POISON)/(1.D0-POISON)
+           DO 22 I=1,3
+           E(I,I) = YOUNG
+           I1 = I+3
+           E(I1,I1) = YOUN1
+           I2 = I1-1
+                DO 23 J=1,I2
+                E(J,I1) = 0.D0
+   23           CONTINUE
+   22      CONTINUE
+      YOUN1 = YOUNG * POISON / (1.D0-POISON)
+      E(1,2) = YOUN1
+      E(1,3) = YOUN1
+      E(2,3) = YOUN1
+            DO 16 J=2,6
+                 DO 17 I=1,J
+                 E(J,I) = E(I,J)
+   17            CONTINUE
+   16       CONTINUE
+      GOTO 20
+C
+C     SI ANISOTROPE VOL EST DEJA LA MATRICE D ELASTICITE
+C     IL SUFFIT DE REALISER LA SYMETRIE
+C
+   11 L=0
+            DO 14 J=1,6
+                 DO 15 I=1,J
+                 L=L+1
+                 E(I,J)=VOLUME(L)
+                 E(J,I)=VOLUME(L)
+   15            CONTINUE
+   14       CONTINUE
+C
+C  INITIALISATION DU TABLEAU T(6,3,3)
+C
+   20 CALL INITTT(E,AAA,BBB,CCC,T)
+      DO 99 I=1,6
+      KXX(I)=0.
+      DO 24 J=1,3
+   24 KXX(I)=KXX(I)+T(I,1,J)*AAA(J)
+      KYY(I)=0.
+      DO 25 J=1,3
+   25 KYY(I)=KYY(I)+T(I,2,J)*BBB(J)
+      KZZ(I)=0.
+      DO 26 J=1,3
+   26 KZZ(I)=KZZ(I)+T(I,3,J)*CCC(J)
+      KXY(I)=0.
+      DO 27 J=1,3
+   27 KXY(I)=KXY(I)+T(I,2,J)*AAA(J)
+      KXZ(I)=0.
+      DO 28 J=1,3
+   28 KXZ(I)=KXZ(I)+T(I,3,J)*AAA(J)
+      KYZ(I)=0.
+      DO 29 J=1,3
+   29 KYZ(I)=KYZ(I)+T(I,3,J)*BBB(J)
+      KYX(I)=0
+      DO 57 J=1,3
+   57 KYX(I)=KYX(I)+T(I,1,J)*BBB(J)
+      KZX(I)=0
+      DO 58 J=1,3
+   58 KZX(I)=KZX(I)+T(I,1,J)*CCC(J)
+      KZY(I)=0
+      DO 59 J=1,3
+   59 KZY(I)=KZY(I)+T(I,2,J)*CCC(J)
+   99 CONTINUE
+C
+C    CALCUL DES 6 BLOCS TRG SUP DE LA MATRICE ELEMENTAIRE
+C    DES DEPLACEMENTS,LES 3 1-ERS ETANT DIAGONAUX
+C
+      DO 30 I=1,6
+      DO 31 J=1,91
+      BL(I,J)=CO2(J,1,1)*KXX(I)+CO2(J,2,2)*KYY(I)+CO2(J,3,3)*
+     +KZZ(I)+KXY(I)*CO2(J,1,2)+KYX(I)*CO2(J,2,1)
+     ++KXZ(I)*CO2(J,1,3)+KZX(I)*CO2(J,3,1)
+     ++KYZ(I)*CO2(J,2,3)+KZY(I)*CO2(J,3,2)
+      BL(I,J)=BL(I,J)/ABS(DELTA)
+   31 CONTINUE
+   30 CONTINUE
+C
+C   CALCUL DE LA TRANSPOSEE DES 3 BLOCS TRG INF
+C
+      DO 80 I=7,9
+      DO 81 J=1,91
+      BL(I,J)=CO2(J,1,1)*KXX(I-3)+CO2(J,2,2)*KYY(I-3)+CO2(J,3,3)*
+     +KZZ(I-3)+KYX(I-3)*CO2(J,1,2)+KXY(I-3)*CO2(J,2,1)
+     ++KZX(I-3)*CO2(J,1,3)+KXZ(I-3)*CO2(J,3,1)
+     ++KZY(I-3)*CO2(J,2,3)+KYZ(I-3)*CO2(J,3,2)
+      BL(I,J)=BL(I,J)/ABS(DELTA)
+   81 CONTINUE
+   80 CONTINUE
+C
+C   CALCUL DES 3 BLOCS IDENTIQUES CONSTITUANT
+C    LA MATRICE DES INTEGRALES MIXTES
+C
+       DO 41 J=1,3
+       DO 42 I=1,13
+   42  BB1(I,J)=-BB(I,J)*SENS(1)*D1
+   41  CONTINUE
+       DO 43 J=4,6
+       DO 44 I=1,13
+   44  BB1(I,J)=-BB(I,J)*SENS(2)*D2
+   43  CONTINUE
+       DO 45 J=7,9
+       DO 46 I=1,13
+   46  BB1(I,J)=-BB(I,J)*SENS(3)*D3
+   45  CONTINUE
+       DO 47 J=10,12
+       DO 48 I=1,13
+   48  BB1(I,J)=-BB(I,J)*SENS(4)*D4
+   47  CONTINUE
+      DO 60 I=1,2850
+   60 AA(I)=0.D0
+C
+C   CONSTRUCTION DE LA MATRICE TOTALE PERMUTEE
+C    IP : PERMUTATION DE COMPOSANTES A NOEUDS
+C         LES D.L. ELIMINES EN PREMIER
+C
+C      INSERTION DES 6 BLOCS TRG SUP DANS AA
+C
+        DO 34 I=1,91
+   34   GS(I)=BL(1,I)
+        CALL ADBLOC(1,13,13,0,0,IP,GS,GN,AA,0)
+        DO 35 I=1,91
+   35   GS(I)=BL(2,I)
+        CALL ADBLOC(1,13,13,13,13,IP,GS,GN,AA,0)
+        DO 36 I=1,91
+   36   GS(I)=BL(3,I)
+        CALL ADBLOC(1,13,13,26,26,IP,GS,GN,AA,0)
+        DO 37 I=1,91
+   37   GS(I)=BL(4,I)
+        CALL ADBLOC(1,13,13,0,13,IP,GS,GN,AA,0)
+        DO 38 I=1,91
+   38   GS(I)=BL(5,I)
+        CALL ADBLOC(1,13,13,0,26,IP,GS,GN,AA,0)
+        DO 39 I=1,91
+   39   GS(I)=BL(6,I)
+        CALL ADBLOC(1,13,13,13,26,IP,GS,GN,AA,0)
+C
+C    INSERTION DES 3 BLOCS TRG INF DANS AA
+C
+       DO 82 I=1,91
+   82  GS(I)=BL(7,I)
+       CALL ADBLOC(1,13,13,0,13,IP,GS,GN,AA,1)
+       DO 83 I=1,91
+   83  GS(I)=BL(8,I)
+       CALL ADBLOC(1,13,13,0,26,IP,GS,GN,AA,1)
+       DO 84 I=1,91
+   84  GS(I)=BL(9,I)
+       CALL ADBLOC(1,13,13,13,26,IP,GS,GN,AA,1)
+C
+C    INSERTION DES 3 BLOCS IDENTIQUES BB1 DANS AA
+C
+        CALL ADBLOC(-1,13,12,0,39,IP,GS,BB1,AA,0)
+        CALL ADBLOC(-1,13,12,13,51,IP,GS,BB1,AA,0)
+        CALL ADBLOC(-1,13,12,26,63,IP,GS,BB1,AA,0)
+C
+C   CALCUL DE L'INVERSE DE A
+C
+        NN=30
+        NL=465
+        DO 50 I=1,465
+   50   A(I)=AA(I)
+        CALL CROLOC(A,NL,NN)
+        CALL INVCRO(A,AINV,NL,NN)
+C
+C   STOCKAGE DE B
+C
+        DO 51 I=1,45
+        I1=(29+I)*(30+I)/2+1
+        I2=I1+29
+        DO 52 J=I1,I2
+        II=J-I1+1
+   52   B(II,I)=AA(J)
+   51   CONTINUE
+C
+C    CALCUL DE TB*AINV*B
+C
+        DO 111 I=1,1035
+  111   AE(I)=0.D0
+        I1=45
+        I2=30
+        CALL TABA0D(I1,I2,B,AINV,AE)
+C
+C    CALCUL DE AE = TB*AINV*B - C
+C
+         DO 53 I=1,9
+         II=I+36
+         DO 54 J=1,II
+         I1=II*(II-1)/2+J
+         I2=(II+29)*(II+30)/2+J+30
+         AE(I1)=AE(I1)-AA(I2)
+   54    CONTINUE
+   53    CONTINUE
+C
+C    CALCUL DE LA TRANSPOSEE DE B
+C
+         DO 55 I=1,30
+         DO 56 J=1,45
+   56    TB(J,I)=B(I,J)
+   55    CONTINUE
+C
+C    CALCUL DE TB*AINV
+C
+         I=45
+         J=30
+         K=465
+         CALL BASYMD(I,J,K,TB,AINV,C)
+C
+         END

@@ -1,0 +1,465 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Aides à l'implémentation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Aides à l'implémentation">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1711 HREF="node96.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1717 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1719 HREF="node98.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1721 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1722 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node97.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node97.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node97.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1720 HREF="node98.html">7.9 Inclassables</A>
+<B>Sup.: </B> <A NAME=tex2html1718 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1712 HREF="node96.html">7.7 Tris et dichotomies</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05780000000000000000> Aides à l'implémentation</A></H1>
+<P>
+ Un certain nombre de subroutines ont été écrites pour aider à une implémentation
+rapide des drivers :
+<P>
+<PRE>      SUBROUTINE GETUNF(UNIT, NAME, EXTEND)
+      INTEGER UNIT
+      CHARACTER NAME*(*)
+      CHARACTER EXTEND*4
+</PRE>
+<P>
+ Retourne dans UNIT une<A NAME=3176>&#160;</A> unité logique libre pour faire un OPEN.
+ Si le nom NAME existe déjà, on trouvera dans EXTEND une
+extension à faire à NAME, sinon EXTEND = '    '. NAME doit avoir moins de 64 caractères.
+<P>
+<PRE>      SUBROUTINE RCHARS(TXT, STRING, L)
+      CHARACTER*(*) STRING, TXT
+      INTEGER L
+</PRE>
+<P>
+ Imprime la chaîne TXT concaténée à STRING(1:L) puis<A NAME=3177>&#160;</A> édite STRING :  <P>
+<P>
+ in:    TXT*(*), STRING(1:L) (L<b>&gt;</b> 0)    <P> 
+<P>
+ out:      L   et     STRING(1:L)  <P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE RINTG(TXT, VAL, VMIN, VMAX)
+      CHARACTER*(*) TXT
+      INTEGER VAL, VMIN, VMAX
+</PRE>
+<P>
+ Imprime la chaîne TXT et lit VAL compris entre<A NAME=3178>&#160;</A> VMIN et VMAX :  <P>
+<P>
+ in:      TXT*(*), VMIN, VMAX   <P>
+<P>
+ out:      VAL     <P>
+<P>
+<P>
+<PRE>      SUBROUTINE RREAL(TXT, VAL, VMIN, VMAX)
+      REAL VAL, VMIN, VMAX
+      CHARACTER*(*) TXT
+</PRE>
+<P>
+ Imprime la chaîne TXT et lit  VAL compris entre<A NAME=3179>&#160;</A> VMIN et VMAX  : <P>
+<P>
+ in:      TXT*(*), VMIN, VMAX   <P>
+<P>
+ out:     VAL    <P>
+<P>
+<P>
+<PRE>      SUBROUTINE WCHARI(I, TXT)
+      INTEGER I
+      CHARACTER*(*) TXT
+</PRE>
+<P>
+ Imprime I puis la<A NAME=3180>&#160;</A> chaîne TXT. <P>
+<P>
+<P>
+<PRE>      SUBROUTINE WCHARS(TXT)
+      CHARACTER*(*) TXT
+</PRE>
+<P>
+ Imprime la<A NAME=3181>&#160;</A> chaîne TXT. <P>
+<P>
+<PRE>      INTEGER FUNCTION LONGG(STRING)
+      CHARACTER *(*) STRING
+</PRE>
+<P>
+ Supprime les blancs de<A NAME=3182>&#160;</A> gauche et de droite et cadre la chaîne à gauche. <P>
+<P>
+ in:      STRING la chaîne à traiter <P>
+<P>
+ out:     STRING la chaîne cadrée à gauche et sans blancs au bout à droite  et <P>
+<P>
+    LONGG  le nombre de caractères de STRING après traitement   <P>
+<P>
+<P>
+<PRE>      SUBROUTINE ENCOD(VAL,EPPS,TXT,LTXT)
+      REAL VAL
+      REAL EPPS
+      CHARACTER*(*) TXT
+      INTEGER LTXT
+</PRE>
+<P>
+ in:    VAL   valeur à coder  et <P>
+<P>
+<P>
+    EPPS  epsilon relatif pour savoir si<A NAME=3183>&#160;</A> VAL est entier ou réel    <P>
+<P>
+ out:   TXT  le codage de VAL en caractères  et
+    LTXT le  nombre de caractères de TXT. <P>
+<P>
+<P>
+<PRE>      REAL FUNCTION DECOD(STRING)
+      CHARACTER*(*) STRING
+</PRE>
+<P>
+ in:   STRING la chaîne à décoder   <P>
+<P>
+ out:  DECODE la valeur de la chaîne <P>
+<P>
+<P>
+<PRE>      SUBROUTINE PPAUSE
+</PRE>
+<P>
+ Simulation d'une<A NAME=3184>&#160;</A> pause. <P>
+<P>
+<P>
+<PRE>      INTEGER FUNCTION ZCENTR(CARAC, X, Y, TAILLE, DRWLIN)
+      CHARACTER*1 CARAC
+      REAL X, Y, TAILLE
+      EXTERNAL DRWLIN
+</PRE>
+<P>
+ Tracé d'un caractère centré générique.
+ Elle s'adresse à ceux dont le<A NAME=3185>&#160;</A> terminal ne sait pas tracer un caractère centré.
+ Cette fonction peut être utilisée dans un driver F3D ou dans un programme utilisateur. <P>
+<P>
+<P>
+ Trace en X, Y le caractère CARAC  de taille TAILLE   <P>
+<P>
+    X, Y position du texte en cm.  <P>
+<P>
+    TAILLE taille des caractères en cm.  <P>
+<P>
+    DRWLIN fonction qui trace un trait entre deux points dont les coordonnées sont en cm.
+         DRWLIN(X1, Y1, X2, Y2)  <P>
+<P>
+    CARAC = caractère à tracer. On reconnaît les caractères suivants comme centrés
+       <PRE>           . + * x X o O 0 ~ ^ |
+</PRE>
+<P>
+ Elle renvoie 1 si elle a pu tracer le caractère. 
+ Elle renvoie 0 si elle n'a pas pu le tracer.  <P> 
+<P>
+<P>
+<PRE>      SUBROUTINE ZCOLOR(ROUGE, VERT, BLEU, NBCOLO)
+      INTEGER NBCOLO
+      REAL ROUGE(0:NBCOLO-1), VERT(0:NBCOLO-1), BLEU(0:NBCOLO-1)
+</PRE>
+<P>
+ Elle permet aux<A NAME=3186>&#160;</A> personnes fatiguées d'initialiser une table de couleurs.
+ Attention la couleur 0 est le noir..... 
+ Les personnes dynamiques pourront faire mieux pour leur terminal particulier.
+ Cette fonction peut être utilisée dans un driver F3D ou dans un programme utilisateur. <P>
+<P>
+<P>
+ en entrée:    NBCOLO le nombre de couleurs   <P>
+<P>
+ en sortie:   ROUGE, VERT, BLEU la table de couleurs  (les couleurs sont 0...1)
+<P>
+<P>
+<PRE>      SUBROUTINE SPINTC(HHMIN,HHMAX,NNCDEB,NNCFIN)
+      REAL HHMIN,HHMAX
+      INTEGER NNCDEB,NNCFIN
+</PRE>
+<P>
+ Elle fait 'tourner' la table des couleurs entre les<A NAME=3187>&#160;</A> teintes HHMIN et HHMAX
+       ( HHMIN ET HHMAX =  0...1 ).
+  La partie de la table des couleurs qui est modifiée est comprise entre les
+  indices NNCDEB et NNCFIN.  <P>
+<P>
+<PRE>      INTEGER FUNCTION ZFNDTC(RC, VC, BC, R, V, B, NBCOLO)
+      REAL RC, VC, BC
+      INTEGER NBCOLO
+      REAL R(0:NBCOLO-1), V(0:NBCOLO-1), B(0:NBCOLO-1)
+</PRE>
+<P>
+ Subroutine générique de<A NAME=3188>&#160;</A> recherche de la couleur la plus proche dans la table de couleurs.
+ Elle peut servir de modèle.
+ Cette fonction peut être utilisée dans un driver F3D ou dans un programme utilisateur.
+ Elle renvoie l'index, dans la table de couleurs, de la couleur la plus proche de RC, VC, BC.  <P>
+<P>
+     R, V, B Table de couleurs   <P>
+<P>
+     NBCOLO nombre de couleurs dans la table   <P>
+<P>
+     Toutes les couleurs sont entre 0. et 1.
+<P>
+<P>
+<PRE>       SUBROUTINE ZGNUM(T1, T2, T3, IT1, IT2, IT3, STRING, ZGTXYC, 
+                        MOUSE, N)
+       CHARACTER*(*) STRING
+       REAL T1(*), T2(*), T3(*)
+       INTEGER IT1(*), IT2(*), IT3(*)
+       INTEGER N
+       EXTERNAL ZGTXYC
+</PRE>
+<P>
+ GETNUM générique. Elle permet aux<A NAME=3189>&#160;</A> personnes fatiguées d'avoir la fonction facilement.
+ Les personnes dynamiques pourront faire mieux pour leur terminal particulier.
+ Cette fonction peut être utilisée dans un driver F3D ou dans un programme utilisateur.   <P>
+<P>
+ En entrée:       <P>
+<P>
+   T1(1) l'abscisse de début du texte à imprimer en cm.   <P>
+<P>
+   T2(1) l'ordonnée de début du texte à imprimer en cm.   <P>
+<P>
+   STRING(1:IT1(1)) le texte à imprimer    <P>
+<P>
+   IT1(1) le nombre de caractères du texte à imprimer   <P>
+<P>
+   IT2(1) le type du nombre à entrer (0 entier, 1 réel, 2 booléen)   <P>
+<P>
+   IT2(2) la contrainte  avec:  
+      0,  pas de contrainte  ou
+      1, contraintes min et max sur les nombres   <P>
+<P>
+      Les contraintes se trouvent dans:    <P>
+<P>
+         IT3(1) = min, IT3(2) = max pour les nombres entiers   <P>
+<P>
+         T3(1) = min, T3(2) = max pour les nombres réels  <P>
+<P>
+  La subroutine ZGTXYC doit avoir la forme : <P>
+<P>
+<PRE> 
+      SUBROUTINE ZGTXYC(X, Y, C, MOUSE, N)
+      REAL X, Y  { EN C.M. }
+      INTEGER N
+      CHARACTER*1 C,MOUSE(N)
+</PRE>
+<P>
+ En sortie,  suivant le type:  <P>
+<P>
+   IT3(3) le  nombre entier ou booléen (0=true, 1=false)  <P>
+<P>
+   T3(3) le nombre réel  <P>
+<P>
+ Si l'utilisateur tape (rc) on ne modifie pas les variables en sortie. <P>
+<P>
+<P>
+<P>
+<PRE>       SUBROUTINE ZGTEXT(T1, T2, T3, IT1, IT2, IT3, STRING, ZGTXYC, 
+                         MOUSE, N)
+       CHARACTER*(*) STRING
+       REAL T1(*), T2(*), T3(*)
+       INTEGER IT1(*), IT2(*), IT3(*)
+       INTEGER N
+       CHARACTER*1 MOUSE(N)
+       EXTERNAL ZGTXYC
+</PRE>
+<P>
+ GETEXT générique. Elle permet aux<A NAME=3190>&#160;</A> personnes fatiguées d'avoir la fonction facilement.
+ Les personnes dynamiques pourront faire mieux pour leur terminal particulier.
+ Cette fonction peut être utilisée dans un driver F3D ou dans un programme utilisateur. <P>
+<P>
+ En entrée <P>
+<P>
+   T1(1) l'abscisse de début du texte à imprimer en cm.   <P>
+<P>
+   T2(1) l'ordonnée de début du texte à imprimer en cm. <P>
+<P>
+   STRING(1:IT1(1))  le texte non éditable à imprimer  <P>
+<P>
+   IT1(1) le nombre de caractères du texte non éditable à imprimer  <P>
+<P>
+   IT2(1) le nombre de caractères maximum  à entrer <P>
+<P>
+   IT3(1) le nombre de caractères du texte éditable initial   <P>
+<P>
+   STRING(IT1(1)+1:IT1(1)+IT3(1)) le texte éditable initial   <P>
+<P>
+   la subroutine ZGTXYC doit avoir la forme  :
+<PRE>      SUBROUTINE ZGTXYC(X, Y, C, MOUSE, N)
+      REAL X, Y
+      INTEGER N
+      CHARACTER*1 C,MOUSE(N)
+</PRE>
+<P>
+ En sortie   <P>
+<P>
+   T3(1), T3(2) l'abscisse et l'ordonnée de la fin du texte entré <P>
+<P>
+   IT3(1) le nombre de caractères entrés   <P>
+<P>
+   STRING(IT1(1)+1:IT1(1)+IT3(1)) le texte entré   <P>
+<P>
+<P>
+<PRE>       SUBROUTINE ZSTROK(T1, T2, T3, IT1, IT2, ZGTXYC, MOUSE, N)
+       INTEGER IT1(*), IT2(*)
+       REAL T1(*), T2(*), T3(*)
+       INTEGER N
+       CHARACTER*1 MOUSE(N)
+       EXTERNAL ZGTXYC
+</PRE>
+<P>
+ STROKE générique.  Elle permet aux<A NAME=3191>&#160;</A> personnes fatiguées d'avoir la fonction facilement.
+ Les personnes dynamiques pourront faire mieux pour leur terminal particulier.
+ Cette fonction peut être utilisée dans un driver F3D ou dans un programme utilisateur. <P>
+<P>
+ En entrée <P>
+<P>
+   IT1(1) le  nombre maximum de points à rentrer  <P>
+<P>
+   IT1(2) la contrainte  avec    <P>
+<P>
+   IT1(2) = 0  pas de contraintes    <P>
+<P>
+   IT1(2) = 1 deux points successifs de la courbe entrée sont
+                    séparés au minimum  par T3(1) cm. et au maximum  par T3(2) cm. <P>
+<P>
+   la subroutine ZGTXYC doit avoir la forme : <P>
+<P>
+<PRE>     SUBROUTINE  ZGTXYC(X, Y, C, MOUSE, N)
+     REAL X, Y  EN C.M.
+     INTEGER N
+     CHARACTER*1 C,MOUSE(N)
+</PRE>
+<P>
+ En sortie <P>
+<P>
+   IT2(1)  le nombre de points effectivement rentrés   <P>
+<P>
+   T1 le  tableau des x en cm.  <P>
+<P>
+   T2 le  tableau des y en cm.  <P>
+<P>
+<P>
+<PRE>      SUBROUTINE ZTXT(TXT, N, X, Y, SENS, CTX, CTY, TAILLE, DRAWTX)
+      CHARACTER*(*) TXT
+      INTEGER N
+      REAL X, Y, SENS, CTX, CTY, TAILLE
+      EXTERNAL DRAWTX
+</PRE>
+<P>
+ Tracé d'un texte générique par <b> hardware</b>.  Elle s'adresse à ceux dont le<A NAME=3193>&#160;</A> terminal ne sait pas tracer un
+ texte obliquement ou qui ne sait pas décentrer un texte. <b> Attention</b>, les caractères
+ restent verticaux, ce qui rend le texte quasiment illisible pour certains angles.....
+ Cette fonction peut être utilisée dans un driver F3D ou dans un programme utilisateur. <P>
+ Trace en X, Y le texte TXT de N caractères de taille TAILLE de sens de tracé SENS 
+avec le centrage CTX, CTY. <P> 
+<P>
+     X, Y  la position du texte en cm.  <P>
+<P>
+     SENS  la direction de tracé en fraction de PI/2  <P>
+<P>
+     TAILLE la  taille des caractères en cm.   <P>
+<P>
+     CTX, CTY le centrage      <P>
+<P>
+     DRAWTX est une subroutine qui trace un caractère de taille TAILLE à une position donnée (en cm.). Elle
+doit être de la forme:  <P>
+<P>
+<PRE>      SUBROUTINE DRAWTX(CARAC, X, Y)  
+      CHARACTER*1 CARAC
+      REAL X, Y
+</PRE>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE ZSFTXT(TXT, N, X, Y, SENS, CTX, CTY, TAILLE)
+      CHARACTER*(*) TXT
+      INTEGER N
+      REAL X, Y, SENS, CTX, CTY, TAILLE
+</PRE>
+<P>
+ Tracé d'un texte générique par <b> software</b>. 
+ Elle s'adresse à ceux dont le<A NAME=3196>&#160;</A> terminal ne sait pas tracer un
+ texte obliquement ou qui ne sait pas décentrer un texte. 
+ Cette fonction peut être utilisée dans un driver F3D ou dans un programme utilisateur. <P>
+ Trace en X, Y le texte TXT de N caractères de taille TAILLE de sens de tracé SENS 
+avec le centrage CTX, CTY. <P> 
+<P>
+     X, Y  la position du texte en cm.  <P>
+<P>
+     SENS  la direction de tracé en fraction de PI/2  <P>
+<P>
+     TAILLE la  taille des caractères en cm.   <P>
+<P>
+     CTX, CTY le centrage      <P>
+<P>
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE ZIVRVB(RIN,VIN,BIN,ROUT,VOUT,BOUT)
+      REAL RIN,VIN,BIN,ROUT,VOUT,BOUT
+</PRE>
+<P>
+ Calcule la couleur<A NAME=3197>&#160;</A> inverse de RIN, VIN, BIN  (Rouge, Vert, Bleu) et la sort dans ROUT, VOUT, BOUT.
+ La couleur inverse est celle qui a le plus grand contraste par rapport à la couleur donnée.
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE ZIVHSL(HIN,SIN,LIN,HOUT,SOUT,LOUT)
+      REAL HIN,SIN,LIN,HOUT,SOUT,LOUT
+</PRE>
+<P>
+ Calcule la couleur<A NAME=3198>&#160;</A> inverse de HIN, SIN, LIN  (Hue, Saturation, Light) et la sort dans HOUT, SOUT, LOUT.
+ La couleur inverse est celle qui a le plus 
+grand contraste par rapport à la couleur donnée.
+<P>
+<P>
+<P>
+<PRE>      SUBROUTINE ZIVCOL(COLIN,COLOUT)
+      INTEGER COLIN,COLOUT
+</PRE>
+<P>
+ Calcule la couleur<A NAME=3199>&#160;</A> inverse de la couleur de numéro COLIN et sort son numéro COLOUT.
+<P>
+<PRE>      LOGICAL FUNCTION ZLINTM(R,V,B,NBCOLO)
+      INTEGER NBCOLO
+      REAL R(0:NBCOLO-1),V(0:NBCOLO-1),B(0:NBCOLO-1)
+</PRE>
+<P>
+ Renvoie TRUE<A NAME=3200>&#160;</A> si le terminal est linéaire (pour les couleurs).
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1711 HREF="node96.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1717 HREF="node89.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1719 HREF="node98.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1721 HREF="node1.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1722 HREF="node107.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide6-18/node97.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node97.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node97.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1720 HREF="node98.html">7.9 Inclassables</A>
+<B>Sup.: </B> <A NAME=tex2html1718 HREF="node89.html">7 Programmes internes</A>
+<B> Préc.: </B> <A NAME=tex2html1712 HREF="node96.html">7.7 Tris et dichotomies</A>
+<B><A HREF="node107.html"
+	>Index</A></B>
+<B><A HREF="node1.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

@@ -1,0 +1,150 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3 Introduction</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3 Introduction">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html370 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html376 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html378 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html380 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node14.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node14.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node14.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html379 HREF="node15.html"> Résolution d'un problème par MODULEF</A>
+<B>Sup.: </B> <A NAME=tex2html377 HREF="node13.html">Partie II: Comment utiliser MODULEF?  (exemples </A>
+<B> Préc.: </B> <A NAME=tex2html371 HREF="node13.html">Partie II: Comment utiliser MODULEF?  (exemples </A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04100000000000000000>3 Introduction</A></H1>
+<P>
+<P>
+<P>
+<BR><HR><P>
+<P>
+MODULEF est une bibliothèque de programmes qui permettent de résoudre par la méthode des éléments finis 
+une grande variété de problèmes: équations de la chaleur, problèmes d'élasticité, mécanique des
+fluides, etc. 
+Il s'agit ici de montrer comment faire pour résoudre de tels problèmes en utilisant
+MODULEF. Tout d'abord, on va donner un rapide rappel sur la méthode des éléments finis et la façon 
+de l'implémenter en utilisant MODULEF. Ensuite, quelques exemples tests seront décrits dans le but de
+familiariser l'utilisateur avec les différents modules présents dans le code MODULEF. 
+Le but de ces tests est triple:
+<UL><LI> tester les principaux modules et bibliothèques du code  et leur implémentation,
+  <LI> indiquer les différentes étapes à suivre pour résoudre un problème, et
+  <LI> permettre une bonne introduction à  MODULEF à travers des exemples simples traités en entier. 
+</UL>
+<P>
+Les tests sont répartis en deux groupes:                                          
+<OL><LI> le premier concerne des tests résolus de manière conversationnelle,
+        par utilisation de différents préprocesseurs ou via le préprocesseur général <b> TOUTXX</b>.
+  <LI> le second comprend des tests batch, résolus en utilisant une suite de programmes 
+         FORTRAN contenus dans la bibliothèque <b> TEST</b>.
+</OL>
+<P>
+Le premier exemple sera montré en détails en indiquant, pas à pas, comment créer les fichiers de données,
+quels sont les modules à utiliser pour effectuer les calculs et obtenir les sorties graphiques. Les exemples
+suivants seront décrits plus rapidement.
+<P>
+Les tests et les fichiers de données correspondants sont rangés dans deux bibliothèques:
+<UL><LI> La bibliothèque <b> TEST</b> qui contient les programmes FORTRAN des tests 4, 5 et
+        6 de type batch.
+  <LI> La bibliothèque <b> TESD</b> qui contient les fichiers formatés des tests 1 à 6.
+<P>
+        Ces fichiers sont:
+<P>
+        <OL><LI> des fichiers de données  dont le nom commence par <b> D</b>.
+        <LI> des fichiers de solution dont le nom commence par <b> S</b>.
+        </OL>
+<P>
+        Le nom de ces fichiers a la forme <b> DnZZZZ.D</b> ou <b> SnZZZZ.D</b>, avec:
+        <DL COMPACT><DT>D
+<DD>  la lettre commune à tous les fichiers de données,
+        <DT>S
+<DD>  la lettre commune à tous les fichiers de solutions,
+        <DT>n
+<DD>  le numéro du test, et
+        <DT>ZZZZ
+<DD> les 4  caractères indiquant la(les) structure(s) de données utilisée(s) par le calcul.
+<P>
+ </DL>
+<P>
+        Ainsi,
+        <DL COMPACT><DT>D2NOPO.d
+<DD> contient les données du programme créant une structure de données <b> NOPO</b> pour le
+                test 2, 
+        <DT>D1COMA.d
+<DD> contient les données pour le programme créant les structures de données  <b> MAIL</b> et
+                <b> COOR</b> du test 1,
+        <DT>D3FOMI.d
+<DD> contient les données de l'étape construisant les structures <b> FORC</b> et <b> MILI</b> du
+                test 3, et
+        <DT>S2TAES.D
+<DD> contient la structure <b> TAE</b> (contraintes) utile au test 2.
+<P>
+ </DL></UL>
+<P>
+Les structures de données de sortie (S.D.S.) construites par les différents tests ont pour nom  <b> TnZZZZ</b>, 
+avec 
+<DL COMPACT><DT>T
+<DD> la lettre associée à la structure,
+<DT>n
+<DD> le numéro du test, et
+<DT>ZZZZ
+<DD> le type de la structure créée (4 caractères).
+<P>
+ </DL>
+On peut examiner le contenu de ces structures en utilisant le préprocesseur <b> IMAGXX</b>, 
+en indiquant le nom du fichier à lire; le résultat apparaît à l'écran ou est déversé dans un fichier
+éditable. <BR>
+<P>
+Le code MODULEF comprend un grand nombre de modules, chacun dédié à telle ou telle étape 
+du calcul. Par suite, il peut être intéressant  de pouvoir connaître les relations entre 
+modules, bibliothèques, préprocesseurs,  etc.. La procédure à employer pour obtenir ces
+informations est donnée en appendice <A HREF="node57.html#apppart2b">C</A>.
+<P>
+Le fichier <b> TEST.HELP</b> de la bibliothèque <b> TESD</b> contient des informations pratiques sur l'exécution des 
+tests.
+<P>
+En premier lieu, nous allons donner quelques rappels sur la méthode des éléments finis et sur la façon
+de l'implémenter en utilisant MODULEF.
+<P>
+<P>
+<P>
+<P>
+<P>
+<BR> <HR>
+<UL> 
+<LI> <A NAME=tex2html381 HREF="node15.html#SECTION04110000000000000000"> Résolution d'un problème par MODULEF</A>
+</UL>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html370 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html376 HREF="node13.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html378 HREF="node15.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html380 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node14.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node14.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node14.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html379 HREF="node15.html"> Résolution d'un problème par MODULEF</A>
+<B>Sup.: </B> <A NAME=tex2html377 HREF="node13.html">Partie II: Comment utiliser MODULEF?  (exemples </A>
+<B> Préc.: </B> <A NAME=tex2html371 HREF="node13.html">Partie II: Comment utiliser MODULEF?  (exemples </A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

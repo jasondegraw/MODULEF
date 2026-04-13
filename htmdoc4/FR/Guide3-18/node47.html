@@ -1,0 +1,138 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>3.2.2 Appel du module COLIB2</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="3.2.2 Appel du module COLIB2">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1434 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1440 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1442 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1444 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1445 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1443 HREF="node48.html"> Appel des modules dérivés</A>
+<B>Sup.: </B> <A NAME=tex2html1441 HREF="node45.html"> Méthode de blocs</A>
+<B> Préc.: </B> <A NAME=tex2html1435 HREF="node46.html"> Description rapide de la méthode</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00622000000000000000>3.2.2 Appel du module COLIB2</A></H2>
+<P>
+Le préprocesseur <b> COLIXX</b><A NAME=3827>&#160;</A> (cf. plus bas et voir également les versions simplifiées 
+et le module <b> COLIBR</b>) permet l'appel conversationnel du module dans le cas où
+le nombre<A NAME=3829>&#160;</A> de données à fournir est peu important. Dans le cas général, il parait plus simple d'appeler
+directement le module en écrivant un programme principal comme suit: <P>
+<P>
+<P>
+<P>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> déclarer le tableau entier NARET(5,NA) avec NA le nombre d'arêtes grossières
+<LI> déclarer le tableau entier NTGRO(11,NBGRO) avec NBGRO le nombre d'éléments grossiers
+<LI> déclarer le tableau entier NTRS(NBS) avec NBS le nombre de sommets grossiers
+<LI> déclarer le tableau entier NTFR(6,NBFR) avec NBFR le nombre de faces grossières ayant un numéro de
+référence non nul (si NBFR = 0, on déclarera NTFR comme NTFR(6,1))
+<LI> déclarer le tableau réel XYZ(3,NBS) avec NBS le nombre de sommets grossiers
+<LI> déclarer le tableau réel XYZINT(3,LINT) avec LINT le nombre total de points de contrôle
+donnés par l'utilisateur sur les arêtes grossières (si LINT = 0, on 
+déclarera XYZINT comme XYZINT(3,1))
+<LI> appeler INITI 
+</UL>
+<P>
+<P>
+<P>
+appel du module <P>
+<P>
+<P>
+<P>
+CALL COLIB2 (M,NFNOPO,NINOPO,NDIMS,NBS,NA,NBGRO,<BR> 
+.  NBFR,XYZ,NTRS,NARET,XYZINT,NTFR,NTGRO) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPO : le numéro de support de la S.D.S. NOPO et son niveau
+<LI> NDIMS : la dimension de l'espace de sortie, si NDIMS = 2, la cote Z est ignorée (sans contrôle), ceci 
+permet de créer des segments, triangles ou quadrangles dans l'espace R² 
+<LI> NBS : le nombre de sommets du maillage grossier
+<LI> NA :  le nombre d'arêtes du maillage grossier
+<LI> NBGRO : le nombre de blocs (ou éléments) du maillage grossier
+<LI> NBFR : le nombre de faces à décrire en vue de leurs affecter un numéro de référence non nul
+<LI> XYZ(3,.) : les coordonnées des sommets grossiers (XYZ(J,I) est la coordonnée J du sommet I)
+<LI> NARET(5,.) : le tableau des arêtes grossières avec:
+<UL><LI> NARET(1,I) :  le numéro du sommet origine de l'arête I
+<LI> NARET(2,I) :  le numéro de son extrémité
+<LI> NARET(3,I) :  le code de découpage de l'arête: 0 pour une arête droite découpée 
+automatiquement en segments de même longueur; 1 si on donne les points intermédiaires (cf. XYZINT)
+<LI> NARET(4,I) :  le nombre de points de contrôle à créer sur l'arête (extrémités exclues)
+<LI> NARET(5,I) :  la référence de l'arête
+</UL>
+<LI> XYZINT(3,.) : les coordonnées des points de contrôle des arêtes donnés effectivement par
+l'utilisateur. Pour chaque arête I dont NARET(3,I)  = 1, on donne ces valeurs de la façon suivante:
+XYZINT(J,I) est la coordonnée J du point I, où I est le numéro global du point; on compte d'abord les points
+(extrémités exclues) de la première arête ainsi décrite, puis ceux de la deuxième, etc.
+<LI> NTFR(6,.) : le tableau des faces à spécifier avec:
+<UL><LI> NTFR(1,I) : la référence de la face I
+<LI> NTFR(2,I) : son code géométrique (3: triangle, 4: quadrangle)
+<LI> NTFR(3,I) à NTFR(6,I) : la liste de ses sommets (0 pour le sommet '4' d'un triangle)
+</UL>
+<LI> NTGRO(11,.) : le tableau des éléments grossiers avec:
+<UL><LI> NTGRO(1,I) : le type géométrique du bloc I (2: segment, 3: triangle, <BR> 4: quadrangle, 5: tétraèdre,
+6: pentaèdre, 7: hexaèdre)
+<LI> NTGRO(2,I) à NTGRO(9,I) : la liste de ses sommets (0 pour les sommets n'existant pas)
+<LI> NTGRO(10,I) : le type géométrique des éléments finis issus du découpage du bloc (cf. remarque)
+<LI> NTGRO(11,I) : le numéro de sous-domaine du bloc I (donc celui de tous les sous-éléments créés)
+</UL></UL>
+<P>
+<P>
+<P>
+<b> Remarques</b> :   <P>
+<P>
+<UL><LI>  le module vérifiera la positivité des volumes des éléments créés, dans le cas où un ou 
+plusieurs de ceux-ci sont négatifs, cela signifie que soit les points de contrôle des arêtes sont mal
+donnés (à l'envers en particulier), soit que la géométrie du bloc considéré est trop 'tordue'
+<LI>  dans la présente version, on a NTGRO(10,I) = NTGRO(1,I)
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1434 HREF="node46.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1440 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1442 HREF="node48.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1444 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1445 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node47.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node47.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node47.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1443 HREF="node48.html"> Appel des modules dérivés</A>
+<B>Sup.: </B> <A NAME=tex2html1441 HREF="node45.html"> Méthode de blocs</A>
+<B> Préc.: </B> <A NAME=tex2html1435 HREF="node46.html"> Description rapide de la méthode</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

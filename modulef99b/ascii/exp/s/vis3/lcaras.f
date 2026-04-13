@@ -1,0 +1,16 @@
+      SUBROUTINE LCARAS(IIN,ISAUV,STRING,NC,NCHAR)
+C ************************************************************
+C PROGRAMMEUR : A. MARROCCO - INRIA - AVRIL 85
+      CHARACTER*(*) STRING
+      CHARACTER*80 ST
+      READ (IIN, 100,END=200) ST(1:80)
+  100 FORMAT(A80)
+      STRING(1:NC)=ST(1:NC)
+      DO 1 I=1,NC
+      NCHAR=NC-I+1
+       IF(STRING(NCHAR:NCHAR).NE.' ') GOTO 2
+    1 CONTINUE
+    2 CONTINUE
+      IF(ISAUV.NE.0) WRITE (ISAUV,100) ST(1:80)
+  200 CONTINUE
+      END

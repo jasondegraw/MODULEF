@@ -1,0 +1,80 @@
+      SUBROUTINE TAEFL4 (M,XM,NFB,NIB,IAB)
+C ******************************************************************
+C
+C             TAEFL4
+C             ------
+C
+C ******************************************************************
+C
+C     LE SOUS-PROGRAMME TAEFL4 CHERCHE DANS LA SDE B DE NIVEAU NIB
+C     LE TABLEAU CONTENANT OMEGA (NIB=6) OU C (NIB=4) ET LE MET DANS
+C     UN SEUL TABLEAU 4HBBBB CONTENU DANS M A PARTIR DE L ADRESSE
+C     IAB, ET CECI QUELQUE SOIT LE MODE DE STOCKAGE DE LA SD B.
+C
+C     PARAMETRES:
+C     -----------
+C     ENTREE:
+C       M,XM:   NOM DU SUPER TABLEAU
+C       NFB,NIB:NO DE FICHIER ET NO DE NIVEAU DE LA SDE B
+C     SORTIE:
+C       IAB:    ADRESSE DANS M DU TABLEAU 4HBBBB CONTENANT A LA
+C               SORTIE OMEGA (SI NIB=6) OU C (SI NIB=4)
+C
+C ******************************************************************
+C     Y. DEPEURSINGE , EPFL , AVRIL 80 .
+C ..................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),XM(*),NCOMMO(16)
+      COMMON /XALER/ BIDON(3),NOE,INUTIL(9)
+      COMMON /ALB/     NEB,NB0,IAB0,LB0,NB1,IAB1,LB1,
+     +                     NB2,IAB2,LB2,NB3,IAB3,LB3,
+     +                     NB4,IAB4,LB4
+      EQUIVALENCE (NEB,NCOMMO(1))
+C
+      IF (NFB.EQ.-999)     GO TO 1
+C
+C     RECHERCHE DE LA SDE B:
+      CALL SDREST (M,'B   ',NFB,NIB,NCOMMO,16,NCB,IABB)
+      IF (NFB.EQ.0)  GO  TO  5
+C
+C     LECTURE DE B4; IL EST ALORS MIS DANS NB4 DONT LA LONGUEUR EST
+C     AJUSTEE PAR LEB4.
+      CALL LEB4 (M,NFB)
+C
+      GO TO 3
+C
+C     NFB=0: LA SD B NE DOIT PAS ETRE TUEE A LA FIN.
+C     RESERVONS UNE PLACE POUR 4HBBBB:
+    5 IAB=0
+      CALL READRE (2,'BBBB',IAB,LB4,M,NSORTI)
+      DO 4 I=1,LB4
+    4 M(IAB+I-1)=M(IAB4+I-1)
+C
+      RETURN
+C
+C     NFB#0: LA SD B EST TUEE A LA FIN.
+C     LE TABLEAU 4HBBBB EST EXACTEMENT IDENTIQUE AU TAB. NB4:
+    3 IAB=IAB4
+      CALL RENOMM (CHAR4(NB4),'BBBB',IAB4,LB4,M)
+C
+C     TUONS LES AUTRES TABLEAUX DE LA SD B:
+      CALL TUER (CHAR4(NB0),M)
+      CALL TUER (CHAR4(NB2),M)
+      CALL TUER (CHAR4(NB3),M)
+      CALL TUER (CHAR4(NCB),M)
+C
+      RETURN
+C
+C     CAS OU 4HBBBB DOIT ETRE MIS A ZERO:
+C     RESERVONS UN TABLEAU 4HBBBB DANS M:
+    1 IAB=0
+      CALL READRE (2,'BBBB',IAB,NOE,M,NSORTI)
+C
+C     MISE A ZERO DE CE TABLEAU:
+      DO 2 I=1,NOE
+    2 XM(IAB+I-1)=0.
+C
+      RETURN
+C
+C     FIN DE TAEFL4.
+      END

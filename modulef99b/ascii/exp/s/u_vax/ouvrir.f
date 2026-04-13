@@ -1,0 +1,297 @@
+      SUBROUTINE OUVRIR (UNIT, FILE, SPEC, RECL, IOSTAT)
+C ======================================================================
+C
+C BUT :  OUVRIR UN FICHIER   (OPEN)
+C -----  APRES UN APPEL A OUVRIR, TESTER IOSTAT (SINON APPELER OUVRIS)
+C       *** VERSION VAX ***
+C
+C        LES CONVENTIONS SONT CELLES DE LA NORME FORTRAN 77, A PART
+C        L'EXTENSION SUIVANTE : SI SPEC CONTIENT 'OLD' ET 'DIRECT',
+C        ET SI RECL=0, ALORS LE FICHIER EST OUVERT AVEC LA LONGUEUR
+C        D'ENREGISTREMENT DONNEE LORS DE SA CREATION
+C
+C PARAMETRES D'ENTREE :  UNIT : NUMERO D'UNITE DU FICHIER
+C ---------------------  FILE : NOM DU FICHIER. SI FILE=' ',
+C                               OPEN SANS SPECIFIEUR FILE=...
+C                        SPEC : LISTE DE SPECIFIEURS
+C                               (EX: 'OLD,DIRECT,UNFORMATTED')
+C                        RECL : LONGUEUR D'UN ENREGISTREMENT.
+C                               SI RECL=0, OPEN SANS SPECIFIEUR RECL=...
+C
+C PARAMETRES DE SORTIE : IOSTAT : CODE D'ETAT DU SYSTEME
+C ----------------------          D'ENTREES/SORTIES
+C                 (IOSTAT = 0 SI AUCUNE ERREUR N'EST SURVENUE)
+C
+C AUTEUR :   SOCIETE SIMULOG
+C --------   Les Quadrants
+C            3, avenue du Centre
+C            78182  Saint Quentin en Yvelines
+C
+C            tel : (1) 30.64.49.79
+C
+C ======================================= ( PRODUIT SIMULOG ) ==========
+C
+      IMPLICIT INTEGER (A-Z)
+      CHARACTER*(*) FILE, SPEC
+      CHARACTER*1   CAR
+      CHARACTER*11  SP, TSP (4), T1 (10)
+      CHARACTER*80  NOMFIC, KINFO
+      INTEGER T2 (10)
+C
+      DATA T1  /'OLD', 'NEW', 'SCRATCH', 'UNKNOWN', 'SEQUENTIAL',
+     &   'DIRECT', 'FORMATTED', 'UNFORMATTED', 'NULL', 'ZERO'/
+      DATA T2 /1, 1, 1, 1, 2, 2, 3, 3, 4, 4/
+C
+ 1021 FORMAT (1X,'ERROR CODE 21 : DUPLICATE FILE SPECIFICATIONS')
+ 1029 FORMAT (1X,'ERROR CODE 29 : FILE NOT FOUND')
+ 1030 FORMAT (1X,'ERROR CODE 30 : OPEN FAILURE')
+ 1031 FORMAT (1X,'ERROR CODE 31 : MIXED FILE ACCESS MODES')
+ 1032 FORMAT (1X,'ERROR CODE 32 : INVALID LOGICAL UNIT NUMBER')
+ 1033 FORMAT (1X,'ERROR CODE 33 : END FILE ERROR')
+ 1034 FORMAT (1X,'ERROR CODE 34 : UNIT ALREADY OPEN')
+ 1043 FORMAT (1X,'ERROR CODE 43 : FILE NAME SPECIFICATION ERROR')
+ 1051 FORMAT (1X,'ERROR CODE 51 : INCONSISTENT FILE ORGANIZATION')
+C
+ 1000 FORMAT (/' OUVRIR : OUVERTURE DU FICHIER :'/1X,A/
+     &   4(1X,A)/' UNIT =',I12,'   RECL =',I12/)
+ 2000 FORMAT (/' OUVRIR : ERREUR A L''OUVERTURE DU FICHIER :'/1X,A/
+     &   4(1X,A)/' UNIT =',I12,'   RECL =',I12,'   IOSTAT =',I12/)
+ 3000 FORMAT (/' OUVRIR : ERREUR DANS LA LISTE DE SPECIFIEURS : ',A/)
+C
+C 1ERE PHASE : ON MET LES SPECIFIEURS DE SPEC DANS LA TABLE TSP
+C -------------------------------------------------------------
+C
+      DO 10 I = 1, 4
+   10 TSP(I) = ' '
+C
+C BOUCLE SUR LA LISTE DE SPECIFIEURS
+C
+      IF (SPEC .EQ. ' ') GOTO 700
+      ISP = 0
+      SP  = ' '
+      DO 500 ISPEC = 1, LEN (SPEC)
+C
+         CAR = SPEC (ISPEC:ISPEC)
+C
+C SI ON A UN BLANC, ON L'IGNORE
+C
+         IF (CAR .EQ. ' ') GOTO 500
+C
+C SI ON A UN CARACTERE QUI N'EST NI BLANC NI VIRGULE,
+C ON L'EMPILE DANS SP
+C
+         IF (CAR .NE. ',') THEN
+            ISP = ISP + 1
+            IF (ISP .GT. 11) GOTO 900
+            SP (ISP:ISP) = CAR
+            GOTO 500
+         END IF
+C
+C SI ON A UNE VIRGULE, ON CHERCHE SP DANS T1
+C
+         DO 100 I = 1, 10
+            IF (SP .EQ. T1 (I)) THEN
+               IT = I
+               GOTO 110
+            END IF
+  100    CONTINUE
+         GOTO 900
+  110    I = T2 (IT)
+         IF (TSP (I) .NE. ' ') GOTO 900
+         TSP(I) = SP
+         ISP = 0
+         SP  = ' '
+C
+  500 CONTINUE
+C
+C APRES LA BOUCLE, IL FAUT ENCORE CHERCHER SP DANS T1
+C
+      DO 200 I = 1, 10
+         IF (SP .EQ. T1 (I)) THEN
+            IT = I
+            GOTO 210
+         END IF
+  200 CONTINUE
+      GOTO 900
+  210 I = T2 (IT)
+      IF (TSP (I) .NE. ' ') GOTO 900
+      TSP (I) = SP
+C
+C VALEURS PAR DEFAUT
+C
+  700 IF (TSP (1) .EQ. ' ') TSP (1) = 'UNKNOWN'
+      IF (TSP (2) .EQ. ' ') TSP (2) = 'SEQUENTIAL'
+      IF (TSP (3) .EQ. ' ') THEN
+         IF (TSP (2) .EQ. 'SEQUENTIAL') THEN
+            TSP (3) = 'FORMATTED'
+         ELSE
+            TSP (3) = 'UNFORMATTED'
+         END IF
+      END IF
+      IF (TSP (4) .EQ. ' ') TSP (4) = 'NULL'
+C
+C 2EME PHASE : ON OUVRE LE FICHIER EN FONCTION DE LA TABLE TSP
+C ------------------------------------------------------------
+       NOMFIC = FILE
+C
+C IMPRESSION
+C
+      IF (IINFO ('BAVARD') .GT. 6)
+     &   WRITE (IINFO ('I'), 1000) NOMFIC, TSP, UNIT, RECL
+C
+C OUVERTURE AVEC NOMFIC = ' ' ET RECL = 0
+C
+      IF (NOMFIC .EQ. ' ') THEN
+       IF (RECL .EQ. 0) THEN
+C**********************************************************************
+C                                MODIFS  VAX
+C SI LE FICHIER A OUVRIR EST LE FICHIER POBA IL EST
+C OUVERT EN PARTAGEABLE (SHARED)
+C SI ON OUVRE UN FICHIER EN ACCES DIRECT AVEC RECL=0, CE FICHIER EXISTE
+C DEJA FORCEMENT. SUR VAX, IL FAUT PRECISER STATUS = 'OLD'
+C**********************************************************************
+        IF (TSP (2) .EQ. 'DIRECT') TSP (1) = 'OLD'
+C
+        IF (TSP (3) .EQ. 'FORMATTED') THEN
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP (1),
+     &   ACCESS=TSP (2), FORM='FORMATTED', BLANK=TSP (4))
+        ELSE
+         IF ( NOMFIC .NE. KINFO ('POBA') ) THEN
+          OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP (1),
+     &    ACCESS=TSP (2), FORM='UNFORMATTED')
+         ELSE
+          OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP (1),
+     &    ACCESS=TSP (2), FORM='UNFORMATTED', SHARED )
+         END IF
+        END IF
+C
+C OUVERTURE AVEC NOMFIC = ' ' ET RECL /= 0
+C
+       ELSE
+        IF (TSP (3) .EQ. 'FORMATTED') THEN
+C**********************************************************************
+C                                MODIFS  VAX
+C SI LE FICHIER A OUVRIR EST LE FICHIER POBA IL EST
+C OUVERT EN PARTAGEABLE (SHARED)
+C SUR VAX, LE PARAMETRE RECL EST EN MOTS POUR UN FICHIER NON FORMATTE,
+C EN OCTETS POUR UN FICHIER FORMATTE.
+C LA FONCTION IINFO('RECL') A ETE ECRITE POUR UN FICHIER NON FORMATTE,
+C CE QUI FAIT QUE TOUS LES FICHIERS SONT APPELES AVEC RECL EN MOTS
+C ICI, IL FAUT MULTIPLIER RECL PAR 4 POUR TOUS LES FICHIERS FORMATTES
+C CEPENDANT, L'ARGUMENT RECL N'EST PAS MODIFIE PAR OUVRIR
+C**********************************************************************
+         REC4 = RECL * 4
+C
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP (1),
+     &   ACCESS='DIRECT', FORM='FORMATTED', RECL=REC4, BLANK=TSP (4))
+        ELSE
+         IF ( NOMFIC .NE. KINFO ('POBA') ) THEN
+          OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP (1),
+     &    ACCESS='DIRECT', FORM='UNFORMATTED', RECL=RECL)
+         ELSE
+          OPEN (UNIT=UNIT, IOSTAT=IOSTAT, STATUS=TSP (1),
+     &    ACCESS='DIRECT', FORM='UNFORMATTED', RECL=RECL, SHARED )
+         END IF
+        END IF
+       END IF
+C
+C OUVERTURE AVEC NOMFIC /= ' ' ET RECL = 0
+C
+      ELSE
+       IF (RECL .EQ. 0) THEN
+C**********************************************************************
+C                                MODIFS  VAX
+C
+C SI LE FICHIER A OUVRIR EST LE FICHIER POBA IL EST
+C OUVERT EN PARTAGEABLE (SHARED)
+C SI ON OUVRE UN FICHIER EN ACCES DIRECT AVEC RECL=0, CE FICHIER EXISTE
+C DEJA FORCEMENT. SUR VAX, IL FAUT PRECISER STATUS = 'OLD'
+C**********************************************************************
+        IF (TSP (2) .EQ. 'DIRECT') TSP (1) = 'OLD'
+C
+        IF (TSP (3) .EQ. 'FORMATTED') THEN
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=NOMFIC, STATUS=TSP (1),
+     &   ACCESS=TSP (2), FORM='FORMATTED', BLANK=TSP (4))
+        ELSE
+         IF ( NOMFIC .NE. KINFO ('POBA') ) THEN
+          OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=NOMFIC, STATUS=TSP (1),
+     &    ACCESS=TSP (2), FORM='UNFORMATTED')
+         ELSE
+          OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=NOMFIC, STATUS=TSP (1),
+     &    ACCESS=TSP (2), FORM='UNFORMATTED', SHARED)
+         END IF
+        END IF
+C
+C OUVERTURE AVEC NOMFIC /= ' ' ET RECL /= 0
+C
+       ELSE
+        IF (TSP (3) .EQ. 'FORMATTED') THEN
+C**********************************************************************
+C                                MODIFS VAX
+C SI LE FICHIER A OUVRIR EST LE FICHIER POBA IL EST OUVERT EN
+C PARTAGEABLE (SHARED)
+C SUR VAX, LE PARAMETRE RECL EST EN MOTS POUR UN FICHIER NON FORMATTE,
+C EN OCTETS POUR UN FICHIER FORMATTE.
+C LA FONCTION IINFO('RECL') A ETE ECRITE POUR UN FICHIER NON FORMATTE,
+C CE QUI FAIT QUE TOUS LES FICHIERS SONT APPELES AVEC RECL EN MOTS
+C ICI, IL FAUT MULTIPLIER RECL PAR 4 POUR TOUS LES FICHIERS FORMATTES
+C CEPENDANT, L'ARGUMENT RECL N'EST PAS MODIFIE PAR OUVRIR
+C**********************************************************************
+         REC4 = RECL * 4
+C
+         OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=NOMFIC, STATUS=TSP (1),
+     &   ACCESS='DIRECT', FORM='FORMATTED', RECL=REC4, BLANK=TSP (4))
+        ELSE
+         IF ( NOMFIC .NE. KINFO ('POBA') ) THEN
+          OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=NOMFIC, STATUS=TSP (1),
+     &    ACCESS='DIRECT', FORM='UNFORMATTED', RECL=RECL)
+         ELSE
+          OPEN (UNIT=UNIT, IOSTAT=IOSTAT, FILE=NOMFIC, STATUS=TSP (1),
+     &    ACCESS='DIRECT', FORM='UNFORMATTED', RECL=RECL, SHARED )
+         END IF
+        END IF
+       END IF
+      END IF
+C
+C ERREUR A L'OUVERTURE
+C
+      IF (IOSTAT.NE.0 .AND. IINFO('BAVARD').NE.0) THEN
+         WRITE (IINFO ('I'), 2000) NOMFIC, TSP, UNIT, RECL, IOSTAT
+C
+C        SI POSSIBLE, IMPRIMER ICI EN CLAIR LE MESSAGE D'ERREUR
+C        CORRESPONDANT A IOSTAT
+C**********************************************************************
+C                                MODIFS  VAX
+C  IMPRESSION DE MESSAGES D'ERREUR A L'OUVERTURE D'UN FICHIER
+C**********************************************************************
+C
+         IF (IOSTAT .EQ. 21) THEN
+            WRITE (IINFO('IMPRIMANTE'),1021)
+         ELSE IF (IOSTAT .EQ. 29) THEN
+            WRITE (IINFO('IMPRIMANTE'),1029)
+         ELSE IF (IOSTAT .EQ. 30) THEN
+            WRITE (IINFO('IMPRIMANTE'),1030)
+         ELSE IF (IOSTAT .EQ. 31) THEN
+            WRITE (IINFO('IMPRIMANTE'),1031)
+         ELSE IF (IOSTAT .EQ. 32) THEN
+            WRITE (IINFO('IMPRIMANTE'),1032)
+         ELSE IF (IOSTAT .EQ. 33) THEN
+            WRITE (IINFO('IMPRIMANTE'),1033)
+         ELSE IF (IOSTAT .EQ. 34) THEN
+            WRITE (IINFO('IMPRIMANTE'),1034)
+         ELSE IF (IOSTAT .EQ. 43) THEN
+            WRITE (IINFO('IMPRIMANTE'),1043)
+         ELSE IF (IOSTAT .EQ. 51) THEN
+            WRITE (IINFO('IMPRIMANTE'),1051)
+         END IF
+C
+      END IF
+      RETURN
+C
+C ERREUR DANS LES SPECIFIATIONS
+C EVITER CALL ARRET(XX), QUI CREERAIT UN CIRCUIT AVEC LA BIBLI. UTIL
+C
+  900 WRITE (IINFO ('I'),3000) SPEC
+      IOSTAT = -1
+C
+      END

@@ -1,0 +1,230 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Appel des modules dérivés</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Appel des modules dérivés">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1446 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1452 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1454 HREF="node49.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1456 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1457 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node48.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node48.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node48.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1455 HREF="node49.html">3.2.4 Le module COLIBR</A>
+<B>Sup.: </B> <A NAME=tex2html1453 HREF="node45.html"> Méthode de blocs</A>
+<B> Préc.: </B> <A NAME=tex2html1447 HREF="node47.html">3.2.2 Appel du module COLIB2</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00623000000000000000> Appel des modules dérivés</A></H2>
+<P>
+Les modules dérivés sont construits à partir de <b> COLIB2</b> dans le cas où il n'y a qu'un seul bloc de
+type donné, par suite, on trouve 3 modules dérivés: <b> COLIBT</b><A NAME=3846>&#160;</A>, <b> COLIBP</b><A NAME=3848>&#160;</A>
+ et <b> COLIBH</b><A NAME=3850>&#160;</A> correspondant au cas 
+d'un seul tétraèdre, pentaèdre ou hexaèdre. <P>
+<P>
+<P>
+<P>
+Les données sont du même type que ci-dessus mais sont plus simples à fournir car certaines sont
+implicitement connues. <P>
+<P>
+<P>
+<P>
+Deux options permettent d'affecter les numéros de référence: l'une indique que tous ces numéros seront mis
+à 0, l'autre permet d'affecter un numéro distinct à tous les items créés. <P>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION00623100000000000000> COLIBT: cas d'un tétraèdre</A></H3>
+<P>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> déclarer les tableaux entiers IDECAR(6) et NBPARE(6)
+<LI> déclarer les tableaux réels XYZ(3,4) et XYZINT(3,LINT) avec LINT le nombre
+ total de points de contrôle donnés par l'utilisateur sur les 6 arêtes grossières
+<LI> appeler INITI 
+</UL>
+<P>
+<P>
+<P>
+appel du module <P>
+<P>
+<P>
+<P>
+CALL COLIBT (M,NFNOPO,NINOPO,XYZ,IDECAR,NBPARE,XYZINT,<BR> 
+.  IREF,NDSDE) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPO : le numéro de support de la S.D.S. NOPO et son niveau
+<LI> XYZ(3,4) : les coordonnées des 4 sommets grossiers 
+<LI> IDECAR(I) :  le code de découpage de l'arête I : 0 pour une arête droite découpée 
+automatiquement en segments de même longueur; 1 si on donne les points intermédiaires (cf. XYZINT)
+<LI> NBPARE(I) :  le nombre de points de contrôle à créer sur l'arête (extrémités exclues)
+<LI> XYZINT(3,.) : les coordonnées des points de contrôle des arêtes donnés effectivement par
+l'utilisateur. Pour chaque arête I dont IDECAR(I)  = 1, on donne ces valeurs de la façon suivante:
+XYZINT(J,I) est la coordonnée J du point I, où I est le numéro global du point, on compte d'abord les points
+(extrémités exclues) de la première arête ainsi décrite, puis ceux de la deuxième, etc. 
+<LI> IREF : option pour affecter les références : 0 : toutes les références sont mises à 0; 1 : 
+chaque item est différencié: les sommets de 1 à 4, les arêtes 
+(et les points de contrôle de ces dernières) de 5 à 10, les faces (et les points créés sur ces dernières)
+de 11 à 14.
+<LI> NDSDE : le numéro de sous-domaine (celui de tous les sous-éléments créés)
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> :   <P>
+<P>
+<UL><LI>  pour changer un ou plusieurs numéros de référence (IREF=1), on utilisera
+le module <b> MODNOP</b> (<b> MODNXX</b>) ou le mot-clé <b> NUME</b> de <b> APNOP3</b> après introduction du maillage
+(mot-clé <b> INTR</b> de <b> APNOP3</b>).
+</UL>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION00623200000000000000> COLIBP: cas d'un pentaèdre</A></H3>
+<P>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> déclarer les tableaux entiers IDECAR(9) et NBPARE(9)
+<LI> déclarer les tableaux réels XYZ(3,6) et XYZINT(3,LINT) avec  LINT le nombre
+ total de points de contrôle donnés par l'utilisateur sur les 9 arêtes grossières
+<LI> appeler INITI 
+</UL>
+<P>
+<P>
+<P>
+appel du module <P>
+<P>
+<P>
+<P>
+CALL COLIBP (M,NFNOPO,NINOPO,XYZ,IDECAR,NBPARE,XYZINT,<BR> 
+.  IREF,NDSDE) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPO : le numéro de support de la S.D.S. NOPO et son niveau
+<LI> XYZ(3,6) : les coordonnées des 6 sommets grossiers 
+<LI> IDECAR(I) :  le code de découpage de l'arête I : 0 pour une arête droite découpée 
+automatiquement en segments de même longueur; 1 si on donne les points intermédiaires (cf. XYZINT)
+<LI> NBPARE(I) :  le nombre de points de contrôle à créer sur l'arête (extrémités exclues)
+<LI> XYZINT(3,.) : les coordonnées des points de contrôle des arêtes donnés effectivement par
+l'utilisateur. Pour chaque arête I dont IDECAR(I)  = 1, on donne ces valeurs de la façon suivante:
+XYZINT(J,I) est la coordonnée J du point I, où I est le numéro global du point, on compte d'abord les points
+(extrémités exclues) de la première arête ainsi décrite, puis ceux de la deuxième, etc. 
+<LI> IREF : option pour affecter les références : 0 : toutes les références sont mises à 0; 1 : 
+chaque item est différencié: les sommets de 1 à 6, les arêtes 
+(et les points de contrôle de ces dernières) de 7 à 15, les faces (et les points créés sur ces dernières)
+de 16 à 20.
+<LI> NDSDE : le numéro de sous-domaine (celui de tous les sous-éléments créés)
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> :   <P>
+<P>
+<UL><LI>  pour changer un ou plusieurs numéros de références (IREF=1), on utilisera
+le module <b> MODNOP</b> (<b> MODNXX</b>) ou le mot-clé <b> NUME</b> de <b> APNOP3</b> après introduction du maillage
+(mot-clé <b> INTR</b> de <b> APNOP3</b>).
+</UL>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION00623300000000000000> COLIBH: cas d'un hexaèdre</A></H3>
+<P>
+<UL><LI> dimensionner le tableau M (dans le common blanc)
+<LI> déclarer les tableaux entiers IDECAR(12) et NBPARE(12)
+<LI> déclarer les tableaux réels XYZ(3,8) et XYZINT(3,LINT) avec LINT le nombre
+ total de points de contrôle donnés par l'utilisateur sur les 12 arêtes grossières
+<LI> appeler INITI 
+</UL>
+<P>
+<P>
+<P>
+appel du module <P>
+<P>
+<P>
+<P>
+CALL COLIBH (M,NFNOPO,NINOPO,XYZ,IDECAR,NBPARE,XYZINT,<BR> 
+.  IREF,NDSDE) <P>
+<P>
+<P>
+<P>
+avec : <P>
+<P>
+<P>
+<P>
+<UL><LI> M : le super-tableau  
+<LI> NF(NI)NOPO : le numéro de support de la S.D.S. NOPO et son niveau
+<LI> XYZ(3,8) : les coordonnées des 8 sommets grossiers 
+<LI> IDECAR(I) :  le code de découpage de l'arête I : 0 pour une arête droite découpée 
+automatiquement en segments de même longueur; 1 si on donne les points intermédiaires (cf. XYZINT)
+<LI> NBPARE(I) :  le nombre de points de contrôle à créer sur l'arête (extrémités exclues)
+<LI> XYZINT(3,.) : les coordonnées des points de contrôle des arêtes donnés effectivement par
+l'utilisateur. Pour chaque arête I dont IDECAR(I)  = 1, on donne ces valeurs de la façon suivante:
+XYZINT(J,I) est la coordonnée J du point I, où I est le numéro global du point, on compte d'abord les points
+(extrémités exclues) de la première arête ainsi décrite, puis ceux de la deuxième, etc. 
+<LI> IREF : option pour affecter les références : 0 : toutes les références sont mises à 0; 1 : 
+chaque item est différencié: les sommets de 1 à 8, les arêtes 
+(et les points de contrôle de ces dernières) de 9 à 20, les faces (et les points créés sur ces dernières)
+de 21 à 26.
+<LI> NDSDE : le numéro de sous-domaine (celui de tous les sous-éléments créés)
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque</b> :   <P>
+<P>
+<UL><LI>  pour changer un ou plusieurs numéros de références (IREF=1), on utilisera
+le module <b> MODNOP</b> (<b> MODNXX</b>) ou le mot-clé <b> NUME</b> de <b> APNOP3</b> après introduction du maillage
+(mot-clé <b> INTR</b> de <b> APNOP3</b>).
+</UL>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1446 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1452 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1454 HREF="node49.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1456 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1457 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node48.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node48.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node48.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1455 HREF="node49.html">3.2.4 Le module COLIBR</A>
+<B>Sup.: </B> <A NAME=tex2html1453 HREF="node45.html"> Méthode de blocs</A>
+<B> Préc.: </B> <A NAME=tex2html1447 HREF="node47.html">3.2.2 Appel du module COLIB2</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

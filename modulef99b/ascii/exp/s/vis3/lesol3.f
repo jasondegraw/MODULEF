@@ -1,0 +1,111 @@
+      SUBROUTINE LESOL3(M,XM,DM,IIN,IOUT,ISAUV,NS,NT,IASOL)
+C PROGRAMMEUR : MODULEF - INRIA - AVRIL 85
+C LIMITATIONS : NOEUDS = SOMMETS = 3
+C -----------   NOMBRE DE DEGRES DE LIBERTE PAR NOEUD=CONSTANT
+      DIMENSION M(*),NZB(16),XM(*)
+      DOUBLE PRECISION DM(*)
+      SAVE IASOL1,IASOL2
+      COMMON/ALB/NEB,NB0,IAB0,LB0,NB1,IAB1,LB1,
+     +               NB2,IAB2,LB2,NB3,IAB3,LB3,
+     +               NB4,IAB4,LB4
+      EQUIVALENCE (NZB(1),NEB)
+      COMMON/Z1FAC1/IPASS,KLECM,KLECS
+      CHARACTER*80 NOMF2
+      COMMON/ZLANG/ILANG
+      COMMON/ZLANG1/FORM1,FORM2,FORM
+      CHARACTER*256 FORM
+      CHARACTER*80 FORM1,FORM2
+C
+C PARTIE RELATIVE A SOLUTION ( MODULEF )
+C
+      IF(IPASS.LE.1) GOTO 201
+  200 CONTINUE
+      IF(ILANG.EQ.1) THEN
+      FORM='(1X,''ON GARDE LA MEME SOLUTION !'')'
+C
+      ELSEIF(ILANG.EQ.2) THEN
+      FORM='(1X,''THE SAME SOLUTION IS RETAINED !'')'
+      END IF
+      WRITE (IOUT,FORM)
+      CALL OUINON(IIN,IOUT,ISAUV,K)
+      IF(K.EQ.0) GOTO 910
+  201 CONTINUE
+      IF(ILANG.EQ.1) THEN
+      FORM='(1X,''DONNEZ LE NOM FICHIER CONTENANT LA/LES SOLUTIONS'')'
+C
+      ELSEIF(ILANG.EQ.2) THEN
+      FORM='(1X,''GIVE THE SOLUTION(S)-FILENAME'')'
+      END IF
+      WRITE (IOUT,FORM)
+      READ (IIN,'(A80)',ERR=201) NOMF2
+      IF(ISAUV.NE.0) WRITE (ISAUV,'(A80)') NOMF2
+      CALL OUVRIR(2,NOMF2,'OLD,UNFORMATTED',0,IOSTAT)
+      IF (IOSTAT.NE.0) GOTO 201
+C    RESTAURER LA S.D. B
+      NIB = 1
+      NFB = 2
+      CALL SDREST(M,'B   ',NFB,NIB,NZB,16,NCB,IACB)
+  202 IF (IPASS .LE. 1) THEN
+  203     FORM = '('' NUMERO DU TABLEAU A LIRE ?'')'
+          WRITE(IOUT,FORM)
+          READ(IIN,*,ERR=203) NBTAB
+          DO 4 I = 1 , NBTAB
+    4       READ (NFB) LE,(M(IAB4+J-1),J=1,LE)
+      ELSE
+          CALL SDREST(M,'B   ',NFB,NIB,NZB,16,NCB,IACB)
+  204     FORM = '('' NUMERO DU TABLEAU A LIRE ?'')'
+          WRITE(IOUT,FORM)
+          READ(IIN,*,ERR=204) NBTAB
+          DO 5 I = 1 , NBTAB
+    5       READ (NFB) LE,(M(IAB4+J-1),J=1,LE)
+      END IF
+      IF(ISAUV.NE.0) WRITE (ISAUV,*) NBTAB
+      CALL ALLOUE(M,'SOL1',NS,2,IASOL1)
+      FORM='(1X,''PRECISEZ LE NUMERO DU CAS DE CHARGE ET'',/,'
+     +//'10X,''LE NUMERO DU DEGRE DE LIBERTE LOCAL A REPRESENTER'')'
+      WRITE (IOUT,FORM)
+      READ (IIN,*,ERR=202) NCAS , NUDLL
+      ND = M(IAB2 + 8)
+      NDSM = M(IAB2 + 2)
+      IF (NUDLL .GT. ND .OR. NCAS .GT. NDSM) THEN
+          PRINT 1005 , NUDLL , ND , NCAS , NDSM
+ 1005     FORMAT(' VERIFIER VOS DONNEES : NUMERO DU D.L.          ',I3
+     +        ,' ( ND   = ',I2,' )'
+     +        ,/,'                        NUMERO DU SEGOND MEMBRE ',I3
+     +        ,' ( NDSM = ',I2,' )' )
+          STOP
+      END IF
+      IF(ISAUV.NE.0) WRITE (ISAUV,*) NDSM , NUDLL
+C      ILEC=0     OPTIM
+C ------ BOUCLE SUR LES NOEUDS
+      IF( M(IAB2) .EQ. 2) THEN
+C ----------- TABLEAU B 4 EN SIMPLE PRECISION
+           DO 2 I            = 1 , NS
+           XM(IASOL1 + I - 1) = XM(IAB4 + ND*NCAS*(I-1)
+     +                       + NCAS*(NUDLL-1) + NCAS - 1)
+    2      CONTINUE
+      ELSE IF( M(IAB2) .EQ. 5) THEN
+C ----------- TABLEAU B 4 EN DOUBLE PRECISION
+           IAB4              = IAB4/2 + 1
+           DO 3 I            = 1 , NS
+           XM(IASOL1 + I - 1) = DM(IAB4 + ND*NCAS*(I-1)
+     +                       + NCAS*(NUDLL-1) + NCAS - 1)
+    3      CONTINUE
+      END IF
+      IF(ILANG.EQ.1) THEN
+      FORM='(1X,''SOLUTION RETENUE ( DERNIERE LUE ?)'')'
+      ELSEIF(ILANG.EQ.2) THEN
+      FORM='(1X,''SOLUTION RETAINED ( LAST ONE ?)'')'
+      END IF
+      WRITE (IOUT,FORM)
+      REWIND 2
+      CALL OUINON(IIN,IOUT,ISAUV,K)
+      IF(K.EQ.1) THEN
+          IPASS = 2
+          GOTO 202
+      ENDIF
+      CLOSE (2)
+C
+  910 CONTINUE
+      IASOL=IASOL1
+      END

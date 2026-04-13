@@ -1,0 +1,9 @@
+      PROGRAM SDOMVR
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      NNN   = 0
+      IMPRE = 3
+      CALL ESPION('SDOMVR')
+      CALL INITIS(M,LM,IMPRE,NNN)
+      CALL SDOVRW(M)
+      END

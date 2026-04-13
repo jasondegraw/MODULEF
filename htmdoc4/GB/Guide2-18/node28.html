@@ -1,0 +1,620 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.2 Programming</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.2 Programming">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html759 HREF="node27.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html763 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html765 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html767 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html768 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node28.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node28.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node28.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html766 HREF="node29.html">5 Diverse utilities</A>
+<B>Up: </B> <A NAME=tex2html764 HREF="node26.html">4 Data Structures</A>
+<B> Prev: </B> <A NAME=tex2html760 HREF="node27.html">4.1 Utilization</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04420000000000000000>4.2 Programming</A></H1>
+
+<A NAME=2005>&#160;</A>
+<P>
+The <em> programmer </em>  must know the internal presentation of the DS, as well as the utilities manipulating
+them.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04421000000000000000>4.2.1 Internal representation of a DS</A></H2>
+
+<A NAME=2008>&#160;</A>
+<A NAME=part2sdri>&#160;</A>
+<P>
+<P>
+A DS is a set of arrays residing in main or secondary memory.
+The  significance of the information  contained in these arrays depend 
+on the type of DS (Part <A HREF="node34.html#part3"> iii</A>). In this manner,
+a <b> NOPO</b> type DS contains a mesh,
+a <b> MUA</b> type DS contains a &quot;skyline&quot; matrix,
+etc.
+<P>
+This section describes the names of these arrays and their respective contents.
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04421100000000000000> Identification of arrays in a DS</A></H3>
+
+<A NAME=2014>&#160;</A>
+<P>
+<P>
+<P>
+When an array is present in main memory, it forms part of a DS and a dynamic array.
+Its name is formed of four characters:
+<P>
+<UL><LI> the two first characters of the DS type,
+<LI> the character NUMALP(NI) (p. <A HREF="node31.html#UTNUMALP"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>),
+      where  NI is the DS level, and
+<LI> the character  NUMALP(I) (p. <A HREF="node31.html#UTNUMALP"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>),
+      where I is the array row 
+      (counted from 0).
+</UL>
+<P>
+For example, when a <b> MAIL</b> type DS with level 0  is read into main memory,
+22 dynamic arrays are present:
+ MA00,  MA01, ...,  MA09,
+ MA0A,  MA0B, ...,  MA0L.
+<P>
+The names, addresses and lengths of all these arrays are contained in a unique array,
+of which the name ends with a percentage character
+(in our example, MA0%).
+<P>
+In addition, the programmer has the possibility to create <em> arrays associated</em> with the
+DS. These arrays are referenced by  Array 1 (see below) and are manipulated
+by the various utilities at the same time as the other arrays.
+This enables the transfer of information between specific modules.
+<P>
+Whatever the DS type, the significance of arrays
+%, 0 and 1 is always the same.
+Those of the other arrays present some similarities.
+The description of all these arrays is given below.
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04421200000000000000> Array </A></H3>
+
+<A NAME=2029>&#160;</A>
+<A NAME=part2sdpc>&#160;</A>
+<P>
+<P>
+<P>
+ This array is used when the DS is in main memory. 
+It contains  <b>1 + 3 n</b> integers,
+where n is the number of dynamic arrays which form the DS
+(without counting Array % and the associated arrays).
+Some of these integers in fact contain 
+4 characters, coded with the aid of utility
+<b> ICHAR4</b> (p. <A HREF="node31.html#UTICHAR4"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>).
+The following description gives, for each integer, its traditional Fortran identifier,
+its length and its contents.
+<P>
+<UL><LI> NEtysd (1 integer):
+      number of records already read on disk, with sequential or direct  access (little used).
+<LI> Loop i from 1 to n
+<P>
+      <UL><LI> N (1 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> 4 characters):
+            name of the dynamic array in row (i-1).
+      <LI> IA (1 integer):
+            address of this array in M.
+      <LI> L (1 integer):
+            length (in words) of this array
+      </UL>
+<LI> End of loop
+</UL>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04421300000000000000> Array 0</A></H3>
+<P>
+<A NAME=2038>&#160;</A>
+<P>
+<P>
+<P>
+This array contains 32 integers:
+<P>
+<UL><LI> NTITRE (20 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> 4 characters):
+      title of the DS (the title describes the problem under consideration to the user when the DS is created).
+<LI> NDATE (2 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> 4 characters):
+      date of creation of the DS.
+<LI> NOMCRE (6 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> 4 characters):
+      name of the creator of the DS.
+<LI> NTYSD (1 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> 4 characters):
+      DS type.
+<LI> NI (1 integer):     
+      DS level  at the time of the last write
+      (unused).
+<LI> NETAT (1 integer):]
+     DS  &quot;status number&quot;  
+      (unused).
+<LI> NTASD (1 integer):]
+      number of arrays associated with the DS.
+</UL>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04421400000000000000> Array 1</A></H3>
+
+<A NAME=2042>&#160;</A>
+<P>
+<P>
+<P>
+If NTASD = 0 (see &quot;Array 0&quot;), then this array is absent.
+If not, it occupies 22 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> NTASD integers and contains
+the description of the arrays associated with the DS:
+<P>
+<UL><LI> Loop i from 1 to NTASD
+      <UL><LI> NTAB (1 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> 4 characters):
+            name of  i-th associated array.
+      <LI> IATAB (1 integer):
+            address of this array in M.
+      <LI> LTAB (1 integer):
+            number of words in this array.
+      <LI> NTYTAB (1 integer):
+            array type.
+      <LI> COMTAB (18 <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> 4 characters):
+            comment regarding the contents of this array.
+      </UL>
+<LI> End of loop
+</UL>
+<P>
+<P>
+<H3><A NAME=SECTION04421500000000000000> Array 2</A></H3>
+<P>
+<A NAME=2048>&#160;</A>
+<P>
+<P>
+This array contains the general  information 
+(for example: the number of elements, the number of degrees of freedom, the length of the arrays which follow, 
+etc.).
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04421600000000000000> Arrays 3, 4, ...</A></H3>
+<P>
+<P>
+<P>
+These arrays contain, either &quot;pointers&quot; to the arrays which follow, or the   
+values themselves (for example: 
+mesh point coordinates, mesh coefficients, etc.).
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04421700000000000000> Associated arrays</A></H3>
+<P>
+<A NAME=2051>&#160;</A>
+<P>
+<P>
+<P>
+The number  and the contents of the associated arrays are totally dependent on the programmer.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04422000000000000000>4.2.2 Utilities required by the programmer</A></H2>
+
+<A NAME=2053>&#160;</A>
+<A NAME=part2sdutr>&#160;</A>
+<P>
+<P>
+<P>
+During the programming of a new module,
+a certain number of utilities are necessary for the manipulation of the DS.
+<P>
+Generally speaking, a module reads a IDS, allocates the arrays that will constitute the ODS, calls an algorithms, 
+and writes the ODS (section
+ <A HREF="node12.html#part1interne">1.7.2</A>).
+The manipulation operations of the DS are done  with the help of utilities:
+<b> INICSD</b>, <b> SDREST</b> and <b> SDSAUV</b>.
+<P>
+During the creation of a new DS, utilities
+<b> COPISD</b>, <b> COTASD</b> and <b> INTAB0</b>
+can also be called.
+<P>
+All these utilities manipulate Array %
+of the DS under consideration
+(section <A HREF="node28.html#part2sdri">4.2.1</A>)
+and a copy of this array at the same time.
+The first is a dynamic array
+of which the name is contained in variable NC  
+and the address in variable IC. The second is found
+in a classical Fortran array, declared by the programmer, which
+is traditionally called NZ.
+In the remainder, these two arrays are respectively called
+<em> array %</em> and <em> array NZ</em>.
+<P>
+<DIV ALIGN=center><TABLE COLS=1 BORDER FRAME=BOX RULES=NONE>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>  
+</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+The <b> notation</b> used for the utilities below</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+is the usual notation (see  Appendix <A HREF="node54.html#notations">A</A>).</TD></TR>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP> 
+</TD></TR>
+</TABLE>
+</DIV>
+
+<P>
+<H3><A NAME=SECTION04422100000000000000> Utility COPISD</A></H3>
+<A NAME=2259>&#160;</A><A NAME=UTCOPISD>&#160;</A>
+<P>
+<blockquote> SUBROUTINE COPISD(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img58.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img60.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif">
+,<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img62.gif">
+,<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img63.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif">
+,<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+,<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img66.gif">
+)
+<P>
+INTEGER M(*), NTAB, NI1, NC1, IC1, NI2, NC2, IC2
+<P>
+CHARACTER*4 TYSD
+</blockquote>
+<P>
+This utility copies the NTAB first arrays from DS 1 to DS 2.
+<P>
+Let  n be the total  number of arrays in DS 1
+(Part <A HREF="node34.html#part3"> iii</A> of this user guide gives the total number of arrays for a given type of DS).
+<P>
+NTAB  = n corresponds to a total copy, and  NTAB <b>&lt; n</b>, to a partial copy.
+<P>
+<H3><A NAME=SECTION04422200000000000000> Utility COTASD</A></H3>
+<A NAME=2290>&#160;</A><A NAME=UTCOTASD>&#160;</A>
+<P>
+<blockquote> SUBROUTINE COTASD(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img67.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img68.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img69.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img70.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img71.gif">
+)
+<P>
+INTEGER M(*), NTAC, NBTASD, NTAB1, IATAB1, LTAB1
+</blockquote>
+<P>
+This utility creates the arrays associated with a DS.
+It allocates NTAC associated arrays, reads them in free format, and creates Array 1 of the DS.
+<P>
+NBTASD is the total number of associated arrays.
+NTAC is equal to NBTASD, except in the exceptional case where the
+arrays are associated by program.
+<P>
+NTAB1, IATAB1 and LTAB1 are respectively the name, address and length of Array 1 in the DS.
+<P>
+<H3><A NAME=SECTION04422300000000000000> Utility INICSD</A></H3>
+<A NAME=2312>&#160;</A><A NAME=UTINICSD>&#160;</A>
+<P>
+<blockquote> SUBROUTINE INICSD(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img58.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img72.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img73.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">
+)
+<P>
+INTEGER M(*), NI, NZ(LZ), LZ, NC, IC
+<P>
+CHARACTER*4 TYSD
+</blockquote>
+<P>
+This utility initializes array NZ in an ODS, i.e:
+<P>
+<OL><LI> Construct the identifier of Array %
+      and search for a dynamic array with this name.
+<LI> 
+      <OL><LI> If the array exists,
+            it is copied into array NZ.
+      <LI> If the array does not exist,
+            array NZ
+            is initialized as follows:
+            the identifiers of the array names  are constructed from the type of DS and its level
+            (section <A HREF="node28.html#part2sdri">4.2.1</A>) ;
+            the others are set to zero
+            (addresses and lengths).
+      </OL></OL><H3><A NAME=SECTION04422400000000000000> Utility INTAB0</A></H3>
+<A NAME=2337>&#160;</A><A NAME=UTINTAB0>&#160;</A>
+<P>
+<blockquote> SUBROUTINE INTAB0(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img58.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img68.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img76.gif">
+)
+<P>
+CHARACTER*4 TYSD
+<P>
+INTEGER NI, NBTASD, NTAB0(32)
+</blockquote>
+<P>
+This utility initializes the 32 elements of array NTAB0,
+where Array 0 of the new DS has NBTASD associated arrays.
+<P>
+<H3><A NAME=SECTION04422500000000000000> Utility SDREST</A></H3>
+<A NAME=2353>&#160;</A><A NAME=UTSDREST>&#160;</A>
+<P>
+<blockquote> SUBROUTINE SDREST(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img58.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img49.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img72.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img73.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">
+)
+<P>
+INTEGER M(*), NF, NI, NZ(LZ), LZ, NC, IC
+<P>
+CHARACTER*4 TYSD
+</blockquote>
+<P>
+This utility restores an IDS, i.e:
+<P>
+<OL><LI> 
+      <OL><LI> If NF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img1.gif"> 0,
+            allocate (utility <b> READRE</b>, p. <A HREF="node23.html#UTREADRE"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>) and read
+            (instruction READ) the arrays of the DS.
+      <LI> If NF = 0,
+            verify that all the arrays of the DS are already in main memory.
+      </OL>
+<LI> Update Arrays % and NZ.
+</OL>
+<P>
+In certain cases, <b> SDREST</b> only reads the first arrays in the DS
+(see section &quot;DS of Category 1 or 2&quot; below).
+<P>
+<H3><A NAME=SECTION04422600000000000000> Utility SDSAUV</A></H3>
+<A NAME=2381>&#160;</A><A NAME=UTSDSAUV>&#160;</A>
+<P>
+<blockquote> SUBROUTINE SDSAUV(<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img33.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img58.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img49.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img50.gif">
+,
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img77.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img73.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img74.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img75.gif">
+, <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img78.gif">
+)
+<P>
+INTEGER M(*), NF, NI, NZ(LZ), LZ, NC, IC, NMO
+<P>
+CHARACTER*4 TYSD
+</blockquote>
+<P>
+<P>
+This utility saves a DS, i.e:
+<P>
+<OL><LI> IF NF <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif">,
+            write
+            (command <b> WRITE</b>) the arrays of the DS.
+<LI> Allocate 
+      array % (utility <b> READRE</b>, p. <A HREF="node23.html#UTREADRE"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>),
+      and copy array NZ into this dynamic array.
+      <FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> This operation is done by utility
+      <b> SAUCSD</b>, which can also be called directly when
+       NF = 0.)</I></FONT>
+</OL>
+<P>
+In certain cases, <b> SDSAUV</b> only writes the first arrays of the DS
+(see section &quot;DS of Category 1 or 2&quot; below).
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04422700000000000000> Example: manipulation of an IDS and an ODS</A></H3>
+<P>
+<P>
+<P>
+The form of a model transforming an IDS <b> AMAT</b>
+into an ODS <b> MUA</b> is the following:<A NAME=2255>&#160;</A>
+<P>
+<PRE>      SUBROUTINE TAMMUA(M, NFAMAT, NIAMAT, NFMUA, NIMUA)
+
+C --- M : SUPER-ARRAY
+C --- NFAMAT, NIAMAT : FILE AND LEVEL OF THE IDS AMAT
+C --- NFMUA,  NIMUA  : FILE AND LEVEL OF THE ODS MUA
+
+      INTEGER M(*)
+      INTEGER NZMUA(19),NZAMAT(22)
+      CHARACTER KINFO*80, CHAR4*4
+
+ 1000 FORMAT(1X,78('&amp;')/' MODULE TAMMUA : ',20A4/1X,78('&amp;'))
+
+C --- PRINT THE TITLE
+
+      IMPRIM = IINFO('I')
+      IMPRE  = IINFO('BAVARD')
+      IF (IMPRE.NE.0) WRITE (IMPRIM,1000) KINFO('TITRE')
+
+C --- RESTORE THE IDS AMAT
+
+      CALL SDREST(M,'AMAT',NFAMAT,NIAMAT,NZAMAT,22,NCAMAT,ICAMAT)
+
+C --- GET THE NECESSARY ADDRESSES
+
+      IAMA0 = NZAMAT(3)
+      IAMA1 = NZAMAT(6)
+      IAMA2 = NZAMAT(9)
+      ...
+
+C --- ALLOCATE THE ARRAYS OF THE ODS MUA
+
+      CALL INICSD(M,'MUA ',NIMUA,NZMUA,19,NCMUA,ICMUA)
+      NZMUA(4) = 32
+      CALL READRE(1,CHAR4(NZMUA(2)),NZMUA(3),NZMUA(4),M,NRET)
+      ...
+
+C --- CALL THE ALGORITHM
+
+      CALL ALGO(M(IAMA2), M(NZMUA(3)), ...)
+
+C --- SAVE THE ODS MUA
+
+      CALL SDSAUV(M,'MUA ',NFMUA,NIMUA,NZMUA,19,NCMUA,ICMUA,I)
+      END
+
+      SUBROUTINE ALGO(AMA2, MUA0, ...)
+C --- ALGORITHM CALLED BY MODULE TAMMUA
+      INTEGER AMA2(10), MUA0(32), ...
+      NTDL   = AMA2(1)
+      NTY    = AMA2(2)
+      NOE    = AMA2(8)
+      MUA0(32) = ...
+      ...
+      END
+</PRE>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04422800000000000000> Remark</A></H3>
+<P>
+<P>
+<P>
+A widespread trick, which is to be avoided, consists of
+adding the COMMON and EQUIVALENCE commands. For example:
+<P>
+<PRE> 
+
+C --- PROGRAMMING NOT ADVISABLE !!! 
+
+      INTEGER NZMUA(19)
+      COMMON /ALMUA/ NEMUA,
+     &amp;   NMUA0, IAMUA0, LMUA0, NMUA1, IAMUA1, LMUA1,
+     &amp;   NMUA2, IAMUA2, LMUA2, NMUA3, IAMUA3, LMUA3,
+     &amp;   NMUA4, IAMUA4, LMUA4, NMUA5, IAMUA5, LMUA5
+      EQUIVALENCE (NZMUA(1), NEMUA)
+</PRE>
+<P>
+The  EQUIVALENCE command allows us to write
+NMUA0, IAMUA0, LMUA0, ... 
+rather than 
+ NZMUA(2), NZMUA(3),  NZMUA(4), ... 
+However, the above programming does not indicate clearly that array
+ NZMUA is modified itself.
+<P>
+The  COMMON /ALMUA/ command
+allows all the sub-programs to access array
+NZMUA. However, when several DS of the same type are in use, 
+array
+NZ may be deleted involuntarily,
+and it furthermore becomes impossible to parallelize the program.
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04422900000000000000> DS of Category 1 or 2</A></H3>
+
+<A NAME=2227>&#160;</A>
+<P>
+<P>
+<P>
+There are in fact two DS categories:
+<P>
+<DL COMPACT><DT>Category 1:
+<DD>
+      all the arrays are present when the DS is in main memory.
+<P>
+ (DS of type
+      <b> BDCL</b>,
+      <b> FORC</b>,
+      <b> GEOM</b>,
+
+      <b> MILI</b>,
+      <b> NOPO</b>,
+      see Part <A HREF="node34.html#part3"> iii</A>).
+<DT>Category 2:
+<DD>
+      only some arrays may be present when the DS is in main memory.
+<P>
+    (DS of type
+      <b> AMAT</b>,
+      <b> ATRI</b>,
+      <b> B</b>,
+      <b> COOR</b>,
+      <b> MUA</b>,
+      <b> TAE</b>,
+      <b> TYNO</b>,
+      <b> VVPR</b>,
+      see Part <A HREF="node34.html#part3"> iii</A>).
+<P>
+ </DL>
+<P>
+The functioning of the utilities
+<b> SDREST</b> (p. <A HREF="node28.html#UTSDREST"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+and <b> SDSAUV</b> (p. <A HREF="node28.html#UTSDSAUV"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+is slightly different for a category 2 DS, :
+<P>
+<UL><LI> On entry, <b> SDREST</b>
+only reads the first arrays of the DS.
+These arrays contain information used for 
+the arrays which follow.
+<P>
+<LI> On exit,  <b> SDSAUV</b>
+only writes the first arrays of the DS.
+The arrays which follow must be written directly
+using the  WRITE command. In addition,
+when the DS is written completely, array % must
+be updated in order to make the DS coherent
+in main memory. This operation is done by a new call
+to <b> SDSAUV</b>, with  NF= 0 as a parameter.
+</UL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html759 HREF="node27.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html763 HREF="node26.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html765 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html767 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html768 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node28.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node28.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node28.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html766 HREF="node29.html">5 Diverse utilities</A>
+<B>Up: </B> <A NAME=tex2html764 HREF="node26.html">4 Data Structures</A>
+<B> Prev: </B> <A NAME=tex2html760 HREF="node27.html">4.1 Utilization</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

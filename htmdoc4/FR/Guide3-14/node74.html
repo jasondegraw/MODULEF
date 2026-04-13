@@ -1,0 +1,140 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Analyse descendante et maillage de la section de départ</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Analyse descendante et maillage de la section de départ">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1764 HREF="node73.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1770 HREF="node73.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1772 HREF="node75.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1774 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1775 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node74.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node74.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node74.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1773 HREF="node75.html">5.3.2 Construction du maillage 3D</A>
+<B>Sup.: </B> <A NAME=tex2html1771 HREF="node73.html">5.3 Un exemple en dimension 3</A>
+<B> Préc.: </B> <A NAME=tex2html1765 HREF="node73.html">5.3 Un exemple en dimension 3</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00831000000000000000> Analyse descendante et maillage de la section de départ</A></H2>
+<P>
+<P><A NAME=5431>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img188.gif">
+<BR><STRONG>Figure:</STRONG> <i> Coupe d'explication de la géométrie</i><A NAME=5427iCoupedexplicationdelagomtriei5427>&#160;</A><BR>
+<P>
+<P>
+Le domaine est, topologiquement parlant, un cylindre. Par suite, la donnée du maillage de l'une de
+ses sections suffit à la construction du maillage 3D cherché. <P>
+La figure <A HREF="#figfusee1">5.4</A> montre une demie coupe dans le plan de symétrie du domaine. Elle permet de
+voir comment définir la montée du maillage 2D et, de ce fait, indique comment définir les 
+différentes sections. On a donc successivement:
+<UL><LI> la base : maillage 2D avec côte z mise à 0;
+<LI> sections 0 à 2 : translation de la base de vecteur  (0.,0.,2.5);
+<LI> sections 2 à 4 : interpolation équirépartie entre la section 2 déjà créée et la
+section 4 définie maintenant comme image du maillage 2D via la fonction XYZ23;
+<LI> sections 4 à 5 : la section 5 est définie comme la dilatée de la section 4;
+<LI> sections 5 à 9 : translation de la section 5 de vecteur
+ (0.,0.,4.) couplée avec une
+rotation de 5 degrés autour de l'axe des z; 
+<LI> création du tableau ZINT de longueur 23;
+<LI> remplissage de ce tableau pour les indices 10 à 12;
+<LI> sections 9 à 12 : interpolation dirigée par la côte (tableau ci-dessus)
+ entre la section 9 déjà créée et la
+section 12 définie maintenant comme image du maillage 2D via la fonction XYZ23;
+<LI> sections 12 à 16 : ces sections sont définies comme image du maillage 2D 
+via la fonction XYZ23;
+<LI> sections 16 à 17 : la section 17 est définie comme la dilatée de la section 16;
+<LI> sections 17 à 20 : ces sections sont définies, de proche en proche, 
+via la fonction XYZ33;
+<LI> sections 20 à 22 : la section 21 est définie comme la dilatée de la section 20, la
+section 22 est la dilatée de la section 21;
+</UL>
+<P>
+<P>
+<P>
+Les données permettant de créer le maillage 2D d'une section représentative (via le module
+<b> APNOPO</b> et son préprocesseur <b> APNOXX</b>). Le maillage obtenu est montré sur la figure
+<A HREF="node74.html#figfusee2">5.5</A>.
+<P>
+<PRE>'TEST_1_MA2D3D                                                       '
+ COURBES
+     1                                 $ IMPRE
+ COURBE01(X,Y)=
+       X*X+Y*Y-4.;                                                     
+ COURBE02(X,Y)=
+       X*X+Y*Y-25.;                                                    
+FIN
+'POINTS                                                              '
+     1     5                            $ IMPRE NPOINT  $
+$   NOP   NOREF(NOP)     X(NOP).            Y(NOP).  $
+     1       1         -.200000E+01     0.000000E+00
+     2       1         0.200000E+01     0.000000E+00
+     3       2         0.500000E+01     0.000000E+00
+     4       2         -.500000E+01     0.000000E+00
+     5       0         0.000000E+00     0.000000E+00
+'LIGNES                                                              '
+     1     4                            $ IMPRE  NDLM   $
+$   NOLIG NOELIG NEXTR1 NEXTR2 NOREFL NFFRON       RAISON $
+       1      7      2      1      1     -3     0.100000E+01 
+       5                                $ NOCE
+       2      4      2      3      0      0     0.100000E+01
+       3      7      3      4      2     -3     0.100000E+01
+       5                                $ NOCE
+       4      4      4      1      0      0     0.100000E+01
+'QUAC                                                                '
+     1     0     1     4    -1          $ IMPRE NIVEAU NUDSD NBRELI NS1L
+ $ LISTE DES LIGNES DU CONTOUR :
+     1     2     3     4
+     7     1                            $ IMAX NQUAD
+'SYMD                                                                '
+     1     0     2                      $ IMPRE NIVEA1 NIVEA2 
+     0     0                            $ NBNNF NBNNSD
+  0.00000E+00  0.10000E+01  0.00000E+00 $ A. B. C.
+'RECO                                                                '
+    1    0    2    1  0.10000E-02    1  $ IMP NIV1 NIV2 NIV3 EPS IOPT
+     0     0                            $ NBNNF NBNNSD
+'SAUV                                                                '
+     1     1     0                      $ IMPRE NINOPO NTNOPO
+ fusee2d.nopo                          
+ $ NOM FICHIER                          
+'FIN                                                                 '
+</PRE>
+<P>
+<P><A NAME=5447>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img189.gif">
+<BR><STRONG>Figure:</STRONG> <i> Le maillage 2D de départ</i><A NAME=figfusee2>&#160;</A><BR>
+<P><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1764 HREF="node73.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1770 HREF="node73.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1772 HREF="node75.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1774 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1775 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node74.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node74.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node74.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html1773 HREF="node75.html">5.3.2 Construction du maillage 3D</A>
+<B>Sup.: </B> <A NAME=tex2html1771 HREF="node73.html">5.3 Un exemple en dimension 3</A>
+<B> Préc.: </B> <A NAME=tex2html1765 HREF="node73.html">5.3 Un exemple en dimension 3</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

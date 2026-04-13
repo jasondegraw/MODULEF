@@ -1,0 +1,38 @@
+      SUBROUTINE INTEG(P1,P2,IND,X1,X2,RIS)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PURPOSE : TO EVALUATE THE CONTRIBUTIONS OF EACH SUB-TRIANGLE OF THE
+C            CURRENT   ELEMENT , TO STIFFNESS MATRIX
+C            (FOR THE CLOUGH-TOCHER ELEMENT)
+C  INPUT PARAMETERS
+C        P1,P2     - WORK VECTORS CONTAINING THE COEFFICIENTS OF
+C                    SECOND ORDER DERIVATIVES OF THE BASIS FUNCTIONS
+C        IND       - SUB-TRIANGLE SELECTION PARAMETER
+C        X1,X2     - ARRAYS CONTAINING THE INTEGRATING POINTS
+C                    COORDINATES USED TO EVALUATE THE STIFFNESS
+C                    MATRIX
+C  OUTPUT PARAMETERS
+C        RIS       - REAL USED TO CONSTRUCT THE STIFFNESS MATRIX
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMER - ** C. CHINOSI ** - LAN- PAVIA -DECEMBER 1979
+C ....................................................................
+      DOUBLE PRECISION SLN
+      DOUBLE PRECISION A11,A12,A13,A21,A22,A23,DETER
+      DIMENSION P1(*),P2(*),X1(3,*),X2(3,*),Z(3,2)
+      COMMON/THELA0/I1,I2,I3,I4,A11,A12,A13,A21,A22,A23,DETER,SLN(30,12)
+     +,N(286)
+      COEF=DETER/18.
+      RIS=0.
+      DO 1 I=1,3
+      SUM1=P1(1)
+      SUM2=P2(1)
+      Z(I,1)=X1(I,IND)
+      Z(I,2)=X2(I,IND)
+      DO 2 J=2,3
+      SUM1=SUM1+P1(J)*Z(I,J-1)
+      SUM2=SUM2+P2(J)*Z(I,J-1)
+    2 CONTINUE
+      SUM=SUM1*SUM2
+      RIS=RIS+SUM
+    1 CONTINUE
+      RIS=RIS*COEF
+      END

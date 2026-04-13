@@ -1,0 +1,115 @@
+      SUBROUTINE RECTAB(NE,NP,NPMAX,NQUAD,GEOM,LGEOM,COOR,NOEL,
+     +                  ELMSUP,NBELMS,NBRNOE,MARQPT,NNOUVP)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : MISE A JOUR DES TABLEAUX GEOM, COOR ET NOEL, APRES SUPPRESSIONS
+C ---   D'ELEMENTS ET DE POINTS DU MAILLAGE.
+C 
+C IN : 
+C --
+C NE     : NOMBRE DE TRIANGLES DU MAILLAGE DE DEPART. 
+C NPMAX  : NOMBRE DE POINTS MAXIMAL DU MAILLAGE FINAL.
+C NBELMS : NOMBRE D'ELEMENTS DU MAILLAGE A SUPPRIMER.
+C ELMSUP : TABLEAU DES NUMEROS DES ELEMENTS A SUPPRIMER.
+C NBRNOE : NOMBRE DE NOEUDS DU CONTOUR DE LA PARTIE A MAILLER. 
+C MARQPT : TABLEAU DES MARQUES DES POINTS A SUPPRIMER.
+C
+C IN/OUT :
+C ------
+C NP     : NOMBRE DE POINTS DU MAILLAGE.  
+C NQUAD  : NOMBRE DE QUADRANGLES.
+C GEOM   : TABLEAU DES NUMEROS DES SOMMETS DES ELEMENTS DU MAILLAGE.
+C LGEOM  : LONGUEUR DE CE TABLEAU.
+C COOR   : TABLEAU DES COORDONNEES DES POINTS.
+C NOEL   : TABLEAU DONNANT POUR CHAQUE POINT LES ELEMENTS DONT IL EST
+C          SOMMET.
+C
+C OUT :
+C ---
+C NNOUVP : TABLEAU AUXILIAIRE DONNANT LES NUMEROS DES NOUVEAUX POINTS EN
+C          FONCTION DES ANCIENS.
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : JF. BOUGEL INRIA SIMULOG 1993
+C ......................................................................
+      INTEGER NE,NP,NPMAX,NQUAD,LGEOM,NBRNOE
+      INTEGER GEOM(4,NE),NOEL(10,NPMAX)
+      REAL COOR(2,NPMAX)
+      INTEGER ELMSUP(NE),NBELMS
+      INTEGER MARQPT(NPMAX),NNOUVP(NPMAX)
+                                
+      LNOEL = 10
+
+C---- RECONSTRUCTION DU TABLEAU DES CONNECTIVITES ( RENUMEROTATION DES -
+C---- ELEMENTS ) ET MISE A JOUR DU TABLEAU NOEL ------------------------
+
+      DO 10 I = 1,NBELMS-1
+         DO 20 J = ELMSUP(I)-I+1,ELMSUP(I+1)-I-1
+            DO 30 K = 1,4
+               GEOM(K,J) = GEOM(K,J+I)
+               DO 40 L = 2,LNOEL
+                  IF (NOEL(L,GEOM(K,J+I)).EQ.(J+I)) THEN
+                     NOEL(L,GEOM(K,J+I)) = J
+                  ENDIF
+ 40            CONTINUE
+ 30         CONTINUE
+ 20      CONTINUE
+ 10   CONTINUE
+
+      LGEOM = LGEOM - NBELMS
+      
+      IF (NBELMS.GT.0) THEN
+         DO 50 J = ELMSUP(NBELMS)-NBELMS+1,LGEOM
+            DO 60 K = 1,4
+               GEOM(K,J)=GEOM(K,J+NBELMS)
+               DO 70 L = 2,LNOEL
+                  IF (NOEL(L,GEOM(K,J+NBELMS)).EQ.(J+NBELMS)) THEN
+                     NOEL(L,GEOM(K,J+NBELMS)) = J
+                  ENDIF
+ 70            CONTINUE
+ 60         CONTINUE
+ 50      CONTINUE 
+      ENDIF
+
+C---- PRISE EN COMPTE DE LA SUPPRESSION DE NOEUDS DU MAILLAGE ----------
+
+C---- CONSTRUCTION DU TABLEAU DES CORRESPONDANCES ----------------------
+C----     ANCIEN POINT --> NOUVEAU POINT    ----------------------------
+
+      CALL AZEROI(1,1,NPMAX,NNOUVP)
+
+      ICOMPT = 0
+      DO 80 I = 1,NP
+         IF (MARQPT(I).EQ.1) THEN
+            ICOMPT = ICOMPT + 1
+         ELSE
+            NNOUVP(I) = I - ICOMPT
+         ENDIF
+ 80   CONTINUE
+
+C---- MISE A JOUR DU TABLEAU DES CONNECTIVITES -------------------------
+      
+      DO 90 J = 1,LGEOM
+         DO 100 I = 1,4
+            IF (GEOM(I,J).NE.0) THEN
+               GEOM(I,J) = NNOUVP(GEOM(I,J))
+            ENDIF
+ 100     CONTINUE
+ 90   CONTINUE
+
+C---- MISE A JOUR DU TABLEAU DES COORDONNEES ---------------------------
+
+      DO 110 J = 1,NP
+         IF (MARQPT(J).NE.1) THEN
+            DO 120 I = 1,2
+               COOR(I,NNOUVP(J)) = COOR(I,J)
+ 120        CONTINUE
+            DO 130 I = 1,LNOEL
+               NOEL(I,NNOUVP(J)) = NOEL(I,J)
+ 130        CONTINUE
+         ENDIF
+ 110  CONTINUE
+
+      NP = NP - ICOMPT
+
+      NQUAD = NQUAD - NBELMS
+
+      END

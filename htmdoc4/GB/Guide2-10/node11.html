@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.6 Data Structures</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.6 Data Structures">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html547 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html553 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html555 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html557 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html558 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node11.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node11.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node11.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html556 HREF="node12.html">1.7 Modules - Algorithms - Utilities</A>
+<B>Up: </B> <A NAME=tex2html554 HREF="node5.html">1 General</A>
+<B> Prev: </B> <A NAME=tex2html548 HREF="node10.html">1.5 Dynamic arrays</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION03160000000000000000>1.6 Data Structures</A></H1>
+   <A NAME=631>&#160;</A>  <A NAME=part1sd>&#160;</A>
+<P>
+<P>
+<P>
+The modules communicate with each other via standardized <em> Data Structures</em> (DS).  
+They are processed in blocks by utility subroutines to ensure simple manipulation.
+A DS may reside:
+<P>
+<DL COMPACT><DT>in main memory,
+<DD>
+        in the form of a set of dynamic arrays,
+  <DT>in secondary memory,
+<DD>
+        in the form of a file
+        (an <em> unformatted</em> Fortran file consisting of several records).
+<P>
+ </DL>
+<P>
+Amongst the numerous advantages of Data Structures, let us note the following:
+<P>
+<UL><LI> The interfaces between modules are standardized, simple and reliable.
+  <LI> The number of parameters per module is reduced.
+        In fact, a DS reorganizes a large amount of information, as for example the 
+        complete mesh definition.
+  <LI> The programming of modules is facilitated by predefined reading, writing and printing tools.
+</UL>
+<P>
+All Data Structures have a type, for example 
+<b> NOPO</b>, <b> MAIL</b>, <b> COOR</b>, or <b> B</b>.
+The different arrays belonging to a DS of a given type are described in part
+<A HREF="node34.html#part3"> iii</A> of this user guide.  
+If a DS is of a generic type, <b> tysd</b>,
+it can be manipulated in a module via the following variables:
+<P>
+<DL COMPACT><DT>CHARACTER*80 NOMFIC
+<DD>:<BR> 
+        The file name
+        (see [<A HREF="node57.html#Fortran77">Fortran 77</A>],
+        command: OPEN, specifier: FILE).
+  <DT>INTEGER NFtysd
+<DD>:<BR> 
+        The file  unit number
+        (see [<A HREF="node57.html#Fortran77">Fortran 77</A>],
+        command: OPEN, specifier: UNIT).
+        NFtysd = 0 signifies that the DS is in main memory.
+  <DT>INTEGER NItysd
+<DD>:<BR> 
+        An integer, called the <em> level</em>, which enables us to
+        distinguish between two Data Structures of the same type, residing 
+        in main memory at the same time.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<b> Remarks:</b>
+<P>
+<UL><LI> Experience has shown that the Fortran command, OPEN, is not totally portable.
+        Consequently, this instruction is not allowed in MODULEF 
+        and utility <b> OUVRIR</b> 
+        (p. <A HREF="node33.html#UTOUVRIR"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+        or <b> OUVRIS</b> (p. <A HREF="node33.html#UTOUVRIS"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>) is called instead.
+  <LI> Programs manipulating files often require a free unit number, i.e. not assigned to any other file.
+         Utility, <b> TRUNIT</b>
+         (p. <A HREF="node33.html#UTTRUNIT"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/cross_ref_motif.gif"
+	ALT="gif"></A>)
+        is used to obtain such a number.
+</UL>
+<P>
+To conclude, the calling of a module which requires, for example,  a <b> NOPO</b> type DS 
+ typically has the following form:
+<P>
+<P>
+<P>
+<PRE>      ...
+      CALL TRUNIT(NFNOPO)
+      NINOPO = 0
+      CALL LIBCAR(NOMFIC)
+      CALL OUVRIS(NFNOPO, NOMFIC, 'OLD,UNFORMATTED', 0)
+      CALL MODULE(M, NFNOPO, NINOPO, ...)
+      ...
+</PRE>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html547 HREF="node10.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html553 HREF="node5.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html555 HREF="node12.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html557 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html558 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node11.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node11.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node11.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html556 HREF="node12.html">1.7 Modules - Algorithms - Utilities</A>
+<B>Up: </B> <A NAME=tex2html554 HREF="node5.html">1 General</A>
+<B> Prev: </B> <A NAME=tex2html548 HREF="node10.html">1.5 Dynamic arrays</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

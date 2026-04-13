@@ -1,0 +1,115 @@
+      SUBROUTINE SECMR1 (M,NBDELI)
+C
+C***********************************************************************
+C     BUT : CALCUL DU VECTEUR SECOND MEMBRE ASSEMBLE A PARTIR DES
+C           DONNEES.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, OCTOBRE 1991                 :
+C-----------------------------------------------------------------------
+C
+      CHARACTER*4     CHAR4
+      LOGICAL         CDUNIL,CHFRON,PROF,SDEX
+      INTEGER         M(*),NCB(16)
+      REAL            BIDON(1)
+      COMMON /ALBDCL/ NEBDCL, NBDC0,IABDC0,LBDC0, NBDC1,IABDC1,LBDC1,
+     .                        NBDC2,IABDC2,LBDC2, NBDC3,IABDC3,LBDC3,
+     .                        NBDC4,IABDC4,LBDC4, NBDC5,IABDC5,LBDC5,
+     .                        NBDC6,IABDC6,LBDC6
+      COMMON /ALB   / NEB   , NB0  ,IAB0  ,LB0  , NB1  ,IAB1  ,LB1  ,
+     .                        NB2  ,IAB2  ,LB2  , NB3  ,IAB3  ,LB3  ,
+     .                        NB4  ,IAB4  ,LB4
+      COMMON /ALCTFR/ NECTFR, NCTF0,IACTF0,LCTF0, NCTF1,IACTF1,LCTF1,
+     .                        NCTF2,IACTF2,LCTF2, NCTF3,IACTF3,LCTF3,
+     .                        NCTF4,IACTF4,LCTF4, NCTF5,IACTF5,LCTF5,
+     .                        NCTF6,IACTF6,LCTF6, NCTF7,IACTF7,LCTF7,
+     .                        NCTF8,IACTF8,LCTF8, NCTF9,IACTF9,LCTF9,
+     .                        NCTFA,IACTFA,LCTFA, NCTFB,IACTFB,LCTFB,
+     .                        NCTFC,IACTFC,LCTFC, NCTFD,IACTFD,LCTFD
+      COMMON /CTFPAR/ NTDL,CTFPA1(2),NB,CTFPA2(11)
+      COMMON /CTFLOG/ PROF,CTFLO1(2),CDUNIL,CTFLO2(11)
+      COMMON /CTFINT/ CTFIN1(5),CHFRON,CTFIN2(5)
+      EQUIVALENCE     (NCB(1),NEB)
+C
+      IMPRE = IINFO ('BAVARD')
+      NVEC  = -1
+      ND    =  2
+      NTAB  =  0
+C
+      CALL RETORN (M,8,NFBD,NIBD,SDEX)
+      CALL TROUVE (NTY,CHAR4 (INCANO ('B  4',NIBD,3)),IAB4,LSM,NUMC,M)
+C
+C - - CALCUL DU VECTEUR SECOND MEMBRE A PARTIR DES REFERENCES
+C
+      IF (CHFRON)  THEN
+         CALL TROUVE (NTY,'**P0',IALISR,LLISR,NUMC,M)
+         CALL TROUVE (NTY,'**P1',IALOXN,LLOXN,NUMC,M)
+         CALL TROUVE (NTY,'**P2',IADF  ,LDF  ,NUMC,M)
+C
+         CALL REFEB4 (M,M(IALISR),M(IALOXN),M(IADF  ),M(IAB4))
+      END IF
+C
+C - - CONSTRUCTION DE LA S.D. B-D A PARTIR DU VECTEUR SECOND MEMBRE
+C
+      IF (.NOT.SDEX)  THEN
+         CALL BAVARD (0)
+         NFBD0 = 0
+         CALL COSDB  (M,NVEC,M(IAB4),BIDON,LSM,ND,NFBD0,NIBD,NTAB)
+         CALL BAVARD (IMPRE)
+      END IF
+C
+C - - COMPLEMENT DU TABLEAU NTYP
+C
+      CALL EQUCHA (M(IAB4),M(IACTFD))
+C
+C - - IMPRESSION DES CHARGEMENTS
+C
+      CALL TROUVE (NTY,'**Q0',IANUDL,LNUDL,NUMC,M)
+      CALL IMPRCH (M(IALISR),M(IALOXN),M(IADF),M(IAB4),M(IANUDL),NBDELI)
+C
+      IF (NBDELI.GT.0)  CALL TUER ('**Q0',M)
+      IF (CHFRON)  THEN
+         CALL TUER ('**P0',M)
+         CALL TUER ('**P1',M)
+         CALL TUER ('**P2',M)
+      END IF
+C
+C - - COPIE DE B-D DANS B-R
+C
+      CALL RETORN (M,10,NFBR,NIBR,SDEX)
+      CALL COPISD (M,'B   ',5,NIBD,NCBD,IACBD,NIBR,NCBR,IACBR)
+C
+C - - CHANGEMENTS DE BASE LOCAUX POUR LES EQUATIONS DE CONTACT ET
+C - - FROTTEMENT DE B-D
+C
+      IF (CDUNIL)  THEN
+         CALL ANEMZO (M,6)
+         CALL ROTATB (M(IAB4),M(IACTF3),M(IACTF4),M(IACTF5))
+      END IF
+C
+C - - SAUVEGARDE DE B-D ET CHANGEMENT B-D --> B-R DANS LE COMMUN /ALB/
+C
+      CALL ACABAM (M,8,1)
+      CALL INICSD (M,'B   ',NIBR,NCB,16,NCBR,IACBR)
+C
+C - - CHANGEMENTS DE BASE LOCAUX POUR LES EQUATIONS DE CONTACT ET
+C - - FROTTEMENT DE B-R
+C
+      IF (CDUNIL)  CALL ROTATB (M(IAB4),M(IACTF3),M(IACTF4),M(IACTF5))
+C
+C - - BLOCAGE DES CONDITIONS AUX LIMITES
+C
+      CALL ANEMZO (M,5)
+      CALL ANEMZO (M,9)
+      NIVO = 2
+      IF (PROF)  THEN
+         CALL CLIOPR (M,NIVO)
+      ELSE
+         CALL CLIOGC (M,NIVO)
+      END IF
+C
+      CALL ACABAM (M, 5,0)
+      IF (CDUNIL)  CALL ACABAM (M,6,0)
+      CALL ACABAM (M, 9,0)
+      CALL ACABAM (M,10,1)
+C
+      END

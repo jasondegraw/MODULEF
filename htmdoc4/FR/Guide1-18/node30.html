@@ -1,0 +1,337 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Déroulement de l'installation</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Déroulement de l'installation">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html554 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html560 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html562 HREF="node31.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html564 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node30.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node30.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node30.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html563 HREF="node31.html">7.2 Autres informations</A>
+<B>Sup.: </B> <A NAME=tex2html561 HREF="node29.html"> Procédure d'installation sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html555 HREF="node29.html"> Procédure d'installation sous UNIX</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05310000000000000000> Déroulement de l'installation</A></H1>
+  <A NAME=secinstall_proc>&#160;</A>
+<P>
+<P>
+<P>
+L'installation s'effectue avec l'aide d'un Makefile,
+et se décompose en deux étapes:
+<OL><LI> Création du Makefile d'installation,
+  <LI> Installation : exécution du Makefile.
+</OL><H2><A NAME=SECTION05311000000000000000> Etape 1</A></H2>
+<P>
+Cette étape est  réalisée après la lecture de la bande, il
+suffit de lancer, dans le répertoire <tt> make</tt>,  la commande :
+<P>
+<DL COMPACT><DT>% make
+<DD>   
+<P>
+ </DL>
+A l'issue de cette première commande un message d'erreur du type
+<PRE>La variable MR n'est pas initialisee dans le fichier Makefile
+Elle doit avoir pour valeur /udd/modulef
+make: *** [verification] Error 1
+</PRE>
+va sûrement apparaître.<BR> 
+Dans cet exemple, on a supposé que la cassette avait été lue 
+dans le répertoire <tt> /udd/modulef</tt>.
+Vous devez alors dans le fichier <b> Makefile</b> du répertoire courant
+initialiser la variable MR au nom du répertoire où a été
+installé Modulef.<BR>
+<P>
+Vous pouvez alors relancer cette même commande :
+<DL COMPACT><DT>% make
+<DD>   
+<P>
+ </DL>
+Tant que la variable MR ne sera pas correctement initialisée, un message de même type 
+que celui cité précédemment apparaîtra et vous
+ne pourrez poursuivre l'installation.<BR> 
+La variable  correctement initialisée, le Makefile vous demande
+sur quelle type machine vous effectuez l'installation, et pour vous aider à répondre
+il va vous proposer le nom de plusieurs <b> types</b> de machines.
+ Votre réponse est très importante car
+elle permet d'initialiser la variable MM, et cette dernière permet 
+entre autres de sélectionner la bibliothèque contenant les utilitaires
+spécifiques à la machine. Si votre machine n'apparaît pas dans la
+liste, il vous est alors nécessaire de réécrire
+l'utilitaire spécifique à votre machine en vous inspirant des 
+bibliothèques <tt> u_mod</tt> et <tt> u_rs6000</tt> (cf &#167; <A HREF="node36.html#secnonport">9.2</A>).   <BR> 
+Lorsque la variable MM est initialisée, le Makefile  effectue les actions
+suivantes :
+<UL><LI> création du répertoire Install<i> $MM</i> dans le répertoire courant ($MR/make),
+<LI> création des fichiers <b> Makefile</b> et <b> M_config</b>
+dans le répertoire Install<i> $MM</i>. 
+Le fichier <b> Makefile</b> contient le makefile d'installation, 
+et toutes les variables nécessaires à l'installation sont 
+initialisées dans le fichier <b> M_config</b>
+ (qui est lue par le Makefile). <BR>
+<P>
+</UL> 
+Ces actions effectuées, le Makefile vous donne quelques instructions
+pour la suite :
+<OL><LI> changer de répertoire (<b> cd Install<i> $MM</i></b>)
+<LI> consulter le fichier <b> M_config</b> contenu dans ce répertoire,
+<LI> relancer le makefile (<b> make</b>).
+</OL> 
+Nous allons maintenant reprendre un à un  chacun de ces points :
+<OL><LI> changer de répertoire (<b> cd Install<i> $MM</i></b>)<BR> 
+On se met  dans le répertoire dans lequel on va poursuivre l'installation, 
+<LI> consulter le fichier <b> M_config</b> contenu dans ce répertoire,<BR> 
+Il est préférable, avant de poursuivre l'installation, d'éditer le
+fichier <b> M_config</b> afin d'initialiser correctement le contenu des
+variables :
+<DL COMPACT><DT>MR :
+<DD> racine du répertoire ou est installé modulef,
+<DT>MM :
+<DD> type de la machine (sun, hp70, ...),
+<DT>MV :
+<DD> nom de la version (sta),
+<DT>SHELL :
+<DD> type de shell utilisé (<tt> /bin/sh</tt>)
+<DT>F77 :
+<DD> commande de compilation  Fortran,
+<DT>F77FLAGS :
+<DD> options de compilation pour le Fortran,
+<DT>CC :
+<DD> commande de compilation C,
+<DT>CCFLAGS :
+<DD> options de compilation pour le C,
+<DT>CIFLAGS :
+<DD> chemin de recherche pour les fichiers d'include lors de la compilation des sources C,
+<DT>LINK :
+<DD> commande d'édition de liens pour créer les exécutables,
+<DT>CPPFLAGS :
+<DD> chemin de recherche des librairies objets,
+<DT>STDLIB :
+<DD> bibliothèques à inclure lors de l'édition de lien. Les bibliothèques à inclure
+dépendent très fortement  des périphériques graphiques que vous choisirez par la suite (la liste 
+des périphériques graphiques disponibles est donnée en annexe <A HREF="node62.html#anngraph_disp">F</A>) ; par défaut l'initialisation de cette variable correspond 
+au choix des périphériques graphiques <tt> X11</tt> et <tt> postscript</tt>
+<DT>AR :
+<DD>  commande d'archivage pour les fichiers objets,
+<DT>ARFLAGS :
+<DD> option d'archivage pour les fichiers objets,
+<DT>RANLIB :
+<DD> modifie les archives objets afin que les éditions
+de liens  soient   plus rapides. En général, cette variable aura pour 
+valeur <b> ranlib</b>, excepté sur les machines où cette commande n'existe pas (silicon),
+dans ce cas là cette variable sera initialisée à une
+chaîne de caractères vide  (<tt> RANLIB=</tt>) ;
+<DT>LANGUAGE :
+<DD> si le contenu de cette variable est vide, le
+Makefile ne fait rien, il conserve la langue d'origine,
+<UL><LI> <tt> LANGUAGE=GB</tt> : traduction des format en anglais
+<LI> <tt> LANGUAGE=F</tt> : traduction des format en français
+</UL>
+<b> Pour des raisons  historiques, initialisez aussi  
+la fonction</b> <tt> iinfo</tt> (bibliothèque u_$MM)  
+<b> à 1 pour le mot-clé</b> <tt> LANGUE</tt>, <b> si vous désirez travailler
+avec la version anglaise de Modulef.</b>
+<DT>BLAS :
+<DD> indique si la bibliothèques 
+BLAS (Basic Linear Algebra
+ Software) existe déjà dans le système, il est alors inutile de
+ compiler la bibliothèque blas_mod (par exemple sur cray) ;
+<P>
+<DT>ZZZZ :
+<DD> variable indiquant si la bibliothèque
+ zzzz_mod contenant les sous-programmes utilisateurs sera compilé.
+ Si votre machine accepte les références insatisfaites
+ il est inutile de compiler zzzz_mod et, dans ce cas ZZZZ est initialisé à une
+chaîne de caractères vide  (ZZZZ =) ;
+<P>
+<DT>FF3D :
+<DD> nom de la bibliothèque qui contiendra les sous-programmes interfaçant
+ Fortran 3D et
+Modulef (p_l<i> $MM</i>),
+<P>
+<DT>UTIL :
+<DD> nom de la bibliothèque contenant les utilitaires spécifiques
+à la machine d'installation (en général u_<i> nom de la machine</i>),
+<P>
+<DT>PPAL :
+<DD> la variable PPAL indique quels exécutables vous désirez créer.
+Par défaut on initialise PPAL à la liste des exécutables les plus couramment
+utilisés, mais vous pouvez lui donner les valeurs que vous désirez :
+<UL><LI> PPAL=tout <BR> 
+ pour effectuer l'édition de lien de tous les exécutables contenus dans 
+la bibliothèque ppal.<BR> 
+Si vous décidez d'effectuer l'édition de liens de tous les exécutables contenus
+dans la bibliothèque ppal, assurez vous que vous avez un espace disque suffisant (environ 100 Mo).
+<LI> <tt> PPAL=PP_nofoxx PP_toutxx</tt> <BR> 
+ les exécutables nofoxx toutxx seront créés.
+</UL>
+<DT>MAXSUB :
+<DD>  cette variable, utilisée pour la compilation des
+bibliothèques, indique de combien de fichiers, au
+maximum  peut dépendre une librairie ; si une bibliothèque Modulef
+contient un nombre  de fichiers  supérieur à MAXSUB alors la mise
+à jour de cette librairie sera gérée par plusieurs Makefile.<BR> 
+La valeur de MAXSUB est à modifier (à diminuer) uniquement si lors de la
+compilation des bibliothèque vous avez un message d'erreur du type 
+<PRE>Make: Expanded macro line is too long.  Stop.
+*** Exit 1
+
+Stop.
+*** Exit 1
+
+Stop.
+</PRE>
+Pour plus de détails consultez l'annexe <A HREF="node60.html#apppart3acompil">D.2.2</A>.
+<DT>TYPEMAKE :
+<DD> cette variable est liée à la commande <tt> make</tt> que
+vous allez utiliser pour installer Modulef.<BR> 
+Par défaut, on suppose que cette commande accepte la syntaxe <code>%.f%.o:</code>
+et TYPEMAKE est initialisé à <code>makeMakefile</code>. Si ce n'est pas
+le cas (un message d'erreur signalant des problèmes à la lecture
+de la syntaxe <BR>[4] <code>%.f%.o:</code> apparaîtra lors de la compilation des
+bibliothèques)
+initialisez alors cette variable à <code>makeMakefile.bb</code>.
+<DT>MAJMIN :
+<DD> cette variable contient la commande permettant de
+transformer des caractères majuscules en caractères minuscules.
+Cette variable est utilisée lors de la création des Makefile
+des bibliothèques <b> test</b> et <b> ppal</b>.
+Normalement cette variable est initialisée automatiquement, cependant
+il est possible, sur certains systèmes d'exploitation,  que cette
+initialisation automatique ne se fasse pas.
+Dans ce cas, le Makefile vous l'indique et vous  devez rechercher la commande, qui sur votre
+système, permet de  réaliser cette opération.<BR> 
+ Ensuite initialisez la variable
+MAJMIN  du fichier<BR> <code>$MR/make/Install$MM/M_config</code>
+à cette commande.<BR> 
+Lors de la recherche de cette commande, vous pouvez utiliser les fichiers :
+<UL><LI> <code> $racine/make/test_maj</code> contient un  texte en majuscules 
+<LI> <code> $racine/make/test_min</code> contient le même texte en minuscules 
+</UL> 
+ </DL>
+<P>
+<b> Note :</b> 
+<P> Si vous modifiez la valeur de certaines variables, il ne faut pas mettre
+ces valeurs entre quotes car cela pourrait engendrer des erreurs par
+la suite.
+<P> La valeur  de la variable MAJMIN doit être mise entre quotes.
+<P>
+<P>
+<P>
+<P> Le fichier Makefile consulté, vous pouvez poursuivre
+l'installation :
+<P>
+<LI> relancer le makefile (<b> make</b>)<BR> 
+On est alors dans la deuxième partie du makefile : l'installation proprement dite.
+</OL><H2><A NAME=SECTION05312000000000000000> Etape 2</A></H2>
+<P>
+  C'est pendant cette phase que s'effectue réellement 
+  l'installation (traduction, compilation, création des exécutables ... ). <BR> 
+  Tout au cours de cette phase, on reste dans le répertoire d'installation soit : <BR> 
+  $MR/make/Install<i> type de la machine</i>.<BR> 
+  Au cours de cette phase, le Makefile va s'interrompre au moins une fois.
+Cette interruption vous permet de sélectionner les périphériques
+graphiques. Ce choix s'effectue dans le fichier <b> periphin.in</b> ; par défaut
+les périphériques graphiques <b> x11</b> et <b> postscript</b> (cf annexe <A HREF="node62.html#anngraph_disp">F</A>)
+sont sélectionnés. 
+<UL><LI>  Si ce choix vous convient, vous pouvez dès maintenant poursuivre l'installation, il vous suffit de
+relancez la commande <b> make</b>,
+<LI> <b> sinon</b>, vous devez éditer le fichier <tt> periphin.in</tt> et, à l'endroit indiqué,
+après la ligne :<BR> 
+ <code># INSEREZ LA LISTE DES PERIPHERIQUES : (ne pas mettre le caractere diese en debut de ligne)</code><BR> 
+ il vous suffit de remplacer x11 et postscript par les périphériques graphiques
+que vous désirez utiliser par la suite (vérifiez que la valeur de la variable <b> STDLIB</b>,
+est compatible avec votre choix de périphériques).<BR> 
+Vous pouvez ensuite poursuivre l'installation, il vous suffit de
+relancez la commande <b> make</b>.
+</UL>
+<P>
+L'exécution du makefile va maintenant se poursuivre, le makefile va tour à tour :
+<OL><LI>  traduire les format d'impressions, si la variable LANGUAGE
+n'est pas initialisée à une chaîne de caractère vide,
+<LI>  créer les librairies objets, (cible <b> librairies</b>)<BR> 
+pour cela, le makefile écrit  et exécute, dans chacune des
+bibliothèques à compiler, un Makefile permettant de compiler les
+sources de la 
+bibliothèque et de ranger les objets dans des archives.
+Si vous exécutez plusieurs fois une cible, le Makefile vérifie
+toutes les dépendances et ne fait rien si tout est à jour, ou
+recompile uniquement ce qui a été modifié.<BR> 
+Chacun des Makefile écrits dans les bibliothèques sources peut
+aisément être réutilisé si vous faites des installations sur différentes
+machines sans dupliquer les sources.<BR> 
+Au cours de la compilation tous les messages d'erreurs sont redirigés
+dans des fichiers :
+<UL><LI> <b> output_compil</b> contient tous les messages du compilateur,
+<LI> <b> erreur_compil</b> contient la liste des procédures qu'il
+est nécessaire de recompiler (si ce fichier n'existe pas, cela veut
+dire que toutes les
+compilations se sont déroulées correctement).
+</UL> 
+Au cours de la compilation, dans le répertoire courant $MR/make/Install$MM, est créé
+un répertoire portant le nom de la bibliothèque compilée, ce
+répertoire contient temporairement les fichiers objets avant qu'ils
+ne soient rangés dans une librairie.<BR> 
+Si une interruption survient lors de la compilation, les fichiers déjà compilés
+ne sont pas perdus. En effet, lorsque que vous relancez le makefile, pour chacune des bibliothèques,
+celui-ci va vérifier si un répertoire du même nom n'existe pas dans 
+le répertoire courant  ($MR/make/Install$MM) ;
+et si c'est le cas, avant d'effectuer les compilations il va archiver les objets contenus
+dans le répertoire.
+<P>
+<LI> effectuer les éditions de liens (cible <b> executables</b>),<BR> 
+comme précédemment (cible <b> librairies</b>), des Makefile sont écrits,
+ceux-ci donnent les dépendances entre 
+les librairies objets et les programmes principaux contenus dans 
+les bibliothèques test et ppal ;
+ de cette manière, les éditions de liens se font uniquement avec
+les bibliothèques 
+nécessaires (elles seront donc plus rapides).<BR> 
+<P>
+Au cours de l'exécution de cette cible,  plusieurs actions sont
+donc effectuées : 
+<UL><LI> dans un premier temps, afin de produire les Makefiles des bibliothèques ppal et test, 
+ les programmes exécutables procat et proimp sont créés,
+ (il est impératif que la  création et l'exécution de ces deux programmes
+se déroulent bien, sinon l'installation ne peut pas se poursuivre).
+<LI>  les programmes principaux contenus dans la variable PPAL  sont
+créés, 
+<LI> les programmes de test (contenus dans la bibliothèque test)
+sont eux aussi créés, 
+<LI> enfin, les  fichiers en accès direct poba.direct et pobv.direct nécessaires lors de l'utilisation 
+de certains éléments finis vont être créés.
+</UL></OL><HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html554 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html560 HREF="node29.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html562 HREF="node31.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html564 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node30.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node30.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node30.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html563 HREF="node31.html">7.2 Autres informations</A>
+<B>Sup.: </B> <A NAME=tex2html561 HREF="node29.html"> Procédure d'installation sous UNIX</A>
+<B> Préc.: </B> <A NAME=tex2html555 HREF="node29.html"> Procédure d'installation sous UNIX</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

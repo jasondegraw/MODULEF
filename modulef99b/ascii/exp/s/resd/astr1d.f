@@ -1,0 +1,96 @@
+      SUBROUTINE ASTR1D(NONOEU,NODL,AA,A,NFTAE,NETAE,NOTMAE,NE,
+     +NTDL,ND,NTACE,NINDI)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C        SP ASTR1D
+C        ---------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : ASSEMBLAGE DE LA MATRICE TRIANGULAIRE SYMETRIQUE PAR DL
+C ----- VERSION DOUBLE PRECISION
+C PARAMETRES D'ENTREE :
+C --------------------
+C NONEU(I) : NO DU IEME NOEUD DE L ELEMENT COURANT
+C NODL(I)  : NO DE IEME DL DE L ELEMENT COURANT
+C AA       : MATRICE ELEMENTAIRE
+C A        : MATRICE GLOBALE A ASSEMBLER
+C NFTAE    : NO DU FICHIER EN ACCES SEQUENTIEL DE LA SDE TAE
+C NETAE    : NOMBRE D ENREGISTREMENTS A LIRE POUR SE POSITIONNER SUR
+C            LA BOUCLE DES ELEMENTS DE LA SDE TAE
+C NOTMAE   : NO PARMI LES TABLEAUX ASSOCIES A CHAQUE ELEMENT DE LA
+C            MATRICE ELEMENTAIRE A ASSEMBLER
+C NE       : NOMBRE TOTAL D ELEMENTS DU MAILLAGE
+C NTDL     : NOMBRE TOTAL DE DL
+C ND       : NOMBRE CONSTANT DE DL PAR NOEUD,0 SINON
+C NTACE    : NOMBRE TOTAL DE TABLEAUX ASSOCIES A CHAQUE ELEMENT
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : F. FORGES LAN189 PARIS JANVIER 1978
+C ......................................................................
+      DOUBLE PRECISION AA,A
+      DIMENSION NONOEU(*),NODL(*),AA(*),A(*),INDICE(4)
+      N=NTDL*(NTDL+1)/2
+C
+C INITIALISATION DE A
+C
+      DO 32 I=1,N
+       A(I)=0.
+   32 CONTINUE
+      NTY = IINFO('REEL2')
+      CALL TYPMOT(NTY,NBREMO)
+C
+C SAUT DES PREMIERS ENREGISTREMENTS DE LA SD TAE
+C
+      REWIND NFTAE
+      DO 6 I=1,NETAE
+      READ(NFTAE)
+    6 CONTINUE
+C
+      NOT1=NOTMAE-1
+      NOT2=NTACE-(NOT1+1)
+      DO 1 NN=1,NE
+       READ(NFTAE) LE,NTYPE,NOEUD,(NONOEU(I),I=1,NOEUD)
+       IF(NOT1) 40,40,41
+   41 DO 42 J=1,NOT1
+      READ(NFTAE)
+   42 CONTINUE
+   40  READ(NFTAE) LE,(INDICE(L),L=1,NINDI),
+     +             (AA(I),I=1,(LE-NINDI)/NBREMO)
+       IF(NOT2) 50,50,51
+   51 DO 52 J=1,NOT2
+      READ(NFTAE)
+   52  CONTINUE
+   50  NDLEL=0
+      IF(ND.NE.1) GOTO 60
+      NDLEL=NOEUD
+      DO 61 J=1,NOEUD
+      NODL(J)=NONOEU(J)
+   61 CONTINUE
+      GOTO 62
+   60    DO 10 J=1,NOEUD
+         JNUM=NONOEU(J)
+         JM6=NDL(JNUM)
+         JL=NDL(JNUM+1)-JM6
+              DO 11 JJ=1,JL
+               NODL(NDLEL+JJ)=JM6+JJ
+   11          CONTINUE
+         NDLEL=NDLEL+JL
+   10    CONTINUE
+C
+C ASSEMBLAGE
+C
+   62  IAA=0
+         DO 35 J=1,NDLEL
+         JNUM=NODL(J)
+               DO 36 I=1,J
+                INUM=NODL(I)
+              IAA=IAA+1
+               IF(JNUM-INUM) 37,37,38
+   37         K=JNUM
+              L=INUM
+              GOTO 39
+   38         K=INUM
+              L=JNUM
+   39          JA=L*(L-1)/2+K
+               A(JA)=A(JA)+AA(IAA)
+   36         CONTINUE
+   35    CONTINUE
+    1  CONTINUE
+      END

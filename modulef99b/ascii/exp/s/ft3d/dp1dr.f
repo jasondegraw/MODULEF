@@ -1,0 +1,12 @@
+      SUBROUTINE DP1DR(D,P1,DR)
+      REAL D(3),P1(2),DR(2)
+C
+C     RENVOIE: D =DROITE PASSANT PAR UN POINT (P1)
+C              ET PERPENDICULAIRE A UNE DIRECTION (DR)
+C        LA DROITE A POUR EQUATION: D(1)*X + D(2)*Y + D(3) =0
+C
+      D(1)=DR(2)
+      D(2)=-DR(1)
+      D(3)=-P1(1)*DR(2)+P1(2)*DR(1)
+      RETURN
+      END

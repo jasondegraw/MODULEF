@@ -1,0 +1,39 @@
+      SUBROUTINE COMAC2(M,NDSD,NBLC,NOLC,NOMBIB,ICODEL,
+     +      NFNOPO,NINOPO,NFMAIL,NIMAIL,NTMAIL,NFCOOR,NICOOR,NTCOOR,
+     +      FONINT,FFRONT)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :  APPEL DE COMACO ( CAS 2D , AVEC : S.D. NOPO
+C  ---                                      BIBLIOTHEQUE )
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  IN :
+C  --
+C  M,(NF NI NT)(NOPO MAIL COOR ) : SUPER TABLEAU , S.D.E. ET S.D.S.
+C  NDSD  : NOMBRE DE SOUS-DOMAINES D'ELEMENTS A PRECISER
+C  NBLC  : NOMBRE DE LIGNES COURBES ( PROJECTIONS )
+C  NOLC(I) : LE NUMERO DE REFERENCE DE LA LIGNE I ( I=1:NBLC )
+C  NOMBIB : NOM DE LA BIBLIOTHEQUE D'ELEMENTS
+C  ICODEL : TABLEAU DESCRIPTIF DES ELEMENTS PAR SOUS-DOMAINE
+C  FONINT : .TRUE. SI UTILISATION DE FONC. INTERPRETEES, .FALSE. SINON
+C  FFRONT : FONCTION EXTERNE APPELEE PAR COMACO SI FONINT EST FAUX
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEURS : P.L. GEORGE A. PERRONNET 1986
+C  ...................................................................
+      DIMENSION ICODEL(*),NOSDC(1),NOSC(1),NOLC(*),M(*)
+      EXTERNAL FFRONT
+      LOGICAL FONINT
+      CHARACTER*4 NOMBIB
+C
+      NDIM   = 2
+      NBSDC  = 0
+      NBSC   = 0
+      NOPOEX = 1
+      IDTECA = 0
+      NOPFI  = 0
+      NPACD  = 0
+      NDCSMC = 1000000
+      NBIB   = ICHAR4(NOMBIB)
+      CALL COMACO(M,NDIM,NDSD,NBSDC,NOSDC,NNR,NBSC,NOSC,NBLC,NOLC,
+     +            IDTECA,NBIB,ICODEL,NOPOEX,NFNOPO,NINOPO,NFMAIL,
+     +            NIMAIL,NTMAIL,NOPFI,NFCOOR,NICOOR,NTCOOR,NPACD,
+     +            NDCSMC,FONINT,FFRONT)
+      END

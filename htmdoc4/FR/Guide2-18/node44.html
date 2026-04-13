@@ -1,0 +1,820 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>1.8 La SD MAIL</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="1.8 La SD MAIL">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html969 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html975 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html977 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html979 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html980 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node44.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node44.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node44.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html978 HREF="node45.html">1.9 La SD MILI</A>
+<B>Sup.: </B> <A NAME=tex2html976 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html970 HREF="node43.html">1.7 La SD GEOM</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05190000000000000000>1.8 La SD MAIL</A></H1>
+<A NAME=5432>&#160;</A>
+<P>
+<H2><A NAME=SECTION05191000000000000000>1.8.1 Contenu</A></H2>
+<P>
+Cette SD est l'organisation choisie pour stocker les maillages bidimensionnels ou
+tridimensionnels et les informations relatives à l'interpolation
+éléments finis choisie. Elle correspond à une description du maillage élément par
+élément et à celle de l'interpolation par type d'inconnue. <P>
+<P>
+<P>
+<P>
+La SD <b> MAIL</b> est
+ composée de 22 tableaux dont l'organisation est prédéfinie. <P> 
+<P>
+Tableau <b> MAI0</b> : Informations générales. <P>
+<P> 
+De type entier, ce tableau possède 32 variables. Il contient une description générale
+du travail (titre, date, nom), de la SD <b> MAIL</b> (type, niveau, ...) et indique la présence
+ou non  du
+ tableau <b> MAI1</b>.<P>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1:20 <tt> TITRE</tt>
+<DD>
+<P>
+
+le titre du travail en 20 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 21:22 <tt> DATE</tt>
+<DD>
+<P>
+
+la date de création en 2 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 23:28 <tt> NOMCRE</tt>
+<DD>
+<P>
+
+le nom du créateur en 6 mots de 4 caractères,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 29 <tt> 'MAIL'</tt>
+<DD>
+<P>
+
+le type de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 30 <tt> NIVEAU</tt>
+<DD>
+<P>
+
+le paramètre de niveau de la SD,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 31 <tt> ETAT</tt>
+<DD>
+<P>
+
+un paramètre réservé,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 32 <tt> NTACM</tt>
+<DD>
+<P>
+
+le nombre de tableaux supplémentaires associés à la SD <BR> 
+(ils seront décrits dans le tableau MAI1).
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> MAI1</b> : Descripteur des éventuels  tableaux supplémentaires. <P> 
+<P>
+Ce tableau est analogue au tableau <b> B1</b> de la SD <b> B</b> (voir 
+cette SD). <P>
+<P>
+ <P>
+<P>
+Tableau <b> MAI2</b> : Description générale. <P> 
+<P>
+Ce tableau de type entier contient 12 valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NDIM</tt>
+<DD>
+<P>
+
+la dimension de l'espace (2 ou 3),
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NINCFV</tt>
+<DD>
+<P>
+
+le nombre d'inconnues de la formulation variationnelle,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NTYELM</tt>
+<DD>
+<P>
+
+le nombre de type d'éléments finis,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> NDSR</tt>
+<DD>
+<P>
+
+le maximum des numéros de référence,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 5 <tt> NTYNOE</tt>
+<DD>
+<P>
+
+le nombre de types de noeuds,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 6 <tt> NTYPOI</tt>
+<DD>
+<P>
+
+le nombre de types de points,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 7 <tt> NCACAR</tt>
+<DD>
+<P>
+
+1 si les points ont d'autres caractéristiques que leurs
+coordonnées, <BR> 
+0 sinon,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 8 <tt> NCOPNP</tt>
+<DD>
+<P>
+
+1 si les noeuds coïncident partout avec les points, 0 sinon,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 9 <tt> MAXT</tt>
+<DD>
+<P>
+
+le nombre maximum de types géométriques d'éléments (cf. plus bas), permet de dimensionner le tableau.
+ <b> MAI3</b><FONT color="#B8860B" SIZE=-1><I>(<IMG ALIGN=middle SRC="../icons/foot_motif.gif"
+	ALT="[note]"> Dans les versions précédentes, il y avait seulement 8 types possibles.)</I></FONT>
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 10 <tt> NMMAM</tt>
+<DD>
+<P>
+
+le nombre maximum de mots nécessaires pour stocker toutes les informations relatives à
+un élément,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 11 <tt> LMAIL</tt>
+<DD>
+<P>
+
+la taille du tableau <b> MAIL</b>,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 12 <tt> NOPFI</tt>
+<DD>
+<P>
+
+l'option d'écriture sur fichier,
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Tableau <b> MAI3</b> : La liste des types d'éléments finis. <P> 
+<P>
+<P>
+Ce tableau de type entier et character contient 4 + 4.MAXT.NDSD valeurs.
+<P>
+
+<DL COMPACT>
+
+
+<DT> 1 <tt> NE</tt>
+<DD>
+<P>
+
+le nombre d'éléments,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 2 <tt> NOE</tt>
+<DD>
+<P>
+
+le nombre de noeuds,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 3 <tt> NP</tt>
+<DD>
+<P>
+
+le nombre de points,
+<P>
+ </DL>
+<P>
+
+<DL COMPACT>
+
+
+<DT> 4 <tt> NDSD</tt>
+<DD>
+<P>
+
+le maximum des numéros de sous-domaine,
+<P>
+ </DL>
+<P>
+Boucle de i=1 à NDSD
+<UL><LI> ICODEL(1:2,1:2*MAXT,i) le nom de l'élément (sur 2 mots) de type géométrique J (cf. plus bas) pour
+le sous-domaine i
+</UL> 
+Fin de la boucle i
+<P>
+<P>
+Il y a 16 types possibles de géométries habituelles, il s'agit
+séquentiellement de :
+<UL><LI> 1 et 2 : noeud - noeud 
+<LI> 3 et 4 : segment droit - segment courbe 
+<LI> 5 et 6 : triangle droit - triangle courbe 
+<LI> 7 et 8 : quadrangle droit - quadrangle courbe 
+<LI> 9 et 10 : tétraèdre droit - tétraèdre courbe 
+<LI> 11 et 12 : pentaèdre droit - pentaèdre courbe 
+<LI> 13 et 14 : hexaèdre droit - hexaèdre courbe 
+<LI> 15 et 16 : super élément droit - super élément courbe
+<LI> 17 à ... :  correspondent à des éléments particuliers.
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAI4</b> : La signification physique des inconnues variationnelles. <P> 
+<P>
+De type entier, ce tableau contient les NINCFV fois 4 mots (de 4 caractères) donnant cette signification. <P>
+<P>
+<P>
+<P>
+Tableau <b> MAI5</b> : Nombre d'inconnues par type de noeuds. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient NTYNOE mots : <P>
+<P>
+<UL>
+<LI> MAI5(i), le nombre d'inconnues du type de noeuds numéro i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAI6</b> : Numéros des inconnues. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img149.gif"><b> MAI5(i) </b>  mots : <P>
+<P>
+<UL>
+<LI> MAI6(j), le numéro de l'inconnue j,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAI7</b> : Nombre de degrés de liberté par inconnues. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img149.gif"><b> MAI5(i)</b>  mots : <P>
+<P>
+<UL>
+<LI> MAI7(j), le nombre de degrés de liberté de l'inconnues j,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAI8</b> : Le code du mnémonique associé au degrés de liberté. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img150.gif"><b> MAI7(i)</b>  mots : <P>
+<P>
+<UL>
+<LI> MAI8(j), le code du mnémonique associé au degré de liberté j,
+<P>
+</UL>
+<P>
+Les codes sont les suivants :
+<UL><LI> 1 : VN : valeur au noeud
+<LI> 2 : DX : dérivée par rapport à X au noeud
+<LI> 3 : DY : dérivée par rapport à Y au noeud
+<LI> 4 : DZ : dérivée par rapport à Z au noeud
+<LI> 5 : DTG : dérivée tangente à une arête ou face au
+noeud
+<LI> 6 : DDXX : dérivée seconde par rapport à X au noeud
+<LI> 7 : DDYY : dérivée seconde par rapport à Y au noeud
+<LI> ... (cf. le sous-programme <tt> MNEMO</tt> ci-dessous)
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAI9</b> : Nombre de mnémoniques par type de points. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient NTYPOI mots : <P>
+<P>
+<UL>
+<LI> MAI9(i), le nombre de mnémoniques du type de points numéro i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAIA</b> : Numéro  du mnémonique par type de points. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img151.gif"> <b> MAI9(i)</b>  mots : <P>
+<P>
+<UL>
+<LI> MAIA(i), le code du mnémonique du type de points numéro i (cf. <b> MAI8</b> ou <b> MNEMO</b>),
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAIB</b> : Bibliothèques et éléments finis. <P>
+<P>
+<P>
+<P>
+De type entier et character, ce tableau contient  4 NTYELM  mots : <P>
+<P>
+<UL>
+<LI> MAIB(1,i), le nom de la bibliothèque de l'élément fini de type i,
+<LI> MAIB(2,i), le premier mot du nom de l'élément fini de type i,
+<LI> MAIB(3,i), le second  mot du nom de l'élément fini de type i,
+<LI> MAIB(4,i), le numéro de code de l'élément fini de type i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAIC</b> : Géométrie des types d'éléments finis. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient  NTYELM  mots : <P>
+<P>
+<UL>
+<LI> MAIC(i), le code géométrique de l'élément fini de type i,
+<P>
+</UL>
+<P>
+Ce code est celui décrit dans la SD <b> NOPO</b> ( 3 : triangle, 4 : quadrangle, etc.).
+<P>
+<P>
+<P>
+Tableau <b> MAID</b> : Nombre de noeuds par types d'éléments finis. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient  NTYELM  mots : <P>
+<P>
+<UL>
+<LI> MAID(i), le nombre de noeuds de l'élément fini de type i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAIE</b> : Nombre de points par types d'éléments finis. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient  NTYELM  mots : <P>
+<P>
+<UL>
+<LI> MAID(i), le nombre de points de l'élément fini de type i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAIF</b> : Nombre de tableaux associés par types d'éléments finis. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient  NTYELM  mots : <P>
+<P>
+<UL>
+<LI> MAIF(i), le nombre de tableaux de l'élément fini de type i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAIG</b> : Pointeur dans <b> MAIJ</b>. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient  NTYELM  mots : <P>
+<P>
+<UL>
+<LI> MAIG(i), adresse dans <b> MAIJ</b> du mot qui précède les numéros des types de noeuds de
+l'élément fini de type i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAIH</b> : Pointeur dans <b> MAIJ</b>. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient  NTYELM  mots : <P>
+<P>
+<UL>
+<LI> MAIG(i), adresse dans <b> MAIJ</b> du mot qui précède les numéros des types de points de
+l'élément fini de type i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+Tableau <b> MAII</b> : Pointeur dans <b> MAIJ</b>. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient  NTYELM  mots : <P>
+<P>
+<UL>
+<LI> MAII(i), adresse dans <b> MAIJ</b> du premier mot décrivant les tableaux associés à 
+l'élément fini de type i,
+<P>
+</UL>
+<P>
+<P>
+<P>
+<b> Remarque :</b> Ces adresses sont relatives au début du tableau <b> MAIJ</b>.
+<P>
+<P>
+<P>
+Tableau <b> MAIJ</b> : Pointeur dans <b> MAIK</b> et description des tableaux associés. <P>
+<P>
+<P>
+<P>
+De type entier, ce tableau contient : <P> 
+<P>
+<P>
+  Boucle i de 1 à NTYELM
+  <UL><LI> adresse dans le tableau <b> MAIK</b> de la première coordonnée du premier noeud du i-ème
+     type d'élément,<BR> 
+     Boucle j de 1 à MAID(i)
+     <UL><LI> type du noeud j,
+     </UL> 
+     Fin de la boucle j.
+     <LI> adresse dans le tableau <b> MAIK</b> de la première coordonnée du premier point du i-ème
+     type d'élément,<BR> 
+     Boucle j de 1 à MAIE(i)
+     <UL><LI> type du point j,
+     </UL> 
+     Fin de la boucle j.
+     <LI> si MAIF(i) = 0, aller à la fin de la boucle sur les types d'éléments. <BR> 
+     Boucle j de 1 à MAIF(i)
+     <UL><LI> type du tableau
+        <LI> nombre de ses indices
+        <LI> valeur maximale de chaque indice
+     </UL>
+     Fin de la boucle j.
+  </UL> 
+  Fin de la boucle i.   <P>
+<P>
+<P>
+<P>
+LMAIJ, la longueur du tableau <b> MAIJ</b> somme le nombre de mots nécessaires pour stocker toutes ces 
+informations. Sur le fichier, cette valeur est récupérable puisque chaque enregistrement débute par le nombre de
+mots qui suivent. <P>
+<P>
+<P>
+<P>
+Tableau <b> MAIK</b> : Coordonnées des points et noeuds sur l'élément de référence. <P>
+<P>
+<P>
+<P>
+De type donné dans <b> MAIJ</b>, ce tableau contient : <P>
+<P>
+<P>
+<P>
+  Boucle i de 1 à NTYELM
+  <UL><LI> Boucle j de 1 à MAID(i)
+     <UL><LI> les NDIM coordonnées du noeud j dans l'élément de référence,
+     </UL> 
+     Fin de la boucle j.
+     <LI> Boucle j de 1 à MAIE(i)
+     <UL><LI> les NDIM coordonnées du point j dans l'élément de référence,
+     </UL> 
+     Fin de la boucle j.
+  </UL> 
+  Fin de la boucle i.   <P>
+<P>
+<P>
+<P>
+   Noeuds et points sont rangés dans l'ordre défini par la SD <b> NOPO</b> (voir cette SD). Si
+l'élement de référence est typiquement bidimensionnel mais est considéré comme tridimensionnel, il suffit de 
+fixer les <b>z</b> à 0. <P>
+<P>
+<P>
+<P>
+Tableau <b> MAIL</b> : Description des éléments. <P>
+<P>
+<P>
+<P>
+De type complexe double précision, ce tableau contient : <P>
+<P>
+<P>
+<P>
+  Boucle i de 1 à NE
+  <UL><LI> NEL, le numéro de l'élément,
+     <LI> NTYE, le type de l'élément (entre 1 et NTYELM),
+     <LI> NMAE, 0 si l'élément est interne ou le nombre de mots nécessaires au stockage des numéros
+       de référence (cf. ci-dessous),
+     <LI> NDSDE, le numéro de sous-domaine,
+     <LI> NTALIR, le nombre de tableaux présents associés à l'élément (cf. ci-dessous),
+     <LI> si NCACAR (de <b> MAI2</b>) est non nul NCCAR, 0 si tous les points de l'élément n'ont pas
+        d'autres caractéristiques que leur coordonnées ou l'adresses de stockage dans la SD <b> COOR</b> de la
+        première caractéristique autre que les coordonnées, 
+     <LI> NNO, le nombre de noeuds de l'élément, <P>
+     Boucle j de 1 à NNO
+     <UL><LI> NONO(j), le numéro du noeud j de l'élément,
+     </UL> 
+     Fin de la boucle j.
+     <LI> si NCOPNP (cf. tableau <i> MAI2</i>) est nul :  <P>
+     <UL><LI> NPO, le nombre de points de l'élément, <P>
+        Boucle j de 1 à NPO  
+        <OL><LI> NOPO(j), le numéro du point j de l'élément, 
+        </OL> 
+        Fin de la boucle j.
+     </UL> 
+     <LI> si NTALIR est non nul: <P>
+        <UL><LI> si NTALIR <b>&gt;</b> 1 : boucle sur les  tableaux associés à lire  et pour chacun
+           ses coefficients.
+           <LI> puis, si NMAE est non nul, NTALIR vaut au moins 1 et on a : <P>
+              <UL><LI> INING, l'indicateur de niveau des informations sur les numéros de référence
+                (cf. tableau <b> NOP5</b> de la SD <b> NOPO</b>).  <P>
+                Boucle de 2 à NMAE
+               <OL><LI> si INING = 3, les références des sommets,
+                 <LI> si INING = 2, les références des arêtes puis des sommets,
+                 <LI> si INING = 1, les références des faces, des arêtes puis des sommets.
+               </OL> 
+              Fin de la boucle.
+              </UL></UL></UL> 
+  Fin de la boucle i.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION05192000000000000000> Outils associés</A></H2>
+<P>
+<H3><A NAME=SECTION05192100000000000000> Ecriture et lecture d'une SD MAIL</A></H3>
+<P>
+Si NOPTFI=0, la SD est de catégorie 1 ; par suite, dans ce cas,  une SD résidant en mémoire centrale, 
+est écrite  en totalité sur fichier séquentiel via le
+module <b> SDECRI</b>. <P>
+De même, toujours si NOPTFI=0,  elle est lue sur fichier et reportée en totalité 
+en mémoire centrale via le module <b> SDLECT</b>. <P>
+Si NOPTFI=1, la SD est de catégorie 2 ; le tableau <b> MAIL</b> est lu et écrit en dehors de ces modules. Chaque
+élément constituant un enregistrement : <BR>
+<P>
+<PRE> 
+
+      WRITE(NFMAIL) LE,(M(IAMAIL-1+I),I=1,LE)
+</PRE>
+<P>
+<H3><A NAME=SECTION05192200000000000000> Impression d'une SD MAIL et dessin d'un maillage</A></H3>
+<P>
+Le contenu (total ou partiel)  d'une SD <b> MAIL</b>   peut être imprimé en utilisant les modules suivants : <P>
+<P>
+<UL><LI> <b> IMMAIL</b> : la SD en entier (selon le taux d'impression IMPRE), 
+</UL>
+<PRE>      SUBROUTINE  IMMAIL(M,NFMAIL,NIMAIL,IMPRE)
+C BUT : IMRESSION DES TABLEAUX DE LA SD MAIL, CROISSANTE AVEC IMPRE
+C ---   FICHIER NFMAIL (OU MC SI 0), NIVEAU NIMAIL
+</PRE>
+<P>
+<UL><LI> <b> INFOMA</b> : imprimer telle ou telle valeur contenue dans la SD
+</UL>
+<PRE>      SUBROUTINE INFOMA(M,IOPT,TYPESD,NIVEAU,TAB2,TAB3,TABC,TABI,TABJ,
+     +                  IAMAIL,NUMREC)
+C BUT : DONNER DES INFORMATIONS SUR UNE SD MAIL
+</PRE>
+<P>
+Les préprocesseurs <b> IMAGXX</b> et <b> INFOXX</b> permettent l'appel conversationnel de <b> IMMAIL</b> et de 
+ et <b> INFOMA</b> respectivement. <P>
+<P>
+<P>
+<P>
+Le maillage contenu dans un fichier peut être dessiné via le préprocesseur <b> TRMCXX</b> (cf. [<A HREF="node57.html#mod_96">RM 96</A>])
+en dimension 2 ou <b> TRC3XX</b> en dimension 3 qui utilisent également la SD <b> COOR</b>.
+<P>
+<H3><A NAME=SECTION05192300000000000000> Modules de création et de manipulation d'une SD MAIL</A></H3>
+<P>
+<P>
+<P>
+La SD <b> MAIL</b> est construite via les modules <b> COMACO</b>, <b> COMAC2</b> ou <b> COMAC3</b>. <P>
+<P>
+<H3><A NAME=SECTION05192400000000000000> Utilitaires de manipulation d'une SD MAIL</A></H3>
+<P>
+ Il existe de nombreux utilitaires permettant de manipuler le contenu d'une SD <b> MAIL</b>, parmi
+ceux-ci, on trouve des utilitaires facilitant l'exploration du tableau MAIL.
+<P>
+<PRE> 
+
+      SUBROUTINE CLMAI5(MAI2,MAIC,MAIL,COO4,IA,NTYE,NDSDE,NNO,NONO,NPO
+     +                  ,NOPOI,COORP,NREF,NCGE,IFLAG)
+C BUT   :  LIRE LE TABLEAU MAIL  ET LE METTRE EN CLAIR (!)
+</PRE>
+<P>
+<PRE> 
+
+      SUBROUTINE AELESU(M,LONREE,NCOPNP,NTYE,NTALIR,IAMAII,IAMAIJ,IA,
+     +                  NMA)
+C BUT : CALCULER L'ADRESSE DU MOT PRECEDANT CEUX DE L'ELEMENT SUIVANT
+</PRE>
+<P>
+<PRE> 
+
+       FUNCTION MNEMO(NUMERO,MNEMON,CODE)
+C BUT : FOURNIR LA CORRESPONDANCE ENTRE UN NUMERO ET SON MNEMONIQUE
+C ---   MNEMO RETOURNE TOUJOURS LE MNEMONIQUE CODE DANS UN ENTIER
+      .
+      .
+      PARAMETER (NBRE = 24)
+      INTEGER CODE
+      CHARACTER*4 MNEM(NBRE),MNEMON
+      DATA MNEM/'VN  ','DX  ','DY  ','DZ  ','DTG ','DN  ',
+     +          'DDXX','DDYY','DDZZ','DDXY','DDYZ','DDZX','DDTG',
+     +          'DDNN','DDTN','DLSP','IADN','TRAN','ITI1','ITI2',
+     +          'ITI3','ITI4','ROTX','ROTY'/
+C     
+     .
+     .
+</PRE>
+<P>
+<PRE> 
+
+      SUBROUTINE TYPGEL(N,NM1,NM2,NM3)
+C BUT :  ECRIRE EN CLAIR SUR 3 MOTS NM1, NM2, NM3 LE
+C ---    TYPE GEOMETRIQUE DE L'ELEMENT DE CODE N
+</PRE>
+<P>
+ <HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html969 HREF="node43.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html975 HREF="node35.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html977 HREF="node45.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html979 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html980 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node44.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node44.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node44.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html978 HREF="node45.html">1.9 La SD MILI</A>
+<B>Sup.: </B> <A NAME=tex2html976 HREF="node35.html">1 Description des SD par type</A>
+<B> Préc.: </B> <A NAME=tex2html970 HREF="node43.html">1.7 La SD GEOM</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

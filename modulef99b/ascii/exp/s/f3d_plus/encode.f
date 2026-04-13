@@ -1,0 +1,196 @@
+c---------------------------------------------------------------
+      SUBROUTINE ENCODE(FORMAT,BUF,NBCARA,FNUM)
+      INTEGER FORMAT(2),NBCARA
+      character*(*) buf
+      REAL FNUM
+C     VERSION 32 BITS
+C     TRANSFORME LE NOMBRE FLOTTANT FNUM EN CHAINE DE CARACTERES
+C     DANS BUF
+C     SAUF SI LE FORMAT DE SORTIE EST HEXADECIMAL . DANS CA CAS FNUM EST
+C     CONSIDERER COMME UN ENTIER
+C     NBCARA=NOMBRE DE CARACTERES CREES
+C     EN ENTREE
+C     FORMAT(1)=1 SORTIE EN FORMAT ENTIER
+C     FORMAT(1)=2 SORTIE EN FORMAT FLOTTANT
+C         FORMAT(2)=NOMBRE DE CHIFFRES APRES LE POINT
+C     FORMAT(1)=3 SORTIE EN FORMAT EXPONENTIEL
+C         FORMAT(2)=NOMBRE DE CHIFFRES APRES LE POINT
+C     FORMAT(1)=4 SORTIE EN FORMAT HEXADECIMAL (8 CHIFFRES TOUJOURS)
+C
+      INTEGER SIGNE,EXP
+      INTEGER MSQ1,MSQ2,MSQ3
+      REAL MXINTG,MXFLOT
+      REAL FAUXUN,BSUP
+      character*1 PLUS,MOINS,POINT,E,EBCDIC,HUIT,CINQ,A
+      EQUIVALENCE(X,IX)
+      data plus,moins,point,e,ebcdic,huit,cinq,a
+     &/'+','-','.','E','0','8','5','A'/
+C
+C     MASQUES POUR HEXADECIMAL
+      DATA MSQ1/0/,MSQ2/268435456/,MSQ3/15/
+      DATA MXINTG/16777215./
+      DATA MXFLOT/16777215./
+      DATA FAUXUN/0.9999995/
+C
+      ICONV=FORMAT(1)
+      X=FNUM
+      IF(ICONV.EQ.1.AND.ABS(X).LT.1.)X=0.
+      IF(ICONV.GE.4.OR.ICONV.LT.1)GOTO 580
+      IF(X.EQ.0.)GOTO 508
+      SIGNE=1
+      IF(X.LT.0.)SIGNE=-1
+      X=ABS(X)
+C     CALCUL DE L'EXPOSANT
+C     IL EXISTE EXP TEL QUE : 10**EXP> X >= 10**(EXP-1)
+      BSUP=1.
+      IF(X.LT.1.)GOTO 501
+C     X>=1.
+      EXP=0
+503   CONTINUE
+      IF(X.LT.BSUP)GOTO 502
+      BSUP=BSUP*10.
+      EXP=EXP+1
+      GOTO 503
+508   CONTINUE
+C     X=0
+      BUF(1:1)=EBCDIC
+      NBCARA=1
+      GOTO 1100
+C
+580   CONTINUE
+C     HEXADECIMAL
+      J=IX
+      DO 581 I=1,8
+        K=16**(8-I)
+        IF(J.LT.0)then
+C         HEXADECIMAL > '7FFFFFFF'  (NEGATIF )
+          J1=AND(J,MSQ1)
+          J=AND(J,MSQ2)
+          L=-J1/K
+          L=AND(-L,MSQ3)
+          K=0
+        else
+          L=J/K
+        endif
+        buf(i:i)=char(ichar(ebcdic)+l)
+        IF(L.GE.10)BUF(I:i)=char(ichar(A)-10+L)
+        J=J-L*K
+581   CONTINUE
+      NBCARA=8
+      GOTO 1100
+C
+501   CONTINUE
+C     X<1.
+      EXP=1
+505   CONTINUE
+      IF(X.GE.BSUP)GOTO 504
+      BSUP=BSUP/10.
+      EXP=EXP-1
+      GOTO 505
+504   CONTINUE
+      X=X*10.**(-EXP)
+      GOTO 506
+502   CONTINUE
+      X=X/BSUP
+506   CONTINUE
+C
+C     ICI  0.1 =< X < 1.
+      IF(X.GE.1.)X=FAUXUN
+      IF(X.LT.0.1)X=0.1
+      DO 510 I=1,8
+      X=X*10.
+      BUF(I:i)=char(IFIX(X)+ichar(EBCDIC))
+      EPS=X*0.6E-06
+      X=X-FLOAT(IFIX(X))
+      IF((X+EPS).LT.1.)X=X+EPS
+510   CONTINUE
+C
+C     ARRONDI
+      X=ABS(FNUM)
+      GOTO(611,612,613),ICONV
+611   CONTINUE
+      IF(X.LE.MXINTG.AND.X.GE.1.)GOTO 601
+      ICONV=2
+      GOTO 612
+601   CONTINUE
+      K=EXP+1
+      GOTO 620
+612   CONTINUE
+      IDEC=MIN0(IABS(FORMAT(2)),8)
+      IF(X.GT.MXFLOT.OR.EXP.LT.0)GOTO 602
+      K=MIN0(EXP+IDEC+1,8)
+      GOTO 620
+602   CONTINUE
+      ICONV=3
+613   CONTINUE
+      IDEC=MIN0(IABS(FORMAT(2)),8)
+      K=MIN0(IDEC+1,8)
+620   CONTINUE
+      IF(BUF(K:k).LT.CINQ)GOTO 530
+      BUF(K:k)=EBCDIC
+      K=K-1
+550   CONTINUE
+      IF(BUF(K:k).LE.HUIT)GOTO 520
+      BUF(K:k)=EBCDIC
+      K=K-1
+      IF(K.LE.0)GOTO 560
+      GOTO 550
+560   CONTINUE
+      BUF(1:1)='1'
+      EXP=EXP+1
+      GOTO 530
+520   CONTINUE
+      BUF(K:k)=char(ichar(BUF(K:k))+1)
+530   CONTINUE
+      GOTO(100,200,300),ICONV
+C
+100   CONTINUE
+C     ENTIER
+      NBCARA=EXP
+      GOTO 1000
+C
+200   CONTINUE
+C     FLOTTANT
+      N=8-EXP
+      K=8
+      DO 201 I=1,N
+      BUF(K+1:k+1)=BUF(K:k)
+      K=K-1
+201   CONTINUE
+      BUF(EXP+1:exp+1)=POINT
+      NBCARA=IDEC+EXP+1
+      IF(NBCARA.GT.8)NBCARA=8
+      GOTO 1000
+C
+300   CONTINUE
+C     EXPONENTIEL
+      K=8
+      DO 301 I=1,8
+      BUF(K+1:k+1)=BUF(K:k)
+      K=K-1
+301   CONTINUE
+      BUF(1:1)='.'
+      BUF(IDEC+2:idec+2)=E
+      BUF(IDEC+3:idec+3)=PLUS
+      IF(EXP.LT.0)BUF(IDEC+3:idec+3)=MOINS
+      EXP=IABS(EXP)
+      K=IDEC+5
+      DO 302 I=1,2
+      L=EXP-(EXP/10)*10
+      BUF(K:k)=char(L+ichar(EBCDIC))
+      K=K-1
+      EXP=EXP/10
+302   CONTINUE
+      NBCARA=IDEC+5
+1000  CONTINUE
+      IF(SIGNE.EQ.1)GOTO 1100
+      K=NBCARA
+      DO 1001 I=1,NBCARA
+      BUF(K+1:k+1)=BUF(K:k)
+      K=K-1
+1001  CONTINUE
+      BUF(1:1)=MOINS
+      NBCARA=NBCARA+1
+1100  CONTINUE
+      RETURN
+      END

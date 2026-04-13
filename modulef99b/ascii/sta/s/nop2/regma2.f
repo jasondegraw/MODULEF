@@ -1,0 +1,132 @@
+      SUBROUTINE REGMA2(M,NFNOPE,NINOPE,NFNOPS,NINOPS,NBI,NPFIX,NBFIX)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : REGULARISER UN MAILLAGE EN DEPLACANT CHAQUE POINT NON FRONTIERE
+C ---   AU BARYCENTRE DES BARYCENTRES DES ELEMENTS AUXQUELS IL APPAR-
+C       TIENT
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D'ENTREE :
+C  -------------------
+C  M             : SUPER-TABLEAU
+C  NF(NI)NOPE(S) : S.D.E.(S) NOPO ET NIVEAUX
+C  NBI           : NOMBRE D'ITERATIONS
+C  NPFIX         : NUMEROS DE POINTS A NE PAS DEPLACER
+C  NBFIX         : NOMBRE DE POINTS FIXES
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR  :  NGUYEN SYLVIA        SIMULOG        (07/84)
+C ....................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),NZNOPO(19),NPFIX(*)
+      COMMON/ALNOPO/NENOPO,NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,
+     +                     NNOP2,IANOP2,LNOP2,NNOP3,IANOP3,LNOP3,
+     +                     NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      EQUIVALENCE (NZNOPO(1),NENOPO)
+  100 FORMAT(/1X,78('&')/' MODULE REGMA2 : '/1X,78('&')/)
+  101 FORMAT(/1X,78('&')/' FIN DU MODULE REGMA2  '/1X,78('&')/)
+  105 FORMAT(' %% ERREUR REGMA2 : LES ELEMENTS DOIVENT ETRE 2D')
+  107 FORMAT(' %% ERREUR REGMA2 : NOEUDS ET POINTS NE COINCIDENT PAS',
+     +                            ' PARTOUT')
+  112 FORMAT(' %% ERREUR REGMA2 : LES COORDONNEES DOIVENT ETRE ',
+     +                            'CARTESIENNES')
+      IMPRIM = IINFO('IMPRIMANTE')
+      IMPRE  = IINFO('BAVARD')
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,100)
+C
+C  RESTITUTION DE LA S.D.E. NOPO
+C  -----------------------------
+      IF ( NINOPE .NE. NINOPS ) CALL TUERSD(M,'NOPO',NINOPS,0)
+      CALL SDREST(M,'NOPO',NFNOPE,NINOPE,NZNOPO,19,NC,INC)
+      NP    = M(IANOP2+21)
+      NELEM = M(IANOP2+4)
+      NDIM  = M(IANOP2)
+C
+C  TESTS
+C  -----
+      NTRI = M(IANOP2+7)
+      NQUA = M(IANOP2+8)
+      IF ( NTRI+NQUA .NE. NELEM ) THEN
+         WRITE (IMPRIM,105)
+         STOP
+      END IF
+      NCOPNP = M(IANOP2+3)
+      IF ( NCOPNP .NE. 1 ) THEN
+         WRITE (IMPRIM,107)
+         STOP
+      END IF
+      NTACOO = M(IANOP2+26)
+      IF ( NTACOO .NE. 1 ) THEN
+         WRITE (IMPRIM,112)
+         STOP
+      END IF
+C
+      IANPT5 = 0
+      LNPT5 = M(IANOP2+25)
+      CALL READRE(1,'NPT5',IANPT5,LNPT5,M,NRET)
+      CALL TRTATA(M(IANOP5),M(IANPT5),LNPT5)
+C
+C   POUR CHAQUE POINT, NOMBRE D'ELEMENTS AUXQUELS IL APPARTIENT
+C   ET POUR CHAQUE ELEMENT NUMEROS DE SES POINTS
+C   -----------------------------------------------------------
+      IANPOI = 0
+      CALL READRE(1,'NPOI',IANPOI,NP,M,NRET)
+      IANPEL = 0
+      CALL READRE(1,'NPEL',IANPEL,5*NELEM,M,NRET)
+      CALL NBELPO(M,IANOP2,IANOP4,IANOP5,NP,NELEM,M(IANPOI),M(IANPEL))
+C
+C   POUR CHAQUE POINT, NUMEROS DES ELEMENTS AUXQUELS IL APPARTIENT
+C   --------------------------------------------------------------
+      LNUME = 0
+      DO 200 I=1,NP
+         LNUME = LNUME+M(IANPOI+I-1)
+  200 CONTINUE
+      LNUME = LNUME+NP
+      IANUME = 0
+      CALL READRE(1,'NUME',IANUME,LNUME,M,NRET)
+      IASDEL = 0
+      CALL READRE(1,'SDEL',IASDEL,NELEM,M,NRET)
+      CALL NUMEL(M,IANOP2,IANOP4,IANOP5,M(IANPOI),M(IASDEL),
+     +           NP,NELEM,LNUME,M(IANUME))
+      CALL TUER('SDEL',M)
+C
+C   RECHERCHE DES POINTS DE LA FRONTIERE
+C   ------------------------------------
+      IANS = 0
+      CALL READRE(1,'NS  ',IANS,NP,M,NRET)
+      IANARE = 0
+      CALL MAXTAM(M,IANARE,LNARE)
+      CALL READRE(1,'NARE',IANARE,LNARE,M,NRET)
+      NA = LNARE/2.
+      CALL CARET2(M,IANOP2,IANOP4,IANOP5,M(IANARE),NA,M(IANS))
+      LNARE = NA*2
+      CALL READRE(1,'NARE',IANARE,LNARE,M,NRET)
+      CALL NUFR(M(IANARE),NA,M(IANS),NP,M(IANPOI),NPFIX,NBFIX)
+      CALL TUER('NARE',M)
+      CALL TUER('NS  ',M)
+C
+C   MODIFICATION DES COORDONNEES DES POINTS NON FRONTALIERS
+C   -------------------------------------------------------
+      IACOOR = 0
+      CALL READRE(2,'COOR',IACOOR,NDIM*NP,M,NRET)
+      CALL REGBAR(M(IANOP4),M(IANUME),LNUME,M(IANPOI),NP,M(IANPEL),
+     +            NELEM,NDIM,NBI,M(IACOOR))
+C
+      CALL TUER('NPOI',M)
+      CALL TUER('NPEL',M)
+      CALL TUER('NUME',M)
+C
+C   S.D.S. NOPO
+C   -----------
+      CALL COPISD(M,'NOPO',4,NINOPE,N1,IN1,NINOPS,N2,IN2)
+      CALL INICSD(M,'NOPO',NINOPS,NZNOPO,19,N2,IN2)
+      CALL RENOMM('COOR',CHAR4(NNOP4),IACOOR,LCOOR,M)
+      CALL RENOMM('NPT5',CHAR4(NNOP5),IANPT5,LNPT5,M)
+      IANOP4 = IACOOR
+      LNOP4  = LCOOR
+      IANOP5 = IANPT5
+      LNOP5  = LNPT5
+C
+C  SAUVEGARDE DE LA S.D.S.
+C  -----------------------
+      CALL SDSAUV(M,'NOPO',NFNOPS,NINOPS,NZNOPO,19,N2,IN2,
+     +                  NOPT)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,101)
+      END

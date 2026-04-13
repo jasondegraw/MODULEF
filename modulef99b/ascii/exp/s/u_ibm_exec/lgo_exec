@@ -1,0 +1,785 @@
+/**> MEFLGO EXEC
+
+   This is an EXEC to load and run a module using more than 8 TXTLIB.
+
+
+   Execute:      MEFLGO  <program> <modules> ( <tag1> <tag2> ... ) <M>
+
+   where
+ <program>        is the program name.
+ <modules>        are the names of other modules to be loaded
+ <tag1> <tag2>    are the tags defined by the user in the MAINLIST and
+                  the name of the libraries (CMS TXTLIBs) to be linked
+                  (the name must be separeted each other and from the
+                   parentheses by blanks)
+   <M>            if specified produce a MODULE with name <program>.
+
+*//**********************************************************************/
+/*
+
+Vers  Date       Changes
+----  ----       -------
+1.0   13 May 88  original version
+
+This exec was written by:
+
+  Geza  Seriani  ,  Userid : SERIANI   Earn/Bitnet-Node : ITSOGS
+  Enrico  Priolo ,  Userid : PRIOLO    Earn/Bitnet-Node : ITSOGS
+  at
+      Osservatorio  Geofisico  Sperimentale,  P.O.Box  2011 Opicina
+      34016  TRIESTE  (Italy)
+      Tel.: +39(40)21401
+*/
+
+Arg  program modules '(' opt ')' genmod .
+If program='' | program='?' Then Call HELP
+If modules='' Then modules=''
+
+ntest = 10  /*  <<<<<<<<  Number of module loading trys.              */
+"VMFCLEAR"; "CONWAIT"; "DESBUF"
+Say
+Say Time()" - I'm loading the program   ==>>   "program
+Say
+mainlist = 'MODULEF MAINLIST A' ;   mef_list = mainlist
+
+
+
+/* Searching the MAINLIST to get the DEFAULT and GDDM library def.    */
+
+/* DEFAULT...                                                         */
+record = find_str(mainlist,'DEFAULT  -',1,1 10)
+txtdefault = Space(Substr(record,11))
+Say "TAG OF USER'S LIBRARIES: DEFAULT"
+blk24=copies(' ',24)
+
+/* GDDM...                                                            */
+record = find_str(mainlist,'GDDM     -',1,1 10)
+txtgddm = Space(Substr(record,11))
+Say blk24 'GDDM'
+
+Call close mainlist
+
+/* Defining the libraries...                                          */
+If opt^='' Then Do
+
+     /* Searching the MAINLIST to get the user defined libraries.     */
+     userdef.='' ;  opt.=''
+     i=1
+     nuserdef=Words(opt)
+     Do i=1 to nuserdef
+         username = Word(opt,i)
+         userdef.i = username
+         Say blk24 userdef.i
+     End  /* Do */
+     Say
+
+     /* Making the linking library string (txtlib).                   */
+     txtlib='' ;  is_lib.=0 ;  txtlib.=''
+     /* Searching MAINLIST to get user defined libraries...           */
+     Do i=1 to nuserdef
+         pattern = Overlay('-',userdef.i,10)
+         ntxt = keyword_list(pattern,'txtlib',,)
+     End i
+     End  /* If */
+
+Else Do
+
+    /* Searching the MAINLIST to get all the txtlib (tag default).    */
+    Say 'NO USER TAGS SPECIFIED.'
+    Say ;  Say "I'm reading the MAINLIST..."
+    Call read_mainlist
+    Say '...MAINLIST Read.'
+
+    txtlib = ''  ;   is_txt. = 0  ;   il = 0
+    Do i=1 to mac_totn
+         mac_name=mac.i
+         name=mactxt.mac_name
+         If  is_txt.name=1 | name=''  Then Iterate i
+         is_txt.name=1
+         il = il+1
+         txtlib.il = name
+    End  i
+    ntxt = il
+    End  /* Else */
+
+
+
+/* First a testing loading...                                        */
+txtlib = write_list('txtlib',ntxt,,)
+Say ;  Say 'LINKING LIBRARIES :    '  txtlib ;  Say
+ttime = Time('R')
+
+"GLOBAL TXTLIB "txtdefault txtgddm
+retc = quiet("LOAD "program modules" (CLEAR ")
+If retc<>0 & retc<>4 Then Call errors '2 'retc' 'modules
+
+
+/* If there are missing modules "ntest" linking GLOBAL will be done. */
+dtxt=2
+If retc=4 Then Do prova=1 To ntest By dtxt
+
+        /* Loop on the separate undefs and on the libraries...       */
+        Say Time()" - I'm looking for the missing modules."
+        Do il=1 To ntxt
+           n_undefs = get_undefs()
+           u_names  = undefs
+           If n_undefs=0 Then Leave prova
+           txtuser = ''
+           Do ius = 1 To dtxt
+                in = il+ius-1
+                txtuser = txtuser txtlib.in
+                End ius
+           "GLOBAL TXTLIB" txtuser txtgddm txtdefault
+           Call quiet "INCLUDE "u_names
+        End
+   End prova
+
+If retc=0 | (retc=4 & n_undefs=0) Then Do
+          /* All the undefined has been resolved...                   */
+          "INCLUDE --NONE--"
+          Say ' '
+          Say Time()' - Elapsed time: 'Time('E')' sec.'
+          If genmod='M' Then "GENMOD "modules
+          "START "
+          "CP MSG *" modules " >>>>  HO FINITO  |||||||||"
+          End
+   Else Do
+          /* All the undefined has been resolved...                   */
+          col19 = Copies(' ',19)
+          Say ' '
+          Say Time()' - LOADING of' program 'PROGRAM    and'
+          Say col19  modules 'MODULES NOT DONE|||'
+          Say ' '
+          Say 'The linking TXTLIB were:'
+          Say txtdefault
+          Say txtgddm
+          Say txtlib
+        End
+Exit
+
+/***********************************************************************/
+/***********************      REXX  FUNCTIONS     **********************/
+/***********************************************************************/
+
+/**> HELP
+
+     Display a help text.
+
+*//*********************************************************************/
+HELP: PROCEDURE; "VMFCLEAR"
+   Do j=1 Until Substr(line,1,2) = '*/'
+      line = Sourceline(j)
+      Say line
+   End
+Exit 1
+/* HELP end *//*********************************************************/
+
+/**> ANSWER(question)
+
+     Return  1  if the user answered Y (yes) to  <question>
+     Return  0  if the user answered N (no ) to  <question>
+
+*//********************************************************************/
+ANSWER: Procedure
+   Parse Arg question
+   Do Until user_answer='Y' | user_answer='N'
+      Say '  'question '? (Yes/No)'
+      Pull user_answer
+   End
+Return user_answer='Y'
+/* ANSWER  end *//*****************************************************/
+
+/**> QUIET(command)
+
+     Issue a CP/CMS  <command>  WITHOUT displaying messages or jumping
+     to ERROR if return code is non_zero.
+     Return the the return code from  <command>.
+
+*//********************************************************************/
+QUIET:
+   Signal off error
+   "SET CMSTYPE HT"
+   ""Arg(1)
+   retcode = rc
+   Q_err = retcode
+   "SET CMSTYPE RT"
+Return retcode
+/* QUIET  end *//******************************************************/
+
+/**> GET_UNDEFS
+
+     Get the names of the undefined external modules found in the
+     LOAD MAP A  file that was generated by LOAD/INCLUDE command.
+     Return the number of undefined externals.
+     undefs     contains all the names.
+
+*//********************************************************************/
+GET_UNDEFS: Procedure Expose undefs
+loadmap = 'LOAD MAP A'
+Call quiet "ERASE "loadmap
+eoname = '--NONE--'
+undefs = ' '
+/* l'include serve a creare loadmap e a chiuderlo con eoname */
+Call quiet "INCLUDE  "eoname
+If quiet("STATE "loadmap)<>0 Then Call errors '1 'Q_err' 'loadmap
+'DESBUF'; undef_names=' '
+line=linein(loadmap) /* serve per scartare la prima linea di loadmap */
+do Forever
+   line = linein(loadmap)
+   if eof then leave
+   undef_names = undef_names||' 'line
+end
+num_u = Words(undef_names)-1   /* viene tolto eoname */
+If num_u=0 Then Return 0
+If Word(undef_names,1)=eoname Then
+              undefs = Subword(undef_names,2)
+         Else
+              undefs = undef_names
+Return num_u
+/* GET_UNDEFS   end  *//***********************************************/
+
+/**> ERRORS(number retcode text)
+
+     Issue a warning message according the error <number>.
+     <retcode> is the return code from CP/CMS.
+     <text>    is a string passed by the caller.
+
+*//********************************************************************/
+ERRORS: Procedure
+   Arg number retcode text
+   Select
+     When number='1' Then
+          message = ' Errore 'retcode' nella ricerca del file 'text
+     When number='2' Then
+          message = ' Errore 'retcode' caricando il programma 'text
+     When number='6' Then
+          message = ' Error reading file: 'text ',  unexpected EOF  ',
+                    ' return code 'retcode
+     When number='7' Then
+          message = ' Keyword not found in: 'text ',  unexpected EOF  ',
+                    ' or  start of new maclib section.'
+     Otherwise
+          Exit retcode
+     End
+   Say message
+Exit retcode
+/* ERRORS  end *//*****************************************************/
+
+/**> LINEIN(file_id, line_position)
+
+     Return a line from <file_id> starting at <line_position>.
+
+     <file_id>        : fname ftype fmode
+     LINEIN()         : get a line from console.
+     LINEIN(file_id)  : read a line from <file_id> starting at current
+     read position determined by previous I/O, it is first line for a
+     newly opened file.At return
+     eof              : =0 if no EOF, =1 if EOF, =-1 if error.
+
+*//********************************************************************/
+LINEIN: Procedure Expose eof
+   Parse Arg fname ftype fmode .  , linenum
+   eof = 0
+   If Arg()=0 | Arg(1,'O') Then Do   /* Get line from console if no argument */
+                                Parse Pull line
+                                If line="" Then eof = 1
+                                Return line      /* RETURN  if no argument  */
+                            End
+   If ftype=''   Then ftype = 'FILE'             /* DEFAULT  file  type */
+   If fmode=''   Then fmode = 'A'                /* DEFAULT  file  mode */
+   If Arg(2,'E') & ^Datatype(linenum,Whole)
+                  Then Do
+                       Say ' Invalid line_number in  LINEIN  call'
+                       eof = -1 ; Return ""      /* RETURN on error condition*/
+                  End
+   "EXECIO 1 DISKR "fname ftype fmode linenum" ( VAR  LINE"
+   if rc=2  Then Do
+                 eof = 1 ; Return ""             /* RETURN  if  EOF  */
+            End
+   If rc^=0 Then Do
+                 Say 'Unexpected return code 'rc' from  EXECIO disk ',
+                     'read of file 'fname ftype fmode
+                 Say 'Check LINEIN call'
+                 eof = -1 ; Return rc            /* RETURN on error condition */
+            End
+Return line
+/* LINEIN  end *//*****************************************************/
+
+/**> LINEOUT(file_id, string, line_position, recfm, lrecl)
+
+     Write <string> to the <file_id> starting at <line_position>.
+
+     <file_id>        : fname ftype fmode
+     LINEOUT(file_id) : close the file <file_id>.
+     LINEOUT(,string) : write <string> on the console.
+     LINEOUT(file_id,string) : write <string> on the <file_id> starting
+     at current write position determined by previous I/O, it is the
+     end of the stream for a newly opened file (append).
+     For a new file created when no old file was found at first lineout
+     the record format <recfm> must be specified if fixed.
+     For old file the record format and length of that file apply.
+     <recfm>          : The default is 'V' (variable), 'F' for fixed.
+     <lrecl>          : rec. length for fixed file, the default is 80.
+
+     At return:
+     LINEOUT          : =1 if no error, =0 if on error.
+
+*//********************************************************************/
+LINEOUT: Procedure
+   Parse Arg fname ftype fmode . , line , linenum , recfm , lrecl
+
+   if Arg()=0    Then Return '0'
+   If Arg(1,'O') Then Do           /* Write line to the console if no file */
+                      Say line
+                      Return '1'
+                 End
+   If ftype=''   Then ftype = 'FILE'             /* DEFAULT  file  type FILE */
+   If fmode=''   Then fmode = 'A'                /* DEFAULT  file  mode A    */
+   if Arg()=1    Then Do
+                      "EXECIO 0 DISKW "fname ftype fmode " ( FINIS "
+                      retc = rc
+                      Signal ENDIO
+                 End
+   If Arg(3,'E') & ^Datatype(linenum,Whole)
+                  Then Do
+                       Say ' Invalid line_number in  LINEIN  call'
+                       Return '0'                /* RETURN on error condition*/
+                  End
+   If recfm^='F'  Then Do
+                       recfm = ""; lrecl = ""
+                  End
+                  Else Do
+                       If linenum='' Then linenum=1
+                       If lrecl^='' & ^Datatype(lrecl,Whole) Then Do
+                              Say ' Invalid record_length in  LINEIN  call'
+                              Return '0'         /* RETURN on error condition */
+                           End
+                  End
+   "EXECIO 1 DISKW "fname ftype fmode linenum recfm lrecl" ( VAR LINE"
+    retc = rc
+ENDIO:
+   If retc=1 Then Do
+                 Say 'Truncated record writing file 'fname ftype fmode
+                 Say 'Check LINEOUT call'
+                 Return '0'           /* RETURN on error condition */
+            End
+   If retc^=0 Then Do
+                 Say 'Unexpected return code 'rc' from  EXECIO disk ',
+                     'write of file 'fname ftype fmode
+                 Say 'Check LINEOUT call'
+                 Return '0'           /* RETURN on error condition */
+            End
+Return '1'
+/* LINEOUT end *//*****************************************************/
+
+/**> CLOSE(file_id)
+
+     Close the file  <file_id>
+
+     <file_id>        : fname ftype fmode
+
+     At return:
+     CLOSE            : =1 if no error , =0 if on error.
+
+*//********************************************************************/
+CLOSE: Procedure
+   Parse Arg fname ftype fmode .
+
+   if Arg()=0    Then  Return '0'
+   If ftype=''   Then ftype = 'FILE'             /* DEFAULT  file  type FILE */
+   If fmode=''   Then fmode = 'A'                /* DEFAULT  file  mode A   */
+   "EXECIO 0 DISKW "fname ftype fmode " ( FINIS "
+   If rc^=0 Then Do
+                 Say 'Unexpected return code 'rc' from  EXECIO disk ',
+                     'close of file 'fname ftype fmode
+                 Say 'Check CLOSE call'
+                 Return '0'
+            End
+Return '1'
+/* CLOSE end *//*******************************************************/
+
+/**> find_str(file_id, string, rec_position, zone)
+
+     Search the file <file_id> for the first occurrence of a line
+     containing <string> and return that record. The search is
+     started from <rec_position> in the file and is between the
+     columns defined by <zone>.
+
+     <file_id>      : fname ftype fmode
+     <string>       : characters string to search for.
+     <rec_position> : starting record for the search, default is 1.
+     <zone>         : n1 n2 , are the two columns to search between,
+                      default are 1 * (1 to end of record).
+
+     at return:
+     n_relative     : relative record number from <rec_position>,
+                      = 0 if <string> not found.
+     n_absolute     : absolute record number from start of file,
+                      = 0 if <string> not found.
+     find_str           : is the contents of the record with <string>,
+                      = '' if <string> not found.
+
+*//********************************************************************/
+find_str: Procedure Expose n_relative n_absolute
+   Parse Arg fname ftype fmode .  , string, recnum, zone
+
+   n_relative = 0;  n_absolute = 0; record = ''
+
+   If recnum='' Then recnum = 0
+   If zone='' Then Do
+                   "EXECIO * DISKR "fname ftype fmode recnum,
+                                   " (FIND @"string"@"
+                   retc = rc
+                   End
+              Else Do
+                   "EXECIO * DISKR "fname ftype fmode recnum,
+                                   " (LOCATE @"string"@ ZONE "zone
+                   retc = rc
+                   End
+   If retc^=0 Then Return record
+              Else Do
+                   Parse Pull n_relative n_absolute
+                   Parse Pull record
+                   End
+  Return record
+/* find_str  end *//***************************************************/
+
+FILE_NAMES:
+  mef_file = 'MODULEF FILE     A'
+  mef_list = 'MODULEF MAINLIST A'
+  mef_old  = 'MEF_OLD MAINLIST A'
+  mef_temp = 'MODULEF SCRATCH  A'
+  mef_tmp2 = 'MODULEF SCRATC2  A'
+  mef_log  = 'MODULEF LOGFILE  A'
+Return
+
+KEYWORD_VAL:
+ /* Read MAINLIST file to get values for selected keyword  */
+ /* and copy records on temporary file if is write$temp    */
+ Arg key, ., .
+ is$string = 0; write$temp = 0
+ If Arg(2,'E') Then is$string  = 1
+ If Arg(3,'E') Then write$temp = 1
+ key = Left(key,10)
+ eoflist  = Copies('*',10)         /* pattern to find the end of MAINLIST */
+ startmac = Copies('=',10)         /* to find the start of maclist section */
+ Do Forever
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    $test$ = Left(line,10)
+    If write$temp Then Call lineout mef_temp,line
+    Parse Var line ':' par$val
+    Select
+         When $test$=key Then Do
+                  If is$string Then
+                        keyval = Strip(par$val)
+                  Else  keyval = Word(line,3)
+                  If key='MACLIB   :' Then Do
+                     mac$lib$ = keyval
+                     Parse Var keyval p$1'.'p$2'.'p$3
+                     mac$nam$ = p$2
+                     keyval = p$1||p$2||p$3
+                     End
+                  Leave
+                  End
+         When $test$=eoflist | $test$=startmac Then Do
+                  Call lineout mef_log, 'Searching keyword: 'key
+                  Call errors '7 200  'mef_list
+                  End
+         Otherwise
+         End
+    End /* forever */
+Return keyval
+
+WRITE_LIST:
+ /* Write a string containing the list of the content  of  */
+ /* an array.                                              */
+ /* array  : stem name,                                    */
+ /* $narr  : number of array elements,                     */
+ /* $mode  : concatenation mode,                           */
+ /*          = 'R' regular fields,                         */
+ /*          = 'S' fixed spacings,                         */
+ /* $space : define the parameter of cancatenation for the */
+ /*          selected mode,                                */
+ /* $w_list: output list                                   */
+Arg array, $narr, $mode, $space
+If $mode ='' Then $mode ='S'
+$w_list=''
+Select
+   When $mode='R' Then Do
+        If $space='' Then $space=10
+        Do $i = 1 to $narr
+             Interpret $el.$i'='array'.'Value($i)
+             $w_list = $W_list||Right($el.$i,$space)
+             End  $i
+        End  /* When */
+   When $mode='S' Then Do
+        If $space='' Then $space=1
+        $blanks=Copies(' ',$space)
+        Do $i = 1 to $narr
+             Interpret $el.$i'='array'.'Value($i)
+             $w_list = $W_list||$blanks||$el.$i
+             End  $i
+        End  /* When */
+   Otherwise  $w_list=''
+End  /* Select */
+Return $w_list
+
+KEYWORD_LIST:
+ /* Read MAINLIST file to get list for selected keyword    */
+ /* and copy records on temporary file if is write$temp    */
+ /* Return the number of member in the list.               */
+ Arg key, $list$, . , .
+
+ key = Left(key,10)
+ Interpret $list$'. = ""'          /* this is to clear the list array */
+ write$temp = 0
+ If Arg(3,'E') Then write$temp = 1
+ is$single = 0
+ If Arg(4,'E') Then is$single  = 1
+ i$m = 0; found = 0
+ continue = '         .'
+ patend   = Copies(' ',10)         /* pattern to find end of member list   */
+ eoflist  = Copies('*',10)         /* pattern to mark the end of MAINLIST  */
+ startmac = Copies('=',10)         /* to mark the start of maclist section */
+ Do search=1 To 10000
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    $test$ = Left(line,10)
+    If write$temp Then Call lineout mef_temp,line
+    Select
+         When $test$=key Then Do
+                  found = 1
+                  Do iw=1 To 6
+                     l$word = Word(line,2+iw)
+                     If l$word='' Then Leave search
+                     i$m = i$m + 1
+                     Interpret $list$'.'i$m' = 'l$word /* to save the i$*/
+                     End                               /* of the list   */
+                  If is$single  Then Leave
+                  End
+         When found & $test$=continue Then Do iw=1 To 6
+/* CORREZIONE ENRICO  21.03.1988 :
+                  l$word = Word(line,2+iw)                            */
+                  l$word = Word(line,1+iw)
+                  If l$word='' Then Leave search
+                  i$m = i$m + 1
+                  Interpret $list$'.'i$m' = 'l$word    /* to save the i$ */
+                  End                                  /* of the list  */
+         When found & $test$=patend  Then  Leave   /* no more members*/
+         When $test$=eoflist | $test$=startmac Then Do
+                  Call lineout mef_log, 'Searching keyword: 'key
+                  Call errors '7 200  'mef_list
+                  End
+         Otherwise Iterate
+         End
+ End search
+Return i$m
+
+READ_MAINLIST:
+ /* Read MAINLIST file to get all variables and params     */
+
+ fortlib.=''; fortn=0; asmblib.=''; asmbn=0
+ execlib.=''; execn=0; pl1lib. =''; pl1n=0; jcllib.=''; jcln=0
+ datalib.=''; datan=0; doclib. =''; docn=0; varlib.=''; varn=0
+
+
+ newmac.=''; nnewmac=0 ; updmac.=''; nupdmac=0
+ delmac.=''; ndelmac=0 ;  unmac.='';  nunmac=0
+ newtxt.=''; nnewtxt=0 ; deltxt.=''; ndeltxt=0
+
+ mac.=''   ;  mac_totn=0 ; macnam.=''
+ maclib.='';  version.=''; mactype.=''; memcount.=0; member.=''
+ mactxt.=''; compiler.=''; globals.=''; filetype.=''
+ newmod.=''; nnewmod.=0 ; update.=''; nupdate.=0
+ delete.=''; ndelete.=0 ; getmod.=''; ngetmod.=0
+ txterr.=''; n_err.=0
+
+ txterror=''; patt_comp='compil.'; is_comp.=1
+
+ continue = '         .'
+ patend   = Copies(' ',10)         /* pattern to find end of member list   */
+ eoflist  = Copies('*',10)         /* pattern to mark the end of MAINLIST  */
+ startmac = Copies('=',10)         /* to mark the start of maclist section */
+ startlib = Copies('-',10)         /* to mark the start of mac/txt section */
+
+ Call file_names
+
+ /* Start reading header */
+ line = linein(mef_list)
+ If eof Then  Call errors '6 'eof' 'mef_list
+
+ installdate = keyword_val('INSTALL. :',string,)
+ logfilename = keyword_val('LOGFILE  :',string,)
+ fortopt     = keyword_val('FORTVS   :',string,)
+ asmbglob    = keyword_val('ASMGLOBAL:',string,)
+ asmbopt     = keyword_val('ASSEMBLE :',string,)
+ txtlibglob  = keyword_val('TXTGLOBAL:',string,)
+
+ Do il=1 To 100
+    line = linein(mef_list)
+    If eof Then  Call errors '6 'eof' 'mef_list
+    $test$ = Left(line,10)
+    Select
+         When $test$=patend  Then  Leave   /* no more members  */
+         When $test$=eoflist | $test$=startmac Then Do
+                  Call errors '9 999  'mef_list
+                  End
+         Otherwise $$line.il = line
+         End
+    End
+ n$$line = il-1
+
+ mac_totn = keyword_val('MACLIBS  :',,)
+ nnewmac = keyword_list('NEWMAC   :','newmac',,single)
+ nupdmac = keyword_list('UPDATE   :','updmac',,single)
+ ndelmac = keyword_list('DELETE   :','delmac',,single)
+ nunmac  = keyword_list('UNMAC    :','unmac' ,,single)
+ nnewtxt = keyword_list('NEWTXT   :','newtxt',,single)
+ ndeltxt = keyword_list('DELETE   :','deltxt',,single)
+
+ Do imac=1 To mac_totn        /* start_loop for all maclib section */
+    line = linein(mef_list) ;  line = linein(mef_list)
+    mac_n    = keyword_val('MACNUM   :',,)
+    macname  = keyword_val('MACLIB   :',,); lib = mac$nam$
+    mac.imac = lib
+    maclib.lib  = macname
+    macnam.lib  = mac$lib$
+    version.lib = keyword_val('VERSION  :',string,)
+
+    maclibtype  = keyword_val('MACTYPE  :',string,)
+    type        = Left(maclibtype,1)
+    Select
+       When type='F' Then filetype.lib = 'FORTRAN'
+       When type='A' Then filetype.lib = 'ASSEMBLE'
+       When type='M' Then filetype.lib = 'MACRO'
+       When type='E' Then filetype.lib = 'EXEC'
+       When type='J' Then filetype.lib = 'JCL'
+       When type='P' Then filetype.lib = 'PL1'
+       When type='D' Then filetype.lib = 'DATA'
+       When type='R' Then filetype.lib = 'REPORTS'
+       Otherwise  filetype.lib = 'VARIOUS'
+       End
+
+    mactype.lib = type
+    Call fill_liblist lib    /* Update the corresponding library list */
+
+    memcnt   = keyword_val('MEMCOUNT :',,)
+    memlist  = keyword_list('MEMBERS  :','memb',)
+       If memlist^=memcnt Then Do
+              msg1 = ' Memcount ('memcnt') is not equal to the',
+                        'number ('memlist') of members in the'
+              msg2 = 'list of' mac.imac '.'
+              Call lineout mef_log, msg1, msg2
+              memcnt  = memlist
+              End
+    memcount.lib = memcnt
+    Do im=1 To memcnt
+       member.lib.im = memb.im
+       End
+
+
+    Select
+       When mactype.lib='F' Then Do               /* fortran maclib */
+            mactxt.lib   = keyword_val('TXTLIB   :',,)
+            compiler.lib = 'FORTVS'
+            compoptn.lib = keyword_val('FORTVS   :',string,)
+            txterr       = keyword_val('TXTERR   :',,)
+            End
+       When mactype.lib='A' Then Do               /* assemble maclib */
+            mactxt.lib   = keyword_val('TXTLIB   :',,)
+            compiler.lib = 'ASSEMBLE'
+            globals.lib  = keyword_val('ASMGLOBAL:',string,)
+            compoptn.lib = keyword_val('ASSEMBLE :',string,)
+            txterr       = keyword_val('TXTERR   :',,)
+            End
+       Otherwise
+       End  /*select */
+    If txterr=patt_comp Then is_comp.lib=0
+
+    memlist = keyword_list('NEWMOD   :','memb',,)
+    nnewmod.lib = memlist
+    Do im=1 To memlist
+       newmod.lib.im = memb.im
+       End
+
+    memlist = keyword_list('UPDATE   :','memb',,)
+    nupdate.lib = memlist
+    Do im=1 To memlist
+       update.lib.im = memb.im
+       End
+
+    memlist = keyword_list('DELETE   :','memb',,)
+    ndelete.lib = memlist
+    Do im=1 To memlist
+       delete.lib.im = memb.im
+       End
+
+    memlist = keyword_list('GETMOD   :','memb',,)
+    ngetmod.lib = memlist
+    Do im=1 To memlist
+       getmod.lib.im = memb.im
+       End
+
+    End imac
+
+ Call close   mef_list
+
+ l = 0                       /* start_loop to check txtlib*/
+ txtlib.=''; txt_totn=0; is_txt.=0
+ txtlib_err.=''; t_err=0
+ Do imac=1 To mac_totn
+    lib = mac.imac
+    name = mactxt.lib
+    If name = ''   Then Iterate
+    If is_txt.name Then Iterate
+    l = l + 1
+    is_txt.name = 1
+    txtlib.l = name
+    End imac
+ txt_totn = l
+
+Return
+
+FILL_LIBLIST:
+ Arg macname .
+
+  Select
+     When type='F' Then Do
+          fortn = fortn + 1
+          fortlib.fortn = macname
+          End
+     When type='A' Then Do
+          asmbn = asmbn + 1
+          asmblib.asmbn = macname
+          End
+     When type='M' Then Do
+          asmbn = asmbn + 1
+          asmblib.asmbn = macname
+          End
+     When type='E' Then Do
+          execn = execn + 1
+          execlib.execn = macname
+          End
+     When type='P' Then Do
+          pl1n = pl1n + 1
+          pl1lib.pl1n = macname
+          End
+     When type='J' Then Do
+          jcln = jcln + 1
+          jcllib.jcln = macname
+          End
+     When type='D' Then Do
+          datan = datan + 1
+          datalib.datan = macname
+          End
+     When type='R' Then Do
+          docn = docn + 1
+          doclib.docn = macname
+          End
+     Otherwise Do
+          varn = varn + 1
+          varlib.varn = macname
+          End
+     End
+Return

@@ -1,0 +1,34 @@
+      SUBROUTINE CNVPOI(IMPRE,LPOINT,X,Y,NREF,NFDATA)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :  REMPLIR ( FORMAT DE CNVAPN ) LES DONNEES RELATIVES AU MOT CLE
+C  ---    'POIN' A PARTIR DE TABLEAUX
+C  PARAMETRE D'ENTREE :
+C  --------------------
+C  IMPRE  : PARAMETRE D'IMPRESSION LORS DE L'EXECUTION DE APNOPO
+C  LPOINT : NOMBRE DE POINTS
+C  X,Y    : LES COORDONNEES
+C  NREF   : LES REFERENCES DES POINTS
+C  NFDATA : NUMERO DU FICHIER
+C  RESULTAT :
+C  ----------
+C  PAR 'LIRE' DE CNVAPN OU A L'EDITEUR ON MERGE NFDATA DANS LE DATA
+C  DE APNOPO .
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C   PROGRAMMEUR :  P-L GEORGE     INRIA 84
+C  ....................................................................
+      DIMENSION X(LPOINT),Y(LPOINT),NREF(LPOINT)
+      CHARACTER*10 POINTS
+C
+ 5006 FORMAT('''',A,'''')
+ 6071 FORMAT('$   NOP   NOREF(NOP)     X(NOP).            Y(NOP).  $')
+ 6070 FORMAT(I6,2X,I6,9X,E12.6E2,5X,E12.6E2)
+ 6085 FORMAT(2I6,T41,'$ IMPRE  NPOINT   $')
+C
+      POINTS = 'POINTS'
+      WRITE(NFDATA,5006) POINTS
+      WRITE(NFDATA,6085) IMPRE,LPOINT
+      WRITE(NFDATA,6071)
+      DO 111 J1 = 1,LPOINT
+         WRITE(NFDATA,6070) J1,NREF(J1),X(J1),Y(J1)
+  111 CONTINUE
+      END

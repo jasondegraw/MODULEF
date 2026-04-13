@@ -1,0 +1,100 @@
+      SUBROUTINE TCTHD2(NOCAL,NMMAST,NTYTA,NINDI,NSTOC,NOREF,
+     +                  NDSM,IE,AE1,AE,BE)
+C *******************************************************************
+C              SOUS PROGRAMME TCTHD2
+C ******************************************************************
+C BUT: CALCUL DES MATRICES DE REMONTEE AU FLUX
+C      POUR LE PROBLEME THERMIQUE EN DIMENSION 2
+C      ELEMENT TRIANGULAIRE DROIT
+C      METHODE HYBRIDE DUALE D'ORDRE 2
+C ******************************************************************
+C SIGNIFICATION DES PARAMETRES:
+C   -NOCAL: OPTION DE CALCUL
+C   -IE   : TABLEAU DESCRIPTIF DES MATRICES
+C   -AE1  ; MATRICE TRIANGULAIRE SUPERIEURE
+C   -AE   : MATRICE COMPLETE
+C   -BE   : VECTEURS
+C   -NDSM      -LEUR NOMBRE
+C   -CARACTERISTIQUES GLOBALES DES MATRICES ET VECTEURS
+C   -NMMAST     -LEURS LONGUEUR TOTALE
+C   -NTYTA      -LEUR TYPE=REEL SIMPLE
+C   -NINDI      -LE NOMBRE DE LEURS INDICES=2
+C   -NSTOC      -LEUR TYPE DE STOCKAGE=NON SYMETRIQUE
+C   -NOREF:REFERENCES DES SOMMETS ET DES COTES DE L'ELEMENT
+C ******************************************************************
+C
+      DIMENSION IE( *),AE1(*),AE(3,*),BE(NDSM,*),NOREF(*)
+      DIMENSION IER(9),AER1(6),R(3,5),D(3,3)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/THELA0/IGEO,IRAID,ICHARG,IREST,FK1,FK2,FK3,FK4,FKDEL,
+     +              COT(3),AK1,AK2,AK3,A1M1(3),A2M1(10),
+     +              AFLU(6,6),BFLU(106,6),FK(106,3),REST(6)
+      DATA IER/2,10,16,1,2,3,2,3,6/
+      DATA AER1/1.0,0.0,1.0,0.0,0.0,1.0/
+      DATA   R /0.0, 1.0,-1.0,
+     +         -1.0, 1.0, 0.0,
+     +          0.0, 1.0,-1.0,
+     +         -1.0, 1.0, 0.0,
+     +          1.0, 0.0,-1.0/
+      DATA   D /-0.5, 0.0, 0.0,
+     +           0.0,-0.5, 0.0,
+     +           0.0, 0.0,-0.5/
+ 1000 FORMAT(5X,'LES MATRICES ELEMENTAIRES DE FLUX DOIVENT ETRE CALCUL
+     +EES APRES LA MATRICE DE RAIDEUR ET LES SECONDS MEMBRES')
+C
+      GOTO (1,2) ,NOCAL
+    1 NMMAST=40+NDSM*3
+      NTYTA=2
+      NINDI=1
+      NSTOC=-1
+      RETURN
+    2 IF (ICHARG.NE.0) GOTO 3
+      WRITE (IMPRIM,1000)
+      STOP
+    3 NMMAST=40+NDSM*3
+      NSTOC=-1
+C
+C CREATION DES DEUX PREMIERS TABLEAUX DECRIVANT LES MATRICES
+C ELEMENTAIRES DE FLUX DU TROISIEME TABLEAU
+C
+      DO 10 I=1,9
+   10   IE(I)=IER(I)
+      IE(10)=NDSM
+      DO 11 I=1,3
+        J=10+2*I
+        IE(J-1)=I
+   11   IE(J)=NOREF(I)
+C
+C CREATION DE LA PREMIERE MATRICE DU FLUX :
+C  MATRICE IDENTITE (3*3) TRIANGULAIRE SUPERIEURE
+C
+      DO 12 I=1,6
+   12   AE1(I)=AER1(I)
+C
+C CALCUL DE LA SECONDE MATRICE DE FLUX : AE=R*AFLU
+C
+      DO 13 I=1,3
+        DO 14 J=1,6
+          AE(I,J)=0
+          DO 20 K=1,5
+   20       AE(I,J)=AE(I,J)+R(I,K)*AFLU(K,J)
+   14     AE(I,J)=AE(I,J)/3.
+   13   CONTINUE
+C
+C CALCUL DE LA TROISIEME MATRICE DE FLUX BE REGROUPANT LES VECTEURS
+C DEPENDANT DES SECONDS MEMBRES
+C
+      DO 15 N=1,NDSM
+C
+C       CALCUL DU VECTEUR BE(N,.)=D*FK(N,.)-R*BFLU(N,.)
+C
+        DO 16 I=1,3
+          BE(N,I)=0.
+          DO 17 K=1,3
+   17       BE(N,I)=BE(N,I)+D(I,K)*FK(N,K)
+          BE(N,I)=BE(N,I)/3.
+          DO 18 K=1,5
+   18       BE(N,I)=BE(N,I)-R(I,K)*BFLU(N,K)
+   16     CONTINUE
+   15   CONTINUE
+      END

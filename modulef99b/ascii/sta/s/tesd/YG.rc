@@ -1,0 +1,55 @@
+c%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+c%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+c%%%%%%%%%%%%%%%%%%%% EXEMPLE DE FICHIER INITIALISATION %%%%%%%%%%%%%%%%%
+c%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% YG.rc %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+c%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+      integer n,nbx,nby,maxy,ix,iy
+      real dx,dy,x1,y1,x2,y2
+      character*16 car
+      integer maxfen
+      parameter(maxfen=16)
+
+
+1     continue
+      print*,'Nombre d''ecrans initiaux en X ?    =<',maxfen
+     +          ,'    (Defaut (RC) --> 1)'
+      read(*,*)car
+      nbx=int(car)
+      nbx=max(nbx,1)
+      if(nbx.gt.maxfen)then
+        print*,' ERREUR: doit etre inferieur ou egal a ',maxfen
+        goto 1
+      endif
+
+      maxy=max(1,maxfen/nbx)
+2     continue
+      print*,'Nombre d''ecrans initiaux en Y ?    =<',maxy
+     +          ,'    (Defaut (RC) --> 1)'
+      read(*,*)car
+      nby=int(car)
+      nby=max(nby,1)
+      if(nby.gt.maxy)then
+        print*,' ERREUR: doit etre inferieur ou egal a ',maxy
+        goto 2
+      endif
+
+      dx=1./nbx
+      dy=1./nby
+      n=0
+      do ix=0,nbx-1
+        do iy=0,nby-1
+          n=n+1
+          x1=ix*dx
+          x2=x1+dx
+          y1=iy*dy
+          y2=y1+dy
+          if(n.eq.1)then   ! si fenetre initiale, on l'a modifie car elle existe toujours
+            grow n ,100.*x1,100.*y1,100.*x2,100.*y2  
+          else             ! si nouvelle fentre, on en cree une
+            shell n ,100.*x1,100.*y1,100.*x2,100.*y2 
+          endif
+        enddo
+      enddo
+      end ;
+

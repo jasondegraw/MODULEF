@@ -1,0 +1,113 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Déclaration du super-tableau</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Déclaration du super-tableau">
+<meta name="keywords" value="Guide2">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html691 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html697 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html699 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html701 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html702 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node22.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node22.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node22.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html700 HREF="node23.html">3.3 Utilitaires de gestion des tableaux </A>
+<B>Sup.: </B> <A NAME=tex2html698 HREF="node20.html">3 Tableaux dynamiques</A>
+<B> Préc.: </B> <A NAME=tex2html692 HREF="node21.html">3.1 Exemple</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04320000000000000000> Déclaration du super-tableau</A></H1>
+<P>
+<A NAME=1578>&#160;</A>
+<P>
+Rappelons que c'est à l'utilisateur d'estimer la taille
+<tt> LM</tt> du super-tableau
+(section <A HREF="node10.html#part1dyn">1.5</A>).
+Les systèmes à mémoire virtuelle admettent
+généralement des tableaux de plusieurs millions de mots,
+et il est courant d'écrire :
+<P>
+<tt>       PARAMETER (LM = 2 000 000)</tt>
+<P>
+<P>
+Il est possible que le super-tableau ne contienne que
+des tableaux de type <em> entier</em> ou
+<em> réel simple précision</em>.
+De telles variables
+occupent toutes des éléments de mémoire de tailles identiques,
+à savoir un <em> mot</em>.
+En principe, il suffirait donc d'écrire
+(en choisissant arbitrairement le type <em> entier</em>) :
+<P>
+<tt>       INTEGER M(LM)</tt>
+<P>
+<P>
+Cependant, le super-tableau peut aussi contenir 
+des tableaux dynamiques en double précision.
+Chaque élément de tableau occupe alors <em> deux</em> mots-mémoire,
+toujours cadrés sur une adresse de même parité.
+Pour que ce cadrage soit assuré par le compilateur,
+une solution est d'écrire :
+<P>
+<tt>       DOUBLE PRECISION M(LM/2)</tt>
+<P>
+<P>
+Mais, en pratique, quelques
+sous-programmes ne disposent pas du super-tableau en paramètre,
+et considèrent alors que celui-ci est dans le <tt> COMMON</tt> blanc.
+Le cadrage du <tt> COMMON</tt> pour les variables en double précision
+est normalement assuré par le compilateur.
+L'écriture recommandée est donc la suivante :
+<P>
+<tt>       COMMON M(LM)</tt>
+<P>
+ou encore, pour être certain du cadrage en double précision :
+<P>
+<tt>       DOUBLE PRESISION M</tt>
+<P>
+<tt>       COMMON M(LM/2)</tt>
+<P>
+<P>
+Il est à noter, toutefois, que la grande majorité des 
+sous-programmes dispose du super-tableau en paramètre.
+Certaines applications particulières peuvent ainsi utiliser
+<em> plusieurs</em> super-tableaux, mais ceci doit être réalisé avec
+précaution.
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html691 HREF="node21.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html697 HREF="node20.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html699 HREF="node23.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html701 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html702 HREF="node58.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide2-18/node22.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide2-14/node22.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide2-10/node22.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html700 HREF="node23.html">3.3 Utilitaires de gestion des tableaux </A>
+<B>Sup.: </B> <A NAME=tex2html698 HREF="node20.html">3 Tableaux dynamiques</A>
+<B> Préc.: </B> <A NAME=tex2html692 HREF="node21.html">3.1 Exemple</A>
+<B><A HREF="node58.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

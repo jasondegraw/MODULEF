@@ -1,0 +1,7 @@
+      PROGRAM IMNOXX
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('IMNOXX')
+      CALL INITIS(M,LM,0,0)
+      CALL IMNOPW(M)
+      END

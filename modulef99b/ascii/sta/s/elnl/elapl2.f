@@ -1,0 +1,71 @@
+      SUBROUTINE ELAPL2(DSIGMA,DQ,DQN,SIGEL,OMEGA,RO,PDLAM,
+     +                  IOPLAS,DCPLAS,NOTEL,DE,NALG)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :    CALCUL DU SUIVANT VECTEUR Q ET DE LA SUITE DE CONVERGENCE
+C  ---      DANS LE TRAITEMENT ELASTOPLASTIQUE ,CONCERNANTS
+C           L ELEMENT COURANT.CE SOUS-PROGRAMME EST APPELE POUR LE
+C           MODULE ELAPLA.
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D APPEL :
+C  ------------------
+C DSIGMA        : CONTRAINTES ELASTIQUES PRECEDENTES
+C DQ            : VECTEUR Q PRECEDENT
+C DQN           : VECTEUR Q NOUVEAU
+C SIGEL         : VECTEUR DE CONVERGENCE VERS LES CONTRAINTES
+C OMEGA,RO      : PARAMENTRES POUR NALG=1
+C PDLAM         : PARAMETRE POUR NALG=2
+C IOPLAS        : OPTION DU CRITERE DE PLASTICITE
+C          =1   : VON-MISES
+C          =2   : DRUCKER-PRAGER
+C DCPLAS        : TABLEAU DES CONSTANTES DE PLASTICITE
+C NOTEL         : OPTION DE L APPROCHE BIDIM
+C DE            : TABLEAU DU TENSEUR D ELASTICITE
+C NALG          : ALGORITHME UTILISE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : J.M. VIANO REY
+C  ...................................................................
+      DOUBLE PRECISION DQ(*),DQN(*),DSIGMA(*),DLAMDA,OMEGA,DCPLAS(*),
+     +                 XTAU(3),XK,PDLAM,RO,SIGEL(*),T,TT,DE(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+C
+      IF(NALG.EQ.1) DLAMDA=1./(2.*OMEGA)
+      IF(NALG.EQ.2) DLAMDA=PDLAM
+      T=1.-(DLAMDA*OMEGA)
+      TT=T+DLAMDA
+C
+C -----------CALCUL DU TENSEUR A PROJECTER----------
+C
+      DO 1 K=1,3
+      XTAU(K)=(1./TT)*DSIGMA(K)+(DLAMDA/TT)*DQ(K)
+    1 CONTINUE
+C
+C ------------PROJECTION--------
+C
+      GOTO(2,3),IOPLAS
+    2 CALL PRVM2(NOTEL,DE,XTAU,SIGEL,DCPLAS(1))
+      GO TO 4
+    3 CALL PRDP2(NOTEL,DE,XTAU,SIGEL,DCPLAS(1),DCPLAS(2))
+    4 CONTINUE
+C
+      GOTO (11,12),NALG
+C
+C ----------------CALCUL DU NOUVEAU Q--------------------
+C
+   11 CONTINUE
+      DO 6 I=1,3
+           DQN(I)=DLAMDA*DQ(I)
+           DQN(I)=(OMEGA/T)*(DQN(I)+DSIGMA(I))
+           DQN(I)=(SIGEL(I)/T)-DQN(I)
+           DQN(I)=RO*DQN(I)+(1.-RO)*DQ(I)
+    6 CONTINUE
+      RETURN
+C
+   12 CONTINUE
+C
+C   NALG=2 DQN EST LE VECTEUR AUXILIAIRE 2*DQN-DQ(N-1)
+C   PARCE QUE LE VRAIE QN EST SIGEL VECTEUR DE CONVERGENCE
+C
+      DO 9 I=1,3
+      DQN(I)=2*SIGEL(I)-DQ(I)
+    9 CONTINUE
+       END

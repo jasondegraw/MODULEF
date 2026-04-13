@@ -1,0 +1,98 @@
+      SUBROUTINE LIMIGY (NUREF,NBNZC,TVCU,NBGROU,NBNOD,TVCUL)
+C
+C***********************************************************************
+C     BUT : DONNEES DES LIMITES DE DEPLACEMENT NORMAL VCU PAR SOUS-ZONES
+C           DANS CERTAINES ZONES DE CONTACT (OU TVCU.GE.1.E15).
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, NOVEMBRE 1990                :
+C-----------------------------------------------------------------------
+C
+      CHARACTER*5     TEXTE(6),TXT
+      LOGICAL         OC
+      INTEGER         NBGROU(NBZC),NBNOD(NBZC,*),NBNZC(NBZC),
+     .                NUREF(NBZC),ZONE
+      REAL            TVCU(NBZC),TVCUL(NBZC,*)
+      COMMON /CTFPAR/ CTFPA1,NOE,CTFPA2(3),NBZC,CTFPA3(9)
+      COMMON /CTFAIO/ OC,CTFAI1(3),NUMERO
+C
+ 1000 FORMAT (/'  DESCRIPCION DE LA PARTICION EN SOTA-ZONAS :'/2X,43(1H-
+     .)/)
+ 1001 FORMAT (/'  DESCRIPTION DE LA PARTITION EN SOUS-ZONES :'/2X,43(1H-
+     .)/)
+ 1002 FORMAT (/'  ZONA DE CONTACTE DE REFERENCIA',I3,'  DE',I4,'  NOSES 
+     .-:')
+ 1003 FORMAT (/'  ZONE DE CONTACT DE REFERENCE',I3,'  DE',I4,'  NOEUDS :
+     .')
+ 1004 FORMAT (I5,A,' SOTA-ZONA :')
+ 1005 FORMAT (I5,A,' SOUS-ZONE :')
+ 1006 FORMAT (/'  ***** VOS SIATZ ENGANAT(DA)...'/'  LO NOMBRE DE LOS NO
+     .SES DECLARATS PER LAS SOTA-ZONAS :',I5/'  ES MAI GRAND QUE LO NOMB
+     .RE TOTAL DE LOS NOSES DE LA ZONA :',I5/'  RECOMENCATZ...')
+ 1007 FORMAT (/'  ***** VOUS VOUS ETES TROMPE(E)...'/'  LE NOMBRE DES NO
+     .EUDS DECLARES POUR LES SOUS-ZONES :',I5/'  EST PLUS GRAND QUE LE N
+     .OMBRE TOTAL DES NOEUDS DE LA ZONE :',I5/'  RECOMMENCEZ...')
+ 1008 FORMAT ('  NOMBRE DE SOS NOSES :',I5)
+ 1009 FORMAT ('  NOMBRE DE SES NOEUDS :',I5)
+C
+      IW       = IINFO ('I')
+      TEXTE(1) = '-IERE'
+      TEXTE(2) = '-IEME'
+      IF (OC)  THEN
+         TEXTE(1) = '-IERA'
+         TEXTE(2) = '-ENA '
+      END IF
+C
+      NBZ0 = 0
+      DO 1 ZONE=1,NBZC
+      IF (TVCU(ZONE).GE.1.E15)  NBZ0 = 1
+    1 CONTINUE
+      IF (NBZ0.EQ.1)  THEN
+         ASSIGN 1001 TO IFORM
+         IF (OC)  ASSIGN 1000 TO IFORM
+         WRITE (IW,IFORM)
+      END IF
+      NBZ0 = 0
+      DO 4 ZONE=1,NBZC
+      IF (TVCU(ZONE).GE.1.E15)  THEN
+         NBZ0   = NBZ0 + 1
+         NUMREF = NUREF(ZONE)
+         NBNODZ = NBNZC(ZONE)
+         ASSIGN 1003 TO IFORM
+         IF (OC)  ASSIGN 1002 TO IFORM
+         WRITE (IW,IFORM)  NUMREF,NBNODZ
+         NUMERO = 7
+         CALL LEGENT (NBGROU(NBZ0))
+C
+    2    ASSIGN 1005 TO IFORM
+         IF (OC)  ASSIGN 1004 TO IFORM
+         TXT = TEXTE(1)
+         NBT = 0
+         DO 3 I=1,NBGROU(NBZ0)-1
+         WRITE (IW,IFORM)  I,TXT
+         NUMERO = 8
+         CALL LEGENT (NBNOD(NBZ0,I))
+         NBT = NBT + NBNOD(NBZ0,I)
+         NUMERO = 9
+         CALL LEGREA (TVCUL(NBZ0,I))
+    3    TXT = TEXTE(2)
+         IF (NBT.GE.NBNODZ)  THEN
+            ASSIGN 1007 TO IFORM
+            IF (OC)  ASSIGN 1006 TO IFORM
+            WRITE (IW,IFORM)  NBT,NBNODZ
+            GOTO 2
+         END IF
+         I = NBGROU(NBZ0)
+         NBNOD(NBZ0,I) = NBNODZ - NBT
+         ASSIGN 1005 TO IFORM
+         IF (OC)  ASSIGN 1004 TO IFORM
+         WRITE (IW,IFORM)  I,TXT
+         ASSIGN 1009 TO IFORM
+         IF (OC)  ASSIGN 1008 TO IFORM
+         WRITE (IW,IFORM)  NBNOD(NBZ0,I)
+         CALL LEGREA (TVCUL(NBZ0,I))
+      END IF
+    4 CONTINUE
+C
+      IF (NBZ0.GT.0)  CALL IMPR03 (NUREF,TVCU,NBGROU,NBNOD,TVCUL)
+C
+      END

@@ -1,0 +1,47 @@
+      SUBROUTINE TAVOI2(NE,NCOPNP,MUNE,NOP5,NECN,MM)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : DETERMINE LE TABLEAU NECN,AINSI DEFINI:
+C  ---   K=MUNE(I),NECN(K+L) CONTIENT L'ADRESSE DE NNO DANS NOP5 DU
+C        L IEME ELEMENT CONTENANT LE NOEUD I
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES :
+C  ----------
+C  LE TABLEAU MUNE CALCULE DANS TAVOI1
+C  LE TABLEAU NOP5 DE LA  S.D NOPO
+C  MM : PARAMETRE QUI DONNE LA LONGUEUR DU TABLEAU NECN
+C  LE TABLEAU NECN ( SORTIE )
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : DUPUY JEAN MARC,LABORATOIRE:LAN189,DATE:15/11/78
+C  ...................................................................
+      DIMENSION MUNE(*),NOP5(*),NECN(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTIT(29),IMPRE,IFILL(3)
+  101 FORMAT('0TABLEAU POINTEUR NECN: K=MUNE(I),NECN(K+L) CONTIENT L ADR
+     +ESSE DE NNO DANS NOP5 DU L IEME ELEMENT CONTENANT LE NOEUD I')
+  102 FORMAT(1X,12I10)
+C INITIALISATION DU TABLEAU NECN
+      DO5 I=1,MM
+      NECN(I)=0
+    5 CONTINUE
+      IA=0
+      DO6 I=1,NE
+      NNO=NOP5(IA+4)
+      NMAE=NOP5(IA+2)
+      DO7 J=1,NNO
+      L=1
+      NONO=NOP5(IA+4+J)
+      NIN=MUNE(NONO)
+   10 IF(NECN(NIN+L).EQ.0) GOTO11
+      L=L+1
+      GOTO 10
+   11 NECN(NIN+L)=IA+4
+    7 CONTINUE
+      IF(NCOPNP.EQ.1) GOTO9
+      NPO=NOP5(IA+5+NNO)
+      IA=IA+NNO+NPO+NMAE+5
+      GOTO6
+    9 IA=IA+NNO+NMAE+4
+    6 CONTINUE
+      IF(IMPRE.LT.8) RETURN
+      WRITE (IMPRIM,102) (NECN(I),I=1,MM)
+      END

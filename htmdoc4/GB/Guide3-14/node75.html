@@ -1,0 +1,276 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>5.3.2 Construction of a three-dimensional mesh</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="5.3.2 Construction of a three-dimensional mesh">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1773 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1777 HREF="node73.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1779 HREF="node76.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1781 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1782 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node75.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node75.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node75.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1780 HREF="node76.html">References</A>
+<B>Up: </B> <A NAME=tex2html1778 HREF="node73.html">5.3 A three-dimensional example</A>
+<B> Prev: </B> <A NAME=tex2html1774 HREF="node74.html">5.3.1 Top-down analysis and mesh of </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H2><A NAME=SECTION00832000000000000000>5.3.2 Construction of a three-dimensional mesh</A></H2>
+<P>
+The data file of <b> MA23XX</b> is given below showing the geometry definition part which is
+the same as for the different sections seen previously.
+<P>
+<PRE>     10                                  $ IMPRE 
+                            rocket2d.nopo$ NOMF2D
+                            rocket3d.nopo$ NOMF3D
+ $ ===  DEFINITION OF THE FUNCTION  === 
+ BASE      0.0000000E+00                          $ THE BASIS
+ TRAN
+     2                                            $ TOP SECTION
+  0.0000000E+00  0.0000000E+00  0.2500000E+01     $ TRANSLATION VECTOR
+ INTERPOLE 
+     4                                            $ TOP SECTION 
+     1                                            $ VIA FUNCTION PARSER
+ X02(N,X,Y)=
+       X/2.;                                                           
+ Y02(N,X,Y)=
+       Y/2.;                                                           
+ Z02(N,X,Y)=
+       10.;                                                            
+FIN
+ DILA
+     5                                            $ TOP SECTION 
+  0.2000000E+01  0.2000000E+01  0.200000E+01      $ DILATATION COEF
+  0.0000000E+00  0.0000000E+00  0.6000000E+01     $ THE FIXED POINT
+ TRAN
+     9                                            $ TOP SECTION
+  0.0000000E+00  0.0000000E+00  0.4000000E+01     $ TRANSLATION VECTOR
+ COMBINE 
+ ROTA
+  0.5000000E+01                                   $ ANGLE OF ROTATION
+  0.0000000E+00  0.0000000E+00  0.0000000E+00     $ A POINT ON THE AXIS
+  0.0000000E+00  0.0000000E+00  0.1000000E+01     $ ROTATIONAL AXIS
+ TABLEAU  23
+ MANU  10 12   $ MANUAL ADDRESSING IN ARRAY ZINT
+ 31.00000
+ 33.00000
+ 34.00000
+ MINTERPOLE 
+    12                                            $ TOP SECTION
+     1                                            $ VIA FUNCTION PARSER
+ X05(N,X,Y)=
+       X/3.;                                                           
+ Y05(N,X,Y)=
+       Y/3.;                                                           
+ Z05(N,X,Y)=
+       34.;                                                            
+FIN
+ XYZ23 
+    16                                            $ TOP SECTION
+     1                                            $ VIA FUNCTION PARSER
+ X06(N,X,Y)=
+       X/3.;                                                           
+ Y06(N,X,Y)=
+       Y/3.;                                                           
+ Z06(N,X,Y)=
+       N+22.;                                                          
+FIN
+ DILA                                        
+    17                                            $ TOP SECTION
+  0.1500000E+01  0.1500000E+01  0.1300000E+01     $ DILATATION COEF
+  0.0000000E+00  0.0000000E+00  0.3100000E+02     $ THE FIXED POINT
+ XYZ33 
+    20                                            $ TOP SECTION 
+     1                                            $ VIA FUNCTION PARSER
+ X08(X,Y,Z)=
+       X;                                                              
+ Y08(X,Y,Z)=
+       Y;                                                              
+ Z08(X,Y,Z)=
+       Z+1.5;                                                          
+FIN
+ DILA                                    
+    22                                            $ TOP SECTION 
+  0.5000000E+00  0.5000000E+00 0.09000E+01        $ DILATATION COEF
+  0.0000000E+00  0.0000000E+00  0.6000000E+02     $ THE FIXED POINT
+ FIN
+ $ END OF THE FUNCTION DEFINITION
+ $ ===========  THE OPTIONS  ========= 
+ ..... 
+ .....
+GO
+</PRE>
+<P>
+The data file (continued) of <b> MA23XX</b> is given below showing the definition of the attributes part:
+<P>
+<PRE> .....
+ .....
+ $ ===========  THE OPTIONS  =========
+ $ ===  DESCRIPTION OF THE REFERENCES ===
+ REF 
+ SDSD     0    22     1     1           $ TYPE : FROM .. TO .. , .. 2D GIVES .. 3D
+ ARFA     0     5     2     1           $ TYPE : FROM .. TO .. , .. 2D GIVES .. 3D
+ ARFA     5    22     2     2           $ TYPE : FROM .. TO .. , .. 2D GIVES .. 3D
+ ARFA     0    22     1     5           $ TYPE : FROM .. TO .. , .. 2D GIVES .. 3D
+ FAIN     3                             $ TYPE : NUMBER ASSIGNED
+ FASU     4                             $ TYPE : NUMBER ASSIGNED
+ F                                                                                                   
+ $ END OF THE REFERENCE DESCRIPTION 
+ $ =======  CALLING THE MESH GENERATOR  =======
+GO
+</PRE>
+<P>
+Thanks to this data the following assignments have been made:
+<P>
+<UL><LI> the sub-domain is set to 1 throughout;
+<LI> for sections 0 to 5, the reference of the 2D edges with number 2 becomes the reference of the 3D faces with number 1;
+<LI> for sections 5 to 22, the reference of the 2D edges with number 2 becomes the reference of 
+the 3D faces with number 2;
+<LI> for sections 0 to 22, the reference of the 2D edges with number  1 becomes the reference of the 3D 
+faces with number 5;
+<LI> the face at the top is set to 4;
+<LI> the face at the bottom is set to 3;
+</UL>
+<P>
+Figure <A HREF="#figfusee3">5.6</A> shows the final mesh, figure <A HREF="#figfusee4">5.7</A> indicates the reference numbers
+attributed to the items of this mesh (we clearly see numbers 1, 2 and 3, number 4 is assigned to the top 
+of the object, number 5 to the items of the interior hole).
+<P>
+ fusee3d.psfig:fusee3The final 3D mesh, geometryfusee4d.psfig:fusee4The final 3D mesh, attributes
+<P>
+Lastly, to complete this example, the listing obtained during execution is given below:
+<P>
+<PRE> &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ CALLING THE 3D MESH GENERATOR BY STACKING 2D LAYERS
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ -- CREATE THE DATA  =-=  EXECUTE MODULE (DATA EXISTING)  =-=  END  =-=  ?
+    -                     -                                    -
+
+E
+ NAME OF COMMAND FILE TO EXECUTE ?
+rocket3d.data
+ ++ OPEN(11,FILE='rocket2d.nopo',SPEC='OLD,UNFORMATTED',RECL=0)
+ ++ OPEN(12,FILE='rocket3d.nopo',SPEC='UNFORMATTED',RECL=0)
+ 2D I.D.S NOPO     : rocket2d.nopo                                                           
+ 3D O.D.S. NOPO    : rocket3d.nopo                                                           
+ NUMBER OF LAYERS  :     22
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ MODULE MA2D3E :                                                                                 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ HEIGHT OF THE BOTTOM BASIS :   0.0000000E+00
+
+ NUMBER OF GEOMETRIC TRANSFORMATIONS :      9
+ LIST OF TRANSFORMATIONS : 
+    SECTION      0 TO      2 TYPE OF TRANSFORMATION     -1
+    SECTION      3 TO      4 TYPE OF TRANSFORMATION      5
+    SECTION      5 TO      5 TYPE OF TRANSFORMATION     -1
+    SECTION      6 TO      9 TYPE OF TRANSFORMATION     -1
+    SECTION     10 TO     12 TYPE OF TRANSFORMATION      6
+    SECTION     13 TO     16 TYPE OF TRANSFORMATION      2
+    SECTION     17 TO     17 TYPE OF TRANSFORMATION     -1
+    SECTION     18 TO     20 TYPE OF TRANSFORMATION      3
+    SECTION     21 TO     22 TYPE OF TRANSFORMATION     -1
+
+ NUMBER OF NUMBER TRANSFERS           :      6
+ LIST OF TRANSFERS      : 
+    SECTION      0 TO     22 TYPE OF TRANSFER           1 :      1 GIVES      1
+    SECTION      0 TO      5 TYPE OF TRANSFER           3 :      2 GIVES      1
+    SECTION      5 TO     22 TYPE OF TRANSFER           3 :      2 GIVES      2
+    SECTION      0 TO     22 TYPE OF TRANSFER           3 :      1 GIVES      5
+    SECTION      0 TO      0 TYPE OF TRANSFER           0 :     -1 GIVES      3
+    SECTION     22 TO     22 TYPE OF TRANSFER           0 :     -1 GIVES      4
+ &gt;&gt; CONSTRUCTION OF SECTION      1 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION      2 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION      3 VIA AUTO INTERPOLATION AND XYZ23 BY FUNCTION PARSER 
+ &gt;&gt; CONSTRUCTION OF SECTION      4 VIA AUTO INTERPOLATION AND XYZ23 BY FUNCTION PARSER 
+ &gt;&gt; CONSTRUCTION OF SECTION      5 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION      6 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION      7 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION      8 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION      9 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION     10 VIA MANUAL INTERPOLATION AND XYZ23 BY FUNCTION PARSER
+ &gt;&gt; CONSTRUCTION OF SECTION     11 VIA MANUAL INTERPOLATION AND XYZ23 BY FUNCTION PARSER
+ &gt;&gt; CONSTRUCTION OF SECTION     12 VIA MANUAL INTERPOLATION AND XYZ23 BY FUNCTION PARSER
+ &gt;&gt; CONSTRUCTION OF SECTION     13 VIA XYZ23 BY FUNCTION PARSER 
+ &gt;&gt; CONSTRUCTION OF SECTION     14 VIA XYZ23 BY FUNCTION PARSER 
+ &gt;&gt; CONSTRUCTION OF SECTION     15 VIA XYZ23 BY FUNCTION PARSER 
+ &gt;&gt; CONSTRUCTION OF SECTION     16 VIA XYZ23 BY FUNCTION PARSER 
+ &gt;&gt; CONSTRUCTION OF SECTION     17 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION     18 VIA XYZ33 BY FUNCTION PARSER
+ &gt;&gt; CONSTRUCTION OF SECTION     19 VIA XYZ33 BY FUNCTION PARSER
+ &gt;&gt; CONSTRUCTION OF SECTION     20 VIA XYZ33 BY FUNCTION PARSER
+ &gt;&gt; CONSTRUCTION OF SECTION     21 VIA A MATRIX
+ &gt;&gt; CONSTRUCTION OF SECTION     22 VIA A MATRIX
+
+ MESH OBTAINED : SAVE THE D.S.
+
+
+ TABLE  N O P 2 
+ --------------
+ MESH CHARACTERISTICS : 
+
+ SPACE DIMENSION                        (NDIM ) :      3
+ MAXIMUM NUMBER OF REFERENCES           (NDSR ) :      5
+ MAXIMUM NUMBER OF SUB-DOMAINS          (NDSD ) :      1
+ NODES AND POINTS COINCIDE             (NCOPNP) :      1
+ NUMBER OF ELEMENTS IN THE MESH         (NE   ) :    792
+ NUMBER OF HEXAHEDRA                    (NHEX ) :    792
+ NUMBER OF BOUNDARY ELEMENTS            (NEF  ) :     28
+ NUMBER OF NODES                        (NOE  ) :   1104
+ NUMBER OF NODES PER SEGMENT (NO EXTREMITIES)   :      0
+ TYPE OF COORDINATE VALUES             (NTYCOO) : REEL1MOT
+ MAX DIFFERENCE +1 BETWEEN 2 NODES OF AN ELEMENT :    78
+ NUMBER OF COARSEIN ARRAY              (NBEGM ) :      0
+ NUMBER OF WORDS FOR TABLE NOP5        (LNOP5 ) :  24408
+ REFERENCE AXIS    X,Y,Z               (NTACOO) :      1
+
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+ END OF MODULE MA2D3E 
+ &amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+
+ -- CREATE THE DATA  =-=  EXECUTE MODULE (DATA EXISTING)  =-=  END  =-=  ?
+    -                     -                                    -
+
+END
+</PRE>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1773 HREF="node74.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1777 HREF="node73.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1779 HREF="node76.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1781 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1782 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node75.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node75.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node75.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1780 HREF="node76.html">References</A>
+<B>Up: </B> <A NAME=tex2html1778 HREF="node73.html">5.3 A three-dimensional example</A>
+<B> Prev: </B> <A NAME=tex2html1774 HREF="node74.html">5.3.1 Top-down analysis and mesh of </A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

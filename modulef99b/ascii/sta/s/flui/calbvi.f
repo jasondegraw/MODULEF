@@ -1,0 +1,73 @@
+      SUBROUTINE CALBVI(M,ITRI,IQUA,JBU,LBAU)
+C ----------------------------------------------------------------------
+C PROGRAMMEUR : CONCA
+C               DSTEER  INRIA
+C ----------------------------------------------------------------------
+C
+C     LARGEUR DE BANDE : VITESSE
+C
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),ITRI(6,*),IQUA(8,*),JBU(*),LBAU(*)
+      COMMON/NSC002/NSTP,NSTU,NSTU2,NELEM,NSIU,NSFU,NSIP,NSFP
+      COMMON/NSC007/NTRI,NQUA
+C
+C     INITIALISATIONS
+C
+      IAMIN=0
+      NMIN=ICHAR4(':MIN')
+      CALL ADRESS(1,CHAR4(NMIN),IAMIN,NSTU,M)
+      IAMIN=IAMIN-1
+      DO 10 I=1,NSTU
+      M(IAMIN+I)=I
+   10 CONTINUE
+C
+C     CALCUL DU SOMMET MAXIMUM ET MINIMUM DE CHAQUE TRIANGLE
+C
+      IF (NTRI.EQ.0) GO TO 100
+      DO 40 I=1,NTRI
+      MINT=NSTU
+      DO 20 J=1,6
+      NJ=ITRI(J,I)
+      IF(NJ.LT.MINT) MINT=NJ
+   20 CONTINUE
+      DO 30 J=1,6
+      NJ=ITRI(J,I)
+      IF(M(IAMIN+NJ).GT.MINT) M(IAMIN+NJ)=MINT
+   30 CONTINUE
+   40 CONTINUE
+C
+  100 IF (NQUA.EQ.0) GO TO 200
+      DO 140 I=1,NQUA
+      MINT=NSTU
+      DO 120 J=1,8
+      NJ=IQUA(J,I)
+      IF(NJ.LT.MINT) MINT=NJ
+  120 CONTINUE
+      DO 130 J=1,8
+      NJ=IQUA(J,I)
+      IF(M(IAMIN+NJ).GT.MINT) M(IAMIN+NJ)=MINT
+  130 CONTINUE
+  140 CONTINUE
+C
+  200 CONTINUE
+C     LARGEUR DE BANDE POUR LA VITESSE
+C
+      KI=2
+      LBAU(1)=0
+      DO 60 I=1,NSTU
+      NI=JBU(I)
+      IF(NI.LE.0) GO TO 60
+C
+C     MATRICE DU SYSTEME
+C
+      NI=M(IAMIN+I)
+      LB=I-NI+1
+      DO 50 J=NI,I
+      NJ=JBU(J)
+      IF(NJ.LE.0) LB=LB-1
+   50 CONTINUE
+      LBAU(KI)=LBAU(KI-1)+LB
+      KI=KI+1
+   60 CONTINUE
+      CALL TUER(CHAR4(NMIN),M)
+      END

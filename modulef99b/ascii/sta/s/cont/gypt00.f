@@ -1,0 +1,86 @@
+      SUBROUTINE GYPT00 (M)
+C
+C***********************************************************************
+C     BUT : AQUERIMENT DE LAS DONADAS GENERALAS.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, OCTOBRE 1990                 :
+C-----------------------------------------------------------------------
+C
+      CHARACTER*72    NOMGEN,NOMNOP,TITRE*80
+      LOGICAL         AXISYM,OC,SERVAR
+      INTEGER         M(*)
+      COMMON /CTFMMG/ CTFMM1,NIVGRI,NBGRIL,CTFMM2(8)
+      COMMON /CTFLOG/ CTFLO1,AXISYM,CTFLO2(9),SERVAR,CTFLO3(3)
+      COMMON /CTFAIO/ OC,CTFAI1,NFDATA,CTFAI2,NUMERO
+C
+      NIVGRI = 0
+      NBGRIL = 1
+      IW     = IINFO ('I')
+C
+C - - FORMATS
+C
+ 1000 FORMAT (/' ** MALHATGE : S.D. NOPO :')
+ 1001 FORMAT (/' ** MAILLAGE : S.D. NOPO :')
+ 1002 FORMAT (/' %% ERROR GYPT00 : LO FICHIER :'/1X,A/'    EXISTIS PAS..
+     ..')
+ 1003 FORMAT (/' %% ERREUR GYPT00 : LE FICHIER :'/1X,A/'    N''EXISTE PA
+     .S...')
+C
+C - - QUESTIONS E EXPLICAS
+C
+      CALL QUEXG1
+C
+C - - TITOL
+C
+      NUMERO = 1
+      CALL LEGCAR (TITRE)
+C
+C - - IMPRE
+C
+      NUMERO = 2
+      CALL LEGENT (IMPRE)
+      CALL BAVARD (IMPRE)
+C
+C - - NOMGEN
+C
+      NUMERO = 3
+      CALL LEGCAR (NOMGEN)
+C
+C - - SERVAR
+C
+      NUMERO = 6
+      CALL RESPON (SERVAR)
+C
+C - - NOM  DE LA S.D. NOPO
+C
+      CALL READRE (4,'*NO1',IANOM,18,M,NSS)
+C
+      IMPRE = IINFO ('BAVARD')
+      CALL BAVARD (0)
+    1 ASSIGN 1001 TO IFORM
+      IF (OC)  ASSIGN 1000 TO IFORM
+      WRITE (IW,IFORM)
+      NUMERO = 4
+      CALL LEGCAR (NOMNOP)
+      CALL TRUNIT (NFFIC)
+      CALL OUVRIR (NFFIC,NOMNOP,'OLD,UNFORMATTED',0,IOSTAT)
+      IF (IOSTAT.EQ.0)  THEN
+         CALL IDNOTA (NOMNOP,M(IANOM+18*NIVGRI))
+      ELSE
+         ASSIGN 1003 TO IFORM
+         IF (OC)  ASSIGN 1002 TO IFORM
+         WRITE (IW,IFORM)  NOMNOP
+         GOTO 1
+      END IF
+      CALL BAVARD (IMPRE)
+C
+C - - SIMETRIA DE REVOLUCION ?
+C
+      NUMERO = 5
+      CALL RESPON (AXISYM)
+C
+C - - ESCRITURA DE LAS DONADAS
+C
+      CALL PRIN00 (TITRE,NOMGEN,NOMNOP,M(IANOM))
+C
+      END

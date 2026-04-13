@@ -1,0 +1,730 @@
+      SUBROUTINE THERM2(M,XM,ELEM,IA,NN1,NFTAE,NMETAE,NCOPNP,NDIM,NOTEL,
+     +           ETRE,IACOO4,IOPT,NAR,X,IAPTAA,IATYEL,IANCEL,NCTE,NPO,
+     +           ITA,TAE6,LOTA,NTYELM,NTY,NL,L1,L2,LCPT,NPROV,NFPOBA,
+     +           IEMILI,IEFORC,NTHELA,DUDT,AXENOD,LXNOD,NTYPE)
+C  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT : CALCUL DES TABLEAUX  ELEMENTAIRES PAR ELEMENT
+C  ---
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  LES PARAMETRES :
+C  ---------------
+C  M,XM     : SUPER TABLEAU DE TRAVAIL
+C  ELEM     : TABLEAU QUI DECRIT L ELEMENT COURANT DANS LA SD MAIL
+C  IA       : EN ENTREE   ADRESSE DE L ELEMENT COURANT
+C             EN SORTIE   ADRESSE DE L ELEMENT SUIVANT
+C  NN1      : DEPLACEMENT DU DEBUT DU TABLEAU MAIL JUSQU AU MOT QUI
+C             DONNE LE NOMBRE DE NOEUDS. = 6 SI NCACAR = 0 , = 7 SINON
+C  NFTAE    : NUMERO DE SUPPORT DE LA SD TAE
+C  NMETAE   : NOMBRE DE MOTS TRANSFERES SUR LE FICHIER DE NUMERO NFTAE
+C  NETAE    : NOMBRE D ENREGISTREMENTS LOGIQUES DU FICHIER NFTAE
+C  NCOPNP   : 1 SI NOEUDS ET POINTS COINCIDENT PARTOUT , 0 SINON
+C  NDIM     : DIMENSION DE L ESPACE
+C  ETRE     : TABLEAU AUXILIAIRE.CONTIENT DES POINTEURS SUR LES TABLEAUX
+C             DE MILI ET/OU FORC QUI DECRIVENT LES CONSTANTES DES
+C             MATERIAUX PAR ELEMENT
+C  IACOO4   : ADRESSE DANS M DES COORDONNEES DES POINTS
+C  IOPT     : OPTION DE CALCUL
+C             IOPT(1) = 0 PAS DE MATRICE DE MASSE , 1 SINON
+C             IOPT(2) = 0 PAS DE MATRICE DE RAIDEUR , 1 SINON
+C             IOPT(3) = 0 PAS DE SECOND MEMBRE , NDSM SINON
+C             IOPT(4) = 0 PAS DE CONTRAINTES (FLUX) , 1 SINON
+C  NAR      : TABLEAU DES ARETES
+C  X        : TABLEAU DES COORDONNEES
+C  IAPTAA,IATYEL,IANCEL,NCTE : TABLEAUX (DONT LES 3 PREMIERS
+C                              SONT DONNES PAR LEURS ADRESSE DANS M)
+C                              DE MAIL,DECRIVENT LES TYPES D ELEMENT
+C  NPO      : NOMBRE DE POINTS
+C  ITA      : TABLEAU AUXILIAIRE,PERMET DE CALCULER LES COMBINAISONS
+C             LINEAIRES MASSE,RAIDEUR
+C  TAE6     : TABLEAU DES MATRICES ELEMENTAIRES (OU SECONDS MEMBRES)
+C  LOTA     :TABLEAU QUI INDIQUE LES NOMS,ADRESSES,NOMBRE DE MOTS DES
+C            TABLEAUX DECRIVANT LES MATERIAUX
+C  NTYELM   : NOMBRE DE TYPES D ELEMENTS
+C  NTY      : TYPE DES TABLEAUX : 2 : REEL SIMPLE PRECISION , 5 : D.P
+C  NL       : NOMBRE DE COMBINAISONS LINEAIRES MASSE-RAIDEUR , 0 SINON
+C  L1,L2    : TABLEAUX DE DIMENSION NL CONTENANT LES FACTEURS DES
+C             COMBINAISONS LINEAIRES ( L1*MASSE + L2*RAIDEUR )
+C  LCPT     : COMPTEUR,PAR TYPE D ELEMENT.(LE I-EME ELEMENT,DE TYPE NTYE
+C             EST LE LCPT(NTYE)-EME ELEMENT DE CE TYPE RENCONTRE)
+C  NPROV    : PROVENANCE DU PROBLEME
+C               1 THERMIQUE
+C               2 ELASTIQUE
+C               3 FLUIDE
+C               5 MAXWELL
+C  NTYPE    : TYPE DE L'ELEMENT (2 SIMPLE, 5 DOUBLE)
+C ....................................................................
+C  PROGRAMMEUR : MARINA VIDRASCU    ****  INRIA *****
+C .....................................................................
+      CHARACTER*4 CHAR4,NOMS
+      INTEGER ELEM,ETRE
+      REAL ITA
+      DOUBLE PRECISION L1,L2,AXENOD
+      DIMENSION IOPT(*),ELEM(*),ETRE(*),M(*),XM(*),L1(*),L2(*),
+     +          DUDT(*),TAE6(*),LOTA(12,*),ITA(*),NAR(*),AXENOD(3,3,*),
+     +          X(NPO,*),MMFR(4),LCPT(*),NCTE(4,*),NOTEL(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/ALTAE/NETAE,NTAE0,IATAE0,LTAE0,NTAE1,IATAE1,LTAE1,
+     +                   NTAE2,IATAE2,LTAE2,NTAE3,IATAE3,LTAE3,
+     +                   NTAE4,IATAE4,LTAE4,NTAE5,IATAE5,LTAE5,
+     +                   NTAE6,IATAE6,LTAE6
+      COMMON/ALMILI/NEMILI,NMIL0,IAMIL0,LMIL0,NMIL1,IAMIL1,LMIL1,
+     +                     NMIL2,IAMIL2,LMIL2,NMIL3,IAMIL3,LMIL3,
+     +                     NMIL4,IAMIL4,LMIL4,NMIL5,IAMIL5,LMIL5,
+     +                     NMIL6,IAMIL6,LMIL6,NMIL7,IAMIL7,LMIL7,
+     +                     NMIL8,IAMIL8,LMIL8,NMIL9,IAMIL9,LMIL9,
+     +                     NMILA,IAMILA,LMILA
+      COMMON/ALFORC/NEFORC,NFOR0,IAFOR0,LFOR0,NFOR1,IAFOR1,LFOR1,
+     +                     NFOR2,IAFOR2,LFOR2,NFOR3,IAFOR3,LFOR3,
+     +                     NFOR4,IAFOR4,LFOR4,NFOR5,IAFOR5,LFOR5,
+     +                     NFOR6,IAFOR6,LFOR6,NFOR7,IAFOR7,LFOR7,
+     +                     NFOR8,IAFOR8,LFOR8,NFOR9,IAFOR9,LFOR9,
+     +                     NFORA,IAFORA,LFORA
+      COMMON/TRAVA1/NX(28),LONREE,IMPRE,IFILL(3)
+  100 FORMAT(' MMFR:',5I6)
+  101 FORMAT(' NN1=',I1,6(' ELEM(',I1,')=',I2),'MFR=',I3)
+  102 FORMAT(6(F15.7,2X))
+  103 FORMAT(6(' NAR(',I2,')=',I3,2X))
+  104 FORMAT(' DONNEES POUR LA MATRICE DE MASSE       :')
+  105 FORMAT(' DONNEES POUR LA MATRICE DE RAIDEUR     :')
+  106 FORMAT(' DONNEES POUR LE(S) SECOND(S) MEMBRE(S) :')
+  107 FORMAT(/,1X,78('*')/' ELEMENT : ',I6,' TYPE NUMERO : ',I6,' NOMBRE
+     + DE NOEUDS : ',I6/' NUMERO DES NOEUDS : ',(T22,10I6))
+  108 FORMAT(5X,' %% ERREUR THERM2 : LA MATRICE DE MASSE ',
+     +       'OU DE RAIDEUR A UN NOMBRE D INDICES NEGATIF'/)
+  109 FORMAT('ERREUR : NPROV = ',I6,'CE CAS N EST PAS PROGRAMME
+     +  DANS THERM2'/,'NPROV=1 THERMIQUE,2 ELASTICITE,5 MAXWELL'/
+     + ' POUR NPROV=5 IL N Y PAS PAS DE CALCUL DE FLUX')
+C
+      IF ( IEFORC .NE. 0) NDSM = M(IAFOR2+8)
+      NEL    = ELEM(1)
+      NTYE   = ELEM(2)
+      LCPT(NTYE) = LCPT(NTYE) + 1
+      NFRON  = ELEM(3)
+      NDSDE  = ELEM(4)
+      IF ( NDSDE .EQ. 0 ) NDSDE = 1
+      NTALIR = ELEM(5)
+      NNO    = ELEM(NN1)
+      NCOD1  = NCTE(4,NTYE)
+      CALL TYPMOT(NTY,NBREMO)
+      NBRE   = 0
+      IF ( IABS(IMPRE) .GE. 6) NBRE = 10
+      IF ( IABS(IMPRE) .GE. 8 ) NBRE = 1E+9
+C
+C    NBRE: NOMBRE DE TABLEAUX ELEMENTAIRES A IMPRIMER
+C    CE NOMBRE EST FONCTION DE IMPRE: 6 10 PREMIERS , > 8 TOUS
+C    ---------------------------------------------------------
+      NCODE   = M(IANCEL+NTYE-1)
+      MMFR(1) = 1
+      MMFR(2) = NBFACE(NCODE)
+      IF ( MMFR(2) .EQ. 0 ) MMFR(2) = 1
+      MMFR(3) = NBARET(NCODE)
+      MMFR(4) = NBSOME(NCODE)
+      IF (IMPRE .LT. 0  .AND.  NEL .LE. NBRE) WRITE (IMPRIM,
+     +   100) (MMFR(I),I=1,4)
+      NOCAL   = 2
+      MFR = NBARET(NCODE) + NBSOME(NCODE) + NBFACE(NCODE)
+      IF(IMPRE .LT. 0  .AND  .NEL .LE. NBRE) WRITE (IMPRIM,101) NN1,(I,
+     +   ELEM(I),
+     +                                       I=1,6),MFR
+C
+C                  INITIALISATION DU TABLEAU NOTEL
+C                  -------------------------------
+      LNOTEL  = MFR + 1
+      IF( IEFORC .NE. 0  .AND.  IEMILI .NE. 0) LNOTEL = 2 * LNOTEL
+      DO 1 I=1,LNOTEL
+         NOTEL(I) = 0
+    1 CONTINUE
+C
+C                  ECRIRE L'ENREGISTREMENT TAE5
+C                  ----------------------------
+      LE = 2 + NNO
+      WRITE(NFTAE) LE,NTYE,NNO,(ELEM(NN1+K),K=1,NNO)
+      CALL TRTATA(ELEM(NN1+1),M(IATAE5),NNO)
+      IF( NEL .LE. NBRE ) WRITE (IMPRIM,107) NEL,NTYE,NNO,(ELEM(NN1+K),
+     +   K=1,NNO)
+      NMETAE = NMETAE + LE + 1
+      NETAE  = NETAE + 1
+C
+C    RECUPERATION DES COORDONNEES DES SOMMETS
+C    ----------------------------------------
+      IND = NN1
+      IF ( NCOPNP .NE. 1 ) IND = IND + NNO + 1
+C
+C    DISTINGUER LE CAS OU NOEUDS ET POINTS COINCIDENT PARTOUT
+C
+      DO 3 K=1,NPO
+         N = ELEM(IND+K)
+         IAC = IACOO4 - 1 + NDIM*(N-1)
+         DO 2 KK=1,NDIM
+            X(K,KK) = XM(IAC+KK)
+    2    CONTINUE
+    3 CONTINUE
+      IF ( IMPRE .LT. 0  .AND.  NEL .LE. NBRE ) WRITE (IMPRIM,
+     +   102) ((X(I,J),J=1,NDIM),I=1,NPO)
+C
+C    ICI SUIVRONT LES AUTRES CARACTERISTIQUES
+C
+C  MISE A ZERO DES PARAMETRES DU MATERIAU : SE FAIT AU DEBUT DU TRAITE-
+C  MENT POUR UN TYPE DE TABLEAU ELEMENTAIRE
+C
+C  SI LA MATRICE DE RAIDEUR OU LE SECOND  MEMBRE EST DEMANDE IL FAUT
+C  CALCULER LES NUMEROS DE REFERENCE DES FRONTIERES (FACES OU ARETES)
+C  SE PLACER EN TETE DU TABLEAU DES FRONTIERES
+C
+      IAN = IA
+      IA  = IA + NN1 + NNO
+C  MISE A ZERO DES NUMEROS DES FRONTIERES
+      DO 4 I=1,MFR
+         NAR(I) = 0
+    4 CONTINUE
+      NTA  = NTALIR
+      IF ( NFRON .NE. 0 ) NTA = NTA - 1
+      IF ( NTA ) 6,6,5
+C
+    5 CALL AELESU(M,NCOPNP,NTYE,NTA,IAPTAA,IATYEL,IA,0)
+      GO TO  8
+    6 IF ( NCOPNP .NE. 1 ) IA = IA + NPO + 1
+      IF ( NTALIR-NTA ) 8,8,7
+C    L'ELEMENT EST FRONTALIER,TROUVER LES NUMEROS DE FRONTIERE
+    7 CONTINUE
+      NIN  = 5
+      CALL CARET(M,M(IA+1),NDIM,NIN,NAR,NBAR,NCODE,MOT)
+      IF(IMPRE .LT. 0 .AND. NEL .LE. NBRE) WRITE (IMPRIM,103) (I,NAR(I),
+     +   I=1,MFR)
+      IA   = IA + MOT
+    8 CONTINUE
+C
+C  REMPLIR LES TABLEAUX QUI CONTIENNENT LES CONSTANTES DU MATERIAU
+C  ----------------------------------------------------------------
+C        MISE A ZERO DE TOUS LES TABLEAUX
+C
+      NCOL = NTYELM + 1
+      DO 10 K=1,12
+         K1 = K - (K/4)*4
+         IF ( K1 .EQ. 0 ) K1 = 4
+         IAD = LOTA(K,NCOL)
+         IF ( IAD .EQ. 0 ) GO TO 10
+         L = LOTA(K,NTYE) * MMFR(K1)
+         DO 9 KK=1,L
+            M(IAD+KK-1) = 0
+    9    CONTINUE
+   10 CONTINUE
+C
+C                  REMPLISSAGE DES TABLEAUX
+C                  ------------------------
+C          -----   LES MATRICES  -----
+C          ---------------------------
+      NDI    = NDIM - 1
+      INOTEL = 1
+      INLOSM = 1
+      IF ( IEMILI .EQ. 0 ) GO TO 18
+      NPRO   = 1
+      IAPRO  = IAMIL2
+C
+C LES VOLUMES
+C -----------
+      GO TO (11,12),NDI
+   11 IADR  = IAMIL4
+      IADR1 = IAMIL8
+      NBGR  = M(IAMIL2+1)
+      NBGR1 = M(IAMIL2+5)
+      IAD1  = LOTA(2,NCOL)
+      L     = LOTA(2,NTYE) + LOTA(6,NTYE)
+      N1    = 6
+      NNART = 0
+      GO TO 13
+   12 IADR  = IAMIL3
+      IADR1 = IAMIL7
+      NBGR  = M(IAMIL2)
+      NBGR1 = M(IAMIL2+4)
+      IAD1  = LOTA(1,NCOL)
+      N1    = 5
+      L     = LOTA(1,NTYE) + LOTA(5,NTYE)
+      NNART = 0
+C
+   13 I1    = 0
+      NARL  = 0
+      CALL REMPLI(M,IADR,M(IAD1),L,NDSDE,NPRO,NOTEL(INOTEL),X,NDIM,NPO,
+     +            I1,NARL,IAN,NBGR,NTYPE)
+C
+C  PAR ELEMENT
+C
+      IF ( NBGR1 .EQ. 0 ) GO TO 14
+      I1   = 0
+      CALL REMPL1(M,IADR1,NEL,ETRE,NPRO,N1,NOTEL(INOTEL),M(IAD1),L,
+     +            M(IAPRO),X,NDIM,NPO,I1,IAN,NBGR1,NAR,NNART,NTYPE)
+   14  CONTINUE
+C
+C LES SURFACES
+C ------------
+      NOTT  = 1
+      IF ( NDIM .EQ. 2 ) GO TO 15
+      IADR  = IAMIL4
+      IADR1 = IAMIL8
+      NBGR  = M(IAMIL2+1)
+      NBGR1 = M(IAMIL2+5)
+      IAD1  = LOTA(2,NCOL)
+      L     = LOTA(2,NTYE) + LOTA(6,NTYE)
+      IAD2  =  0
+      N1    = 6
+      NNART = NBFACE(NCODE)
+      INOTEL = INOTEL + 1
+      GO TO 25
+C
+C LES ARETES
+C ----------
+   15 NOTT  = 2
+      IADR  = IAMIL5
+      IADR1 = IAMIL9
+      NBGR  = M(IAMIL2+2)
+      NBGR1 = M(IAMIL2+6)
+      IAD1  = LOTA(3,NCOL)
+      L     = LOTA(3,NTYE) + LOTA(7,NTYE)
+      IAD2  = NBFACE(NCODE)
+      N1    = 7
+      NNART = NBARET(NCODE)
+      INOTEL = INOTEL + NBFACE(NCODE)
+      IF ( NDIM .EQ. 2 ) INOTEL = INOTEL + 1
+      GO TO 25
+C
+C LES POINTS
+C ----------
+   16 NOTT  = 3
+      IADR  = IAMIL6
+      IADR1 = IAMILA
+      NBGR  = M(IAMIL2+3)
+      NBGR1 = M(IAMIL2+7)
+      IAD1  = LOTA(4,NCOL)
+      L     = LOTA(4,NTYE) + LOTA(8,NTYE)
+      IAD2  = NBFACE(NCODE) + NBARET(NCODE)
+      NNART = NBSOME(NCODE)
+      INOTEL = INOTEL + NBARET(NCODE)
+      N1    = 8
+      GO TO 25
+C
+C          -----------------------------------
+C          -----   LES SECONDS MEMBRES   -----
+C          -----------------------------------
+   17 CONTINUE
+      INOTEL = INOTEL + NBSOME(NCODE)
+   18 CONTINUE
+      IF( IOPT(3) .EQ. 0  .AND.  IEFORC .EQ. 0) GO TO 27
+      NPRO   = 2
+      INLOSM = INOTEL
+      IAPRO  = IAFOR2
+C
+C LES VOLUMES
+C -----------
+      GO TO (19,20),NDI
+   19 IADR  = IAFOR4
+      IADR1 = IAFOR8
+      NBGR  = M(IAFOR2+1)
+      NBGR1 = M(IAFOR2+5)
+      IAD1  = LOTA(10,NCOL)
+      L     = LOTA(10,NTYE)
+      N1    = 6
+      NNART = 0
+      GO TO 21
+   20 IADR  = IAFOR3
+      IADR1 = IAFOR7
+      NBGR  = M(IAFOR2)
+      NBGR1 = M(IAFOR2+4)
+      IAD1  = LOTA(9,NCOL)
+      L     = LOTA(9,NTYE)
+      N1    = 5
+      NNART = 0
+C
+   21 I1    = 0
+      NARL  = 0
+      CALL REMPLI(M,IADR,M(IAD1),L,NDSDE,NPRO,NOTEL(INOTEL),X,NDIM,NPO,
+     +            I1,NARL,IAN,NBGR,NTYPE)
+C
+C  PAR ELEMENT
+C
+      IF ( NBGR1 .EQ. 0 ) GO TO 22
+      I1    = 0
+      CALL REMPL1(M,IADR1,NEL,ETRE,NPRO,N1,NOTEL(INOTEL),M(IAD1),L,
+     +            M(IAPRO),X,NDIM,NPO,I1,IAN,NBGR1,NAR,NNART,NTYPE)
+   22 CONTINUE
+C
+C LES SURFACES
+C ------------
+      NOTT  = 4
+      IF ( NDIM .EQ. 2 ) GO TO 23
+      IADR  = IAFOR4
+      IADR1 = IAFOR8
+      NBGR  = M(IAFOR2+1)
+      NBGR1 = M(IAFOR2+5)
+      IAD1  = LOTA(10,NCOL)
+      L     = LOTA(10,NTYE)
+      IAD2  = 0
+      N1    = 6
+      NNART = NBFACE(NCODE)
+      INOTEL = INOTEL + 1
+      GO TO 25
+C
+C LES ARETES
+C ----------
+   23 NOTT  = 5
+      IADR  = IAFOR5
+      IADR1 = IAFOR9
+      NBGR  = M(IAFOR2+2)
+      NBGR1 = M(IAFOR2+6)
+      IAD1  = LOTA(11,NCOL)
+      L     = LOTA(11,NTYE)
+      IAD2  = NBFACE(NCODE)
+      N1    = 7
+      NNART = NBARET(NCODE)
+      INOTEL = INOTEL + NBFACE(NCODE)
+      IF ( NDIM .EQ. 2 ) INOTEL = INOTEL + 1
+      GO TO 25
+C
+C LES POINTS
+C ----------
+   24 NOTT  = 6
+      IADR  = IAFOR6
+      IADR1 = IAFORA
+      NBGR  = M(IAFOR2+3)
+      NBGR1 = M(IAFOR2+7)
+      IAD1  = LOTA(12,NCOL)
+      L     = LOTA(12,NTYE)
+      IAD2  = NBFACE(NCODE)+NBARET(NCODE)
+      NNART = NBSOME(NCODE)
+      INOTEL = INOTEL + NBARET(NCODE)
+      N1     = 8
+   25 I1     = 0
+      CALL REMPL2(M,IADR,M(IAD1),L,NDSDE,NPRO,NOTEL(INOTEL),X,NDIM,NPO,
+     +            I1,IAN,NBGR,NAR(IAD2+1),NNART,NTYPE)
+C
+C  PAR ELEMENT
+C
+      IF ( NBGR1 .EQ. 0 ) GO TO 26
+      I1     = 0
+      CALL REMPL1(M,IADR1,NEL,ETRE,NPRO,N1,NOTEL(INOTEL),M(IAD1),L,
+     +     M(IAPRO),X,NDIM,NPO,I1,IAN,NBGR1,NAR(IAD2+1),NNART,NTYPE)
+C
+   26 GO TO (15,16,17,23,24,27),NOTT
+C
+   27 CONTINUE
+      NUTA   = 0
+C
+C                  CALCUL DES TABLEAUX ELEMENTAIRES
+C                  --------------------------------
+      IF ( IOPT(1) .EQ. 0 ) GO TO 40
+C
+C   MATRICE DE MASSE
+C   ----------------
+      IF( IMPRE .GT. 0  .OR.  NEL .GT. NBRE ) GO TO 29
+      WRITE (IMPRIM,104)
+      DO 28 K=1,4
+         L = LOTA(K,NTYE) * MMFR(K)
+         IF ( L .EQ. 0 ) GO TO 28
+         IADS = LOTA(K,(NTYELM+1))
+         NOMS = CHAR4(LOTA(K,(NTYELM+2)))
+         LSNB = L / NBREMO
+         CALL IMPRIA(NOMS,NTY,1,LSNB,M(IADS),M(IADS),M(IADS),M(IADS))
+   28 CONTINUE
+   29 CONTINUE
+C
+C  APPEL DU S.P. POUR LA MATRICE DE MASSE
+C  --------------------------------------
+      GO TO (301,302,999,999,305),NPROV
+  301 CALL THMASS(M,NDIM,NOCAL,NOTEL,NOTEL(INLOSM),NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(1,NCOL)),LOTA(1,NTYE),M(LOTA(2,NCOL)),
+     +            LOTA(2,NTYE),M(LOTA(3,NCOL)),LOTA(3,NTYE),
+     +            M(LOTA(4,NCOL)),LOTA(4,NTYE),
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),TAE6,NCOD1,NFPOBA,NDSDE)
+      GO TO 33
+C
+  302 CONTINUE
+      CALL ELMASS(M,NDIM,NOCAL,NOTEL,NOTEL(INLOSM),NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(1,NCOL)),LOTA(1,NTYE),M(LOTA(2,NCOL)),
+     +            LOTA(2,NTYE),M(LOTA(3,NCOL)),LOTA(3,NTYE),
+     +            M(LOTA(4,NCOL)),LOTA(4,NTYE),
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),TAE6,NCOD1,NFPOBA,NDSDE,ELEM(NN1+1),
+     +            AXENOD,LXNOD)
+      GO TO 33
+C
+  305 CALL MAMASS(M,NDIM,NOCAL,NOTEL,NOTEL(INLOSM),NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(1,NCOL)),LOTA(1,NTYE),M(LOTA(2,NCOL)),
+     +            LOTA(2,NTYE),M(LOTA(3,NCOL)),LOTA(3,NTYE),
+     +            M(LOTA(4,NCOL)),LOTA(4,NTYE),
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),TAE6,NCOD1,NFPOBA,NDSDE)
+C
+   33 CONTINUE
+      NUTA = NUTA + 1
+      IF ( NSTOC .EQ. M(IATAE4+4*(NUTA-1)+3) ) GO TO 34
+      CALL REAJUS(NBREMO,M(IATAE4+4*(NUTA-1)),NMMAST,
+     +            M(IATAE4+4*(NUTA-1)+3),NSTOC,M(IATAE4+4*(NUTA-1)+2),
+     +            NINDI,LL1,LL2,IPLONG)
+      CALL PLONGE(IPLONG,TAE6,TAE6,NMMAST,NBREMO,NPROV,LL1,LL2)
+   34 CONTINUE
+C
+C IMPRESSION DE LA MATRICE DE MASSE
+C  --------------------------------
+      NMMAS1 = NMMAST / NBREMO
+      INDIC  = 1
+      IF ( NEL .LE. NBRE  .AND.  NL .EQ. 0 )
+     +   CALL ECRTAE(TAE6,TAE6,TAE6,NMMAS1,NTY,NEL-1,NUTA,INDIC,1)
+C
+C    TRANSFERT SUR FICHIER SI LE NUMERO D'OPTION EST PLUS PETIT QUE 8
+C    SINON TRANSFERT DANS UN TABLEAU DE TRAVAIL POUR CALCUL DE
+C    L1*MAT MASSE + L2 * MAT RAIDEUR
+C
+      IF ( NL .EQ. 0 ) GO TO 36
+      NUTA = NUTA - 1
+      DO 35 K=1,NMMAST
+         ITA(K) = TAE6(K)
+   35 CONTINUE
+C
+      GO TO 40
+   36 CONTINUE
+      IF ( M(IATAE4+4*(NUTA-1)+2)-1 ) 68,37,38
+   37 CONTINUE
+      LE  = NMMAST + 1
+      WRITE(NFTAE) LE,NMMAS1,(TAE6(K),K=1,NMMAST)
+      GO TO 39
+   38 CONTINUE
+      LE  = NMMAST + 2
+      NMMAS2 = INT( 0.5 + SQRT(FLOAT(NMMAS1)) )
+      WRITE(NFTAE) LE,NMMAS2,NMMAS2,(TAE6(K),K=1,NMMAST)
+   39 CONTINUE
+      NMETAE = NMETAE + LE + 1
+      NETAE  = NETAE + 1
+C
+   40 CONTINUE
+C
+C  MATRICE DE RAIDEUR
+C  ------------------
+      IF ( IOPT(2) .EQ. 0 ) GO  TO 56
+      IF ( IMPRE .GT. 0  .OR.  NEL .GT. NBRE ) GO TO 42
+      WRITE (IMPRIM,105)
+      DO 41 K = 5,8
+         L    = LOTA(K,NTYE) * MMFR(K-4)
+         IF ( L .EQ. 0 ) GO TO 41
+         IADS = LOTA(K,(NTYELM+1))
+         NOMS = CHAR4(LOTA(K,(NTYELM+2)))
+         LSNB = L / NBREMO
+         CALL IMPRIA(NOMS,NTY,1,LSNB,M(IADS),M(IADS),M(IADS),M(IADS))
+   41 CONTINUE
+   42 CONTINUE
+C
+C     APPEL DU SOUS PROGRAMME  POUR LA MATRICE DE RAIDEUR
+C
+       GO TO (431,432,999,999,435),NPROV
+  431 CALL THRAID(M,NDIM,NOCAL,NOTEL,NOTEL(INLOSM),NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(5,NCOL)),LOTA(5,NTYE),M(LOTA(6,NCOL)),
+     +            LOTA(6,NTYE),M(LOTA(7,NCOL)),LOTA(7,NTYE),
+     +            M(LOTA(8,NCOL)),LOTA(8,NTYE),
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),TAE6,NCOD1,NFPOBA,NDSDE)
+      GO TO 46
+C
+  432 CALL ELRAID(M,NDIM,NOCAL,NOTEL,NOTEL(INLOSM),NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(5,NCOL)),LOTA(5,NTYE),M(LOTA(6,NCOL)),
+     +            LOTA(6,NTYE),M(LOTA(7,NCOL)),LOTA(7,NTYE),
+     +            M(LOTA(8,NCOL)),LOTA(8,NTYE),
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),TAE6,NCOD1,NFPOBA,NDSDE,
+     +            ELEM(NN1+1),AXENOD,LXNOD)
+      GO TO 46
+C
+  435 CALL MARAID(M,NDIM,NOCAL,NOTEL,NOTEL(INLOSM),NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(5,NCOL)),LOTA(5,NTYE),M(LOTA(6,NCOL)),
+     +            LOTA(6,NTYE),M(LOTA(7,NCOL)),LOTA(7,NTYE),
+     +            M(LOTA(8,NCOL)),LOTA(8,NTYE),
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),TAE6,NCOD1,NFPOBA,NDSDE)
+C
+   46 CONTINUE
+      NUTA = NUTA + 1
+      IF ( NSTOC .EQ. M(IATAE4+4*(NUTA-1)+3) ) GO TO 47
+      CALL REAJUS(NBREMO,M(IATAE4+4*(NUTA-1)),NMMAST,
+     +            M(IATAE4+4*(NUTA-1)+3),NSTOC,M(IATAE4+4*(NUTA-1)+2),
+     +            NINDI,LL1,LL2,IPLONG)
+       CALL PLONGE(IPLONG,TAE6,TAE6,NMMAST,NBREMO,NPROV,LL1,LL2)
+   47  CONTINUE
+C
+C IMPRESSION DE LA MATRICE DE RAIDEUR
+C ------------------------------------
+      NMMAS1 = NMMAST / NBREMO
+      INDIC  = 1
+      IF ( NEL .LE. NBRE  .AND.  NL .EQ. 0 )
+     +   CALL ECRTAE(TAE6,TAE6,TAE6,NMMAS1,NTY,NEL-1,NUTA,INDIC,1)
+C
+C    TRANSFERT SUR FICHIER  DE LA MATRICE SI LE NO D'OPTION PLUS PETIT
+C    QUE 8 ,D'UNE COMBINAISON LINEARE MASSE,RAIDEUR SINON
+C
+      IF ( NL .NE. 0 ) GO TO 51
+      IF ( M(IATAE4+4*(NUTA-1)+2)-1 ) 68,48,49
+   48 CONTINUE
+      LE = NMMAST + 1
+      WRITE(NFTAE) LE,NMMAS1,(TAE6(K),K=1,NMMAST)
+      GO TO 50
+   49 CONTINUE
+      LE     = NMMAST + 2
+      NMMAS2 = INT( 0.5+SQRT(FLOAT(NMMAS1)) )
+      WRITE(NFTAE) LE,NMMAS2,NMMAS2,(TAE6(K),K=1,NMMAST)
+   50 CONTINUE
+      NMETAE = NMETAE + LE + 1
+      NETAE  = NETAE + 1
+      GO TO 56
+   51 CONTINUE
+      DO 55 J=1,NL
+         CALL CBLTAB(ITA,ITA,TAE6,TAE6,NBREMO,NMMAS1,L1(J),L2(J))
+         INDIC = 1
+         IF ( NEL .LE. NBRE )
+     +      CALL ECRTAE(ITA(NMMAST+1),ITA(NMMAST+1),ITA(NMMAST+1),
+     +                  NMMAS1,NTY,NEL-1,NUTA,INDIC,1)
+         IF ( M(IATAE4+4*(NUTA-1)+2)-1 ) 68,52,53
+   52    CONTINUE
+         LE = NMMAST + 1
+         WRITE(NFTAE) LE,NMMAS1,(ITA(K+NMMAST),K=1,NMMAST)
+         GO TO 54
+   53    CONTINUE
+         LE = NMMAST + 2
+         NMMAS2 = INT( 0.5+SQRT(FLOAT(NMMAS1)) )
+         WRITE(NFTAE) LE,NMMAS2,NMMAS2,(ITA(K+NMMAST),K=1,NMMAST)
+   54    CONTINUE
+         NMETAE = NMETAE + 1
+         NETAE  = NETAE + 1
+   55 CONTINUE
+C
+   56 CONTINUE
+C
+C           ----------------------------------------
+C           ----   SECOND MEMBRE ELEMENTAIRE   -----
+C           ----------------------------------------
+      IF ( IOPT(3) .EQ. 0 ) GO TO 63
+      IF ( IMPRE .GT. 0  .OR.  NEL .GT. NBRE ) GO TO 58
+      WRITE (IMPRIM,106)
+      DO 57 K=9,12
+         L   = LOTA(K,NTYE) * MMFR(K-8)
+         IF ( L .EQ. 0 ) GO TO 57
+         IADS = LOTA(K,(NTYELM+1))
+         NOMS = CHAR4(LOTA(K,(NTYELM+2)))
+         LSNB = L / NBREMO
+         CALL IMPRIA(NOMS,NTY,1,LSNB,M(IADS),M(IADS),M(IADS),M(IADS))
+   57  CONTINUE
+   58  CONTINUE
+C
+C     APPEL DU SOUS-PROGRAMME  POUR LE SECOND MEMBRE ELEMENTAIRE
+C
+      GO TO (591,592,999,999,595),NPROV
+  591 CALL THSECM(M,NDIM,NOCAL,NOTEL(INLOSM),NOTEL,NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),
+     +            M(LOTA(5,NCOL)),LOTA(5,NTYE),M(LOTA(6,NCOL)),
+     +            LOTA(6,NTYE),M(LOTA(7,NCOL)),LOTA(7,NTYE),
+     +            M(LOTA(8,NCOL)),LOTA(8,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),NDSM,TAE6,NCOD1,NFPOBA,NDSDE,
+     +            NTHELA,DUDT)
+      GO TO 62
+C
+  592 CALL ELSECM(M,NDIM,NOCAL,NOTEL(INLOSM),NOTEL,NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),
+     +            M(LOTA(5,NCOL)),LOTA(5,NTYE),M(LOTA(6,NCOL)),
+     +            LOTA(6,NTYE),M(LOTA(7,NCOL)),LOTA(7,NTYE),
+     +            M(LOTA(8,NCOL)),LOTA(8,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),NDSM,TAE6,NCOD1,NFPOBA,NDSDE,
+     +            NTHELA,DUDT,ELEM(NN1+1),AXENOD,LXNOD)
+      GO TO 62
+C
+  595 CALL MASECM(M,NDIM,NOCAL,NOTEL(INLOSM),NOTEL,NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),
+     +            M(LOTA(5,NCOL)),LOTA(5,NTYE),M(LOTA(6,NCOL)),
+     +            LOTA(6,NTYE),M(LOTA(7,NCOL)),LOTA(7,NTYE),
+     +            M(LOTA(8,NCOL)),LOTA(8,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),NDSM,TAE6,NCOD1,NFPOBA,NDSDE)
+   62 CONTINUE
+C
+C IMPRESSION DU SECOND MEMBRE
+C ----------------------------
+      NMMAS = NMMAST/NBREMO
+      NUTA  = NUTA + 1
+      INDIC = 1
+      IF ( NEL .LE. NBRE )
+     +   CALL ECRTAE(TAE6,TAE6,TAE6,NMMAS*NDSM,NTY,NEL-1,NUTA,INDIC,1)
+C
+C  TRANSFERT SUR LE FICHIER DES SECONDS MEMBRES
+C
+      NMMAS1 = NDSM * NMMAST
+      LE = NMMAS1 + 2
+      WRITE(NFTAE) LE,NDSM,NMMAS,(TAE6(K),K = 1,NMMAS1)
+      NMETAE = NMETAE + LE + 1
+      NETAE = NETAE + 1
+   63 CONTINUE
+C          ------------------------------------------
+C          -----   LE FLUX  , LES CONTRAINTES   -----
+C          ------------------------------------------
+      IF ( IOPT(4) .EQ. 0 ) RETURN
+      GO TO (641,642,999,999,999),NPROV
+C
+  641 CALL THCNTR(M,NDIM,NOCAL,NOTEL,NOTEL(INLOSM),NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(5,NCOL)),LOTA(5,NTYE),M(LOTA(6,NCOL)),
+     +            LOTA(6,NTYE),M(LOTA(7,NCOL)),LOTA(7,NTYE),
+     +            M(LOTA(8,NCOL)),LOTA(8,NTYE),
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),NDSM,TAE6,NCOD1,NFPOBA,NDSDE,
+     +            NTHELA,DUDT)
+      GOTO 67
+C
+  642 CALL ELCNTR(M,NDIM,NOCAL,NOTEL,NOTEL(INLOSM),NMMAST,NTYTA,NINDI,
+     +            NSTOC,X,NDIM,NPO,
+     +            M(LOTA(5,NCOL)),LOTA(5,NTYE),M(LOTA(6,NCOL)),
+     +            LOTA(6,NTYE),M(LOTA(7,NCOL)),LOTA(7,NTYE),
+     +            M(LOTA(8,NCOL)),LOTA(8,NTYE),
+     +            M(LOTA(9,NCOL)),LOTA(9,NTYE),M(LOTA(10,NCOL)),
+     +            LOTA(10,NTYE),M(LOTA(11,NCOL)),LOTA(11,NTYE),
+     +            M(LOTA(12,NCOL)),LOTA(12,NTYE),NAR,IAXELO,NAXELO,
+     +            AXELOC,LCPT(NTYE),NDSM,TAE6,NCOD1,NFPOBA,NDSDE,
+     +            NTHELA,DUDT,ELEM(NN1+1),AXENOD,LXNOD)
+C
+C  IMPRESSION DU FLUX (DES CONTRAINTES)
+C  -----------------------------------
+   67 NMMAS1 = NMMAST / NBREMO
+      NUTA = NUTA+1
+      INDIC = 2
+      IF ( NEL .LE. NBRE ) CALL ECRTAE(TAE6,TAE6,TAE6,NMMAS1,NTY,NEL-1,
+     +                                 NUTA,INDIC,1)
+      LE = NMMAST + 1
+      WRITE(NFTAE) LE,NMMAS1,(TAE6(K),K=1,NMMAST)
+      NMETAE = NMETAE + LE + 1
+      NETAE = NETAE + 1
+      RETURN
+   68 WRITE (IMPRIM,108)
+      STOP
+999   WRITE (IMPRIM,109) NPROV
+      END

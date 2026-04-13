@@ -1,0 +1,100 @@
+      SUBROUTINE MHDDEC(N1,N2,M,LM)
+C ----------------------------------------------------------------------
+C
+C     SOUS-PROGRAMME MHDDEC
+C
+C ----------------------------------------------------------------------
+C
+C     BUT:
+C     ---
+C     DECODAGE D'UNE STRUCTURE DE DONNEES MEFI
+C
+C     ARGUMENTS D'ENTREE:
+C     ------------------
+C     N1=NUMERO DU FICHIER DE LA STRUCTURE DE DONNEES MEFI
+C     N2=NUMERO DU FICHIER DE SORTIE
+C     M,LM:TABLEAU DE TRAVAIL DE LONGUEUR LM
+C
+C     REMARQUES:
+C     ---------
+C
+C      MHDDEC FAIT APPEL AU SOUS-PROGRAMME DECODA
+C
+C ----------------------------------------------------------------------
+C     PROGRAMMEUR: MICHEL SERMANGE,INRIA,JANVIER 82
+C ----------------------------------------------------------------------
+C
+      LOGICAL NONIPL
+      DIMENSION M(*)
+      DIMENSION N256(4),II(4)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+   10 FORMAT(1X,130('$')/6X,'MODULE MHDDEC'/1X,130('$'))
+   11 FORMAT(' NUMERO DU FICHIER DE LA S.D.E. MEFI=',I6/
+     +' NUMERO DU FICHIER DE SORTIE=',I6)
+   15 FORMAT(' LONGUEUR FOURNIE POUR LE SUPER TABLEAU=',I6/
+     +' LONGUEUR UTILISEE DANS CE MODULE=',I6)
+   16 FORMAT(' ERREUR:NOMBRE PREVU D''ELEMENTS FRONTALIERS=',I6,
+     +'NOMBRE EFFECTIF=',I6)
+C
+      WRITE (IMPRIM,10)
+      WRITE (IMPRIM,11) N1,N2
+      N256(1)=1
+      N256(2)=256
+      N256(3)=256**2
+      N256(4)=256**3
+C     LECTURE DU PREMIER ENREGISTREMENT DE LA STRUCTURE MEFI
+C     QUI FOURNIT NS(NOMBRE DE SOMMETS),NT(NOMBRE DE TRIANGLES),NEF(NOMB
+C     DE TRIANGLES FRONTIERES),NDSD(NOMBRE DE SOUS-DOMAINES)
+      REWIND N1
+      READ (N1) (M(I),I=1,37),NONIPL
+      NEF=M(27)
+      NT=M(28)
+      NS=M(31)
+      NDSD=M(30)
+      NT3=3*NT
+      NS2=2*NS
+      NF2=2*NEF
+C     ADRESSAGE DES TABLEAUX
+      MNFAS=NT3+1
+      MNFASF=NT3+NF2
+      MC=MNFASF+1
+      MCF=MNFASF+NS2
+      MJD=MCF+1
+      MJDF=MCF+NT
+      MIF=MJDF+1
+      MIFF=MJDF+NS
+      LLM=MAX0(MIFF,37)
+      WRITE (IMPRIM,15) LM,LLM
+      IF(NONIPL) READ (N1) (M(I),I=1,MCF)
+      IF(.NOT.NONIPL) READ (N1) (M(I),I=1,MCF),(M(I),I=MIF,MIFF)
+      IF(NDSD.NE.0) READ (N1) (M(I),I=MJD,MJDF)
+      IF(NDSD.NE.0) GO TO 2
+      DO 1 I=MJD,MJDF
+    1 M(I)=1
+    2 CONTINUE
+      DO 3 I=MIF,MIFF
+    3 M(I)=0
+      N0=0
+      JT3=-3
+      DO 5 JT=1,NT
+      JT3=JT3+3
+      M1=IABS(M(JT3+1))
+      M(JT3+1)=M1
+      IF(M1.LE.2**30) GO TO 5
+      M(JT3+1)=M1-2**30
+      N0=N0+2
+      CALL DECODA(M(MNFAS),N0,N256,II)
+      DO 4 K=1,3
+      I=M(JT3+K)+MIF-1
+      M(I)=II(K)
+    4 CONTINUE
+    5 CONTINUE
+      N0=N0/2
+      IF(N0.NE.NEF) WRITE (IMPRIM,16) NEF,N0
+      REWIND N2
+      WRITE (N2) NS,NT
+      WRITE (N2) (M(I),I=1,NT3),(M(I),I=MC,MIFF)
+C
+      RETURN
+C
+      END

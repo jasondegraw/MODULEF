@@ -1,0 +1,7 @@
+      PROGRAM PROIMP
+      PARAMETER (LM = 2000000)
+      COMMON M(LM)
+      CALL ESPION('PROIMP')
+      CALL INITIS(M,LM,0,0)
+      CALL PROIMW(M,LM)
+      END

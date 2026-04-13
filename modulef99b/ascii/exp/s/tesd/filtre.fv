@@ -1,0 +1,52 @@
+      subroutine filtre(noms,lnoms,nmax,filtr,suffix,exept)
+      integer nmax
+      character*64 noms(nmax)
+      integer lnoms(nmax)
+      character*64 filtr,suffix,exept
+c      Exemple:
+c            call filtre(noms,lnoms,siz, '~/msh3/*' , '.points','405' )
+c         Fait:
+c             ls   ~/msh3/*.points | grep -v 405 > /tmp/tyty
+c            Puis calcule la longueur en retirant le suffix  '.points'
+
+      integer lf,ls,le,i,etiq
+ 
+      lf=len(filtr)
+      ls=len(suffix)
+      le=len(exept)
+      if(lf.le.0)then
+        print*,'FILTRE: ERREUR LEN(FILTR)<=0'
+        return
+      elseif(ls.le.0)then
+        print*,'FILTRE: ERREUR LEN(SUFFIX)<=0'
+        return
+      endif
+
+      print*,'>>>>>>> nmax=',nmax,' lf=',lf,' ls=',ls
+      if(le.le.0)then
+ c        execution de la commande sous le system /bin/sh
+        exec('ls '//filtr(1:lf)//suffix(1:ls)//' > /tmp/tyty')  
+      else
+        exec('ls '//filtr(1:lf)//suffix(1:ls)//' | grep -v '//exept//' > /tmp/tyty')
+      endif
+         
+       etiq=16
+       open(unit=etiq,file='/tmp/tyty')
+       do i=1,nmax
+         read(etiq,*,end=1,err=2)noms(i)
+         print*,'read   i=',i,' nom="',noms(i),'"'
+       enddo
+1      continue
+       close(etiq)
+       do i=1,nmax
+         lnoms(i)=index(noms(i),suffix(1:ls)) -1
+         if(lnoms(i).gt.0)then
+           print*,'i=',i,'   nbc=',lnoms(i),' nom="',noms(i)(1:lnoms(i)),'"'
+         endif
+       enddo
+       return
+2      continue
+       print*,'FILTRE: ERREUR DE LECTURE ieme=',i,' de /tmp/tyty'
+       print*,'        FILTRE="',filtr(1:lf),'"'
+       print*,'        SUFFIX="',suffix(1:ls),'"'
+       end

@@ -1,0 +1,344 @@
+      SUBROUTINE PREPRL(M,NTDL,NTYB,NCLRL,NCART,NOPTFI,NFBDCL,MBDC5,
+     +RBDC6,DBDC6,IABDC6,N4,N5,AUX,NOEU,NDLE,RV,DV,LIGN,AUX1,NVOI,L5
+     +)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     BUT :
+C     ----
+C           MODIFICATION DES POINTEURS AMAT4 ET AMAT5 DE LA MATRICE
+C           EN CAS DE CONDITIONS AUX LIMITES EN RELATION LINEAIRE
+C                      (NCLRL>0)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PARAMETRES D'ENTREE :
+C     -------------------
+C     M       : SUPER-TABLEAU
+C     NTDL    : NBRE TOTAL DE D.L. (ORDRE DE LA MATRICE)
+C     NTYB    : TYPE DES TABLEAUX BDC4 ET BDC6 DE LA S.D.E. BDCL
+C     NCLRL   : NBRE DE CONDITIONS AUX LIMITES EN RELATION LINEAIRE
+C     NCART   : NBRE DE CARTES DECRIVANT LES BLOCAGES DES D.L.
+C               DU TYPE U(I)=ALPHA(I)
+C     NOPTFI  : NUMERO D'OPTION DE STOCKAGE DE LA S.D.E. BDCL
+C     NFBDCL  : NUMERO DE FICHIER DE LA S.D.E. BDCL
+C     MBDC5   : CONTIENT LES NOS DES NOEUDS ET D.L. LOCAUX
+C               DES NOEUDS EN RELATION LINEAIRE
+C     RBDC6   : VALEUR DES R.L. ET COEFFICIENTS
+C     DBDC6   :--------------------------------(DOUBLE PRECISION)
+C     IABDC6  : ADRESSE DU TABLEAU PRECEDENT DANS M
+C     N4      : POINTEUR AMAT4 SUR LES COEFFICIENTS DIAGONAUX
+C               (AMAT4 EST MODIFIE DANS CE PROGRAMME)
+C     N5      : POINTEUR AMAT5 SUR LES NUMEROS DE COLONNE
+C               (AMAT5 EST MODIFIE DANS CE PROGRAMME)
+C     AUX     : TABLEAUX AUXILIAIRES
+C     NOEU    :  -------------------
+C     NDLE    :  -------------------
+C     RV,DV   :  -------------------
+C     LIGN    :  -------------------
+C     AUX1    :  -------------------
+C     NVOI    :  -------------------
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PARAMETRE DE SORTIE :
+C     --------------------
+C     L5      : NOUVELLE TAILLE DU TABLEAU AMAT5
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C     PROGRAMMEUR : X.DESROCHES (LABO A.N. PARIS MARS 80)
+C ....................................................................
+C ......................................................................
+      DOUBLE PRECISION DBDC6,DV
+C      INTEGER C,C1,C2,C3,AUX(NLZ),AUX1(LZ),C21
+      INTEGER C,C1,C2,C3,AUX(*),AUX1(*),C21
+      DIMENSION MBDC5(*),RBDC6(*),DBDC6(*),N4(*),N5(*),NOEU(*),
+     +NDLE(*),RV(*),DV(*),LIGN(*),NVOI(*),M(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+ 1000  FORMAT(1X,'ERREUR PREPRL','LIGNE',I4)
+C
+      CALL TYPMOT(NTYB,NBREMO)
+      IF(NOPTFI.EQ.0.OR.NCART.EQ.0) GO TO 98
+C   SAUT DES ENREGISTREMENTS INUTILES
+      DO 97 I=1,NCART
+      READ(NFBDCL)
+   97 CONTINUE
+   98 LL=1
+      LL1=0
+C
+C   BOUCLE SUR LE NBRE DE CONDITIONS AUX LIMITES EN R.L.
+C   ---------------------------------------------------
+C
+C
+      DO 1 I=1,NCLRL
+C   LECTURE SUR FICHIER NFBDCL DE N(I),(NOEUD(J),NDLI(J)
+C                                       V(J),J=1,N(I))
+      IF(NOPTFI.EQ.1) READ(NFBDCL) LE,L,(MBDC5(J),J=1,L),
+     +                          L,(M(IABDC6-1+J),J=1,L)
+      N=MBDC5(LL)
+C
+C    INITIALISATION DES TABLEAUX NOEU,NDLE,V
+C
+      DO 99 J=1,N
+      JJ=LL+2*J
+      NOEU(J)=MBDC5(JJ-1)
+      NDLE(J)=MBDC5(JJ)
+      IF(NTYB.EQ.5) GO TO 96
+      RV(J)=RBDC6(LL1+J+1)
+      GO TO 99
+   96 DV(J)=DBDC6(LL1+J+1)
+   99 CONTINUE
+C
+C   CALCUL DE L'INDICE DANS LA R.L. DU COEF LE + GRAND EN VALEUR ABSOLUE
+C
+      DO 2 J=1,N
+      DO 3 K=1,N
+      IF(NTYB.EQ.5) GO TO 80
+      IF(ABS(RV(J)).LT.ABS(RV(K))) GO TO 2
+      GO TO 3
+   80 IF(DABS(DV(J)).LT.DABS(DV(K))) GO TO 2
+    3 CONTINUE
+      JN=J
+      GO TO 100
+    2 CONTINUE
+C
+C   REMPLISSAGE DU TABLEAU LIGN CONTENANT LES NOS DE LIGNE
+C   DES D.L. DE LA RELATION LINEAIRE (ON MET EN DERNIERE
+C   POSITION LE D.L. LIGN(N) AYANT LE + GRAND COEFF.
+C   EN VALEUR ABSOLUE)
+  100 LIGN(N)=NDL(NOEU(JN))+NDLE(JN)
+      II=0
+      N1=N-1
+      DO 4 J=1,N1
+      IF(J.EQ.JN) II=1
+      LIGN(J)=NDL(NOEU(J+II))+NDLE(J+II)
+    4 CONTINUE
+C
+C   RECHERCHE DES L VOISINS DU D.L. LIGN(N)
+C            TABLEAU NVOI(I),I=1,L
+C
+      J1=N4(LIGN(N))+1
+      J2=N4(LIGN(N)+1)
+      IF(J1.EQ.J2) GO TO 95
+      JJ=1
+      J3=J2-1
+      DO 5 J=J1,J3
+      NVOI(JJ)=N5(J)
+      JJ=JJ+1
+    5 CONTINUE
+   95 NVOIS=J2-J1
+      IF(LIGN(N).EQ.NTDL) GO TO 94
+      J1=LIGN(N)+1
+      DO 6 J=J1,NTDL
+      J2=N4(J)+1
+      J3=N4(J+1)
+      DO 7 K=J2,J3
+      IF(N5(K).GT.LIGN(N)) GO TO 6
+      IF(N5(K).NE.LIGN(N)) GO TO 7
+      NVOIS=NVOIS+1
+      NVOI(NVOIS)=J
+      GO TO 6
+    7 CONTINUE
+    6 CONTINUE
+C
+C   MODIFICATION DE LA STRUCTURE DE LA MATRICE :
+C   SEULES LES LIGNES ET COLONNES DES D.L. EN R.L. SONT AFFECTEES
+C   ON STOCKE DANS LE TABLEAU AUX LES NOS DE COLONNE (EVENTUELS)
+C   A RAJOUTER DANS CHAQUE LIGNE,PUIS LES NOS DE LIGNE (EVENTUELS)
+C   A RAJOUTER DANS CHAQUE COLONNE
+C   CHAQUE COLONNE OU LIGNE EST SEPAREE DE LA SUIVANTE PAR UN 0
+C
+C   TRAITEMENT DES LIGNES LIGN(1),LIGN(2),------LIGN(N-1)
+C   ----------------------------------------------------
+C
+   94 C1=0
+      N1=N-1
+      DO 8 J=1,N1
+      C=0
+      K1=N4(LIGN(J))+1
+      K2=N4(LIGN(J)+1)
+      DO 9 L=1,NVOIS
+      IF(NVOI(L).GE.LIGN(J)) GO TO 9
+      DO 10 K=K1,K2
+      KK=N5(K)
+      IF(KK.EQ.NVOI(L)) GO TO 9
+   10 CONTINUE
+      C=C+1
+      AUX(C1+C)=NVOI(L)
+    9 CONTINUE
+      DO 11 JJ=1,N
+      IF(LIGN(JJ).GE.LIGN(J)) GO TO 11
+      DO 12 L=1,NVOIS
+      IF(NVOI(L).EQ.LIGN(JJ)) GO TO 11
+   12 CONTINUE
+      DO 13 K=K1,K2
+      IF(N5(K).EQ.LIGN(JJ)) GO TO 11
+   13 CONTINUE
+      C=C+1
+      AUX(C1+C)=LIGN(JJ)
+   11 CONTINUE
+      C=C+1
+      AUX(C1+C)=0
+      C1=C1+C
+    8 CONTINUE
+C
+C    TRAITEMENT DE LA LIGNE LIGN(N)
+C    -----------------------------
+C
+      C=0
+      DO 14 J=1,N1
+      IF(LIGN(J).GT.LIGN(N)) GO TO 14
+      DO 15 L=1,NVOIS
+      IF(NVOI(L).EQ.LIGN(J)) GO TO 14
+   15 CONTINUE
+      C=C+1
+      AUX(C1+C)=LIGN(J)
+   14 CONTINUE
+      C=C+1
+      AUX(C1+C)=0
+      C1=C1+C
+      C2=C1+1
+C
+C    TRAITEMENT DES COLONNES LIGN(1),LIGN(2),--------,LIGN(N-1)
+C    ---------------------------------------------------------
+C
+      DO 16 J=1,N1
+      C=0
+      DO 17 L=1,NVOIS
+      IF(NVOI(L).LE.LIGN(J)) GO TO 17
+      DO 18 JJ=1,N1
+      IF(NVOI(L).EQ.LIGN(JJ)) GO TO 17
+   18 CONTINUE
+      K1=N4(NVOI(L))+1
+      K2=N4(NVOI(L)+1)
+      DO 19 K=K1,K2
+      IF(N5(K).EQ.LIGN(J)) GO TO 17
+   19 CONTINUE
+      C=C+1
+      AUX(C1+C)=NVOI(L)
+   17 CONTINUE
+      C=C+1
+      AUX(C1+C)=0
+      C1=C1+C
+   16 CONTINUE
+      C3=C1
+C
+C
+C    MODIFICATION DES POINTEURS AMAT4 ET AMAT5
+C    -----------------------------------------
+C
+      LAUX=C3-2*N+1
+      C=0
+      NMAT=N4(NTDL+1)
+      N4(NTDL+1)=N4(NTDL+1)+LAUX
+      L5=N4(NTDL+1)
+      DO 75 J1=1,NTDL
+      J=NTDL+1-J1
+      NL=1
+      DO 22 J2=1,N
+      IF(LIGN(J2).EQ.J) GO TO 89
+      NL=NL+1
+   22 CONTINUE
+C
+C    LA LIGNE J N'EST PAS UN D.L. INTERVENANT DANS LA R.L.
+C    REMPLISSAGE DU TABLEAU AUX1 CONTENANT LES NUMEROS DE COLONNE
+C    DES COEFFICIENTS NON NULS A RAJOUTER DANS LA LIGNE J
+C
+      II=1
+      LAUX1=0
+      DO 23 K=C2,C3
+      IF(AUX(K).EQ.0) GO TO 84
+      IF(AUX(K).NE.J) GO TO 23
+      LAUX1=LAUX1+1
+      AUX1(LAUX1)=LIGN(II)
+      GO TO 23
+   84 II=II+1
+   23  CONTINUE
+C
+      IF(LAUX1.NE.0) GO TO 93
+C
+C    AUCUN COEFFICIENT NOUVEAU SUR LA LIGNE J
+C
+   92 K1=N4(J)+1
+      DO 25 K=K1,NMAT
+      NVOI(K-K1+1)=N5(K)
+   25 CONTINUE
+      DO 32 K=K1,NMAT
+   32 N5(K+LAUX-C)=NVOI(K-K1+1)
+      NMAT=N4(J)
+      N4(J)=N4(J)+LAUX-C
+      GO TO 75
+C
+C    ON ORDONNE DANS LE SENS DECROISSANT LES NOS DE COLONNE DE AUX1
+C
+   93 IF(LAUX1.EQ.1) GO TO 91
+      NN=LAUX1-1
+      DO 26 I1=1,NN
+      I11=I1+1
+      DO 26 I2=I11,LAUX1
+      IF(AUX1(I1)-AUX1(I2)) 27,26,26
+   27 JPROV=AUX1(I1)
+      AUX1(I1)=AUX1(I2)
+      AUX1(I2)=JPROV
+   26 CONTINUE
+C
+C   ON INTERCALE LES NOUVEAUX COEF DE AUX1 DANS LA LIGNE J
+C
+   91 K1=1
+      K2=N4(J)+1
+      DO 31 K=K2,NMAT
+   31 NVOI(K-K2+1)=N5(K)
+      DO 28 KK=K2,NMAT
+      K=NMAT+K2-KK
+   90  IF(K1.GT.LAUX1) GO TO 50
+       IF(NVOI(K-K2+1)-AUX1(K1)) 52,51,50
+   52  N5(K+LAUX-C)=AUX1(K1)
+       C=C+1
+       K1=K1+1
+       GO TO 90
+   51  WRITE (IMPRIM,1000) J
+       STOP
+   50  N5(K+LAUX-C)=NVOI(K-K2+1)
+   28  CONTINUE
+C
+C  ON INSERE LES EVENTUELS COEFFICIENTS RESTANTS
+C
+      IF(K1.GT.LAUX1) GO TO 54
+      DO 55 KKK=K1,LAUX1
+      C=C+1
+      N5(K+LAUX-C)=AUX1(KKK)
+   55 CONTINUE
+C
+   54  NMAT=N4(J)
+       N4(J)=NMAT+LAUX-C
+       GO TO 75
+C
+C    LA LIGNE J EST UN DES D.L. INTERVENANT DANS LA R.L.
+C    RECHERCHE DE CETTE LIGNE DANS LE TABLEAU AUX
+C
+   89  KK=0
+       C21=C2-1
+       IF(NL.EQ.1) GO TO 88
+       NZERO=0
+       DO 29 K=1,C21
+       KK=KK+1
+       IF(AUX(K).EQ.0) NZERO=NZERO+1
+       IF(NZERO.EQ.NL-1) GO TO 88
+   29  CONTINUE
+       WRITE (IMPRIM,1000) J
+       STOP
+C
+C     REMPLISSAGE DU TABLEAU AUX1 CONTENANT LES NOS DE COLONNE
+C     DES COEF NON NULS A RAJOUTER DANS LA LIGNE I
+C
+   88 KK1=KK+1
+      DO 30 K=KK1,C21
+      IF(AUX(K).EQ.0) GO TO 87
+      AUX1(K-KK)=AUX(K)
+   30 CONTINUE
+C
+   87 LAUX1=K-KK-1
+      IF(LAUX1.NE.0) GO TO 93
+      GO TO 92
+   75 CONTINUE
+C
+C   MISE A JOUR POUR LA RELATION LINEAIRE SUIVANTE
+C
+      IF(NOPTFI.EQ.1) GO TO 1
+      LL=LL+2*N+1
+      LL1=LL1+N+1
+    1 CONTINUE
+      END

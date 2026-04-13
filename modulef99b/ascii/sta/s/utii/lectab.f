@@ -1,0 +1,101 @@
+      SUBROUTINE LECTAB(M,ML,XM,DM,NTY,IOPT,IA,L,J)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  BUT :  LECTURE D'UN TABLEAU DE TYPE NTY,DE NOM J,DE LONGUEUR L
+C  ---
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRE D ENTREE :
+C  ------------------
+C  M,LM,XM,DM  : LE SUPER TABLEAU
+C  IOPT        : OPTION DE LECTURE
+C      = 0  LECTURE DU NOM J DU TABLEAU,IA=0 ET ADRESSAGE DANS M
+C      = 1  PAS D ADRESSAGE LECTURE DIRECTE ET MISE DANS M A PARTIR DE
+C           IA DE L VALEURS
+C           POUR CES DEUX CAS LE PARAMETRE L D ENTREE SERA LE NOMBRE
+C           DE VARIABLES DU TABLEAU
+C      = -1 LECTURE DU NOM J,TYPE NTY,NBRE DE MOTS L
+C           LECTURE DES VARIABLES DU TABLEAU
+C  PARAMETE DE SORTIE :
+C  ------------------
+C  QUELQUE SOIT LA VALEUR DE IOPT  'L' EN SORTIE EST LE NOMBRE DE MOTS
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      CHARACTER*4 CHAR4
+      DOUBLE PRECISION DM
+      LOGICAL ML(*)
+      DIMENSION M(*),XM(*),DM(*)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NX(28),LONREE,IMPRE,FILL(3)
+   50 FORMAT(' NOM',2X,A4,' VALEURS',(T20,5I12))
+   51 FORMAT(' NOM',2X,A4,' TYPE ',I2,' VALEURS',(T30,4E15.7))
+   52 FORMAT(' NOM',2X,A4,' VALEURS',(T20,15L4))
+   53 FORMAT(' NOM',2X,A4,' VALEURS',(T20,15A4))
+   54 FORMAT(' NOM',2X,A4,' VALEURS',(T20,3D20.12))
+   55 FORMAT(' NOM',2X,A4,' VALEURS',(T20,4E15.7))
+   56 FORMAT(' NOM',2X,A4,' VALEURS',(T20,2D20.12))
+C
+      NVIDE  = ICHAR4('    ')
+      IF ( IOPT .NE. -1 ) GO TO 100
+         CALL LECTU1(4,J)
+         CALL LECTU2(1,NTY,L)
+         IA = 0
+         CALL READRE(NTY,CHAR4(J),IA,L,M,I)
+         CALL TYPMOT(NTY,NTYMOT)
+         L1=L/NTYMOT
+         IF(NTYMOT.EQ.4) L1=L/2
+         GO TO 60
+C
+  100 GOTO (1,2,1,1,5,6,7),NTY
+C
+    1 IF(IOPT) 26,26,25
+   26 IA=0
+      CALL LECTU1(4,J)
+      CALL ADRESS(NTY,CHAR4(J),IA,L,M)
+      GOTO 60
+   25 J=NVIDE
+      CALL DECAL(IA,NTY,1)
+C
+C ICI IA=C*NBREMO +1
+C NBREMO=NBRE DE MOTS D UNE VARIABLE DE TYPE NTYP
+C
+   60 GOTO (10,11,12,4,15,17,19),NTY
+C     ------ TABLEAU D'ENTIERS  ------
+   10 CALL LECTUT(1,M(IA),L)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,50) J,(M(IA-1+I),I=1,L)
+      GOTO 9
+C     ------ TABLEAU DE REELS  ------
+    2 L1=L
+      GOTO 1
+   11 IA1=IA-1
+      CALL LECTUT(2,XM(IA1+1),L1)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,51) J,NTY,(XM(IA1+I),I=1,L1)
+      GOTO 9
+C     ------ TABLEAU DE LOGIQUES  ------
+   12 CALL LECTUT(3,ML(IA),L)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,52) J,(ML(IA-1+I),I=1,L)
+      GOTO 9
+C     ------ TABLEAU DE CARACTERES  ------
+    4 CALL LECTUT(4,M(IA),L)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,53) J,(M(IA-1+I),I=1,L)
+      GOTO 9
+C     ------ TABLEAU DE REELS DOUBLE PRECISION  ------
+    5 L1=L
+      L=2*L
+      GOTO 1
+   15 IA1 = (IA-1) / 2
+      CALL LECTUT(5,DM(IA1+1),L)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,54) J,(DM(IA1+I),I=1,L1)
+      GOTO 9
+C     ------ TABLEAU DE COMPLEXES  ------
+    6 L=2*L
+      GOTO 1
+   17 CALL LECTUT(2,XM(IA),L)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,55) J,(XM(IA-1+I),I=1,L)
+      GOTO 9
+C     ------ TABLEAU DE COMPLEXES DOUBLE PRECISION  ------
+    7 L1=2*L
+      L=4*L
+      GOTO 1
+   19 IA1 = (IA-1) / 2
+      CALL LECTUT(5,DM(IA1+1),L1)
+      IF ( IMPRE .GT. 2 ) WRITE (IMPRIM,56) J,(DM(IA1+I),I=1,L1)
+    9 RETURN
+      END

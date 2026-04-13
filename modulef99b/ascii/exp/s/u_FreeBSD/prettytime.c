@@ -1,0 +1,19 @@
+#include <stdio.h>
+#include <time.h>
+
+void prettytime (timeret)
+char *timeret;
+{
+    time_t timevar;
+    struct tm *pttm;
+    char buffer[12];
+
+    timevar=time(&timevar);
+    pttm = localtime(&timevar);
+ 
+    sprintf(buffer,"%02d%02d%02d000000",pttm->tm_hour,
+                                  pttm->tm_min,
+                                  pttm->tm_sec);
+    bcopy (buffer, timeret, 12);
+}
+      

@@ -1,0 +1,34 @@
+      SUBROUTINE XTRA(X,Y,JJ)
+C ************************************************************
+C PROGRAMMEUR : A. MARROCCO - INRIA - AVRIL 85
+      COMMON/XPLAN/PIN(3),TF(3,2)
+      COMMON/ZIMPRE/IMPRE,NUOUT
+      COMMON/F3DSIM/NUMER,XCM,YCM,XXF,YYF
+      DIMENSION PT(3)
+      K=JJ+1
+      GOTO (1,1,2,2),K
+    1 CONTINUE
+      XCM=X
+      YCM=Y
+      DO 10 I=1,3
+   10 PT(I)=PIN(I)+TF(I,1)*X +TF(I,2)*Y
+      GOTO 20
+    2 CONTINUE
+      XCM=XCM+X
+      YCM=YCM+Y
+      DO 11 I=1,3
+   11 PT(I)=TF(I,1)*X +TF(I,2)*Y
+   20 CONTINUE
+      IF(IMPRE.LE.0) GOTO 99
+      WRITE (NUOUT,1000) JJ,X,Y,(PT(I),I=1,3)
+ 1000 FORMAT(5X,I2,5E11.3)
+   99 CONTINUE
+      GOTO (101,102,103,104),K
+  101 CALL MOV3TO(PT(1),PT(2),PT(3))
+      RETURN
+  102 CALL LIN3TO(PT(1),PT(2),PT(3))
+      RETURN
+  103 CALL MOV3OF(PT(1),PT(2),PT(3))
+      RETURN
+  104 CALL LIN3OF(PT(1),PT(2),PT(3))
+      END

@@ -1,0 +1,392 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>2.3 Three-dimensional meshes  TRNOXX</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="2.3 Three-dimensional meshes  TRNOXX">
+<meta name="keywords" value="Guide6">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html917 HREF="node36.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html923 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html925 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html927 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node37.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node37.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node37.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html926 HREF="node38.html">2.4 Three-dimensional meshes  REFEXX</A>
+<B>Up: </B> <A NAME=tex2html924 HREF="node34.html">2 Visualization of meshes</A>
+<B> Prev: </B> <A NAME=tex2html918 HREF="node36.html">2.2 Two-dimensional meshes  TRNOXX</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04330000000000000000>2.3 Three-dimensional meshes  TRNOXX</A></H1>
+ <A NAME=3d>&#160;</A>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04331000000000000000>2.3.1 Aims and utilization limitations</A></H2>
+<P>
+<P>
+<P>
+Preprocessor <b> TRNOXX</b> is used to visualize meshes (the 3D case is described here). It is also
+used, for an elasticity problem for which the displacements are known, to visualize
+the deformed mesh (the displacements, multiplied by a given factor, are added to the nodes of the initial mesh).
+<P>
+<DL COMPACT><DT>Note:
+<DD> The visualization of deformations are only possible in the following cases:
+<P>
+<UL><LI> the finite elements are of type Lagrange,
+<LI> the displacements are the NDIM (3 here) first degrees of freedom of each node,
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"> where ND is the number of degrees of freedom per node.
+</UL>
+<P>
+For other cases, preprocessor <b> TRC3XX</b>, strictly requiring data structures
+ <b> MAIL</b> and <b> COOR</b>, is used.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04332000000000000000>2.3.2 Utilization of  TRNOXX (3D)</A></H2>
+<P>
+<P>
+<P>
+<OL><LI> Activate preprocessor <b> TRNOXX</b>.
+<P>
+<LI> Choose the output terminal.
+<P>
+<LI> Input the name of the file containing the mesh.
+<P>
+<LI> The general menu is displayed (see further down).
+<P>
+<LI> Type 0 to obtain an automatic plot.
+<P>
+<LI> To obtain the values of the visualization parameters, type V.
+<P>
+<LI> Modify these values, if necessary, by choosing the corresponding key and entering the required information.
+Once the desired state is obtained, type 0 to display the plot.
+<P>
+<LI> A <i> graphics</i> menu is displayed on the plot to perform modifications, to exit or to return to the
+menu mentioned above and described in the coming sections.
+</OL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04333000000000000000>2.3.3 Complete description of  TRNOXX (3D)</A></H2>
+<P>
+<P>
+<P>
+The first part of this description presents the different notions necessary for a
+thorough understanding of the operations performed when visual-ising a three-dimensional mesh.
+<P>
+<P>
+<P>
+<DL COMPACT><DT>Observation conditions:
+<DD>  
+<P>
+The module automatically calculates the extrema corresponding to the mesh under consideration, which are used to
+define the corners of the box in which the plot is displayed.
+<P>
+The observation conditions of a three-dimensional mesh are defined by:
+<P>
+<UL><LI> the barycentre of the box defined above, which is the point viewed, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif">
+<LI> the observation point, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif">, which is calculated in such a way that the entire object is viewed with a
+span <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif">, an observation angle (or longitude) <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif"> and an elevation (or latitude) <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif">. In practice,
+fixing <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img51.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif"> degrees, the distance <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img53.gif"> is calculated such that the
+object is viewed in full.
+</UL>
+<P>
+<P><A NAME=1625>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img54.gif">
+<BR><STRONG>Figure 2.6:</STRONG> <i> Observation mode</i><A NAME=1621iObservationmodei1621>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+Note that the observation angle and point are such that the extrema are taken <em> vis-a-vis</em> this point
+which, <em> a priori</em>, defines extrema which are different to those of the initial box, as shown in figure
+<A HREF="#figextrema">2.7</A> which is reduced to the 2D case for an improved readability (the natural extrema <b>M</b> and <b>m</b>
+are replaced by the couples <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"> or <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img56.gif"> depending on the choice of <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img57.gif"> or <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img58.gif">).
+<P>
+<P><A NAME=1635>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img59.gif">
+<BR><STRONG>Figure 2.7:</STRONG> <i> Extrema function of the observer</i><A NAME=1631iExtremafunctionoftheobserveri1631>&#160;</A><BR>
+<P>
+<P>
+Automatic mode corresponds to the above specified choices for the values of <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif">. In
+manual mode, the user specifies:
+<UL><LI> the observation angle, the elevation and the span (<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img60.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif">), or
+<LI> the points <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> (in Cartesian coordinates).
+</UL>
+<P>
+The type of observation mode and the corresponding parameters are displayed in the menu (key 15 and 16, or
+key 15, 17 and 18). Once the plot is displayed, the two sets of parameters are indicated and the user can easily
+change from one observation mode to another.
+<P>
+<P>
+<P>
+<DT>Visibility:
+<DD>  
+<P>
+In dimension 3, the readability of a plot depends very much on the manner in which is plotted. There are,
+ <em> a priori</em> several types of plots:
+<P>
+<UL><LI> a <em> solid line</em> plot of the edges and elements,
+<LI> plots taking into account the visibility of items in the mesh which includes
+algorithms of the <em> hidden</em> parts.
+</UL>
+<P>
+The notion of visibility is interpreted differently depending to the capabilities of the computer terminal
+used. For a terminal without selective deletion, an edge is called visible if the normal of the face to which it
+belongs is directed towards the observation point
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif">. This simple algorithm presents some imperfections. For more advanced terminals, it is replaced by a
+a &quot;painter&quot; type algorithm :
+the faces are sorted and then plotted by starting by those furthest off, so that only those faces that are not hidden
+by the closer up faces are visible on the plot.
+<P>
+<P>
+<P>
+<DT>Choice of items to display:
+<DD>  
+<P>
+A three-dimensional mesh can be displayed by plotting:
+<P>
+<UL><LI> all the elements in solid line mode, shrunken or not,
+<LI> the outer surface only by plotting its faces, generated by displaying:
+<UL><LI> all the edges with or without elimination (by default) of edges belonging to two adjacent and coplanar faces.
+Two faces are called coplanar if their normals are identical w.r.t. a coefficient (by default 0.00001, value modified via key 53 (see below)).
+<LI> all the visible edges with or without this elimination.
+<LI> all the hidden edges with or without this elimination.
+</UL></UL>
+<P>
+The faces can be colored-in, or not.
+<P>
+ </DL>
+<P>
+The general menu of TRGEOM (module called in this case) is given below.
+<P>
+ <PRE> ------------------------------------------------------------
+ | 10 | PLOT TYPE                 |         MESH ONLY
+ ------------------------------------------------------------
+ | 11 | DEVICE NUMBER             |              1
+ ------------------------------------------------------------
+ | 20 | MESH TO PLOT              |         c3.nopoi
+ ------------------------------------------------------------
+ | 15 | OBSERVATION MODE          | LONGITUDE / OX  LATITUDE  APERTURE
+ ------------------------------------------------------------
+ | 16 | LONGIT. LATIT.  APERTURE  | 30.00000  30.00000       10.00000
+ ------------------------------------------------------------
+ | 31 | QUESTIONS ABOUT THIS MESH |          NO
+ ------------------------------------------------------------
+ | 30 | PLOT SIZE                 |         AUTO
+ ------------------------------------------------------------
+ | 40 | CHARACTER TYPE            |         HARD
+ ------------------------------------------------------------
+ | 50 | ITEMS TO BE PLOTTED       | EDGES OF OUTER SURFACE (ALL)
+ ------------------------------------------------------------
+ | 51 | COPLANAR EDGES            |         ELIMINATED
+ ------------------------------------------------------------
+ | 53 | COPLANARITY CRITERION     |           0.1000000E-04
+ ------------------------------------------------------------
+ | 54 | COLOUR-IN FACES           |         COLOURED-IN FACES
+ ------------------------------------------------------------
+ | 56 | FACE ORIENTATION          |         ORIENTED
+ ------------------------------------------------------------
+ | 88 | STEREO VISION             |          NO
+ ------------------------------------------------------------
+ | 60 | LEGEND                    |         YES
+ ------------------------------------------------------------
+ | 70 | NUMBER                    |         NONE
+ ------------------------------------------------------------
+ | 80 | LINE TYPE                 |         SOLID
+ ------------------------------------------------------------
+</PRE>
+<P>
+A default value is proposed for each option. The above table lists the choices made automatically.
+To obtain the corresponding plot, type 0.
+<P>
+A key (number) and status corresponds to each item. To modify the status, it suffices to type the
+key and enter (see general introduction) the values corresponding to the desired state.
+Some options are identical to those used for two-dimensional meshes and have therefore already been
+described, and will thus be mentioned briefly only.
+<P>
+<DL COMPACT><DT>Key 10:
+<DD> the plot type: mesh only (default choice), we can also request to
+ visualize a mesh and its deformation: type 10 after which the program requests the
+ name of the file containing data structure <b> B</b> of displacements.
+ A number of additional lines then appears on the general menu (see below).
+<DT>Key 11:
+<DD> the device number.
+<DT>Key 20:
+<DD> the name of the file containing the mesh. To change files, we activate this key and input the
+new file name.
+<DT>Key 15:
+<DD> the observation mode: longitude and latitude (default mode). By typing
+15, we go from one mode to the other (viewed point, observation point) whose parameters are
+accessible via key 17 and 18.
+<DT>Key 16:
+<DD> the observation conditions, i.e. the values of <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img60.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"> (by default
+ 30, 30 and 10 degrees respectively). To modify these values, type the key number and enter the new values.
+<DT>Key 31:
+<DD> by activating this key, we can make inquiries about the mesh and obtain information regarding its contents.
+<DT>Key 30:
+<DD> the plot will be full screen, otherwise the user must specify the size in cm.
+<DT>Key 40:
+<DD> the type of characters plotted: hardware (by default), software if not.
+<DT>Key 50:
+<DD> the choice of items to plot: the triangulation (by default). By activating this key, we have a choice
+ between:
+<PRE>  -- INITIAL MESH                                 :
+     NOTHING (CHECK ONLY)      : 0
+  ** OUTER SURFACE EDGES (ALL) : 1
+     OUTER SURFACE EDGES (VIS.): 2
+     SURFACE EDGES (INVIS.)    : 3
+     SHRINKED SURFACE (ALL F.) : 4
+     SHRINKED SURFACE (SEEN F.): 5
+     SHRINKED SURFACE (HIDDEN F.): 6
+  ** ALL ELEMENTS              : 7
+     ALL SHRINKED ELEMENTS     : 8 ?
+</PRE>
+<DT>Key 51:
+<DD> only the edges not belonging to two adjacent  faces, coplanar (by default) w.r.t. the
+coefficient contained in key 53, are not plotted. By typing 51, all edges are plotted.
+<DT>Key 53:
+<DD> the coplanarity coefficient (0.00001 by default), by typing this key the default value can be modified.
+<DT>Key 54:
+<DD> the faces are colored-in (yes, by default), type 54, to obtain the inverse choice.
+<DT>Key 56:
+<DD> orientation of the faces  (yes, by default). This signifies that during the elimination
+of the hidden faces, we only plot the faces facing the observer. By selecting this key, the opposite
+state is  obtained.
+<DT>Key 88:
+<DD> stereoscopy (no, by default), yes by typing 88 (if the terminal allows it).
+<DT>Key 60:
+<DD> the general legend (there is a legend by default) corresponds to the
+indications appearing to the right of the plot (see examples: title, date, file name, ...). By typing
+60, we specify that we do not want the general legend.
+<DT>Key 70:
+<DD> the numbers to be displayed, none (by default) or, by activating this key, the
+choice between:
+<P>
+<PRE>    NO NUMBER          : 0
+    ELEMENT : 1 - POINT: 2 - NODE  : 3
+    SUB-DOMAIN         : 4
+    REFERENCE (ALL)    : 5
+    REFERENCE POINTS   : 6 - NODES : 7
+    REFERENCE EDGES    : 8 - FACES : 9
+</PRE>
+<DT>Key 80:
+<DD> the type plot desired: solid (by default) or, by activating this key, the choice between:
+<PRE>    SOLID      : 1  --   DOTTED    : 2
+    DASHED     : 3  --   MIXED     : 4 ?
+</PRE>
+<P>
+ </DL>
+<P>
+<P>
+<P>
+Once a plot is displayed on the screen, a <i> graphics</i> menu appears which allows us to:
+<P>
+<UL><LI>  Exit (0) from the session,
+<LI> Continue (1), i.e., return to the module's main menu;
+<LI> Display the next (2) or previous (3) view;
+<LI> Refresh (4) the screen;
+<LI> Zoom (5);
+<LI> Define a section (6) (action described below),
+<LI> Move the observer to the right (R) , the left (L) , the top (T) , the bottom (B), closer (+),
+further (-),
+<LI> Produce a hardcopy (9) of the screen, or a softcopy (8) on another graphical terminal; having done this,
+the user is returned to the initial state (of this <i> graphics</i> menu).
+</UL>
+<P>
+All these options are identical to those seen in the two-dimensional case. Only the
+<b> section</b> is specific. <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"> and <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif">, the observation and view points remaining unchanged, we enter
+the sides of the two planes which is used to limit the part of the object to be displayed (by
+default the two sections are positioned at <b>0.</b> and <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img61.gif">, which corresponds to viewing the entire object).
+<P>
+<P><A NAME=1645>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img62.gif">
+<BR><STRONG>Figure 2.8:</STRONG> <i> Definition of the two extremal sections</i><A NAME=1641iDefinitionofthetwoextremalsectionsi1641>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<DL COMPACT><DT>Mesh and deformation:
+<DD>  
+<P>
+The module (see utilization limitations) enables us to visualize a mesh and its deformed state. The
+deformed mesh is obtained by adding (with an amplification factor) the calculated displacements
+to the nodal coordinates.
+<P>
+For those cases possible, the selection of key 10 results in a general menu which is identical to that of
+<b> TRNOXX</b> for the two-dimensional case, to which the reader is referred.
+<P>
+<P>
+<P>
+<DT>Examples:
+<DD> Some examples of plots of three-dimensional meshes, obtained via <b> TRNOXX</b>, are shown in
+figures <A HREF="#figtrgeom1">2.9</A> to <A HREF="#figtrgeom5">2.13</A>. Note that the graphics menu does not appear
+as the figures correspond to a softcopy performed on a laser printer,
+and as this terminal does not have any input possibilities.
+<P>
+<P>
+<P>
+The plots were obtained by typing the following sequences:
+<P>
+<UL><LI> figure <A HREF="#figtrgeom1">2.9</A> : -1 crochet.nopo 0 8 2 bw ncadre nlogo x12 y12 fcrochet1 v
+<LI> figure <A HREF="#figtrgeom2">2.10</A> : (starting with the above) 1 50 2 51 0 D 8 2 bw ncadre nlogo
+x12 y12 fcrochet2 v
+<LI> figure <A HREF="#figtrgeom3">2.11</A> : -1 levier.nopo 50 7 0 8 2 bw ncadre nlogo x12 y12 flevier1 v
+<LI> figure <A HREF="#figtrgeom4">2.12</A> : (starting with the above) 1 50 5 54 0 H 8 2 bw ncadre
+nlogo x12 y12 flevier2 v
+<LI> figure <A HREF="#figtrgeom5">2.13</A> : -1 euclid.nopo 50 2 0 5 5 8 2 bw ncadre nlogo x12 y12 feuclid1 v
+</UL> 
+ </DL>
+<P>
+<P><A NAME=1657>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img63.gif">
+<BR><STRONG>Figure 2.9:</STRONG> <i> Example <b> TRNOXX</b> 3D: automatic mode</i><A NAME=1655iExample1651bTRNOXXb16513Dautomaticmodei1655>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1670>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif">
+<BR><STRONG>Figure 2.10:</STRONG> <i> Example <b> TRNOXX</b> 3D: outer surface viewed without elimination</i><A NAME=1668iExample1664bTRNOXXb16643Doutersurfaceviewedwithouteliminationi1668>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1683>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img65.gif">
+<BR><STRONG>Figure 2.11:</STRONG> <i> Example <b> TRNOXX</b> 3D: solid line plot</i><A NAME=1681iExample1677bTRNOXXb16773Dsolidlineploti1681>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1696>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img66.gif">
+<BR><STRONG>Figure 2.12:</STRONG> <i> Example <b> TRNOXX</b> 3D: displacement and shrunken faces</i><A NAME=1694iExample1690bTRNOXXb16903Ddisplacementandshrunkenfacesi1694>&#160;</A><BR>
+<P>
+<P>
+<P><A NAME=1709>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img67.gif">
+<BR><STRONG>Figure 2.13:</STRONG> <i> Example <b> TRNOXX</b> 3D: faces viewed and zoom</i><A NAME=1707iExample1703bTRNOXXb17033Dfacesviewedandzoomi1707>&#160;</A><BR>
+<P>
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html917 HREF="node36.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html923 HREF="node34.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html925 HREF="node38.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html927 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide6-18/node37.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide6-14/node37.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide6-10/node37.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html926 HREF="node38.html">2.4 Three-dimensional meshes  REFEXX</A>
+<B>Up: </B> <A NAME=tex2html924 HREF="node34.html">2 Visualization of meshes</A>
+<B> Prev: </B> <A NAME=tex2html918 HREF="node36.html">2.2 Two-dimensional meshes  TRNOXX</A>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

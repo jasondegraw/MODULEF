@@ -1,0 +1,814 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE> Résolution d'un problème par MODULEF</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value=" Résolution d'un problème par MODULEF">
+<meta name="keywords" value="Guide1">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html382 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html386 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html388 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html390 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html389 HREF="node16.html">4 Tests conversationnels</A>
+<B>Sup.: </B> <A NAME=tex2html387 HREF="node14.html">3 Introduction</A>
+<B> Préc.: </B> <A NAME=tex2html383 HREF="node14.html">3 Introduction</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION04110000000000000000> Résolution d'un problème par MODULEF</A></H1>
+<P>
+<P>
+<P>
+L'exemple suivant est simple et nous servira à montrer comment le résoudre par MODULEF en précisant
+les notations utilisées.
+<P>
+On commence par donner la formulation du  problème, ensuite on indique la formulation variationnelle associée.
+L'approximation par éléments finis et son implémentation sont alors  présentées,
+en indiquant les différentes étapes à enchainer. Pour ce faire, on considère le problème de
+Dirichlet décrit ci-dessous:
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04111000000000000000> Formulation  mathématique</A></H2>
+<P>
+<P>
+<P>
+Le problème s'écrit:
+<P>
+<P><A NAME=eq1>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img6.gif"><P>
+<P>
+avec
+<P>
+<DL COMPACT><DT><b>f</b>
+<DD> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img7.gif">, et
+ <DT><b>a</b>
+<DD> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img8.gif">, i.e.,
+ <DT><b>a</b>
+<DD> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img9.gif">, où <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img10.gif"> est un sous-ensemble ouvert régulier de  <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> de frontière
+ <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img12.gif"> régulière.
+<P>
+ </DL>
+<P>
+La formulation variationnelle (ou faible) de ce problème est:  <BR>
+<P>
+Trouver <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img13.gif">, l'espace des fonctions admissibles, tel que
+<P>
+<P><A NAME=eq2>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img14.gif"><P>   
+pour tout <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img15.gif">.
+<P>
+<P>
+<P>
+Cette formulation variationnelle est le  point de départ de la méthode des éléments finis.
+<P>
+<b> Remarque:</b> L'analyse détaillée des solutions des problèmes  (<A HREF="node15.html#eq1">3.1</A>) et (<A HREF="node15.html#eq2">3.2</A>)
+ n'est pas l'objet de ce papier aussi le lecteur pourra consulter par exemple &quot;The 
+Finite Element Method for Elliptic Problems&quot; par P. G. Ciarlet (1978)).
+<P>
+A première vue, ce problème ne peut pas être résolu par MODULEF. Néanmoins, une analyse plus
+ fine montre que l'on peut le considérer comme un problème de type thermique.
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04112000000000000000> L'approximation par éléments finis</A></H2>
+    <A NAME=secint_fea>&#160;</A>
+<P>
+<P>
+<P>
+La méthode des éléments finis  consiste à chercher une solution approchée  dans un sous-espace de
+dimension finie.
+Pour résoudre le  problème (<A HREF="node15.html#eq2">3.2</A>), on doit le poser dans cet espace  discret, l'équation
+ (<A HREF="node15.html#eq2">3.2</A>) devient: <BR>
+<P>
+Trouver la solution approchée <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img16.gif"> telle que
+<P><A NAME=eq3>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img17.gif"><P>
+pour tout <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img18.gif">, 
+avec comme espace discret <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif"> définis par:
+<P>
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img21.gif"><P>  
+et
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img22.gif"><P>
+où
+<DL COMPACT><DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img23.gif">
+<DD> est l'espace des polynômes de degré plus petit ou égal à <b>k</b>, où <b>k</b>  dépend de
+l'élément fini choisi.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04112100000000000000> Notations</A></H3>
+<P>
+<P>
+<P>
+Avant de revenir sur l'équation (<A HREF="node15.html#eq3">3.3</A>), nous introduisons les notations suivantes:
+<P>
+<UL><LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img24.gif"> le maillage du domaine <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img25.gif">, avec <b>T</b> un élément de
+      <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img24.gif">, tel que
+      <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img26.gif"></DIV>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img27.gif"> 
+      où <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img28.gif"> est le nombre total de degrés de liberté.
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"> est la valeur de la fonction.
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img30.gif"> est la valeur de la fonction aux degrés de liberté de l'élément <b>T</b>.
+<LI> La fonction <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img31.gif"></DIV>
+      définie sur chaque élément <b>T</b>, relie la valeur globale des degrés de liberté 
+      aux valeurs locales de ceux-ci:  <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img32.gif"></DIV>
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img33.gif"> est l'ensemble des degrés de liberté sur la frontière.  
+<LI> <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img34.gif"> (ou <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif">) indique que le degré de liberté global 
+      <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img36.gif"> est interne (ou sur la frontière).
+<LI> A partir des <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img28.gif"> fonctions de base, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img37.gif">, base de l'espace <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img19.gif">, 
+      <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif"> s'écrit
+      <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img39.gif"></DIV>
+      car  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img40.gif">.  <BR> 
+      En notation vectorielle  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"> s'écrit comme
+      <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img41.gif"></DIV>
+      où  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img42.gif"> sont les composantes de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif"> sur la base <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img43.gif">, si on suppose
+      que les degrés frontières sont numérotés en dernier.
+<LI> Soient <b>N</b> le nombre de degrés de liberté par élément et
+     <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img44.gif"></DIV>
+      les polynômes de base, alors <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img45.gif"> s'exprime comme:
+     <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img46.gif"></DIV>
+<P>
+      Notant la dérivée de  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img38.gif"> par
+     <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img47.gif"></DIV>
+     dans le cas de la dimension 2, alors on a
+      <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img48.gif"></DIV>
+      où
+      <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img49.gif"></DIV>  <BR> 
+</UL>
+<P>
+<P>
+<P>
+L'équation (<A HREF="node15.html#eq3">3.3</A>) s'exprime alors en fonction de ces quantités par:  <BR>
+<P>
+Trouver <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"> avec  
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif">, pour <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif">, tel que
+<P><A NAME=eq6>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img51.gif"><P>
+pour tout <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif"> tel que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img53.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img54.gif">. <BR>
+<P>
+<P>
+<P>
+A ce stade, l'obtention à partir de la formulation (<A HREF="node15.html#eq3">3.3</A>) de la formulation (<A HREF="node15.html#eq6">3.6</A>) est tout à fait
+générale  (indépendante de MODULEF). Il reste maintenant à définir les opérateurs
+mathématiques utiles et à trouver leur correspondant dans MODULEF.
+<P>
+Rappelons d'abord le problème thermique classique, tel qu'il est
+décrit dans <BR>[4] [<A HREF="node65.html#mod_7"><A NAME=tex2html46 HREF="../Guide7/welcome.html">Guide Modulef - 7</A></A>], qui est
+complètement résolu par MODULEF, et pour lequel la matrice élémentaire de rigidité, la matrice 
+élémentaire de masse et le second membre élémentaire sont donnés par:
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img55.gif"></DIV>
+<P><A NAME=eqclass>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img56.gif"><P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img57.gif"></DIV>
+<P>
+Alors, si on pose: <BR>
+<P>
+<b>[k] = [I]</b> : la conductivité thermique (<b>[I]</b> : matrice unité),   <BR> 
+<b>g=0</b> : le coefficient de transfert à travers <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img58.gif">,     <BR> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img59.gif"> : la densité, et                          <BR> 
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img60.gif"> : les forces sur la frontière.    <BR>
+<P>
+dans le cas classique, on retrouve les matrices et seconds membres élémentaires 
+du problème  de Dirichlet que l'on cherche à résoudre, c'est-à-dire:
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img61.gif"></DIV>
+<P><A NAME=eqsimp>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img62.gif"><P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img63.gif"></DIV>
+<P>
+Ainsi l'équation (<A HREF="node15.html#eq6">3.6</A>) de notre problème, identifié comme un problème thermique simplifié,
+peut être résolue entièrement par MODULEF.
+<P>
+<b> Remarque:</b> La liste et la  description des éléments finis pour les problèmes thermiques présents dans 
+le code MODULEF est donnée dans [<A HREF="node65.html#mod_7"><A NAME=tex2html46 HREF="../Guide7/welcome.html">Guide Modulef - 7</A></A>].
+<P>
+<P>
+<P>
+Avec ces notations, (<A HREF="node15.html#eq6">3.6</A>) devient: <BR>
+<P>
+Trouver <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"> avec <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif">,
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif">, tel que
+<P>
+<P><A NAME=eq7>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img64.gif"><P>  
+pour tout  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img65.gif">, tel que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img66.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img67.gif">, ceci donne un système linéaire
+de matrice définie positive.
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04112200000000000000> Assemblage des  matrices</A></H3>
+<P>
+<P>
+<P>
+Soit <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img68.gif"> la matrice associée à l'élément T, alors
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img69.gif"></DIV>
+est la matrice globale. Cette opération, l'assemblage, est indépendante
+de la structure de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img68.gif">.
+<P>
+Il y a deux interprétations possibles pour cet exemple:
+si <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img70.gif"> est la matrice du système à résoudre, on peut écrire:
+<OL><LI>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img71.gif"></DIV>
+ou, de manière équivalente
+<LI>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img72.gif"></DIV>
+telle que
+ <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img73.gif"></DIV></OL>
+<P>
+Du point de vue mathématique, ces formules sont identiques. Néanmoins, elles donnent lieu,
+du point de vue du calcul sur ordinateur, à deux problèmes différents. 
+Dans les deux cas, il est nécessaire de calculer les masses élémentaires <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img74.gif"> et les
+rigidités élémentaires <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img75.gif">, ensuite soit on:
+<OL><LI> 
+<UL><LI>      assemble <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img74.gif">, donnant <b>[M]</b>,       
+<LI>      assemble <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img75.gif">, donnant <b>[K]</b>, et
+<LI>      on ajoute ces deux matrices,
+</UL>
+ ou on <BR> 
+<LI> 
+<UL><LI>      ajoute les matrices élémentaires, et ensuite
+<LI>      on assemble les matrices en résultant.  
+</UL></OL>                   
+L'une ou l'autre de ces possibilités peut être adoptée selon la nature du  problème.
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04112300000000000000> Poursuite des calculs</A></H3>
+<P>
+<P>
+<P>
+Après avoir assemblé les matrices, l'équation (<A HREF="node15.html#eq7">3.9</A>) devient:
+<P>
+Trouver <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"> avec <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img50.gif">, pour tout <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif">, tel que
+<P>
+<P><A NAME=eq81>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img76.gif"><P>
+<P>
+pour tout  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif"> avec <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img77.gif">,  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img35.gif">.
+<P>
+<P>
+<P>
+Comme  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img78.gif"> est de la forme:
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img79.gif"></DIV>
+<P>
+on peut décomposer (momentanément) <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img70.gif"> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img80.gif"> en
+<P><A NAME=eq9>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img81.gif"><P>
+où <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img82.gif"> est une <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img83.gif"> matrice.
+<P>
+Avec cette décomposition, en utilisant le fait que <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img52.gif"> sont dans <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img20.gif">,
+l'équation (<A HREF="node15.html#eq81">3.10</A>) devient:
+<P>
+<P><A NAME=eq10>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img84.gif"><P>
+<P>
+Ainsi, pour calculer <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif">, il faut résoudre (<A HREF="node15.html#eq10">3.12</A>), ou seulement:
+<P>
+<P><A NAME=eq11>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img85.gif"><P>
+<P>
+où  <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img86.gif"> est un vecteur de dimension <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img87.gif">, 
+dont les composantes sont les <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img88.gif"> premières composantes de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif">.
+<P>
+<P>
+<P>
+<b> Remarques:</b>  
+<OL><LI> Du point de vue mathématique, la relation (<A HREF="node15.html#eq10">3.12</A>) entraîne (<A HREF="node15.html#eq11">3.13</A>), aussi, pour
+obtenir <b>u</b>, il est possible de résoudre (<A HREF="node15.html#eq10">3.12</A>) ou (<A HREF="node15.html#eq11">3.13</A>). Toutefois, pratiquement,
+ il est préférable de résoudre (<A HREF="node15.html#eq10">3.12</A>) plutot que  (<A HREF="node15.html#eq11">3.13</A>), car  (<A HREF="node15.html#eq11">3.13</A>) 
+nécessite une seconde numérotation des degrés de liberté pour tenir compte de la condition de frontière
+imposée.
+<LI> Le calcul direct de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif"> (équation (<A HREF="node15.html#eq10">3.12</A>)), en assemblant les éléments
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img90.gif">,  nécessite de distinguer les éléments <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img90.gif"> de
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img91.gif">  de ceux de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img92.gif">, pour prendre en compte la condition <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img93.gif"> .<BR>
+<P>
+Il est donc plus simple de calculer en premier <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img94.gif"> puis <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img89.gif">, c'est la
+prise en compte des conditions aux limites imposées.
+</OL>
+<P>
+<P>
+<P>
+En suivant cette analyse, on a déterminé les différents opérateurs  mathématiques et de ce fait, le
+problème se décompose en les étapes suivantes: 
+<OL><LI> maillage du domaine,  <A NAME=item1>&#160;</A>
+<LI> choix des éléments finis,  <A NAME=item2>&#160;</A>
+<LI> données et calcul des matrices et seconds membres élémentaires,
+<LI> résolution du problème linéaire, et
+<LI> présentation des résultats. 
+</OL>
+<P>
+<b> Remarque:</b> Les étapes  <A HREF="node15.html#item1">1</A>) et <A HREF="node15.html#item2">2</A>) dépendent de la formulation variationnelle choisie.
+<P>
+<P>
+<P>
+Chaque étape est décomposée en sous-étapes. La décomposition de chaque étape,  tout comme le choix
+des modules assurant le calcul des opérateurs mathématiques, sont présentés dans la suite de cette
+ section.  <BR>
+<P>
+<P>
+<P>
+<H3><A NAME=SECTION04112400000000000000> Terminologie MODULEF</A></H3>
+<P>
+<P>
+<P>
+Suivent quelques mots usuellement utilisés par la suite:
+<DL COMPACT><DT>Inconnue variationnelle:
+<DD> inconnue du problème continu;
+<DT>Degré de liberté (d.l.):
+<DD> inconnue du système discret;
+<DT>Mnémonique:
+<DD>  associé à un d.l. afin de le définir précisément, par exemple: <b> VN</b> est
+une valeur a un noeud,  
+<b> DX</b> est la dérivée par rapport à <b>x </b>, etc. La liste complète est dans le tableau <b> MAI8</b> de la
+structure de données (S.D.) <b> MAIL</b> (voir  [<A HREF="node65.html#mod_1"><A NAME=tex2html36 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>] pour la description des structures de données);  
+<DT>Noeud:
+<DD> support d'un (ou de plusieurs) degré(s) de liberté;
+<DT>Point:
+<DD> définit la géométrie des éléments;  
+<DT>Sommet:
+<DD> sens habituel;  
+<DT>Numéro de sous-domaine:
+<DD> numéro associé à chaque matériau, il permet de distinguer
+les matériaux différents et les traitements différents d'un même matériau;
+<DT>Numéro de référence:
+<DD> notion similaire pour distinguer les frontières
+(surfaces en <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif">, lignes et points en <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img11.gif"> ou <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img95.gif">).   <BR>
+<P>
+ </DL>
+<P>
+Ces attributs servent à traiter par lot  
+des conditions aux limites, des forces ou à définir les lignes (surfaces) courbes.
+<OL><LI> <b> Numéros à prévoir:</b>  <BR>
+<P>
+Sur la figure <A HREF="node15.html#figint1">3.1</A>, le corps est fixé sur la frontière <b>AF</b>, et chargé le long de la frontière
+<b>CD</b>. Il comprend deux matériaux, un trou circulaire et un demi-trou.
+<P>
+Il y a donc deux sous-domaines:
+<P>
+<OL><LI> le domaine <b>ABEF</b> en cuivre, et
+<LI> le domaine <b>BCDE</b> en fer,
+</OL>
+<P>
+et au moins quatre numéros de référence:
+<OL><LI> pour définir les cercles formant le bord des trous
+<LI> pour définir la portion de la frontière fixée, et
+<LI> pour définir le côté <b>DC</b> support du chargement.
+</OL>
+<P>
+<b> Remarque:</b> Les lignes <b>AC</b> et <b>FD</b> n'ont pas de numéros particuliers
+ car elles ne supportent aucunes 
+conditions particulières. <BR>
+<P>
+<P><A NAME=1061>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img96.gif">
+<BR><STRONG>Figure:</STRONG> <i> Domaine encastré et chargé</i><A NAME=figint1>&#160;</A><BR>
+<P>
+<P>
+<LI> <b> Noeuds et points:</b> <BR>
+<P>
+Sur la figure <A HREF="node15.html#figint2">3.2</A> on voit un triangle P2 droit et un triangle P2 courbe.
+Un élément droit est un élément dont les points sont les sommets. Un élément courbe est
+un élément dont les points sont les sommets et d'autres points non sommets.
+Dans le cas du triangle P2, l'élément droit est défini par 3 points alors que le courbe a 6
+points, tout deux ayant 6 noeuds.
+<P>
+<P><A NAME=1070>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img97.gif">
+<BR><STRONG>Figure:</STRONG> <i> Eléments P2 triangulaires</i><A NAME=figint2>&#160;</A><BR>
+<P></OL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04113000000000000000> Relation entre opérateurs mathématiques et programmes de calcul</A></H2>
+  <A NAME=secint_op>&#160;</A>
+<P>
+<P>
+<P>
+Les différents opérateurs mathématiques introduits pour décomposer le problème exemple
+sont, du point de vue pratique, réalisés  par un programme de calcul ou module. Ces modules
+communiquent entre eux via les structures de données (S.D.).
+Dans cette section, nous donnons le détail de ces correspondances.
+<P>
+<DL COMPACT><P>
+<P>
+<DT>Etape 1:
+<DD> <b> Maillage du domaine</b> <BR>
+<P>
+Le maillage doit respecter les règles générales  des maillages éléments finis.
+Si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img98.gif"> et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img99.gif"> sont éléments de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img24.gif"> alors:
+<P>
+<UL><LI>
+<TABLE COLS=2>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img100.gif">
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img101.gif"><P></TD></TR>
+</TABLE>
+<P>
+<LI> Les angles ne doivent pas être trop petits.
+<P>
+</UL>
+<P>
+L'implémentation d'un mailleur n'est pas triviale (cf. par exemple [<A HREF="node65.html#rma_16">George-1986</A>]) et de plus, même si les opérateurs nécessaires
+ sont inclus dans le code, la construction du maillage demande un certain temps. Notons qu'un bon maillage est
+une condition importante pour obtenir de bons résultats numériques.
+<P>
+La technique de génération de maillages de MODULEF est arborescente (ascendante et descendante), 
+le domaine est décomposé en sous-domaines géométriquement plus simples.
+Ces derniers sont manipulés par des opérateurs simples (symétrie, rotation,
+translation, etc.) et recollés ensuite de façon à obtenir le maillage final. Dans le cas bidimensionnel,
+le module <b> APNOPO</b> est à utiliser, on trouvera une description des techniques et des différents modules
+possibles dans  [<A HREF="node65.html#mod_104"><A NAME=tex2html38 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>].
+<P>
+Le maillage résultat est stocké dans une S.D. <b> NOPO</b>. Cette S.D. contient la description du maillage:
+les éléments, les noeuds (sommets ou non), les coordonnées des sommets, ..., qui ont été créés.
+<P>
+A ce stade, on n'a pas encore défini l'interpolation (si ce n'est la
+numérotation des noeuds), c'est l'objet de l'étape suivante.
+<P>
+<b> Exemple:</b>
+<P>
+<TABLE COLS=2>
+<COL ALIGN=LEFT><COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1>
+<COL ALIGN=JUSTIFY WIDTH="7cm">
+<TR><TD VALIGN=BASELINE ALIGN=LEFT WIDTH="198">
+Considérons l'élément: <b> triangle P2 courbe</b>. 
+Lors de l'étape de maillage, les noeuds 1 à 6 et les
+coordonnées des 3 sommets sont connus.
+Ensuite (étape 2), les coordonnées des noeuds milieux
+d'arêtes seront calculées.
+</TD></TR>
+</TABLE>
+</TD><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<TABLE COLS=1>
+<COL ALIGN=LEFT>
+<TR><TD VALIGN=BASELINE ALIGN=LEFT NOWRAP>
+<P><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img102.gif"><P></TD></TR>
+</TABLE>
+</TD></TR>
+</TABLE>
+<P>
+<P>
+<P>
+Le dessin du maillage construit est obtenu grâce au module <b>
+TRNOPO</b> <BR>[4] [<A HREF="node65.html#mod_96"><A NAME=tex2html44 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>], décrit
+plus bas.
+<P>
+<P>
+<P>
+<DT>Etape 2:
+<DD><b> Choix des éléments finis</b> <BR>
+<P>
+Dans cette étape, on prend en compte les fonctions d'interpolation. Ceci se fait via le module
+<b> COMACO</b> [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>]. Deux cas existent:
+  <OL><LI> L'élément fini choisi existe dans l'une des bibliothèques suivantes: 
+    <DL COMPACT><DT>THER
+<DD> Thermique  [<A HREF="node65.html#mod_7"><A NAME=tex2html46 HREF="../Guide7/welcome.html">Guide Modulef - 7</A></A>]  
+     <DT>ELAS
+<DD> Elasticité linéaire [<A HREF="node65.html#mod_7"><A NAME=tex2html46 HREF="../Guide7/welcome.html">Guide Modulef - 7</A></A>]
+     <DT>ELNL
+<DD> Elasticité non linéaire [<A HREF="node65.html#mod_97">97</A>]
+<P>
+ </DL> 
+  <LI> L'élément fini choisi n'existe pas, dans ce cas 
+    <UL><LI> il peut être incorporé dans l'une des bibliothèques: <b> THER</b>, <b> ELAS</b>, <b> ELNL</b>, 
+           <b> FLUI</b>, ou <b> PERS </b> 
+           (opération décrite dans [<A HREF="node65.html#mod_95">95</A>]), après quoi on se retrouve dans le premier cas, ou
+     <LI> il peut être décrit directement comme entrée du  module <b> COMACO</b> avec des &quot;cartes&quot; données.
+    </UL></OL>
+<P>
+Les résultats de ce calcul se trouvent dans les deux structures de données
+<b> MAIL</b> et <b> COOR</b>. La S.D. <b> MAIL</b> 
+contient la description du maillage (noeuds, points, etc.) et celle de l'interpolation (nombre et nom
+ des inconnus variationnelles,  mnémoniques, etc.). La S.D. <b> COOR</b> contient les coordonnées des points
+(sommets ou non).
+<P>
+<b> Note:</b> La S.D. <b> COOR</b> ne contient pas les coordonnées des noeuds en sortie de <b> COMACO</b>. 
+Si on reprend le cas des éléments triangle P2 droit et P2 courbe, dans le premier cas,
+la S.D. <b> COOR</b> contient les coordonnées des sommets alors que dans le second cas, elle
+contient celles des sommets et des milieux d'arêtes.
+<P>
+<P>
+<P>
+<DT>Etape 3:
+<DD><b> Les données physiques et le calcul des tableaux élémentaires</b> <BR>
+<P>
+Cette étape a pour but de construire, élément par élément, les matrices et le second membre
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img74.gif">, <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img75.gif">, et <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img103.gif">. 
+Ce calcul nécessite la connaissance des données physiques décrivant les matériaux,
+les efforts, etc.
+Dans cet exemple, cela correspond à <b> f</b> et <b> a</b> qui apparaissent dans l'équation. 
+Toutes ces données doivent être connues lors de l'activation du module calculant les tableaux
+élémentaires.
+<P>
+Il y a deux possibilités:
+  <OL><LI> Pour le cas général (données non constantes), les données
+         seront fournies par subroutines ou tableaux. Le module
+         <b> COFORC</b> [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>] construit la S.D. <b> FORC</b>, qui indique comment les données
+         seront fournies pour le calcul du second membre élémentaire. Le module
+         <b> COMILI</b><BR>[4][<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>] construit la S.D. <b> MILI</b>, qui indique comment
+         seront fournies les données pour le calcul des matrices élémentaires. 
+         Les tableaux élémentaires seront construits par le module
+         <b> THENEW</b> <BR>[4] [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>].
+   <LI> Quand les données, caractéristiques physiques, efforts, etc. sont constantes par sous-domaines ou
+         par portions de frontière, caractérisés par un même numéro (de sous-domaine ou de référence),
+         le module <b> THERCT</b> [<A HREF="node65.html#mod_14">14</A>], dans le cas d'un problème thermique, et le 
+         module <b> ELASCT</b> [<A HREF="node65.html#mod_14">14</A>] en élasticité remplacent <b> COFORC</b>, 
+         <b> COMILI</b>, et <b> THELAS</b>.   
+  </OL>
+<P>
+Dans tous les cas, il est possible de fournir ces valeurs par numéros de sous-domaine et/ou de référence,
+ce qui minimise le nombre de valeurs à fournir. Les résultats de cette étape consistent en la S.D.
+<b> TAE</b> qui contient les matrices et les seconds membres associés à tous les
+éléments du maillage.
+<P>
+<b> Remarques:</b> 
+  <OL><LI> Cette étape dépend de la  nature du problème. Les modules <b> THENEW</b>, <b> THERCT</b> et
+<b> ELASCT</b> conviennent dans le cas des problèmes de thermique ou d'élasticité linéaire. 
+Ces modules peuvent également être adaptés pour la résolution de problèmes différents.
+<P>
+D'autres modules correspondent à cette étape pour certains problèmes spécifiques (ex. <b> COTAE</b> pour
+un problème d'élasticité non linéaire en grandes 
+déformations [<A HREF="node65.html#mod_97">97</A>]; <b> BIHAP1</b>, <b> BIHAP2</b> pour le problème biharmonique [<A HREF="node65.html#mod_93">93</A>], etc.).
+  <LI> Pour traiter un nouveau problème, il est souvent suffisant de construire la S.D. <b> TAE</b> à partir des
+S.D. <b> MAIL</b> et <b> COOR</b>, à partir des données relatives aux matériaux (les autres étapes
+étant inchangées).
+  </OL>
+<P>
+<P>
+<P>
+<DT>Etape 4:
+<DD><b> Résolution du système linéaire</b><BR>
+<P>
+Ce calcul est décomposé en plusieurs sous-étapes. Le principe général est le même quelque soit le cas, 
+les différences sont liées à la méthode choisie. Le code MODULEF contient un
+grand nombre de méthodes de résolution des systèmes linéaires, parmi lesquelles on trouve:
+   <UL><LI> Les méthodes directes, comme celle de Gauss, Crout ou Cholesky, avec matrice stockée en mémoire
+     centrale ou secondaire ([<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]et [<A HREF="node65.html#mod_24">24</A>]).                                                                                  
+    <LI> Les méthodes itératives, relaxation et gradient conjugué avec ou sans  préconditionnement
+     ([<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>], [<A HREF="node65.html#mod_102">102</A>]).                                                       
+   </UL>
+<P>
+Les matrices associées à une discrétisation de type éléments finis sont creuses. Afin de minimiser la
+ place occupée, un stockage approprié est choisi:
+  <UL><LI> Pour les méthodes directes (sauf pour les hypermatrices), le stockage profil est
+   utilisé (voir la description de la S.D. <b> MUA</b> dans [<A HREF="node65.html#mod_1"><A NAME=tex2html36 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>]).
+   <LI> Pour les méthodes itératives, un stockage compact est employé qui revient à ne stocker que les
+   coefficients non nuls a priori (voir la description  de la S.D.  <b> AMAT</b> dans [<A HREF="node65.html#mod_1"><A NAME=tex2html36 HREF="../Guide2/welcome.html">Guide Modulef - 2</A></A>]).
+  </UL>
+<P>
+Un problème non linéaire pourra souvent être vu comme une suite de problèmes linéaires, chacun
+de ceux-ci étant traité comme ci-dessous.
+<P>
+Choisir une méthode de résolution pour un système linéaire n'est pas simple et dépend
+ fortement de la nature du problème à résoudre.
+Pour les systèmes simples, toutes les méthodes donnent de bons résultats. Quand il y a plusieurs
+systèmes à résoudre, par exemple de manière itérative, il y a des arguments en
+faveur des deux types de méthodes:
+  <UL><LI> Avantage d'une méthode directe: Si la matrice est constante, elle est factorisée une seule fois,
+   ensuite le calcul de la solution n'a besoin que d'une substitution avant et arrière.                       
+   <LI> Avantage d'une méthode itérative: Une bonne approximation de la solution est donnée par
+    l'itération précédente ou le pas de temps précédent, et le nombre d'itérations nécessaires
+    est réduit d'autant.
+  </UL>
+<P>
+Pour analyser les différentes sous-étapes, on se place dans le cas d'un système linéaire traité par la 
+méthode de Cholesky en mémoire centrale (m.c.).
+<P>
+  <OL><LI> <b> Construction des pointeurs</b> <BR> <A NAME=steppoin>&#160;</A>
+   On construit les  pointeurs utiles au stockage profil en regardant tous les éléments du maillage, et on
+   calcule la place nécessaire au stockage de la matrice. Le calcul proprement dit sera
+   débuté uniquement si la place disponible est suffisante.
+<P>
+   Cette étape est faite par le module <b> PREPAC</b> [<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]. Le résultat est mis dans une S.D.
+   <b> MUA</b>, qui ne contient pas encore la matrice mais uniquement les pointeurs.
+<P>
+  <LI> <b> Assemblage</b> <BR> 
+   Partant de la S.D. <b> MUA</b> créée au pas ci-dessus, et prenant la S.D. <b> TAE</b> contenant les
+   tableaux élémentaires, les modules <b> ASSMUA</b> et <b> ASEMBV</b> assemblent respectivement
+   les matrices et les seconds membres globaux, i.e., réalisent (voir l'équation (<A HREF="node15.html#eq7">3.9</A>)):
+     <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img104.gif"></DIV>  
+     et
+     <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img105.gif"></DIV>
+<P>
+   Les résultats de ces calculs constituent la S.D. <b> MUA</b>, contenant la matrice, et la S.D.  <b> B</b>,
+   contenant le second membre.
+<P>
+  <LI> <b> Les conditions aux limites imposées</b> <BR> 
+  Les conditions aux limites sont de deux sortes:   
+  <OL><LI> celles incluses dans la formulation variationnelle, par exemple les conditions de Neumann ou de Fourier
+     du problème thermique classique (voir [<A HREF="node65.html#mod_7"><A NAME=tex2html46 HREF="../Guide7/welcome.html">Guide Modulef - 7</A></A>]: Introduction), et
+<P>
+    <LI> celles non prises en compte dans cette formulation, par exemple les conditions de Dirichlet.
+  </OL>
+<P>
+  Le but de cette étape, divisée en deux parties, est de traiter ce deuxième cas.
+<P>
+    <OL><LI> <b> Construction de la S.D.  BDCL</b> <BR> 
+    La S.D. <b> BDCL</b> contient la description des conditions aux limites imposées (numéros et valeurs
+    des degrés de liberté bloqués).
+    Cette structure est construite par les modules <b> COBDC1</b> ou <b> COBDCL</b> [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>].   Le module
+    <b> COBDCL</b> construit la S.D. <b> BDCL</b>, degré de liberté par degré de liberté, 
+    à partir de &quot;cartes&quot; données. Le module <b> COBDC1</b> construit cette même S.D. 
+    en utilisant des informations globales, par
+    exemple les numéros de référence et les noms des inconnues variationnelles, et est plus
+    simple à utiliser que  <b> COBDCL</b>.
+    Ces deux modules peuvent traiter le cas de conditions en relations linéaires, ce qui est
+    particulièrement utile quand des conditions périodiques sont présentes.
+<P>
+    <b> Remarques:</b> 
+     <OL><LI> S'il y a des conditions en relations linéaires, ce calcul doit être effectué avant
+     l'étape <A HREF="node15.html#steppoin">1</A>, le profil de la matrice étant affecté.     
+     <LI> Le module <b> COBDC1</b> utilise la S.D. <b> COOR</b>, qui contient les coordonnées des noeuds. Cette
+     structure peut être construite en utilisant le module <b> CORNOE</b> [<A HREF="node65.html#mod_4"><A NAME=tex2html40 HREF="../Guide4/welcome.html">Guide Modulef - 4</A></A>].                                               
+    </OL>
+<P>
+    <LI> <b> Implémentation effective des conditions aux limites</b> <BR> 
+     Ce calcul revient à trouver, à partir de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img94.gif">, la matrice <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img106.gif">, selon les équations 
+     (<A HREF="node15.html#eq9">3.11</A>) et  (<A HREF="node15.html#eq10">3.12</A>).
+<P>
+     Il y a plusieurs techniques pour prendre en compte pratiquement ces conditions aux limites, voir
+     [<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]: le module <b> CLIMPC</b>, pour les matrices profils. Conceptuellement, nous distinguons deux
+      classes:
+     <OL><P>
+<P>
+       <LI> <b> La méthode de pénalisation: </b>
+<P>
+       <P>
+<P>
+       L'idée de base est l'égalité (sur ordinateur) suivante:
+       <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img107.gif"></DIV>
+       si <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img108.gif"> (par exemple: <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img109.gif"> et <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img110.gif">).  <BR>
+<P>
+       En pratique, on part de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img94.gif"> et de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img111.gif">  de l'équation (<A HREF="node15.html#eq9">3.11</A>), et on remplace les
+       coefficients diagonaux de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img112.gif"> par VTG et les coefficients de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img113.gif"> par <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img114.gif">, où
+       <P><A NAME=eqU0>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img115.gif"><P>  
+       avec
+       <DL COMPACT><DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img116.gif">
+<DD> le vecteur  des valeurs imposées des degrés de liberté (0 dans cet
+                     exemple (voir (<A HREF="node15.html#eq10">3.12</A>)).
+<P>
+ </DL>
+<P>
+       <P>
+<P>
+       Une variante de cette méthode consiste à remplacer les coefficients diagonaux de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img112.gif"> par:
+       <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img117.gif"></DIV>
+       et le second membre <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img113.gif"> par:                 
+       <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img118.gif"></DIV>
+       pour <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img119.gif">.  <BR>
+<P>
+       <P>
+<P>
+       Avantages et désavantages:
+<P>
+       <UL><LI> Dans la première méthode, les valeurs initiales  des coefficients diagonaux sont perdues.
+         <LI> Dans le second cas, il est utile de connaître ces valeurs  pour les injecter dans
+          le second membre. Pour les méthodes itératives ceci peut être un inconvénient quand la
+          matrice est constante.
+        </UL> 
+       <P>
+       En résumé:
+       <DL COMPACT><DT>Variante 1 :
+<DD> mettre les conditions aux limites séparément dans la  matrice et le second membre
+         ([<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]: <b> PROFIL</b> et <b> CLIMPC</b>), avec
+<P>
+           <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img120.gif"></DIV>
+            et
+             <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img121.gif"></DIV>
+<P>
+         <DT>Variante 2 :
+<DD> mettre les conditions aux limites simultanément dans <b> MUA</b> et <b> B</b>, avec
+<P>
+           <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img122.gif"></DIV> 
+ </DL>
+<P>
+       <P>
+<P>
+      <LI> <b> La méthode directe:</b>
+<P>
+       <P>
+<P>
+       L'idée est d'obtenir l'équation (<A HREF="node15.html#eq10">3.12</A>) à partir de  (<A HREF="node15.html#eq9">3.11</A>) effectivement. 
+       Notons que dans l'équation (<A HREF="node15.html#eq10">3.12</A>) on a perdu la propriété de symétrie de la 
+       matrice. Ceci est important car pour une matrice symétrique, on ne stocke que
+       la moitié des coefficients. Néanmoins, on veut obtenir (<A HREF="node15.html#eq12">3.15</A>),
+       équivalent à (<A HREF="node15.html#eq10">3.12</A>), à partir de l'équation (<A HREF="node15.html#eq9">3.11</A>), où (<A HREF="node15.html#eq12">3.15</A>) est 
+       symétrique.
+<P>
+       Dans le cas général (d.l. imposés à une valeur de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img116.gif">, nulle ou non (<A HREF="node15.html#eqU0">3.14</A>)), si
+       on prend la décomposition de <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img29.gif">:
+       <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img123.gif"></DIV>
+       avec 
+       <DL COMPACT><DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img124.gif">
+<DD> le vecteur des degrés de liberté libres, et
+         <DT><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img116.gif">
+<DD> le vecteur des degrés de liberté bloqués,
+<P>
+ </DL>
+<P>
+        l'équation (<A HREF="node15.html#eq10">3.12</A>) peut être écrite comme:
+        <DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img125.gif"></DIV>
+<P>
+        qui est équivalent à:
+<P>
+        <P><A NAME=eq12>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img126.gif"><P>
+<P>
+        <P>
+<P>
+        En pratique, c'est l'équation (<A HREF="node15.html#eq12">3.15</A>) qui est calculée en suivant les notations de [<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>]:
+         <b> PROFIL</b> et <b> CLIMPC</b>, avec <b>NIVO = 3</b> et <b>VTG = 1</b>). <BR>
+<P>
+     </OL>
+       <P>
+      <b> Remarque:</b> Les différentes techniques sont indépendantes du mode de stockage des matrices, et, par
+       suite, s'appliquent dans le cas où d'autres stockages sont utilisées.
+<P>
+    </OL>
+<P>
+    <P>
+<P>
+  <LI> <b> Factorisation de Cholesky</b> <BR> 
+    Cette étape calcule la matrice triangulaire L qui satisfait la relation:
+    <DIV ALIGN=center><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img127.gif"></DIV>
+    et est réalisée par le module <b> CHOLPC</b> [<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>].
+<P>
+    Le résultat est une S.D.  <b> MUA</b> qui contient la matrice factorisée.
+<P>
+  <LI> <b> Substitutions avant et arrière</b> <BR> 
+    Ces substitutions permettent de trouver la solution d'un système de  matrice triangulaire. Elles sont
+    effectuées par le module <b> DRCHPC</b> <BR>[4] [<A HREF="node65.html#mod_5"><A NAME=tex2html42 HREF="../Guide5/welcome.html">Guide Modulef - 5</A></A>].
+<P>
+    Le résultat est une S.D. <b> B</b>.
+<P>
+  </OL>
+<P>
+    <b> Commentaires:</b> <BR> 
+    La solution d'un système linéaire est décomposée en plusieurs étapes dans le but
+    de simplifier la phase de calcul sur ordinateur. Par exemple:
+    <UL><LI> Si plusieurs systèmes ont la même matrice, la factorisation n'est faite qu'une fois, et
+      de même,
+    <LI> en assemblant les matrices de rigidité et de masse, la préparation (calcul des pointeurs) n'est
+      effectuée qu'une seule fois, etc.
+    </UL>
+<P>
+<P>
+<P>
+<DT>Etape 5:
+<DD><b> Interprétation des résultats</b> <BR>
+<P>
+   La visualisation des résultats est un point important. En fait, il est difficile d'analyser un 
+   résultat en regardant uniquement le contenu d'une structure <b> B</b>. Afin d'aider à cette analyse,
+   les outils suivants sont disponibles:
+   <UL><LI> Le calcul des normes des erreurs et la comparaison entre la solution exacte (supposée connue)
+      et les solutions calculées (voir [<A HREF="node65.html#mod_22">22</A>]: module <b> NORME</b>).
+      <LI> Le dessin des isovaleurs (pour le présent exemple), contraintes, vitesses, déformations, etc.
+      (voir [<A HREF="node65.html#mod_96"><A NAME=tex2html44 HREF="../Guide6/welcome.html">Guide Modulef - 6</A></A>]: modules <b> TRMACO</b>, <BR>[4]<b> TRSTRE</b>, ... ).
+   </UL>
+<P>
+   Au cours du post-traitement, on peut aussi utiliser les modules de modification des structures
+   <b> NOPO</b> [<A HREF="node65.html#mod_104"><A NAME=tex2html38 HREF="../Guide3/welcome.html">Guide Modulef - 3</A></A>] et <b> B</b>. 
+   Par exemple, si le problème est symétrique, le calcul peut se faire uniquement sur
+   une partie du domaine. S'il est souhaité de présenter les résultats sur le domaine complet,
+   on peut recoller ensemble la solution calculée et son symétrique et les maillages correspondants.
+<P>
+ </DL>
+<P>
+<P>
+<P>
+<H2><A NAME=SECTION04114000000000000000>3.1.4 Conclusion</A></H2>
+<P>
+<P>
+<P>
+Par cet exemple, on a illustré comment trouver les modules voulus dans les bibliothèques.
+Néanmoins, on n'a pas indiqué comment utiliser ces modules.
+Les exemples suivants vont décrire en détails ce point.
+<P>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html382 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html386 HREF="node14.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html388 HREF="node16.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html390 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A HREF="../Guide1-18/node15.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide1-14/node15.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide1-10/node15.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html389 HREF="node16.html">4 Tests conversationnels</A>
+<B>Sup.: </B> <A NAME=tex2html387 HREF="node14.html">3 Introduction</A>
+<B> Préc.: </B> <A NAME=tex2html383 HREF="node14.html">3 Introduction</A>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

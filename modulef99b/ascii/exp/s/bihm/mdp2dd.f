@@ -1,0 +1,55 @@
+      SUBROUTINE MDP2DD(X,Y,N,AE,LONG)
+C *********************************************************************
+C
+C     CALCUL DES MATRICES ELEMENTAIRES POUR UN PROBLEME DE
+C     DIRICHLET  INTERPOLATION P2  TRIANGLE  DROIT
+C     AE=SOMME(U*V)
+C     VERSION DOUBLE PRECISION
+C
+C ----------------------------------------------------------------------
+C     PARAMETRES :
+C     -----------
+C     X(I),Y(I): COORDONNEES DU I-EME SOMMET
+C     N        : DIMENSION  DE X,Y
+C     AE       : MATRICE ELEMENTAIRE
+C     LONG     : DIMENSION DE BE
+C     C(I,J)   : INEGRALE SUR T CHAPEAU DU PRODUIT PI*PJ
+C ----------------------------------------------------------------------
+C PROGRAMMEUR : MARINA VIDRASCU     INRIA
+C --------------------------------------------------------------------
+      DOUBLE PRECISION AE,C,X21,Y21,X31,Y31,DELTA
+      DIMENSION  X(3),Y(3),C(6,6),AE(6)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      DATA C/ 0.01666666666666667D0,2*-0.00277777777777778D0,0.D0,
+     +     -0.01111111111111111D0,0.D0,-0.00277777777777778D0,
+     +     0.01666666666666667D0,-0.00277777777777778D0,2*0.D0,
+     +     -0.01111111111111111D0,2*-0.00277777777777778D0,
+     +     0.01666666666666667D0,
+     +     -0.01111111111111111D0,4*0.D0,-0.01111111111111111D0,
+     +      0.08888888888888889D0,2*0.04444444444444444D0,
+     +      -0.01111111111111111D0,
+     +     2*0.D0,0.04444444444444444D0,0.08888888888888889D0,
+     +     0.04444444444444444D0,0.D0,-0.01111111111111111D0,0.D0,
+     +     2*0.04444444444444444D0,0.08888888888888889D0 /
+  100 FORMAT(' ERREUR:LA TAILLE DE LA MAT. ELEM EST',
+     +      I4,'AU LIEU DE',I4/)
+C
+C  CALCUL DU SECOND MEMBRE,INTEGRALE SURFACIQUE
+C
+      X21   = X(2)-X(1)
+      Y21   = Y(2)-Y(1)
+      X31   = X(3)-X(1)
+      Y31   = Y(3)-Y(1)
+      DELTA = X21*Y31-X31*Y21
+C
+      L = 0
+      DO 1 I = 1,6
+         DO 2 J = 1,I
+            L     = L+1
+            AE(L) = C(I,J)*DELTA
+    2    CONTINUE
+    1 CONTINUE
+      IF(L.EQ.LONG)RETURN
+      WRITE (IMPRIM,100) LONG,L
+      STOP
+      END

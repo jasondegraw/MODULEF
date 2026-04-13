@@ -1,0 +1,72 @@
+cccccccccccccccccccccccccccccc B.D. ccccccccccccccccccccccccccccccccccccccccccc
+c    DIMOBJ = dimension de l'espace de l'objet ( 2 | 3)
+c    NBEOBJ = nombre d'elements de l'objet
+c    NBSOBJ = nombre de points de l'objet
+c    NBCOBJ = nombre de champs de la solution
+c   
+c  
+c                DISPOSITION DANS LE SUPER-TABLEAU DES ELEMENTS P1 DE TOPOLOGIE
+c     TYP(NBEOBJ)          = tableau des types des elements  ( tetraedre | triangle | segment)
+c                                tetraedre -->   dimobj = 3;     ns=4; nf=4; na=6
+c                                triangle  -->   dimobj = 2 | 3; ns=3; nf=0; na=3
+c                                segment   -->   dimobj = 2 | 3; ns=2; nf=0; na=1
+c                                    ns = nombre de sommets dans un element
+c                                    na = nombre d'aretes dans un element
+c                                    nf = nombre de faces dans un element
+c   
+c     SOM(NS,NBEOBJ)       = tableau des adresses des NS sommets des elements (dans POINTS)
+c     VOI(NS,NBEOBJ)       = tableau des adresses des NS elements voisins dans TOPO
+c     FLG(NA+NF,NBEOBJ)    = tableau des flags des (aretes, faces) tracables
+c     ORIG(NBEOBJ)         = tableau des pointeurs sur l'element original dans la B.D. DES ELEMENTS FINIS
+c     NUME(NBEOBJ)         = tableau des numeros originaux des elements
+c     NUSD(NBEOBJ)         = tableau des numeros de sous domaine
+c     REFE(NBEOBJ)         = tableau des numeros de reference de l'element
+c     REFF(NA+NF,NBEOBJ)   = tableau des  numeros de reference des (aretes, faces)
+c                           
+c      
+c-----------------------------------------------------------------------------------------------
+c                  DISPOSITION DANS LE SUPER-TABLEAU  DES ELEMENTS FINIS :
+c    elle sert pour les interrogations et shrink et trace des elements finis
+c     type element
+c     adresses des noeuds dans POINTS
+c     adresses des points dans POINTS
+c     ....      
+c    
+c                      
+c-----------------------------------------------------------------------------------------------
+c                  DISPOSITION DANS LE SUPER-TABLEAU  DES POINTS
+c   
+c     COOR(DIMOBJ,NBSOBJ)   = tableau des coordonnees des points
+c     REFS(NBSOBJ)          = tableau des numeros de reference des points
+c     NUM(NBSOBJ)           = tableau de la numerotation originale des points
+c        
+c   
+c   
+c-----------------------------------------------------------------------------------------------
+c                  DISPOSITION DANS LE SUPER-TABLEAU  DES ELEMENTS DE SOLUTIONS
+c   
+c   
+c     SOL(NBCOBJ,NBEOBJ) = tableau des solutions 
+c                    NBCOBJ = 1                    ( 1 scalair)
+c                    NBCOBJ = DIMOBJ               ( 1 vecteur)
+c                    NBCOBJ = (DIMOBJ+1)*DIMOBJ/2  ( 1/2 matrice >0 )
+c                    NBCOBJ = autre ( tenseur)
+c   
+c                             scalair --> isovaleurs
+c                             vecteur --> modul | produit scalair par un vecteur ?  -> scalair
+c                             1/2 mat --> composantes principales 
+c                             tenseur --> ?
+
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+      integer lm
+      parameter(lm=50 000 000)
+c      parameter(lm=2**25)
+c      parameter(lm=2**23)
+      common m(lm)                 ! super tableau  dans common blanc
+      integer m
+      real xm(lm)
+      double precision dm(lm/2)
+      equivalence(m(1),xm(1))
+      equivalence(m(1),dm(1))
+

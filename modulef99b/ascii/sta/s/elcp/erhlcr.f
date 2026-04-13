@@ -1,0 +1,111 @@
+      SUBROUTINE ERHLCR(NOCAL,NOTEL,NMMAST,NTYTA,NINDI,NSTOC,X,Y,SURFAC,
+     +                 LSURFA,AE)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT: CALCUL DE LA MATRICE DE RIGIDITE DE L'ELEMENT DE COQUE
+C ----  DE REVOLUTION
+C PARAMETRES D'ENTREE:
+C --------------------
+C   NOCAL   :NO D'APPEL DU SP  1:INITIALISATIONDES CARACTERISTIQUES DE L
+C                                MATRICE DE RIGIDITE
+C                              2:CALCUL DE CETTE MATRICE.
+C   NMMAST  :NBRE DE MOTS DE LA MATRICE
+C   NSTOC   :CODE DE STOKAGE(ICI 1=SYMETRIQUE)
+C   NTYTA   :TYPE DE LA MATRICE(5:REELLE DOUBLE PRECISION)
+C   NINDI   :NBRE D'INDICES   (1)
+C   SURFAC  :SURFAC(1)=MODULE D'YOUNG
+C            SURFAC(2)=COEFFICIENT DE POISSON
+C            SURFAC(3)=LE N DE LA DECOMPOSITION PAR FOURIER
+C   LSURFA  :NBRE DE MOTS DU TABLEAU SURFAC
+C   X       :VARIABLE D'INTEGRATION
+C PARAMETRES DE SORITIE:
+C ---------------------
+C   AE      :MATRICE DE RIGIDITE ELEMENTAIRE
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : S.MEHREZ UNIV. DE NICE ET INRIA OCT. 1986
+C ......................................................................
+      DOUBLE PRECISION SURFAC,AE,X21,CB,POIDS,D,DLA,PHI,E,
+     +        RA,GLAM,GM,AK(28),AN1(36),AN2(8,8),AUX(8,8),XI
+      DIMENSION  X(2),Y(2),AE(36),NPERMU(8),NOTEL(1),SURFAC(4)
+      COMMON/THELA0/INDV,INDS,INDL,INDP,X21,D(8,8),CB(2),POIDS(2),
+     +              DLA(8,7,2),PHI(2,5,2),RA(2),GLAM(4,7,2),
+     +              GM(4,7,2),E(4,4,2),NWW(326)
+      COMMON/OPTIM/NO
+      DATA NPERMU/1,5,2,6,3,7,4,8/
+C
+      NTYTA    = IINFO('REEL2')
+      CALL TYPMOT(NTYTA,NBREMO)
+C
+      NMMAST=36*NBREMO
+      NSTOC=1
+      IF ( NOCAL .LE. 1 ) THEN
+        NO=NOTEL(1)
+        NINDI=1
+        LSURFA=4*NBREMO
+        RETURN
+      ENDIF
+      IF(INDS.LE.0) THEN
+        X21=X(2)-X(1)
+C
+C       CALCUL DE LA MATRICE D(8,8)
+        CALL AZEROD(8,8,1,D)
+        DO 5 I=1,6
+        D(I,I)=1.D0
+    5   CONTINUE
+        D(7,7)=X21
+        D(8,8)=-X21
+C             REMPLIR LE COMMON GEODIF
+C          BOUCLE SUR LES NOEUDS D'INTEGRATION
+         DO 6 IN=1,2
+C          ON RECUPERE LE POIDS ET LES COORDONNEES BARYCENTRIQUES
+C          DU I-EME NOEUD
+         CALL INTE2(CB(IN),POIDS(IN),IN)
+         POIDS(IN)=POIDS(IN)*X21
+C            LAMBDA ET SES DERIVEES [L,DXL,DXXL]
+         CALL CALDLA(CB(IN),DLA(1,1,IN),X21)
+C            ON RECUPERE LA CARTE
+         XI=CB(IN)*X(2)+(1.D0-CB(IN))*X(1)
+         CALL CARTEF(XI,PHI(1,1,IN))
+         IF ( NO .LE. 10 ) THEN
+           NO1 = NO
+         ELSE
+           NO1 = NO / 10
+         ENDIF
+         IF ( NO1 .NE. 3 ) GOTO 1
+         IF ( NO1*10-NO .NE. 0 ) THEN
+            PHI(1,5,IN) = SURFAC(4)
+          ENDIF
+    1     CONTINUE
+C          APPEL CADGEO GEOMETRIE DIFFERENTIELLE
+         CALL CADGEO(PHI(1,1,IN),RA(IN),GLAM(1,1,IN),GM(1,1,IN),
+     +               E(1,1,IN),SURFAC)
+    6    CONTINUE
+         INDS=2
+       ENDIF
+C
+C          BOUCLE SUR LES NOEUDS D'INTEGRATION
+      DO 15 IN=1,2
+C       CALCUL DE AIJ
+      CALL CADKIJ(E(1,1,IN),GLAM(1,1,IN),GM(1,1,IN),POIDS(IN),
+     +        NO,PHI(1,5,IN),RA(IN),AK)
+C
+C      CALCUL DU NOYAU DE LA MATRICE ELEMENTAIRE
+C       [AN1]=[AN1]+[DLA]*[AK]*TRANSPOSE[DLA]
+C        AVEC   [DLA]=[LAMBDA]
+      CALL ABTAXD(8,7,DLA(1,1,IN),AK,AN1,AUX,IN)
+   15 CONTINUE
+C
+C        CALCUL DE LA MATRICE(8,8)DE RIGIDITE ELEMENTAIRE
+      CALL ABTAZD(8,8,D,AN1,AN2,AUX,1)
+C        RENGEMENT PAR NOEUD (D.L.)
+      DO 18 I=1,8
+      I1=NPERMU(I)
+      JJ=I
+        DO 17 J=JJ,8
+        J1=NPERMU(J)
+        JJ1=MAX(I1,J1)
+        II1=MIN(I1,J1)
+        K1=(JJ1*(JJ1-1))/2+II1
+        AE(K1)=AN2(I,J)
+   17   CONTINUE
+   18 CONTINUE
+      END

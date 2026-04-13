@@ -1,0 +1,50 @@
+      SUBROUTINE GYPTII (M)
+C
+C***********************************************************************
+C     BUT : CONSTITUCION DEL FICHIER DE LAS DATAS PER UN PROBLEMA
+C           ELEMENTS FINIS DE CONTACTE/FRETAMENT RESOUGUT PER GYPTIS.
+C-----------------------------------------------------------------------
+C     PROGRAMMEUR  J.-C. LATIL  CNRS-LMA, OCTOBRE 1990                 :
+C-----------------------------------------------------------------------
+C
+      CHARACTER*80    TEXTE
+      LOGICAL         OC
+      INTEGER         M(*)
+      COMMON /CTFAIO/ OC,CTFAI1(4)
+C
+C - - TITOL
+C
+      IF (OC)  THEN
+         TEXTE = 'LOGICIAL ELEMENTS FINIS CONTACTE/FRETAMENT'
+      ELSE
+         TEXTE = 'LOGICIEL ELEMENTS FINIS CONTACT/FROTTEMENT'
+      END IF
+      CALL PAGINA (TEXTE,1,1)
+C
+C - - DONADAS GENERALAS
+C
+      CALL GYPT00 (M)
+C
+C - - DESCRIPCION DE LAS CONDICIONS A LAS LIMITS
+C
+      CALL GYPT01 (M)
+C
+C - - DESCRIPCION DEL CONTACTE/FRETAMENT
+C
+      CALL GYPT02 (M)
+C
+C - - CARACTERISTICAS DE LOS MATERIALS, BIAIS D'ASSEMBLAR
+C
+      CALL GYPT03 (M)
+C
+C - - DESCRIPCION DE LOS CARGAMENTS
+C
+      CALL GYPT04 (M)
+C
+C - - CAUSIDA DEL METODE DE RESOLUCION
+C
+      CALL GYPT05 (M)
+C
+      CALL DETRTA
+C
+      END

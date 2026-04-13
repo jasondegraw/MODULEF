@@ -1,0 +1,168 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>D Test de thermique bidimensionnel</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="D Test de thermique bidimensionnel">
+<meta name="keywords" value="Guide4">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html964 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html968 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html970 HREF="node49.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html972 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html973 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node48.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node48.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node48.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html971 HREF="node49.html">Bibliographie</A>
+<B>Sup.: </B> <A NAME=tex2html969 HREF="node24.html"> Fiches techniques des Eléments Finis</A>
+<B> Préc.: </B> <A NAME=tex2html965 HREF="node47.html"> Test d'élasticité bidimensionnel</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION05700000000000000000>D Test de thermique bidimensionnel</A></H1>
+ <A NAME=annthe2d>&#160;</A>
+<P> Cet exemple, dont nous rappelons l'énoncé a été utilisé
+comme cas test dans le chapitre <A HREF="node22.html#parexspclrl">4.2.4</A>
+<P>
+<P> La figure <A HREF="node48.html#fig10a">D.1</A> représente le domaine d'étude du problème. 
+<P><A NAME=7934>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img192.gif">
+<BR><STRONG>Figure:</STRONG> <i> Le problème thermique bidimensionnel</i><A NAME=fig10a>&#160;</A><BR>
+<P>
+<P>
+Le problème est posé de la façon suivante :<BR>
+<P>
+Trouvez <b>u(x)</b> (la température) telle que,
+<P>
+<DIV ALIGN=center><IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img197.gif"></DIV>
+Nous prenons une formulation variationnelle en température.
+On choisit une interpolation de type P2 Lagrange droit et
+isoparamétrique, les éléments finis correspondants 
+ sont <b> TRIA 2P2D</b> et <b> TRIA 2P2C</b>, l'inconnue variationnelle est <b>u</b> 
+la température. Il y a un seul  degré de liberté de mnémonique VN
+et,  les points et les noeuds ne coïncident pas partout (cf
+élément TRIA 2P2D).<BR> 
+La S.D.  NOPO est pratiquement identique à celle du test 4 décrit
+<BR>[4] dans [<A HREF="node49.html#bibguide1"><A NAME=tex2html126 HREF="../Guide1/welcome.html">Guide Modulef - 1</A></A>], il suffit d'ajouter des noeuds au
+au milieu de chacune des arêtes des triangles.<BR> 
+Nous donnons ci-dessous les fichiers de commandes permettant de
+réaliser les S.D. MAIL,  COOR,  TAE et B.
+<UL><LI> Le fichier de commandes du préprocesseur COMACO permettant de réaliser les
+S.D. MAIL et COOR :
+<P>
+{ 
+<PRE>     1                                 $ Y A T IL DES FONCTIONS INTERPRETEES
+     1                                 $ IMPRE
+COURBE01(X,Y)=
+       X**2+(Y-1)**2-.16;                                              
+FIN
+     2     1     0                     $ NDIM   NDSD   NBSDC 
+     2     1                           $ NNR    NBLC 
+     1
+ THER                                  $ NOM DE LA BIBLIOTHEQUE
+     1                                 $ NTYED DU SD      1
+ TRIA 2P2D                             $ LE NOM DES ELEMENTS DROITS
+     1                                 $ NTYEC DU SD      1
+ TRIA 2P2C                             $ LE NOM DES ELEMENTS COURBES
+ t4nopo                                $ NOM DU FICHIER                  
+      0                                $     ET NIVEAU DE LA SD NOPO
+ t4mail                                $ NOM DU FICHIER                  
+      0                                $     ET NIVEAU DE LA SD MAIL
+ t4coor                                $ NOM DU FICHIER                  
+      0                                $     ET NIVEAU DE LA SD COOR
+     0     0                           $ NTMAIL  NTCOOR
+</PRE>
+}
+<P>
+<LI> Le fichier de commandes du préprocesseur THECXX permettant de réaliser la
+S.D. TAE :
+{ 
+<PRE> t4mail                                $ NOM DU FICHIER                  
+    35                                 $     ET NIVEAU DE LA SD MAIL
+ t4coor                                $ NOM DU FICHIER                  
+    35                                 $     ET NIVEAU DE LA SD COOR
+ t4tae                                 $ NOM DU FICHIER                  
+    35                                 $     ET NIVEAU DE LA SD TAE 
+     0                                 $ NTTAE
+     0                                 $ 1 SI POBA EST UTILISE , 0     SINON
+     1                                 $ NPROV
+     0                                 $ NTHELA
+     0     1     1     0               $ IOPT(*)
+ :RIE     0                            $ NOM DU TABLEAU DES CL ET NOMBRE DE CL
+     1                                 $ NOMBRE DE SD A DECRITS , LISTE
+     1
+     1                                 $ NBRE DE REFERENCES DECRITES , LISTE
+     1
+     2     0     1                     $ NDIM NAXIS ISOTROPIE
+     1                                 $ NOPTIO
+    1.000000              0.              0.     $ CONDUC
+    3.000000    
+     1                                 $ NDSM
+   -4.000000                                     $ F DANS OMEGA
+  -0.3200000                                     $ F SUR GAMMA
+</PRE>
+}
+<P>
+<LI> Le fichier de commandes du préprocesseur GRADXX permettant de réaliser la
+S.D. B :
+{ 
+<PRE> t4nopo                                $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD NOPO
+     1     2     1                     $ NDSM NTYP ND 
+ t4tae                                 $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD TAE 
+     1                                 $ 1 SI BDCL EXISTE 
+ t4bdcl                                $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD BDCL
+     1                                 $ 1 SI CL. EN RL. EXISTE 
+ t4bgrad                               $ NOM DU FICHIER                  
+     1                                 $     ET NIVEAU DE LA SD B   
+     3                                 $ IMPRESSION 
+     2                                 $ METHODE
+     1                                 $ FACTORISATION
+     0          0.                     $ 1 SI COMPRESSION RAPORT
+  0.1000000E-03                        $ EPS
+</PRE>
+}
+</UL>
+entre COBDC1 et VALCLD.
+La solution du problème a été visualisé à l'aide du
+préprocesseur TRMCXX, la solution figure sur le
+dessin <A HREF="node48.html#desatherab">D.2</A>.
+<P><A NAME=7950>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img619.gif">
+<BR><STRONG>Figure D.2:</STRONG> <i> Visualisation des isovaleurs</i><A NAME=desatherab>&#160;</A><BR>
+<P>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html964 HREF="node47.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html968 HREF="node24.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html970 HREF="node49.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html972 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html973 HREF="node50.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide4-18/node48.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide4-14/node48.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide4-10/node48.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Suiv.: </B> <A NAME=tex2html971 HREF="node49.html">Bibliographie</A>
+<B>Sup.: </B> <A NAME=tex2html969 HREF="node24.html"> Fiches techniques des Eléments Finis</A>
+<B> Préc.: </B> <A NAME=tex2html965 HREF="node47.html"> Test d'élasticité bidimensionnel</A>
+<B><A HREF="node50.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Table des matières</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

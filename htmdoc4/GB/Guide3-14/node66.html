@@ -1,0 +1,366 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.2 Final//FR">
+<!-- Converted with LaTeX2HTML 95.1 (Fri Jan 20 1995) -->
+<!-- by Nikos Drakos (nikos@cbl.leeds.ac.uk), CBLU, University of Leeds -->
+<!-- Modified Simulog 03/97 -->
+<HTML>
+<HEAD>
+<TITLE>4.2 Mesh generation modules</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css"
+	HREF="./Modulef.css" TITLE="Modulef CSS">
+<meta name="description" value="4.2 Mesh generation modules">
+<meta name="keywords" value="Guide3">
+<meta name="resource-type" value="document">
+<meta name="distribution" value="global">
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<P>
+ <IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1664 HREF="node65.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1670 HREF="node64.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1672 HREF="node67.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1674 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1675 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node66.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node66.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node66.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1673 HREF="node67.html">4.3 Mesh modification modules</A>
+<B>Up: </B> <A NAME=tex2html1671 HREF="node64.html">4 List of the modules</A>
+<B> Prev: </B> <A NAME=tex2html1665 HREF="node65.html">4.1 Introduction</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<HR SIZE=3 WIDTH="75&#37;"><H1><A NAME=SECTION00720000000000000000>4.2 Mesh generation modules</A></H1>
+<P>
+An alphabetic list of the mesh generation modules is given below:
+<P>
+<P>
+<P>
+<DL COMPACT><DT>APNOP3:
+<DD>  Data  <BR> 
+     O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Super module<A NAME=5223>&#160;</A> for calling some simple mesh generators and all the transformation modules for 
+three-dimensional meshes using keywords.
+<DT>Calling the module:
+<DD> Via preprocessor <b> APN3XX</b> (see chapter <A HREF="node29.html#chap2">2</A>), or in the classical manner
+(ditto).
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>APNOPO:
+<DD>  Data <BR> 
+     O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> Super module<A NAME=5231>&#160;</A> for calling the mesh generators and 
+transformation modules for two-dimensional meshes using keywords.
+<DT>Calling the module:
+<DD>  Via preprocessor <b> APNOXX</b> (see chapter <A HREF="node4.html#chap1">1</A>), or in the classical manner (ditto).
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>COLIB2:
+<DD>  Calling program or Data   <BR> 
+     O.D.S. NOPO 
+<DL COMPACT><DT>Aim:
+<DD>  2D and  3D mesh generation<A NAME=5239>&#160;</A> by the multi-block method<A NAME=5240>&#160;</A>. The data 
+consists of a coarse mesh of the domain consisting of a few elements on the edges of which  control
+points are given. Each element is subsequently split by taking these points into account.
+<P>
+If the given mesh consists of triangles and quadrilaterals in R³, the mesh generator creates the mesh of the corresponding 
+surface. 
+<DT>Calling the module:
+<DD> Via  preprocessor <b> COLIXX</b> (when the data is relatively little),
+see chapter <A HREF="node43.html#chap3">3</A> or the classical method (ditto).
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>CONOPO:
+<DD>  O.D.S. NOPO
+<DL COMPACT><DT>Aim:
+<DD> Construct<A NAME=5247>&#160;</A> a D.S. NOPO containing a P1 type mesh from the description of each element.
+<P>
+This module can be employed as an interface for non-MODULEF meshes in order to make them 
+compatible with the modules<A NAME=5248>&#160;</A> in this code after conversion into NOPO.
+<DT>Calling the module:
+<DD> The classical manner only:
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), call <b> INITI</b> <BR>
+<P>
+ CALL CONOPO (M,M,NDIM,NE,NP,IADEX,IAREFS,IAREFA, <BR> 
+.  IAREFF,IACOOR,NFNOPS,NINOPS)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NDIM: the space dimension
+<LI> NE: the number of elements in the mesh
+<LI> NP: the number of points in the mesh
+<LI> IADEX: the address in M of the array describing the elements
+<LI> IAREFS: the address in M of the array containing the reference numbers of the NP  vertices
+<LI> IAREFA: the address in M of the array containing the reference numbers of the  edges
+<LI> IAREFF: the address in M of the array containing the reference numbers of the faces
+<LI> IACOOR: the address in M of the array containing the coordinates of the NP vertices
+<LI> NF(NI)NOPS: the support number of the O.D.S. NOPO and its level
+</UL>
+<P>
+The user must address and complete the descriptive arrays in M, their addresses being passed as 
+arguments of the module.
+<P>
+<P>
+<P>
+The arrays to complete are the following:
+<P>
+<UL><LI> The element description with address IADEX: If NPO(i) is the is the number of vertices of element i,
+then the  length of this array is <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img185.gif">.  This array contains:
+<P>
+<UL><LI> Loop from i=1 to NE
+<UL><LI> NCGE: the geometric code of the element
+<LI> NDSDE: the sub-domain number of the element
+<LI> Loop from j=1 to NPO(i)
+<OL><LI> the vertex numbers of element i
+</OL> 
+<LI> end of loop j 
+</UL> 
+<LI> end of loop i
+</UL>
+<P>
+<LI> The vertex references with address IAREFS:  The length of the array is 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img186.gif">.  This array contains:
+<P>
+<UL><LI> Loop from i=1  to NE
+<UL><LI> Loop from  j=1  to NPO(i)
+<OL><LI> the reference numbers of the vertices of element i
+</OL> 
+<LI> end of loop j 
+</UL> 
+<LI> end of loop i
+</UL>
+<P>
+<LI> The edge references with address IAREFA: The length of the array is 
+ <IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img187.gif"> where NBAR(i) is the number of edges of element
+ i.  This array contains:
+<P>
+<UL><LI> Loop from i=1 to NE
+<UL><LI> Loop from j=1 to NBAR(i)
+<OL><LI> the edge reference numbers  of element i
+</OL> 
+<LI> end of loop j 
+</UL> 
+<LI> end of loop i
+</UL>
+<P>
+<LI> The face references  with address IAREFS: The length of this array is
+<IMG BORDER=0 ALIGN=MIDDLE ALT="" SRC="img188.gif"> where NBFA(i) is the  number of faces of element
+i.  This array contains:
+<P>
+<UL><LI> Loop from i=1 to NE
+<UL><LI> Loop from  j=1 to NBFA(i)
+<OL><LI> the face reference numbers of element i
+</OL> 
+<LI> end of loop j 
+</UL> 
+<LI> end of loop i
+</UL>
+<P>
+<LI> The vertex coordinates from address IACOOR: The length of this array is
+ NDIM*NP. It contains the coordinates of the  NP vertices: <BR>
+<P>
+X(1), Y(1), X(2), Y(2), ... X(NP), Y(NP) <BR> 
+X(1), Y(1), Z(1), X(2), Y(2), Z(2), ... X(NP), Y(NP), Z(NP) <BR>  if NDIM = 3
+<P>
+</UL>
+<P>
+<DT>Remarks:
+<DD>   <BR>
+<P>
+The order of the vertices, edges and faces is the standard order
+ (see <BR>[3] figure <A HREF="#figordre">4.1</A>).
+<P>
+The module <b> MAOBJE</b><A NAME=5291>&#160;</A> is a simplified version of <b> CONOPO</b> with NE=1.
+<P>
+ </DL> 
+ </DL>
+<P>
+<P><A NAME=5938>&#160;</A><IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img189.gif">
+<BR><STRONG>Figure 4.1:</STRONG> <i> Local (ordered) numbering of the items</i><A NAME=5934iLocalorderednumberingoftheitemsi5934>&#160;</A><BR>
+<P>
+<P>
+<DL COMPACT><DT>GEL3D1:
+<DD>  Calling program <BR> 
+      O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> 3D mesh generation <A NAME=5301>&#160;</A> for hexahedral type geometries. The data consists of a 
+distribution of points in the 3 directions corresponding to the topological cube associated with the
+domain.
+<DT>Calling the module:
+<DD> Classical call (see chapter <A HREF="node43.html#chap3">3</A>).
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>MA2D3E:
+<DD>  I.D.S. NOPO (2D) <BR> 
+      O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> 3D mesh generation<A NAME=5308>&#160;</A> for a cylindrical type geometry. The data consists of a 2D
+mesh of a section representative of the domain. From the latter the different sections are defined for
+the construction of the layers constituting the three-dimensional mesh. 
+<DT>Calling the module:
+<DD>
+ Via preprocessor <b> MA23XX</b> (<b> MA2DXX</b> in a simplified version) or in the classical manner  (see
+chapter <A HREF="node43.html#chap3">3</A>).
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>QUACOO:
+<DD>  Data <BR> 
+     O.D.S. NOPO 
+<DL COMPACT><DT>Aim:
+<DD> 2D mesh generation<A NAME=5317>&#160;</A> for a generalized quadrilateral type geometry by
+an algebraic<A NAME=5318>&#160;</A> method. The data
+consists of the contour of the domain seen as 4 sides (from a topological point of view). Each side is
+defined as a set of characteristic lines.
+<P>
+The only constraint is that the number of points present on 2 opposite sides must be equal.
+<DT>Calling the module:
+<DD>  Via keyword <b> QUAC</b> of <b> APNOPO</b> (see chapter <A HREF="node4.html#chap1">1</A>).
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>TRICOO:
+<DD>  Data <BR> 
+    O.D.S. NOPO
+<P>
+<DL COMPACT><DT>Aim:
+<DD> 2D mesh generation<A NAME=5327>&#160;</A> for a generalized triangular type geometry by an
+algebraic method. The data consists  of a contour of the domain seen as 3 sides (from a topological 
+point of view). Each side is defined as a set of characteristic lines.
+<P>
+The only constraint is that the number of points present on the 3 sides must be equal.
+<DT>Calling the module:
+<DD> Via keyword <b> TRIC</b> of <b> APNOPO</b> (see chapter <A HREF="node4.html#chap1">1</A>).
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>TN2D3D:
+<DD>  I.D.S. NOPO (2D) <BR> 
+      O.D.S. NOPO
+<DL COMPACT><DT>Aim:
+<DD> Construct a surface mesh from a plane mesh<A NAME=5336>&#160;</A>. The vertex coordinates of the surface
+are calculated from the point coordinates of the starting mesh via a function called <b> F2D3D</b>.
+<DT>Calling the module:
+<DD> Via keyword <b> SU23</b> of <b> APNOP3</b>, via preprocessor <BR>[4] <b> TN2DXX</b> or 
+in the classical manner (see below).
+<P>
+<P>
+<P>
+Dimension array M (in the blank common), declare the logical FONINT, call <b> INITI</b> <BR>
+<P>
+ CALL TN2D3D (M,NFNOPE,NINOPE,NFNOPS,NINOPS,NTNOPS, <BR> 
+.  FONINT,F2D3D,NTRANS)
+<P>
+where
+<P>
+<UL><LI> M: the super array
+<LI> NF(NI)NOPE: the support number of the I.D.S. NOPO and its level
+<LI> NF(NI)NOPS: the same for the O.D.S. NOPO
+<LI> NTNOPS:  the number of arrays associated with the O.D.S. (in general 0) 
+<LI> FONINT: a logical initialized to  .FALSE.
+<LI> F2D3D: the formal name of the subroutine to calculate the coordinates
+<LI> NTRANS: the type of transformation: 0: mesh 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> 3D ; <BR> 
+                                       1: mesh 2D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> 2D ;
+2: mesh 1D <IMG BORDER=0 ALIGN=BOTTOM ALT="" SRC="img5.gif"> 2D ;
+<P>
+</UL>
+<P>
+<P>
+<P>
+<DT>Remarks:
+<DD>     <BR>
+<P>
+If NTNOPS <b>&gt;</b> 0, it is necessary to input the associated arrays (see <b> RECOLC</b>).
+<P>
+Subroutine <b> F2D3D</b> is defined as follows:   <BR>
+<P>
+SUBROUTINE F2D3D (X,Y,X3,Y3,Z3)
+<P>
+where
+<P>
+<UL><LI> X,Y: the coordinates of a point in the starting mesh
+<LI> X3,Y3,Z3:  the coordinates of the 3D point  derived
+</UL> 
+ </DL>
+<P>
+Modules <b> COLIB2</b> and <b> MA2D3D</b> can also be used to construct surfaces from different data.
+<P>
+ </DL>
+<P>
+ tn22.psfig:tn2d3dInitial meshtn23.psfig:tn2d3d1Derived surface
+<P>
+<DL COMPACT><DT>TRIFRO:
+<DD>  Data  <BR> 
+     O.D.S. NOPO
+<DL COMPACT><DT>Aim:
+<DD> 2D mesh generation<A NAME=5363>&#160;</A>  for an arbitrary geometry  by a frontal 
+<A NAME=5364>&#160;</A> method. The data consists of the contour of the domain composed of a set 
+of characteristic lines. <P>
+The contour may contain several connected components. In addition, internal points can be fixed.
+<P>
+<DT>Calling the module:
+<DD> Via keyword <b> TRIA</b> of <b> APNOPO</b> (see chapter <A HREF="node4.html#chap1">1</A>).
+<P>
+ </DL> 
+ </DL>
+<P>
+<DL COMPACT><DT>TRIHER:
+<DD>  Data <BR> 
+     O.D.S. NOPO
+<DL COMPACT><DT>Aim:
+<DD>  2D mesh generation<A NAME=5373>&#160;</A> for an arbitrary geometry by a Voronoi 
+ <A NAME=5374>&#160;</A> method.  The data consists of the contour of the domain seen as a set of
+characteristic lines.
+<P>
+The contour may contain several connected components. In addition, internal points can be fixed.
+<P>
+<DT>Calling the module:
+<DD> Via keyword <b> TRIH</b> of <b> APNOPO</b> (see chapter <A HREF="node4.html#chap1">1</A>).
+<P>
+ </DL> 
+ </DL>
+<P>
+<HR SIZE=3 WIDTH="75&#37;"><IMG SRC="../icons/smallmod.gif" WIDTH=211 HEIGHT=50 ALIGN=BOTTOM
+	ALT="Modulef"><A NAME=tex2html1664 HREF="node65.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/previous_motif.gif"
+	ALT="previous"></A><A NAME=tex2html1670 HREF="node64.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/up_motif.gif"
+	ALT="up"></A><A NAME=tex2html1672 HREF="node67.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/next_motif.gif"
+	ALT="next"></A><A NAME=tex2html1674 HREF="node2.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/contents_motif.gif"
+	ALT="contents"></A><A NAME=tex2html1675 HREF="node28.html"><IMG BORDER=0 ALIGN=BOTTOM SRC="../icons/index_motif.gif"
+	ALT="index"></A><A HREF="../Guide3-18/node66.html"><IMG BORDER=0 SRC="../icons/zoom18.gif" ALIGN=BOTTOM
+	ALT="[BIG]"></A><A HREF="../Guide3-14/node66.html"><IMG BORDER=0 SRC="../icons/zoom14.gif" ALIGN=BOTTOM
+	ALT="[Normal]"></A><A HREF="../Guide3-10/node66.html"><IMG BORDER=0 SRC="../icons/zoom10.gif" ALIGN=BOTTOM
+	ALT="[small]"></A><BR>
+<B> Next: </B> <A NAME=tex2html1673 HREF="node67.html">4.3 Mesh modification modules</A>
+<B>Up: </B> <A NAME=tex2html1671 HREF="node64.html">4 List of the modules</A>
+<B> Prev: </B> <A NAME=tex2html1665 HREF="node65.html">4.1 Introduction</A>
+<B><A HREF="node28.html"
+	>Index</A></B>
+<B><A HREF="node2.html"
+	>Contents</A></B>
+<BR> <HR>
+<P><ADDRESS>
+</ADDRESS>
+</BODY>
+</HTML>

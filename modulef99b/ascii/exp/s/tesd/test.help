@@ -1,0 +1,740 @@
+ ***********************************************************************
+*
+*                      BENCHMARK MODULEF
+*
+ ***********************************************************************
+*    INDICATION :
+TOUS LES FICHIERS REFERENCES CI-DESSOUS SONT DANS LA BIBLIOTHEQUE TESD
+TOUS LES PROGRAMMES REFERENCES CI-DESSOUS SONT DANS LA BIBLIOTHEQUE TEST
+*
+
+
+  6 TESTS SONT ACTUELLEMENT DISPONIBLE
+      3 TESTS CONVERSTIONNELS
+          DONT UN TEST
+                    DE THERMIQUE
+                    D' ELASTICITE
+                    DE PLAQUE
+      3 TESTS EN BATCH
+          DONT UN TEST
+                    DE THERMIQUE
+                    D' ELASTICITE
+                    DE MECANIQUE DES FLUIDES
+
+
+ LES TESTS CONVERSATIONNELS
+     CES TESTS S'EFFECTUENT GRACE A L'UTILISATION DES PREPROCESSEURS
+      PARTICULIERS OU DU PREPROCESSEUR GENERAL TOUTXX
+
+
+ ***********************************************************************
+*      BENCHMARK NUMERO 1 : ISSUE DES BENCHMARK NAFEM (national Agency
+*                           for Finite Element Methods & Standarts)
+*
+*                    TEST DE THERMIQUE : PROPAGATION DE LA CHALEUR
+*                    DANS UN DOMAINE BIDIMENSIONNEL
+*                    ELEMENT TRIA 2P2D
+*                    RESOLUTION PAR UNE METHODE DIRECTE DE CHOLESKY
+*
+ ************************************************************************
+*
+*     DESCRIPTION DU TEST : VOIR DOCUMENTATION NUMERO 87
+*
+ ************************************************************************
+
+*    UTILISATION DU TEST
+*
+*
+
+
+   PREMIERE POSSIBILITEE : UTILISATION DES PREPROCESSEURS PARTICULIERS
+   ----------------------        A CHAQUE MODULE
+     ETAPE NUMERO 1:
+     --------------
+              GENERATION DU MAILLAGE
+                ----------------------
+               | PREPROCESSEUR APNOXX |
+                ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D1NOPO.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE NOPO
+                    ----------              DE NOM  T1NOPO
+     ETAPE NUMERO 2:
+     --------------
+              INTERPOLATION
+                 ----------------------
+                | PREPROCESSEUR COMAXX |
+                 ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D1COMA.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE MAIL
+                    ----------                  ET D'UNE DE TYPE COOR
+                                            DE NOM  T1MAIL
+                                                    T1COOR
+     ETAPE NUMERO 3:
+     --------------
+                CALCUL : CAS CONSTANT
+                 ----------------------
+                | PREPROCESSEUR THECXX |
+                 ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D1TAE.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE TAE
+                    ----------              DE NOM  T1TAE
+
+
+     ETAPE NUMERO 4:
+     --------------
+              CONDITIONS AUX LIMITES
+                -----------------------
+               |  PREPROCESSEUR COBDXX |
+                -----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D1BDCL.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE BDCL
+                    ----------              DE NOM  T1BDCL
+     ETAPE NUMERO 5:
+     --------------
+              RESOLUTION : PAR CHOLESKY
+                ----------------------
+               | PREPROCESSEUR CHOLXX |
+                ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D1B.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE B
+                    ----------               DE NOM T1B
+
+
+
+                                           ----------------------
+   DEUXIEME POSSIBILITEE : UTILISATION DU | PREPROCESSEUR TOUTXX |
+   ----------------------                  ----------------------
+                APPELEZ <TOUTXX
+         ET FAITES APPEL AU MOT CLEF CI-DESSOUS ET DANS L'ORDRE INDIQUE
+              MAILLER (OU MA)
+                 BIDIM (OU BI)
+                   EXECUTION (OU E)
+                   D1NOPO.D
+                   FIN (OU F)
+                 FIN
+              INTERPOLATION (OU IN)
+                 EXECUTION (OU E)
+                 D1COMA.D
+                 IMPRE ( OU IMPRE REPRESENTE LE PARAMETRE D'IMPRESSION. 
+                        C'EST UN ENTIER ENTRE 1 ET 10. VALEUR CONSEILLEE: 5)
+                FIN (OU F)
+              CALCUL (OU CA)
+                CONSTANT (OU CO)
+                  EXECUTION (OU E)
+                  D1TAE.D
+                  IMPRE
+                  FIN
+                FIN
+
+
+              LIMITES
+                 EXECUTION (OU E)
+                 D1BDCL.D
+                 IMPRE
+                 FIN
+              RESOUDRE
+                 CHOLESKY (OU CH)
+                    EXECUTION (OU E)
+                    D1B.D
+                    IMPRE
+                    FIN
+                 FIN
+
+
++++ FACULTATIF : IMPRESSION DE LA SOLUTION
+             IMPRIMER (OU IM)
+                T1B
+                NON
+                IMPRE
+                OUI
+**
+             FIN
+
+
+UN EXEMPLE DE PRESENTATION DU PREPROCESSEUR TOUTXX :
+                                   CONSTRUCTION DU MAILLAGE
+LA LETTRE Q PRECCEDE LES QUESTIONS POSEES PAR LE PREPROCESSEUR
+LA LETTRE R PRECCEDE LES REPONSES FOURNIES PAR L'UTILISATEUR
+APPEL DU MODULE
+
+
+TOUTXX
+Q  QUELQUES INFORMATIONS ( OUI-NON ) ?
+R  NON
+Q   MAILLER - DESSINER - INTERPOLER  - DONNEES       - CALCULS
+    LIMITES - RESOUDRE - CONTRAINTES - ASSEMBLER     - TRANSITOIRE
+    PROPRE  - IMPRIMER - UTILITAIRES - MENU DETAILLE - PAS DE DETAILS
+    FINIR ?
+Q   ** TAPER LES 2 PREMIERS CARACTERES DE L'OPTION
+R   MAILLER
+Q   BIDIM   - TRIDIM  - COUCHES  - UTILITAIRES  - FIN ?
+R   BI
+
+Q   ***************
+    APPEL DE APNOPO : ( MAILLAGE 2D )
+    ***************
+Q -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+   -                      -                                      -
+R    EXECUTION
+Q   -- NOM DU FICHIER DE COMMANDES ?
+R    D1NOPO.D
+** ENSUITE CREATION DU MAILLAGE  PUIS ON RECUPERE LA BANNIERE
+Q -- CREATION DU DATA  =-=  EXECUTION MODULE (DATA EXISTANT)  =-=  FIN  =-=  ?
+R    FIN
+Q   BIDIM   - TRIDIM  - COUCHES  - UTILITAIRES  - FIN ?
+R   FIN
+
+Q   MAILLER - DESSINER - INTERPOLER  - DONNEES       - CALCULS
+    LIMITES - RESOUDRE - CONTRAINTES - ASSEMBLER     - TRANSITOIRE
+    PROPRE  - IMPRIMER - UTILITAIRES - MENU DETAILLE - PAS DE DETAILS
+    FINIR ?
+R   INTERPOLER
++++ LE RESTE DE L'EXECUTION S'EFFECTUE SUIVANT LE MEME PRINCIPE QUE
+   CELUI ENONCE CI DESSUS
+
+
+***********************************************************************
+*                                                                     *
+*   VERIFICATIONS DES RESULTATS :                                     *
+*   -----------------------------                                     *
+***********************************************************************
+    VOUS POUVEZ COMPARER LA SOLUTION CALCULEE AVEC LA SOLUTION DE
+     REFERENCE QUI SE TROUVE DANS LE FICHIER S1B.D
+      VISUALISATION DU MAILLAGE
+      -----------------------------
+                ----------------------
+               | PREPROCESSEUR TRNOXX |
+                ----------------------
+               NOM DU FICHIER CONTENANT LE MAILLAGE :T1NOPO
+      VISUALISATION DES ISOTHERMES
+      -----------------------------
+                ----------------------
+               | PREPROCESSEUR TRMCXX |
+                ----------------------
+                 ON UTILISE LES STRUCTURES MAIL COOR ET B
+                 QUI SONT CONTENUS DANS LES FICHIERS RESPECTIFS
+                   T1MAIL,T1COOR ET T1B
+***********************************************************************
+               *************************
+                FIN DU  TEST NUMERO 1 :
+               *************************
+
+
+ ***********************************************************************
+*      BENCHMARK NUMERO 2 : ISSUE DU COURS MODULEF DU 19-21 NOVEMBRE
+*                                                                 1986
+*           TEST D'ELASTICITE : CALCUL DES DEPLACEMENTS ET DES
+*                             CONTRAINTES DANS UN LEVIER
+*           ELEMENT QUAD 2Q1D
+*           RESOLUTION PAR GRADIENT CONJUGUE AVEC PRECONDITIONNEMENT
+*           DE CHOLESKY INCOMPLET
+*******************************************************************
+*
+*     DESCRIPTION DU TEST : VOIR DOCUMENTATION NUMERO 87
+*
+ ***********************************************************************
+
+
+     ETAPE NUMERO 1:
+     --------------
+              GENERATION DU MAILLAGE
+                ----------------------
+               | PREPROCESSEUR APNOXX |
+                ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D2NOPO.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DETYPE NOPO
+                    ----------              DE NOM  T2NOPO
+
+     ETAPE NUMERO 2:
+     --------------
+              INTERPOLATION
+                 ----------------------
+                | PREPROCESSEUR COMAXX |
+                 ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D2COMA.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE MAIL
+                    ----------                  ET D'UNE DE TYPE COOR
+                                            DE NOM  T2MAIL
+                                                    T2COOR
+     ETAPE NUMERO 3:
+     --------------
+                 ENTREE DES DONNEES
+                 ----------------------
+                | PREPROCESSEUR FOMIXX |
+                 ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D2FOMI.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE FORC
+                    ----------        ET D'UNE STRUCTURE DE TYPE MILI
+                                            DE NOM  T2FORC
+                                                    T2MILI
+
+
+     ETAPE NUMERO 4:
+     --------------
+                CALCUL : CAS GENERAL
+                 -------------------------------------------------
+                | PREPROCESSEUR THELXX ==> APPEL DU MODULE THELAS |
+                 -------------------------------------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D2TAE.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE TAE
+                    ----------              DE NOM  T2TAE
+     ETAPE NUMERO 5:
+     --------------
+              CONDITIONS AUX LIMITES
+                -----------------------
+               |  PREPROCESSEUR COBDXX |
+                -----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D2BDCL.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE BDCL
+                    ----------              DE NOM  T2BDCL
+     ETAPE NUMERO 6:
+     --------------
+              RESOLUTION : PAR GRADIENT CONJUGUE
+                ----------------------
+               | PREPROCESSEUR GRADXX |
+                ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D2B.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE B
+                    ----------               DE NOM T2B
+
+
+
+     ETAPE NUMERO 7:
+     --------------
+                 CALCUL DES CONTRAINTES
+                ----------------------
+               | PREPROCESSEUR STREXX |
+                ----------------------
+** IL FAUT REPONDRE DIRECTEMENT AUX QUESTIONS DU PREPROCESSEUR
+     SEQUENCE DES QUESTION - REPONSES
+strexx
+Q   ***************
+    APPEL DE STRESS : ( CALCUL DES CONTRAINTES )
+    ***************
+Q   -- CHOIX DES ELEMENTS A IMPRIMER :
+      1 : TOUS LES ELEMENTS
+      2 : ELEMENTS DE NUMEROS COMPRIS ENTRE N1 ET N2
+      3 : ELEMENTS DE NUMEROS DONNES CI-DESSOUS
+      4 : ELEMENTS APPARTENANT A UN OU PLUSIEURS SOUS-DOMAINES
+R    1
+Q  -- CALCUL DES DIRECTIONS PRINCIPALES (OUI-NON) ?
+R   OUI
+Q  -- NOM DU FICHIER DE LA S.D.E. MAIL ?
+R   T2MAIL
+Q  -- NOM DU FICHIER DE LA S.D.E. TAE ?
+     ** ( TABLEAUX ELEMENTAIRES )
+R   T2TAE
+Q  -- THERMOELASTICITE (OUI-NON) ?
+R   NON
+Q  -- DEPLACEMENTS ( ET TEMPERATURE ) EN ACCES DIRECT (OUI-NON) ?
+R   NON
+Q  -- NOM DU FICHIER DE LA S.D.E B  ?
+     ** ( DEPLACEMENTS )
+R  T2B
+Q  -- LE NOMBRE DE D.L. PAR NOEUD EST CONSTANT (OUI-NON) ?
+R  OUI
+Q  -- NOM DU FICHIER ET NIVEAU DE LA S.D.S. TAE  ?
+     ** ( CONTRAINTES REELLES , NIVEAU DIFFERENT DE      1 )
+R  T2TAES 2
+Q  -- SORTIE SUR ECRAN (OUI-NON) ?
+R  OUI
+
++++ DEBUT DE L'IMPRESSION DE L'EXECUTION
+------------------------------------------------------------------------------
+ ELEMENT :      1    QUAD2Q1D    SOUS-DOMAINE   1
+  POINT :      1      16.30697          5.791724
+ 1  SXX :   0.6081431D+02  SXY :  -0.2633930D+02  SYY :   0.1449697D+02
+        CP1  0.7272817D+02  CP2  0.2583107D+01   DP  0.1000000D+01
+        -0.4523228D+00
+***********************************************************************
+
+
+   DEUXIEME POSSIBILITEE : UTILISATION DU | PREPROCESSEUR TOUTXX |
+   ----------------------                  ----------------------
+                APPELEZ TOUTXX (VOIR TEST NUMERO 1)
+
+
+***********************************************************************
+*                                                                     *
+*   VERIFICATIONS DES RESULTATS :                                     *
+*   -----------------------------                                     *
+***********************************************************************
+    VOUS POUVEZ COMPARER LA SOLUTION CALCULEE AVEC LA SOLUTION DE
+    REFERENCE QUI SE TROUVE DANS LE FICHIER S2B.D POUR LES DEPLACEMENTS
+    ET S2TAES.D POUR LES CONTRAINTES
+      VISUALISATION DU MAILLAGE ET DE LA DEFORMEE
+      -------------------------------------------
+                ----------------------
+               | PREPROCESSEUR TRNOXX |
+                ----------------------
+                 NOM DU FICHIER CONTENANT LE MAILLAGE: T2NOPO
+                 NOM DU FICHIER CONTENANT LA DEFORMEE: T2B
+      VISUALISATION DES CONTRAINTES
+      -----------------------------
+                -----------------------
+               | PREPROCESSEUR TRSTXX  |
+                -----------------------
+                 TRACER DES CONTRAINTES CRITERES
+                       : TRESCA,VON MISES,DIRECTIONS PRINCIPALES (FLECHES).
+                 ON UTILISE LES STRUCTURES MAIL COOR ET TAE (CONTRAINTES)
+                 QUI SONT CONTENUS DANS LES FICHIERS RESPECTIFS
+                   T2MAIL,T2COOR ET DANS LE FICHIER GENERE LORS DE
+                   L'APPEL DE STREXX:
+                 ----------------------
+               *************************
+                FIN DU  TEST NUMERO 2 :
+               *************************
+
+
+ ***********************************************************************
+*      BENCHMARK NUMERO 3 : ISSUE DES BENCHMARK NAFEM (national Agency
+*                           for Finite Element Methods & Standarts)
+*
+*                    TEST DE PLAQUE EN FLEXION
+*                    ELEMENT TRIA DKTP
+*                    RESOLUTION PAR CHOLESKY
+*
+ ************************************************************************
+*
+*     DESCRIPTION DU TEST : VOIR DOCUMENTATION NUMERO 87 PAGE
+*
+ ************************************************************************
+*    UTILISATION DU TEST
+*
+*
+
+
+   PREMIERE POSSIBILITEE : UTILISATION DES PREPROCESSEURS PARTICULIERS
+   ----------------------        A CHAQUE MODULE
+     ETAPE NUMERO 1:
+     --------------
+              GENERATION DU MAILLAGE
+                ----------------------
+               | PREPROCESSEUR APNOXX |
+                ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D3NOPO.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE NOPO
+                    ----------              DE NOM  T3NOPO
+     ETAPE NUMERO 2:
+     --------------
+              INTERPOLATION
+                 ----------------------
+                | PREPROCESSEUR COMAXX |
+                 ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D3COMA.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE MAIL
+                    ----------                  ET D'UNE DE TYPE COOR
+                                            DE NOM  T3MAIL
+                                                    T3COOR
+     ETAPE NUMERO 3:
+     --------------
+                 ENTREE DES DONNEES
+                 ----------------------
+                | PREPROCESSEUR FOMIXX |
+                 ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D3FOMI
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE FORC
+                    ----------        ET D'UNE STRUCTURE DE TYPE MILI
+                                            DE NOM  T3FORC
+                                                    T3MILI
+
+
+     ETAPE NUMERO 4:
+     --------------
+                CALCUL : CAS GENERAL
+                 -------------------------------------------------
+                | PREPROCESSEUR THELXX ==> APPEL DU MODULE THELAS |
+                 -------------------------------------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D3TAE.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE TAE
+                    ----------              DE NOM  T3TAE
+     ETAPE NUMERO 4:
+     --------------
+              CONDITIONS AUX LIMITES
+                -----------------------
+               |  PREPROCESSEUR COBDXX |
+                -----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D3BDCL.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE BDCL
+                    ----------              DE NOM  T3BDCL
+     ETAPE NUMERO 5:
+     --------------
+              RESOLUTION : PAR CHOLESKY
+                ----------------------
+               | PREPROCESSEUR CHOLXX |
+                ----------------------
+                    EXECUTION
+                    FICHIER CONTENANT LES DONNEES : D3B.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE B
+                    ----------               DE NOM T3B
+
+
+***********************************************************************
+*                                                                     *
+*   VERIFICATIONS DES RESULTATS :                                     *
+*   -----------------------------                                     *
+***********************************************************************
+    VOUS POUVEZ COMPARER LA SOLUTION CALCULEE AVEC LA SOLUTION DE
+    REFERENCE QUI SE TROUVE DANS LE FICHIER S3B.D POUR LES DEPLACEMENTS
+      VISUALISATION DU DEPLACEMENT
+      -------------------------------------------
+                ----------------------
+               | PREPROCESSEUR VIS3XX |
+                ----------------------
+                 NOM DU FICHIER CONTENANT LE MAILLAGE: T3NOPO
+                 NOM DU FICHIER CONTENANT LES DEPLACEMENTS : T3B
+               *************************
+                FIN DU  TEST NUMERO 3 :
+               *************************
+
+
+**********************************************************************
+*   TEST EN BATCH
+*
+**********************************************************************
+
+ ***********************************************************************
+*      BENCHMARK NUMERO 4 :
+*
+*
+*                    TEST DE THERMIQUE
+*                    ELEMENT TRIA 2P3D
+*                    RESOLUTION PAR CHOLESKY
+*
+ ************************************************************************
+*
+*     DESCRIPTION DU TEST : VOIR DOCUMENTATION NUMERO 87
+*
+ ************************************************************************
+*    UTILISATION DU TEST
+*
+
+
+     ETAPE NUMERO 1:
+     --------------
+              GENERATION DU MAILLAGE
+                ----------------------
+               | PROGRAMME D4NOXX     |
+                ----------------------
+                    IL NECESSITE L'OUVERTURE DU
+                    FICHIER CONTENANT LES DONNEES : D4NOPO.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE NOPO
+                    ----------              DE NOM  T4NOPO
+     ETAPE NUMERO 2:
+     --------------
+              INTERPOLATION
+                 ----------------------
+                | PROGRAMME D4COXX    |
+                 ----------------------
+                EN ENTREE S.D NOPO DE NOM T4NOPO
+                EN SORTIE S.D MAIL DE NOM T4MAIL
+                              COOR DE NOM T4COOR
+     ETAPE NUMERO 3:
+     --------------
+                CALCUL ET DESCRIPTION DES CONDITIONS AUX LIMITES
+                 ----------------------
+                | PROGRAMME D4CAXX    |
+                 ----------------------
+                EN ENTREE S.D MAIL DE NOM T4MAIL
+                              COOR DE NOM T4COOR
+*****
+         ATTENTION EN ENTREE ON A BESOIN DU
+                FICHIER POBA DE NOM POBA
+*****
+                EN SORTIE S.D BDCL DE NOM T4BDCL
+                          S.D TAE  DE NOM T4TAE
+     ETAPE NUMERO 4:
+     --------------
+              RESOLUTION : PAR CHOLESKY
+                ----------------------
+               | PROGRAMME  D4REXX    |
+                ----------------------
+                 EN ENTREE S.D MAIL DE NOM T4MAIL
+                           S.D BDCL DE NOM T4BDCL
+                           S.D TAE  DE NOM T4TAE
+                 EN SORTIE S.D B    DE NOM T4B
+
+
+***********************************************************************
+*                                                                     *
+*   VERIFICATIONS DES RESULTATS :                                     *
+*   -----------------------------                                     *
+***********************************************************************
+    VOUS POUVEZ COMPARER LA SOLUTION CALCULEE AVEC LA SOLUTION DE
+    REFERENCE QUI SE TROUVE DANS LE FICHIER S4B.D
+    POUR LA VISUALISATION DU MAILLAGE ET DES ISOTHERMES ON VOUS RENVOIE
+    AU TEST NUMERO 1
+
+               *************************
+                FIN DU  TEST NUMERO 4 :
+               *************************
+
+
+
+ ***********************************************************************
+*      BENCHMARK NUMERO 5 :
+*
+*
+*                    TEST D'ELASTICITE : DEFORMATION D'UNE ENCASTREE
+*                    ELEMENT TRIA 2P2D
+*                    RESOLUTION PAR CHOLESKY
+*
+ ************************************************************************
+*
+*     DESCRIPTION DU TEST : VOIR DOCUMENTATION NUMERO 87
+*
+ ************************************************************************
+*    UTILISATION DU TEST
+*
+
+     ETAPE NUMERO 1:
+     --------------
+              GENERATION DU MAILLAGE
+                ----------------------
+               | PROGRAMME D5NOXX     |
+                ----------------------
+                    IL NECESSITE L'OUVERTURE DU
+                    FICHIER CONTENANT LES DONNEES : D5NOPO.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE NOPO
+                    ----------              DE NOM  T5NOPO
+     ETAPE NUMERO 2:
+     --------------
+              INTERPOLATION
+                 ----------------------
+                | PROGRAMME D5COXX    |
+                 ----------------------
+                EN ENTREE S.D NOPO DE NOM T5NOPO
+                EN SORTIE S.D MAIL DE NOM T5MAIL
+                              COOR DE NOM T5COOR
+     ETAPE NUMERO 3:
+     --------------
+                CALCUL ET DESCRIPTION DES CONDITIONS AUX LIMITES
+                 ----------------------
+                | PROGRAMME D5CAXX    |
+                 ----------------------
+                EN ENTREE S.D MAIL DE NOM T5MAIL
+                              COOR DE NOM T5COOR
+                EN SORTIE S.D BDCL DE NOM T5BDCL
+                          S.D TAE  DE NOM T5TAE
+     ETAPE NUMERO 4:
+     --------------
+              RESOLUTION : PAR CHOLESKY
+                ----------------------
+               | PROGRAMME  D5REXX    |
+                ----------------------
+                 EN ENTREE S.D MAIL DE NOM T5MAIL
+                           S.D BDCL DE NOM T5BDCL
+                           S.D TAE  DE NOM T5TAE
+                 EN SORTIE S.D B    DE NOM T5B
+
+
+     ETAPE NUMERO 5:
+     --------------
+             CALCUL DES CONTRAINTES
+                ----------------------
+               | PROGRAMME  D5STXX    |
+                ----------------------
+                 EN ENTREE S.D MAIL DE NOM T5MAIL
+                           S.D BDCL DE NOM T5B
+                           S.D TAE  DE NOM T5TAE
+                 EN SORTIE S.D B    DE NOM T5TAES
+
+***********************************************************************
+*                                                                     *
+*   VERIFICATIONS DES RESULTATS :                                     *
+*   -----------------------------                                     *
+***********************************************************************
+    VOUS POUVEZ COMPARER LA SOLUTION CALCULEE AVEC LA SOLUTION DE
+    REFERENCE QUI SE TROUVE DANS LE FICHIER S5B.D POUR LE CALCUL DES
+    DEPLACEMENTS ET DANS LE FICHIER S5TAES.D POUR LE CALCUL DES
+   CONTRAINTES DES 45 PREMIERS ELEMENTS .
+   POUR LA VISUALISATION DU MAILLAGE ,DE LA DEFORMEE, ET DES CONTRAINTES
+   ON VOUS RENVOIE AU TEST NUMERO 2
+
+               *************************
+                FIN DU  TEST NUMERO 5 :
+               *************************
+
+
+ ***********************************************************************
+*      BENCHMARK NUMERO 6 :
+*
+*
+*                    TEST DE MECANIQUE DES FLUIDES :
+*                    RESOLUTION DES EQUATIONS BIDIMENSIONNELLES
+*                    DE NAVIER STOKES DANS UNE CAVITE CARREE POUR
+*                    UN FLUIDE INCOMPRESSIBLE
+*                    METHODE DES CARACTERISTIQUES
+*                    BASE A DIVERGENCE NULLE
+*                    APPEL DES MODULES NSQ2CA ET PRP1Q2
+ ************************************************************************
+*
+*     DESCRIPTION DU TEST : VOIR DOCUMENTATION NUMERO 87
+*
+ ************************************************************************
+*    UTILISATION DU TEST
+*
+
+
+     ETAPE NUMERO 1:
+     --------------
+              GENERATION DU MAILLAGE
+                ----------------------
+               | PROGRAMME D6NOXX     |
+                ----------------------
+                    IL NECESSITE L'OUVERTURE DU
+                    FICHIER CONTENANT LES DONNEES : D6NOPO.D
+                    EN SORTIE : CREATION D'UNE STRUCTURE DE TYPE NOPO
+                    ----------              DE NOM  T6NOPO
+     ETAPE NUMERO 2:
+     --------------
+              RESOLUTION
+                 ----------------------
+                | PROGRAMME D6NSXX    |
+                 ----------------------
+                EN ENTREE S.D NOPO DE NOM T6NOPO
+                EN SORTIE S.D B DE NOM T6VITE CONTENANT LA VITESSE
+                              B DE NOM T6REDE FICHIER PERMETTANT UN
+                               REDEMARRAGE EVENTUEL
+                              B DE NOM T6PRES --------- LA PRESSION P1
+                              B DE NOM T6PRQ2 --------- LA PRESSION Q2
+
+
+***********************************************************************
+*                                                                     *
+*   VERIFICATIONS DES RESULTATS :                                     *
+*   -----------------------------                                     *
+***********************************************************************
+    VOUS POUVEZ COMPARER LA SOLUTION CALCULEE AVEC LA SOLUTION DE
+    REFERENCE QUI SE TROUVE DANS LE FICHIER :
+                           S6VITE POUR LA VITESSE
+                           S6PRES POUR LA PRESSION P1
+                           S6VITE POUR LA PRESSION Q2
+   ON POURRA VISUALISER LE CHAMP DE VITESSE
+                        LES ISOBARES
+                      ET LES LIGNES DE COURANT MOYENNANT UN CALCUL
+  QUI EST DECRIT DANS LA DOCUMENTATION 87 CHAPITRE B - III
+   POUR CE CALCUL ON UTILISERA LE PROGRAMME CONVERSATIONNEL D6CAXX
+    EL LES PREPROCESSEURS MODULEF
+               *************************
+                FIN DU  TEST NUMERO 6 :
+               *************************
+
+
+

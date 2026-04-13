@@ -1,0 +1,79 @@
+      SUBROUTINE ELAPLH(SUR,LOPT,ELAS,H)
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C BUT : CALCUL DE LA MATRICE D ELASTICITE INTEGREE SUR L EPAISSEUR
+C ---
+C PARAMETRES D ENTREE :
+C ---------------------
+C SUR   : MATRICE D ELASTICITE ET EPAISSEUR SI LOPT<0
+C         MODULE DE YOUNG , COEFF DE POISSON ET EPAISSEUR SI LOPT>0
+C LOPT  : OPTION DE TRAITEMENT
+C         LOPT>3      ISOTROPE DEFORMATIONS PLANES
+C         0<LOPT<=3   ISOTROPE CONTRAINTES PLANES
+C         -6<=LOPT<0  ORTHOTROPE
+C         LOPT<-6     ANISOTROPE
+C         |LOPT|>20 TRAITEMENT PAR S.P. UTILISATEURS
+C
+C PARAMETRES RESULTATS :
+C ----------------------
+C ELAS  : MATRICE D ELASTICITE INTEGREE SUIVANT L EPAISSEUR
+C ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C PROGRAMMEUR : F.TUPINIER   LYON1 MAI 84
+C ....................................................................
+      DOUBLE PRECISION SUR(*),ELAS(5,*),H,H3,E,ENU,UMENU,C
+      CALL AZEROD(1,5,5,ELAS)
+      MLOPT=LOPT
+      IF (LOPT.LT.(-20)) MLOPT=LOPT+21
+      IF (LOPT.GT.20) MLOPT=LOPT-21
+      IF (MLOPT) 5,10,10
+    5 IF (MLOPT+6) 15,20,20
+   10 IF (MLOPT-3) 25,25,30
+C
+C CAS VRAIMENT ANISOTROPE
+   15 PRINT 17,LOPT
+   17 FORMAT (1X,130(1H%),/,' ERREUR : CODE ISOTROPIE=',I5,
+     +       ' CAS ANISOTROPE NON ENCORE PROGRAMME',1X,130(1H%))
+      STOP
+C
+C CAS ORTHOTROPE
+   20 H=SUR(7)
+      H3=(H**3)/12.D+00
+      ELAS(1,1)=SUR(1)*H3
+      ELAS(1,2)=SUR(2)*H3
+      ELAS(2,1)=ELAS(1,2)
+      ELAS(2,2)=SUR(3)*H3
+      ELAS(3,3)=SUR(4)*H3
+      ELAS(4,4)=SUR(5)*H*5.D+00/6.D+00
+      ELAS(5,5)=SUR(6)*H*5.D+00/6.D+00
+      RETURN
+C
+C CAS ISOTROPE : CONTRAINTES PLANES
+   25 H=SUR(3)
+      H3=(SUR(3)**3)/12.D+00
+      E=SUR(1)
+      ENU=SUR(2)
+      C=E*H3/(1.D+00-ENU*ENU)
+      ELAS(1,1)=C
+      ELAS(1,2)=C*ENU
+      ELAS(2,1)=ELAS(1,2)
+      ELAS(2,2)=C
+      ELAS(3,3)=C*(1.D+00-ENU)/2.D+00
+      ELAS(4,4)=ELAS(3,3)*10.D+00/(H*H)
+      ELAS(5,5)=ELAS(4,4)
+      RETURN
+C
+C CAS ISOTROPE : DEFORMATIONS PLANES
+   30 H=SUR(3)
+      H3=H**3/12.D+00
+      E=SUR(1)
+      ENU=SUR(2)
+      UMENU=1.D+00-ENU
+      C=E*UMENU*H3
+      C=C/((1.D+00+ENU)*(1.D+00-2.D+00*ENU))
+      ELAS(1,1)=C
+      ELAS(1,2)=C*ENU/UMENU
+      ELAS(2,2)=C
+      ELAS(2,1)=ELAS(1,2)
+      ELAS(3,3)=C*(1.D+00-2.D+00*ENU)/(2.D+00*UMENU)
+      ELAS(4,4)=ELAS(3,3)*10.D+00/(H*H)
+      ELAS(5,5)=ELAS(4,4)
+      END

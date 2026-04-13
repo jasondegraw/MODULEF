@@ -1,0 +1,157 @@
+          SUBROUTINE DOSTCO(M,XM,NOPOEX,NFCOOR,NICOOR,NTAC,NCOOR,
+     +                      IACOOR,ICO1,NPACD,NDCSMC)
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  DOSTCO :  CREATION DE LA SD COOR
+C  ------
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PARAMETRES D ENTREE :
+C  -------------------
+C  M,XM   : SUPER TABLEAU DE TRAVAIL
+C  NOPOEX : = 0 SI DONNEE PAR CARTE
+C           > 0 SI DONNEE PAR SD NOPO
+C  NF(NI)COOR : NUMER0 DE SUPPORT ET NIVEAU DE LA SD COOR
+C  NTAC   : NOMBRE DE TABLEAU ASSOCIE
+C  NCOOR,IACOOR : DE INICSD
+C  ICO1   : OPTION DE CALCUL DES COORDONNEES DES POINTS CF COMACO
+C  NPACD  : NOMBRE DE POINTS A COORDONNEES DONNEES+CARACTERISTIQUES
+C  NDCSMC : NOMBRE DE COORDONNEES A STOCKER EN MEMOIRE CENTRALE
+C  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+C  PROGRAMMEUR : D. LEROY  P.L. GEORGE INRIA 954 90 20
+C  ...................................................................
+      CHARACTER*4 CHAR4
+      DIMENSION M(*),XM(*),MCCOOR(16)
+      COMMON /UNITES/ LECTEU,IMPRIM,FILUNI(30)
+      COMMON/TRAVA1/NTITR(20),NDAT(2),NOMCRE(6),LONREE,IMPRE,IFILL(3)
+      COMMON/TRAVAI/IM,LM,NOMTAB,NNN,N1020(1020)
+      COMMON/ALMAIL/NEMAIL,
+     +       NMAI0,IAMAI0,LMAI0,NMAI1,IAMAI1,LMAI1,NMAI2,IAMAI2,LMAI2,
+     +       NMAI3,IAMAI3,LMAI3,NMAIL(54)
+      COMMON/ALCOOR/NECOOR,
+     +       NCOO0,IACOO0,LCOO0,NCOO1,IACOO1,LCOO1,NCOO2,IACOO2,LCOO2,
+     +       NCOO3,IACOO3,LCOO3,NCOO4,IACOO4,LCOO4
+      COMMON/ALNOPO/NENOPO,
+     +       NNOP0,IANOP0,LNOP0,NNOP1,IANOP1,LNOP1,NNOP2,IANOP2,LNOP2,
+     +       NNOP3,IANOP3,LNOP3,NNOP4,IANOP4,LNOP4,NNOP5,IANOP5,LNOP5
+      EQUIVALENCE (MCCOOR(1),NECOOR)
+  739 FORMAT(/,' %% ERREUR DOSTCO : LE NOMBRE DE PAGES (COORDONNEES) =',
+     +I6,' SUR LE FICHIER NFCOOR =',I6,/,'  INCOMPATIBILITE  ')
+C
+C
+      NDIM = M(IAMAI2)
+      NS   = M(IAMAI3+2)
+      NP   = M(IAMAI3+1)
+      NECOOR = 0
+C
+C  LECTURE DES COORDONNEES ET AUTRES CARACTERISTIQUES DES POINTS
+C  -------------------------------------------------------------
+         NPACD = NS
+         IF ( ICO1 .GE. 3) NPACD = NP
+C
+C   TABLEAU ZERO , UN ET ASSOCIES
+C   -----------------------------
+      LCOO0 = 32
+      CALL READRE(1,CHAR4(NCOO0),IACOO0,LCOO0,M,NRET)
+      NOMSD = ICHAR4('COOR')
+      NTNOPO = M(IANOP0+31)
+C   LE NOMBRE DE TABLEAUX ASSOCIES A LA S.D. MAIL EST LE NOMBRE DE 
+C   TABLEAU ASSOCIE A LA S.D. NOPO PLUS CEUX QU'ON LUI ASSOCIE
+      NTTCOO = NTAC + NTNOPO
+      CALL  TRTATA(M(IAMAI0),M(IACOO0),28)
+      M(IACOO0+28) = NOMSD
+      M(IACOO0+29) = NICOOR
+      M(IACOO0+30) = 0
+      M(IACOO0+31) = NTTCOO
+      IF ( NTTCOO .NE. 0 ) 
+     +        CALL COTASD(M,NTAC,NTTCOO,NCOO1,IACOO1,LCOO1)
+      IF ( NTNOPO .GT. 0) 
+     +        CALL TRTATA(M(IANOP1),M(IACOO1+NTAC*22),LNOP1)
+C
+C    DEUXIEME  TABLEAU
+C    -----------------
+      LCOO2 = 7
+      CALL READRE(1,CHAR4(NCOO2),IACOO2,LCOO2,M,NRET)
+      IF ( NPACD .LT. NDCSMC ) NDCSMC = NPACD
+      M(IACOO2)      = 2
+      M(IACOO2 + 1 ) = 2
+      M(IACOO2 + 2 ) = NDIM
+      M(IACOO2 + 3 ) = NDCSMC
+      M(IACOO2 + 4 ) = 1
+C    NOMBRE DE SEGMENTS
+      N  = NPACD / NDCSMC
+      N2 = NPACD - N*NDCSMC
+      IF ( N2 .NE. 0 ) N = N + 1
+      M(IACOO2 + 5 ) = N
+      IF ( NOPOEX .GT. 0 ) THEN
+         M(IACOO2 + 6 ) = M(IANOP2 + 26 )
+                           ELSE
+         CALL LECTU1(1,NTACOO)
+         M(IACOO2 + 6 ) = NTACOO
+      END IF
+      IF ( NFCOOR .EQ. 0  .AND.  N .NE. 1 ) THEN
+         WRITE (IMPRIM,739) N,NFCOOR
+         STOP
+      END IF
+C
+C    TROISIEME  TABLEAU
+C    ------------------
+      LCOO3 = N + 1
+      CALL READRE(1,CHAR4(NCOO3),IACOO3,LCOO3,M,NRET)
+      DO 1 I=1,N
+         M(IACOO3-1+I) = (I-1) * NDCSMC
+    1 CONTINUE
+      M(IACOO3+N) = NPACD
+      N1 = N - 1
+C
+C    QUATRIEME TABLEAU
+C    -----------------
+      LLL = LCOO4
+      IF ( NOPOEX .NE. 0 ) THEN
+C        LE TABLEAU COO4 EST SUPERPOSE A COOR ( DE DOELEM )
+         CALL RENOMM('COOR',CHAR4(NCOO4),IACOO4,LCOO4,M)
+         IA4 = IACOO4
+                           ELSE
+         LCOO4 = NDIM * NPACD
+         CALL READRE(2,CHAR4(NCOO4),IACOO4,LCOO4,M,NRET)
+         IA4 = IACOO4
+C        LECTURE DE X,Y,Z DANS CET ORDRE
+         DO 2 I=1,NPACD
+            ILEC = IA4 + NDIM*(I-1)
+            CALL LECTUT(2,XM(ILEC),NDIM)
+    2    CONTINUE
+      END IF
+C
+C    TRANSFERT DE LA S.D. COOR SUIVANT LA SEGMENTATION
+C    INDUITE PAR NPACD ET NDCSMC. N SEGMENTS.
+C    -------------------------------------------------
+      CALL SDSAUV(M,'COOR',NFCOOR,NICOOR,MCCOOR,16,NCOOR,IACOOR,
+     +                       NMELCO)
+      IF ( NFCOOR .EQ. 0 ) GO TO 10
+      N3 = NDCSMC*NDIM
+      LE = N3
+C
+C    TRANSFERT DES N-1 PREMIERS SEGMENTS
+C
+      IF ( N1 .GT. 0 ) THEN
+         DO 3 I=1,N1
+            WRITE(NFCOOR) LE,(XM(IA4+K-1),K=1,N3)
+            IA4 = IA4 + LE
+    3    CONTINUE
+C
+C    TRANSFERT DU DERNIER SEGMENT
+C
+         IF ( N2 .GT. 0 ) N3 = N2 * NDIM
+                       ELSE
+         N3 = NPACD * NDIM
+      END IF
+      LE = N3
+      WRITE(NFCOOR) LE,(XM(IA4+K-1),K=1,N3)
+C
+C    RECTIFICATION DE LCOO4
+C    ----------------------
+   10 CONTINUE
+      IF  ( NPACD .EQ. NDCSMC ) RETURN
+      LCOO4 = MAX0(LLL,NDIM*NDCSMC)
+      CALL READRE(2,CHAR4(NCOO4),IACOO4,LCOO4,M,NRET)
+      CALL SAUCSD(M,'COOR',NICOOR,MCCOOR,16,NCOOR,IACOOR)
+      END
+
